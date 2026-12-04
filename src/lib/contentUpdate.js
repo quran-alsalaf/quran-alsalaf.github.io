@@ -134,7 +134,8 @@ export function validContent(name, d) {
 }
 
 async function hashOf(buf) {
-  const d = await crypto.subtle.digest('SHA-256', buf);
+  // بمصفوفة Uint8Array لا بـArrayBuffer نفسه: بعض البيئات ترفض ArrayBuffer من غير عالمها (Node 20 مع jsdom في الاختبارات)
+  const d = await crypto.subtle.digest('SHA-256', new Uint8Array(buf));
   return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
