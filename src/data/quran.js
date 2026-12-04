@@ -26,13 +26,20 @@
 // القرآن الكريم» (مجمع الملك فهد) للسور التي لا معاني لها في المذكرات:
 //   suras — أرقام السور · meanings — [رقم الآية، الكلمة، المعنى، (من، إلى)] · source — اسم الكتاب
 
+//
+// وملفات المحتوى منها (memos وmuyassar، src/data/contentFiles.js) تُقرأ داخل تطبيق أندرويد من آخر تحديث نزّله من
+// الموقع إن وُجد، وإلا من المبني معه (src/lib/contentUpdate.js، ٢٠٢٦-١٢-٠٤)
+import { CONTENT_FILES } from './contentFiles.js';
+import { readContent } from '../lib/contentUpdate.js';
+
 let pending = null;
 
-const getJson = (name) =>
+const fetchJson = (name) =>
   fetch(`${import.meta.env.BASE_URL}data/${name}`).then((res) => {
     if (!res.ok) throw new Error(`تعذّر تحميل المصحف (HTTP ${res.status})`);
     return res.json();
   });
+const getJson = (name) => (CONTENT_FILES.includes(name) ? readContent(name, () => fetchJson(name)) : fetchJson(name));
 
 export function loadQuran() {
   pending ??= Promise.all([getJson('quran.json'), getJson('qcf4.json'), getJson('memos.json'), getJson('muyassar.json')])

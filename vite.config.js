@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { contentManifest } from './scripts/content-manifest.mjs';
 
 // كل مسارات البناء نسبية («./») لا مطلقة: فلا يُكتب في البناء عنوان الموقع ولا مساره، ويعمل
 // التطبيق كما هو من الجذر (GitHub Pages ونسخ معاينة Netlify) ومن أي مجلد فرعي لو تغيّر العنوان.
@@ -38,6 +40,20 @@ const appearanceData = {
   },
 };
 
+// بصمات ملفات المحتوى (data/content.json) في كل بناء: يقارن بها تطبيقُ أندرويد ما عنده بما في الموقع،
+// فينزّل ما تغيّر وحده بلا نسخة جديدة في المتجر (src/lib/contentUpdate.js، scripts/content-manifest.mjs)
+const contentManifestFile = {
+  name: 'content-manifest',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'data/content.json',
+      source: JSON.stringify(contentManifest(fileURLToPath(new URL('./public/data/', import.meta.url)))),
+    });
+  },
+};
+
 export default defineConfig({
   base,
   build: {
@@ -51,6 +67,7 @@ export default defineConfig({
   },
   plugins: [
     appearanceData,
+    contentManifestFile,
     react(),
     VitePWA({
       registerType: 'autoUpdate',

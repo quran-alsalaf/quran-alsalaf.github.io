@@ -4,8 +4,10 @@
 // وفي t الكلمات الملوّنة في صورة الفائدة بين ⸨ و⸩ (الختمة الأولى، الجلسة ٢)، وtip التوجيه الدعوي تحت الخط في
 // صور الختمة الثانية «الدعوة إلى الله» (الجلسة ٣)
 // والآيات بترقيم حفص كسائر المحتوى، فتُعرض في ورش على ما يقابلها (src/lib/verseMap.js).
-// تُحمَّل عند أول فتح لها، ويحفظها عامل الخدمة مسبقًا فتعمل بلا إنترنت.
+// تُحمَّل عند أول فتح لها، ويحفظها عامل الخدمة مسبقًا فتعمل بلا إنترنت. وداخل تطبيق أندرويد من آخر تحديث
+// نزّله من الموقع إن وُجد (src/lib/contentUpdate.js، ٢٠٢٦-١٢-٠٤).
 import { hafsList, shownList } from './verseMap.js';
+import { readContent } from './contentUpdate.js';
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
 
@@ -15,15 +17,15 @@ export const NO_FAWAID_VERSE = 'لا فوائد لهذه الآية';
 
 let loading = null;
 export function loadFawaid() {
-  loading ??= fetch(`${BASE}data/fawaid.json`)
-    .then((res) => {
+  loading ??= readContent('fawaid.json', () =>
+    fetch(`${BASE}data/fawaid.json`).then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     })
-    .catch((err) => {
-      loading = null; // تُتاح إعادة المحاولة
-      throw err;
-    });
+  ).catch((err) => {
+    loading = null; // تُتاح إعادة المحاولة
+    throw err;
+  });
   return loading;
 }
 

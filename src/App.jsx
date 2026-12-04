@@ -39,6 +39,7 @@ import { syncAyahWidget, syncWidgets } from './lib/widgets.js';
 import { parseAyahOpen } from './lib/ayahOfDay.js';
 import { useRatePrompt } from './lib/feedback.js';
 import { useAppUpdate } from './lib/appUpdate.js';
+import { useContentUpdates } from './lib/contentUpdate.js';
 import { hafsList, hafsRange, shownBookmarks, shownNotes, shownOf, shownRange } from './lib/verseMap.js';
 import './App.css';
 
@@ -819,6 +820,8 @@ export default function App() {
     ready: splashDone && !!quran && !choosing && !guiding,
     busy: player.status === 'playing' || player.status === 'loading' || reading || reciting,
   });
+  // تحديث المحتوى من الموقع (src/lib/contentUpdate.js): صامت، ويُعرض الجديد في الفتح التالي
+  useContentUpdates(splashDone && !!quran);
   const covered =
     studyOpen || settingsOpen || sideMenuOpen || searchOpen || !!pressed || !!picking || listenOpen || khatmaOpen || !!hifzOpen || choosing || guiding || mistakesOpen;
   const chromeShown = chromeOpen && !covered;
