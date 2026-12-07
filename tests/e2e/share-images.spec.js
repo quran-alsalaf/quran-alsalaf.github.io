@@ -125,10 +125,10 @@ test('حيث لا مشاركة صور (الحاسوب): «مشاركة» و«ح�
   expect((await download).suggestedFilename()).toBe('quran-alsalaf-actions-1-2.png');
 });
 
-// (والمعاني صارت للمصحف كله بالميسّر، ٢٠٢٦-١١-٢٥، فالبطاقة الخالية «عمل»)
+// (والمعاني صارت للمصحف كله بالميسّر، ٢٠٢٦-١١-٢٥، فالبطاقة الخالية «عمل»: آية لم يُشرح العمل بها — الفاتحة ١)
 test('بطاقة بلا محتوى (آية لم يُشرح العمل بها) بلا «مشاركة» ولا نسخ', async ({ page }) => {
-  await openApp(page, { 'hq.page': '300' });
-  await openCard(page, pageVerses(300)[0], 'عمل');
+  await openApp(page, { 'hq.page': '1' });
+  await openCard(page, pageVerses(1)[0], 'عمل');
   await expect(card(page).locator('.vcard__empty')).toBeVisible();
   await expect(card(page).getByRole('button', { name: 'مشاركة' })).toHaveCount(0);
   await expect(card(page).getByRole('button', { name: 'نسخ' })).toHaveCount(0);

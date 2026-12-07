@@ -55,8 +55,6 @@ const TAB_SWIPE_PX = 60;
 export const UNAVAILABLE =
   'هذا المحتوى غير متوفر لهذه الآيات حاليًّا، وقد يُضاف في أي وقت. وهو متوفر الآن من سورة الفاتحة إلى سورة الأنعام، ومن سورة الملك إلى سورة الناس.';
 export const NO_MEANINGS = 'لا توجد معاني كلمات ذُكرت في هذه الآية';
-// مصدر معاني السور التي لا مذكرات فيها (٢٠٢٦-١١-٢٥، src/lib/study.js ← gharibOf)
-export const GHARIB_CREDIT = 'المصدر: الميسّر في غريب القرآن الكريم — مجمع الملك فهد';
 export const NO_ACTIONS = 'لا يوجد عمل بالآيات ذُكر في هذه الآية';
 
 // panel: لوحة متمركزة (نسخة اللابتوب) بدل صفحة كاملة. onClose: الإغلاق بزرّه وبمفتاح Esc.
@@ -351,7 +349,6 @@ function MeaningsTab({ quran, verses, onToast }) {
         );
       })}
       <Links quran={quran} kind="m" verses={verses} />
-      {shown.some((v) => idx.gharibOf[v]) && <p className="study__credit">{GHARIB_CREDIT}</p>}
     </>
   );
 }
@@ -557,10 +554,11 @@ export function QuotedText({ text, open, close, keepMarks, className = 'study__q
   return parts;
 }
 
-// روابط يوتيوب أقسام المذكرات التي تمسّ النطاق — روابط نصية لا صور QR
+// روابط يوتيوب أقسام المذكرات التي تمسّ النطاق — روابط نصية لا صور QR. وأقسام «العمل» من الأعراف إلى
+// التحريم (ملف صاحب المشروع، scripts/data/06b-amal.mjs) بلا روابط، فلا تُذكر
 function Links({ quran, kind, verses }) {
   const { sections } = memoIndex(quran);
-  const list = sectionsInRange(quran, kind, verses);
+  const list = sectionsInRange(quran, kind, verses).filter((i) => sections[i].link);
   if (!list.length) return null;
   return (
     <div className="study__links">

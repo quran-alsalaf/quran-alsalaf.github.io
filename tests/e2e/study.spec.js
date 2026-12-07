@@ -151,20 +151,37 @@ test('السعدي: الآية التي لا كلام خاصًّا بها تنب
 });
 
 // معاني الكلمات من الميسّر للسور التي لا مذكرات فيها (٢٠٢٦-١١-٢٥): الأعراف ١–١١ في الصفحة ١٥١
-test('معاني الكلمات في الأعراف من الميسّر، ومصدرها تحتها، والنسخ يشملها', async ({ page }) => {
+test('معاني الكلمات في الأعراف من الميسّر، بلا ذكر مصدرها، والنسخ يشملها', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.page', '151'));
   await page.reload();
   await open(page);
   await study(page).getByRole('tab', { name: 'معاني الكلمات' }).click();
   await expect(study(page).locator('.study__words tr').first()).toBeVisible();
   await expect(study(page).locator('.study__note')).toHaveCount(0);
-  await expect(study(page).locator('.study__credit')).toHaveText('المصدر: الميسّر في غريب القرآن الكريم — مجمع الملك فهد');
+  // لا يُذكر المصدر تحت المعاني (٢٠٢٦-١٢-٠٧): مذكور في «عن التطبيق»
+  await expect(study(page).locator('.study__credit')).toHaveCount(0);
   // الأعراف ٢: «حَرَجٞ» ← ضِيقٌ وشكٌّ
   await expect(study(page).locator('.study__words').getByText(/ضِيقٌ/).first()).toBeVisible();
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   const text = await copied(page);
   expect(text).toMatch(/^معاني الكلمات\n/);
   expect(text).toContain('ضِيقٌ منه لتبليغِه.');
+});
+
+// «العمل بالآيات» من الأعراف إلى التحريم (٢٠٢٦-١٢-٠٧، ملف صاحب المشروع): الأعراف ١–١١ في الصفحة ١٥١
+test('العمل بالآيات في الأعراف من ملف صاحب المشروع، بلا رابط يوتيوب، والنسخ يشمله', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('hq.page', '151'));
+  await page.reload();
+  await open(page);
+  await study(page).getByRole('tab', { name: 'العمل بالآيات' }).click();
+  await expect(study(page).locator('.study__box--action').first()).toBeVisible();
+  await expect(study(page).locator('.study__note')).toHaveCount(0);
+  await expect(study(page).getByText(/اعلم أن القرآن الذي تتلوه مؤلَّف من جنس الحروف/)).toBeVisible();
+  await expect(study(page).locator('.study__link')).toHaveCount(0);
+  await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
+  const text = await copied(page);
+  expect(text).toMatch(/^العمل بالآيات\n/);
+  expect(text).toContain('فاستحضر عظمة كلام ربك');
 });
 
 test('معاني الكلمات في سور المذكرات بلا سطر الميسّر (الفاتحة)', async ({ page }) => {

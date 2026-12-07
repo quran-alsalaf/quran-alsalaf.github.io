@@ -32,9 +32,11 @@ function places(a) {
 }
 
 describe('الأسئلة الشائعة', () => {
-  it('خمسة أقسام بالترتيب المعتمد و١٤ سؤالًا، بلا سؤال مصادر المحتوى', () => {
+  // ٢٠٢٦-١٢-٠٧ (بطلب صاحب المشروع): حُدّثت لتشمل كل ما في التطبيق، بلا ذكر مصادر المعاني ولا العمل بالآيات
+  it('خمسة أقسام بالترتيب المعتمد و٢٣ سؤالًا، بلا سؤال مصادر المحتوى', () => {
     expect(FAQ.map((s) => s.title)).toEqual(['القراءة والمصحف', 'الاستماع', 'الختمة والحفظ', 'بياناتي', 'عامة']);
-    expect(all).toHaveLength(14);
+    expect(all).toHaveLength(23);
+    expect(all.map((i) => i.a).join(' ')).not.toMatch(/الميسّر في غريب|مصدر/);
     expect(all.some((i) => i.q.includes('من أين المحتوى'))).toBe(false);
     expect(new Set(all.map((i) => i.q)).size).toBe(all.length);
     for (const i of all) {
@@ -43,11 +45,10 @@ describe('الأسئلة الشائعة', () => {
     }
   });
 
-  it('سؤال «العمل بالآيات» ومعاني الكلمات: المحتوى يكتمل في التحديثات القادمة، بلا عدد', () => {
-    const i = all.find((x) => x.q.includes('«العمل بالآيات»'));
-    expect(i.q).toContain('«معاني الكلمات»');
-    expect(i.a).toContain('التحديثات القادمة');
+  it('سؤال المحتوى الجديد: يصل تلقائيًّا بلا تحديث التطبيق، بلا عدد', () => {
+    const i = all.find((x) => x.q === 'هل يُضاف إلى التطبيق محتوى جديد؟');
     expect(i.a).not.toMatch(/[0-9٠-٩]/);
+    expect(all.some((x) => x.q.includes('يُضاف شيئًا فشيئًا'))).toBe(false);
   });
 
   it('كل اسم مكان في الأجوبة موجود في واجهة التطبيق حرفًا بحرف', () => {
@@ -56,11 +57,17 @@ describe('الأسئلة الشائعة', () => {
     for (const n of names) expect(ui, n).toContain(n);
   });
 
-  it('سؤال التذكير في التطبيق الأصلي وحده', () => {
-    const q = 'كيف أضبط تذكيرًا يوميًّا بالورد؟';
+  it('أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده', () => {
     const qs = (native) => faqFor(native).flatMap((s) => s.items.map((i) => i.q));
-    expect(qs(true)).toContain(q);
-    expect(qs(false)).not.toContain(q);
-    expect(qs(false)).toHaveLength(13);
+    for (const q of [
+      'كيف أضبط تذكيرًا يوميًّا بالورد؟',
+      'هل تستمر التلاوة إذا أقفلت الشاشة؟',
+      'كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟',
+    ]) {
+      expect(qs(true)).toContain(q);
+      expect(qs(false)).not.toContain(q);
+    }
+    expect(qs(true)).toHaveLength(23);
+    expect(qs(false)).toHaveLength(20);
   });
 });
