@@ -167,6 +167,22 @@ test('معاني الكلمات في الأعراف من الميسّر، ومص
   expect(text).toContain('ضِيقٌ منه لتبليغِه.');
 });
 
+// «العمل بالآيات» من الأعراف إلى التحريم (٢٠٢٦-١٢-٠٧، ملف صاحب المشروع): الأعراف ١–١١ في الصفحة ١٥١
+test('العمل بالآيات في الأعراف من ملف صاحب المشروع، بلا رابط يوتيوب، والنسخ يشمله', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('hq.page', '151'));
+  await page.reload();
+  await open(page);
+  await study(page).getByRole('tab', { name: 'العمل بالآيات' }).click();
+  await expect(study(page).locator('.study__box--action').first()).toBeVisible();
+  await expect(study(page).locator('.study__note')).toHaveCount(0);
+  await expect(study(page).getByText(/اعلم أن القرآن الذي تتلوه مؤلَّف من جنس الحروف/)).toBeVisible();
+  await expect(study(page).locator('.study__link')).toHaveCount(0);
+  await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
+  const text = await copied(page);
+  expect(text).toMatch(/^العمل بالآيات\n/);
+  expect(text).toContain('فاستحضر عظمة كلام ربك');
+});
+
 test('معاني الكلمات في سور المذكرات بلا سطر الميسّر (الفاتحة)', async ({ page }) => {
   await open(page);
   await study(page).getByRole('tab', { name: 'معاني الكلمات' }).click();

@@ -557,10 +557,11 @@ export function QuotedText({ text, open, close, keepMarks, className = 'study__q
   return parts;
 }
 
-// روابط يوتيوب أقسام المذكرات التي تمسّ النطاق — روابط نصية لا صور QR
+// روابط يوتيوب أقسام المذكرات التي تمسّ النطاق — روابط نصية لا صور QR. وأقسام «العمل» من الأعراف إلى
+// التحريم (ملف صاحب المشروع، scripts/data/06b-amal.mjs) بلا روابط، فلا تُذكر
 function Links({ quran, kind, verses }) {
   const { sections } = memoIndex(quran);
-  const list = sectionsInRange(quran, kind, verses);
+  const list = sectionsInRange(quran, kind, verses).filter((i) => sections[i].link);
   if (!list.length) return null;
   return (
     <div className="study__links">
