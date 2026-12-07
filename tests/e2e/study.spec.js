@@ -151,14 +151,15 @@ test('السعدي: الآية التي لا كلام خاصًّا بها تنب
 });
 
 // معاني الكلمات من الميسّر للسور التي لا مذكرات فيها (٢٠٢٦-١١-٢٥): الأعراف ١–١١ في الصفحة ١٥١
-test('معاني الكلمات في الأعراف من الميسّر، ومصدرها تحتها، والنسخ يشملها', async ({ page }) => {
+test('معاني الكلمات في الأعراف من الميسّر، بلا ذكر مصدرها، والنسخ يشملها', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.page', '151'));
   await page.reload();
   await open(page);
   await study(page).getByRole('tab', { name: 'معاني الكلمات' }).click();
   await expect(study(page).locator('.study__words tr').first()).toBeVisible();
   await expect(study(page).locator('.study__note')).toHaveCount(0);
-  await expect(study(page).locator('.study__credit')).toHaveText('المصدر: الميسّر في غريب القرآن الكريم — مجمع الملك فهد');
+  // لا يُذكر المصدر تحت المعاني (٢٠٢٦-١٢-٠٧): مذكور في «عن التطبيق»
+  await expect(study(page).locator('.study__credit')).toHaveCount(0);
   // الأعراف ٢: «حَرَجٞ» ← ضِيقٌ وشكٌّ
   await expect(study(page).locator('.study__words').getByText(/ضِيقٌ/).first()).toBeVisible();
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();

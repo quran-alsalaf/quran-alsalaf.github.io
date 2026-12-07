@@ -141,7 +141,7 @@ test('خارج نطاق المذكرات: معاني الميسّر، والعم
   await page.getByRole('menuitem', { name: 'معاني' }).click();
   const meanings = page.getByRole('dialog', { name: 'معاني الكلمات' });
   await expect(meanings.locator('.study__words tr').first()).toBeVisible();
-  await expect(meanings.locator('.vcard__credit')).toHaveText('المصدر: الميسّر في غريب القرآن الكريم — مجمع الملك فهد');
+  await expect(meanings.locator('.vcard__credit')).toHaveCount(0);
   await expect(meanings.locator('.vcard__empty')).toHaveCount(0);
   await meanings.getByRole('button', { name: 'إغلاق' }).click();
 

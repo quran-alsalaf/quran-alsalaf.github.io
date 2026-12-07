@@ -131,9 +131,9 @@ test('المساعدة والتواصل: الأسئلة الشائعة مطوي�
   const sub = shown(page);
   await expect(sub.locator('.contact__title')).toHaveText(['الأسئلة الشائعة', 'لم تجد جوابك؟ راسلنا']);
   await expect(sub.locator('.faq__sectionTitle')).toHaveText(['القراءة والمصحف', 'الاستماع', 'الختمة والحفظ', 'بياناتي', 'عامة']);
-  // في الموقع ١٣ سؤالًا (سؤال التذكير في التطبيق الأصلي وحده)، كلها مطويّة
+  // في الموقع ٢٠ سؤالًا (أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده)، كلها مطويّة
   const items = sub.locator('.faq__item');
-  await expect(items).toHaveCount(13);
+  await expect(items).toHaveCount(20);
   await expect(sub.getByText('كيف أضبط تذكيرًا يوميًّا بالورد؟')).toHaveCount(0);
   await expect(sub.locator('.faq__a').first()).toBeHidden();
   await expect(sub.locator('.faq__item[open]')).toHaveCount(0);

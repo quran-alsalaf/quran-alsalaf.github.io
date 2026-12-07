@@ -28,7 +28,7 @@ import {
   useUserData,
 } from '../lib/userdata.js';
 import BookmarkForm, { bookmarkMeta, typeName } from './BookmarkForm.jsx';
-import { CopyIcon, FaidaBody, GHARIB_CREDIT, NO_ACTIONS, ShareIcon, NO_MEANINGS, QuotedText, TafsirBody, UNAVAILABLE, useFawaid } from './StudySheet.jsx';
+import { CopyIcon, FaidaBody, NO_ACTIONS, ShareIcon, NO_MEANINGS, QuotedText, TafsirBody, UNAVAILABLE, useFawaid } from './StudySheet.jsx';
 import { NO_FAWAID_VERSE, faidaPlain, fawaidIn } from '../lib/fawaid.js';
 import TafsirPicker from './TafsirPicker.jsx';
 import ShareImages from './ShareImages.jsx';
@@ -446,7 +446,6 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
               ))}
             </tbody>
           </table>
-          {idx.gharibOf[v] ? <p className="vcard__credit">{GHARIB_CREDIT}</p> : null}
         </>
       );
       plain = words.map((w) => `${w.mushaf ?? w.word}: ${w.meaning}`).join('\n');
