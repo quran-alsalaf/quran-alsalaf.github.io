@@ -266,7 +266,7 @@ test('الأزرار الظاهرة بالفأرة تختفي بعد توقفه�
 });
 
 // ---------- تمييز مقررات الأسابيع ----------
-test('تمييز مقررات الأسابيع يظلّل مقررًا والذي بعده بلا تظليل، ولا يظلّل ما خارجها', async ({ page }) => {
+test('تمييز مقررات الأسابيع يظلّل مقررًا والذي بعده بلا تظليل، والمصحف كله فيه مقررات', async ({ page }) => {
   // الصفحة ٣ فيها حدّ مقررين: آخر الثاني (البقرة ٦–٧) بلا تظليل، وأول الثالث (البقرة ٨) مظلَّل
   await openApp(page, { 'hq.page': '3' });
   const bg = (loc) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -281,9 +281,9 @@ test('تمييز مقررات الأسابيع يظلّل مقررًا والذ�
   expect(await bg(third)).not.toBe(clear);
   expect(await bg(second)).toBe(clear);
   await expect(page.locator('.sheet--current .w[data-v="13"].w--week')).toHaveCount(0);
-  // صفحة خارج المذكرات: لا تمييز
+  // الكهف (ص ٣٠٠) كانت خارج المذكرات بلا تمييز، وصارت المقررات للمصحف كله (٢٠٢٦-١٢-٠٨): فيها تمييز
   await page.evaluate(() => localStorage.setItem('hq.page', '300'));
   await page.reload();
   await waitMushaf(page);
-  await expect(page.locator('.sheet--current .w--week')).toHaveCount(0);
+  await expect(page.locator('.sheet--current .w--week').first()).toBeVisible();
 });
