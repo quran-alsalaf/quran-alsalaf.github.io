@@ -229,7 +229,10 @@ describe('مقررات الأسابيع', () => {
     // الحدّ بين مقررين: آخر آية في الأول مظلَّلة وأول آية في الثاني لا
     expect(shaded(weeks[0][1])).toBe(true);
     expect(shaded(weeks[1][0])).toBe(false);
-    expect(shaded(v(18, 10))).toBe(false);
+    // الكهف ١٠ كان خارج المقررات، وصار في مقرر الكهف ١–١٢ (٢٠٢٦-١٢-٠٨: المقررات للمصحف كله)
+    const k = weeks.findIndex(([a, b]) => v(18, 10) >= a && v(18, 10) <= b);
+    expect(weeks[k]).toEqual([v(18, 1), v(18, 12)]);
+    expect(shaded(v(18, 10))).toBe(k % 2 === 0);
     expect(shaded(-1)).toBe(false);
   });
 });
