@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs';
 import * as H from '../../src/lib/hifz.js';
 import * as K from '../../src/lib/khatma.js';
 import * as W from '../../src/lib/widgets.js';
+import * as V from '../../src/lib/review.js';
+import * as T from '../../src/lib/tadabbur.js';
+import * as HT from '../../src/lib/hifzTadabbur.js';
 
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const Q = { ...load('quran'), qcf: load('qcf4') };
@@ -28,7 +31,14 @@ describe('ختمة الورد', () => {
     const k = K.startWird('days', 30, '2026-11-21');
     const days = W.widgetDays({ wird: k, hifz: null, quran: Q, now: now() });
     expect(days).toHaveLength(W.WIDGET_DAYS);
-    expect(days[0]).toEqual({ day: '2026-11-21', wird: { line: 'الورد ١ من ٣٠ · من ص ١ إلى ٢٠', percent: 0, done: false }, hifz: null });
+    expect(days[0]).toEqual({
+      day: '2026-11-21',
+      wird: { line: 'الورد ١ من ٣٠ · من ص ١ إلى ٢٠', percent: 0, done: false },
+      hifz: null,
+      hifzTadabbur: null,
+      tadabbur: null,
+      review: null,
+    });
     expect(days.at(-1).day).toBe('2026-12-20');
     // الورد يتبع الإنجاز لا التاريخ: من لم يقرأ يبقى عليه الورد نفسه
     expect(new Set(days.map((d) => d.wird.line)).size).toBe(1);
@@ -166,5 +176,95 @@ describe('الإرسال إلى أندرويد', () => {
     N.syncWidgets({ wird: null, hifz: null, hafs: Q, now: now(), theme });
     expect(calls.at(-1).data.days).toEqual([]);
     vi.doUnmock('@capacitor/core');
+  });
+});
+
+// ---------- ويدجت لكل الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩) ----------
+const QM = { ...Q, memos: load('memos') };
+
+describe('ختمة المراجعة', () => {
+  // من الناس إلى الملك، جزء كل يوم: الجزء ٣٠ ثم الجزء ٢٩
+  const review = () => V.startReview(Q, { dir: 'reverse', start: at(114, 1), end: at(67, 1), mode: 'unit', unit: 'juz' }, '2026-11-21');
+
+  it('سطر المراجعة الحالية', () => {
+    const days = W.widgetDays({ review: review(), quran: Q, now: now() });
+    expect(days).toHaveLength(W.WIDGET_DAYS);
+    expect(days[0].review).toEqual({ line: 'المراجعة ١ من ٢ · الجزء ٣٠', done: false });
+    expect(days[0].wird).toBe(null);
+  });
+
+  it('راجع اليوم: «أتممت مراجعة اليوم» وعلامته، والغد بالمراجعة التالية', () => {
+    review();
+    V.completeReviewDay(Q, '2026-11-21');
+    const days = W.widgetDays({ review: V.readReview(), quran: Q, now: now(22) });
+    expect(days[0].review).toEqual({ line: 'أتممت مراجعة اليوم', done: true });
+    expect(days[1].review).toEqual({ line: 'المراجعة ٢ من ٢ · الجزء ٢٩', done: false });
+  });
+
+  it('خُتمت: «أتممت ختمة المراجعة»', () => {
+    const k = { ...review(), finished: '2026-11-21' };
+    expect(W.reviewDay(Q, k, '2026-11-22')).toEqual({ finished: true, line: 'أتممت ختمة المراجعة، تقبل الله منك' });
+  });
+
+  it('بلا مصحف حفص: لا سطر', () => {
+    expect(W.widgetDays({ review: review(), quran: null, now: now() })[0].review).toBe(null);
+  });
+});
+
+describe('ختمة التدبر', () => {
+  // من الناس إلى الإخلاص: مقرر واحد، دورة من ثلاثة أيام
+  const tadabbur = () => T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1 }, '2026-11-21');
+
+  it('«اليوم ١ من ٣: التفسير ومعاني الكلمات»، وجزء منه لا يكفي لعلامته', () => {
+    tadabbur();
+    expect(W.tadabburDay(QM, T.readTadabbur(), '2026-11-21')).toEqual({ line: 'اليوم ١ من ٣: التفسير ومعاني الكلمات', done: false });
+    T.completeTadabbur(QM, 'tafsir', '2026-11-21');
+    expect(W.tadabburDay(QM, T.readTadabbur(), '2026-11-21').done).toBe(false);
+  });
+
+  it('أتمّ يومه: «أتممت تدبر اليوم»، والغد باليوم التالي', () => {
+    tadabbur();
+    T.completeTadabbur(QM, 'tafsir', '2026-11-21');
+    T.completeTadabbur(QM, 'meanings', '2026-11-21');
+    const days = W.widgetDays({ tadabbur: T.readTadabbur(), quran: QM, now: now(22) });
+    expect(days[0].tadabbur).toEqual({ line: 'أتممت تدبر اليوم', done: true });
+    expect(days[1].tadabbur).toEqual({ line: 'اليوم ٢ من ٣: الفوائد', done: false });
+  });
+
+  it('خُتمت: «أتممت ختمة التدبر»', () => {
+    const k = { ...tadabbur(), finished: '2026-11-21' };
+    expect(W.tadabburDay(QM, k, '2026-11-22')).toEqual({ finished: true, line: 'أتممت ختمة التدبر، تقبل الله منك' });
+  });
+});
+
+describe('ختمة الحفظ والتدبر', () => {
+  const ht = () => HT.startHifzTadabbur(QM, { dir: 'forward', start: 0, end: LAST, mode: 'count', per: 1 }, '2026-11-21');
+
+  it('«اليوم ١ من ٧: الحفظ والتسميع»، وبعد إتمامه «أتممت يومك» والغد بالتفسير', () => {
+    ht();
+    expect(W.hifzTadabburDay(QM, HT.readHifzTadabbur(), '2026-11-21')).toEqual({ line: 'اليوم ١ من ٧: الحفظ والتسميع', done: false });
+    HT.completeHifzTadabbur(QM, 'hifz', '2026-11-21');
+    const days = W.widgetDays({ hifzTadabbur: HT.readHifzTadabbur(), quran: QM, now: now(22) });
+    expect(days[0].hifzTadabbur).toEqual({ line: 'أتممت يومك', done: true });
+    expect(days[1].hifzTadabbur).toEqual({ line: 'اليوم ٢ من ٧: التفسير', done: false });
+  });
+
+  it('خُتمت: «أتممت ختمة الحفظ والتدبر»', () => {
+    const k = { ...ht(), finished: '2026-11-21' };
+    expect(W.hifzTadabburDay(QM, k, '2026-11-22')).toEqual({ finished: true, line: 'أتممت ختمة الحفظ والتدبر، تقبل الله منك' });
+  });
+});
+
+describe('ثلاث ختمات معًا', () => {
+  it('الورد والحفظ والتدبر: كلٌّ بسطره في اليوم نفسه', () => {
+    const wird = K.startWird('days', 30, '2026-11-21');
+    const hifz = H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-21');
+    const tadabbur = T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1 }, '2026-11-21');
+    const [d] = W.widgetDays({ wird, hifz, tadabbur, quran: QM, now: now() });
+    expect(d.wird.line).toBe('الورد ١ من ٣٠ · من ص ١ إلى ٢٠');
+    expect(d.hifz.steps.map((x) => x.name)).toEqual(['المراجعة البعيدة', 'حفظ الورد']);
+    expect(d.tadabbur.line).toBe('اليوم ١ من ٣: التفسير ومعاني الكلمات');
+    expect(d.review).toBe(null);
+    expect(d.hifzTadabbur).toBe(null);
   });
 });

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ويدجت «ختمتي اليوم» (widgets/KhatmaWidget.java، الجلسة ٣ ج ١). النصوص هنا مثال يظهر في معاينة قائمة الويدجتات،
-  ويستبدلها KhatmaWidget بحال اليوم وألوان التطبيق.
+  ويستبدلها KhatmaWidget بحال اليوم وألوان التطبيق. وأسطر الختمات بترتيب تبويب الختمة (الجلسة ٦)، والـtail
+  لسطر الختمة الواحد حين تجتمع ثلاث ختمات أو أكثر.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
@@ -58,6 +59,16 @@
                     android:textColor="#2E2A24"
                     android:textSize="15sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_wird_tail"
+                    style="@style/WidgetText"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#B82E2A24"
+                    android:textSize="13.5sp"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/widget_wird_check"
@@ -129,6 +140,16 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/widget_hifz_tail"
+                    style="@style/WidgetText"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#B82E2A24"
+                    android:textSize="13.5sp"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/widget_hifz_check"
                     style="@style/WidgetText"
                     android:layout_marginStart="6dp"
@@ -170,6 +191,171 @@
                 style="@style/WidgetText"
                 android:layout_width="match_parent"
                 android:text="○  حفظ الورد"
+                android:textColor="#B82E2A24"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- ختمة الحفظ والتدبر (الجلسة ٦) -->
+        <LinearLayout
+            android:id="@+id/widget_ht"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layoutDirection="rtl"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layoutDirection="rtl"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_ht_name"
+                    style="@style/WidgetText"
+                    android:text="ختمة الحفظ والتدبر"
+                    android:textColor="#2E2A24"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_ht_tail"
+                    style="@style/WidgetText"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#B82E2A24"
+                    android:textSize="13.5sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/widget_ht_check"
+                    style="@style/WidgetText"
+                    android:layout_marginStart="6dp"
+                    android:text="✓"
+                    android:textColor="#8A6110"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_ht_line"
+                style="@style/WidgetText"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="اليوم ٢ من ٧: التفسير"
+                android:textColor="#B82E2A24"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- ختمة التدبر (الجلسة ٦) -->
+        <LinearLayout
+            android:id="@+id/widget_tdb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layoutDirection="rtl"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layoutDirection="rtl"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_tdb_name"
+                    style="@style/WidgetText"
+                    android:text="ختمة التدبر"
+                    android:textColor="#2E2A24"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_tdb_tail"
+                    style="@style/WidgetText"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#B82E2A24"
+                    android:textSize="13.5sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/widget_tdb_check"
+                    style="@style/WidgetText"
+                    android:layout_marginStart="6dp"
+                    android:text="✓"
+                    android:textColor="#8A6110"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_tdb_line"
+                style="@style/WidgetText"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="اليوم ٢ من ٣: الفوائد"
+                android:textColor="#B82E2A24"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- ختمة المراجعة (الجلسة ٦) -->
+        <LinearLayout
+            android:id="@+id/widget_review"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layoutDirection="rtl"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layoutDirection="rtl"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_review_name"
+                    style="@style/WidgetText"
+                    android:text="ختمة المراجعة"
+                    android:textColor="#2E2A24"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_review_tail"
+                    style="@style/WidgetText"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#B82E2A24"
+                    android:textSize="13.5sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/widget_review_check"
+                    style="@style/WidgetText"
+                    android:layout_marginStart="6dp"
+                    android:text="✓"
+                    android:textColor="#8A6110"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_review_line"
+                style="@style/WidgetText"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="المراجعة ٣ من ٣٠ · الجزء ٢٨"
                 android:textColor="#B82E2A24"
                 android:textSize="13.5sp" />
         </LinearLayout>

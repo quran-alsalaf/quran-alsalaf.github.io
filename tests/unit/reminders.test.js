@@ -7,6 +7,7 @@ import * as K from '../../src/lib/khatma.js';
 import * as R from '../../src/lib/reminders.js';
 import * as V from '../../src/lib/review.js';
 import * as T from '../../src/lib/tadabbur.js';
+import * as HT from '../../src/lib/hifzTadabbur.js';
 
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const Q = { ...load('quran'), qcf: load('qcf4') };
@@ -203,5 +204,83 @@ describe('تغيير التذكير', () => {
   it('في الموقع: لا تذكير، ولا يُرسل شيء', () => {
     expect(R.remindersAvailable()).toBe(false);
     expect(() => R.syncReminders({ wird: K.startWird('days', 30, '2026-11-20', '20:00'), hifz: null, hafs: Q })).not.toThrow();
+  });
+});
+
+// ويدجت لكل الختمات (الجلسة ٦): الضغط على الإشعار أو سطر الويدجت يفتح صفحة مهمة اليوم، أو تبويب الختمة
+describe('ما يفتحه الضغط', () => {
+  const QM = { ...Q, memos: load('memos') };
+  const DAY = '2026-11-20';
+
+  it('الورد: صفحة الورد، وقد أتمّه أو لا ختمة: تبويب الختمة', () => {
+    const wird = K.startWird('days', 30, DAY);
+    expect(R.openTarget('wird', { wird }, null, DAY)).toEqual({ page: 'wird' });
+    K.completeWird(DAY);
+    expect(R.openTarget('wird', { wird: K.readWird() }, null, DAY)).toBe(null);
+    expect(R.openTarget('wird', {}, null, DAY)).toBe(null);
+    expect(R.openTarget('wird', { wird: { ...wird, finished: DAY } }, null, DAY)).toBe(null);
+  });
+
+  it('الحفظ: أول ما بقي — البعيدة ثم الحفظ (ثم القريبة لما حُفظ)، وقد أتمّها كلها: تبويب الختمة', () => {
+    H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, DAY);
+    const t = () => R.openTarget('hifz', { hifz: H.readHifz() }, Q, DAY);
+    expect(t()).toEqual({ page: 'hifz', kind: 'far' });
+    H.completeReview(Q, 'far', DAY);
+    expect(t()).toEqual({ page: 'hifz', kind: 'learn' });
+    H.completeHifz(Q, DAY);
+    expect(t()).toEqual({ page: 'hifz', kind: 'near' });
+    H.completeReview(Q, 'near', DAY);
+    expect(t()).toBe(null);
+    expect(R.doneToday('hifz', H.readHifz(), Q, new Date(2026, 10, 20, 12))).toBe(true);
+  });
+
+  it('الحفظ وفيه مراجعة قريبة: بعد البعيدة', () => {
+    H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-19');
+    H.completeReview(Q, 'far', '2026-11-19');
+    H.completeHifz(Q, '2026-11-19');
+    const t = () => R.openTarget('hifz', { hifz: H.readHifz() }, Q, DAY);
+    expect(t()).toEqual({ page: 'hifz', kind: 'far' });
+    H.completeReview(Q, 'far', DAY);
+    expect(t()).toEqual({ page: 'hifz', kind: 'near' });
+  });
+
+  it('بلا مصحف حفص بعد: تبويب الختمة', () => {
+    const hifz = H.startHifz({ dir: 'forward', start: 0, end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, DAY);
+    expect(R.openTarget('hifz', { hifz }, null, DAY)).toBe(null);
+  });
+
+  it('المراجعة: تسميع مراجعة اليوم، وقد راجع: تبويب الختمة', () => {
+    V.startReview(Q, { dir: 'reverse', start: at(114, 1), end: at(67, 1), mode: 'unit', unit: 'juz' }, DAY);
+    expect(R.openTarget('review', { review: V.readReview() }, Q, DAY)).toEqual({ page: 'hifz', kind: 'review' });
+    V.completeReviewDay(Q, DAY);
+    expect(R.openTarget('review', { review: V.readReview() }, Q, DAY)).toBe(null);
+  });
+
+  it('التدبر: التفسير ثم المعاني في اليوم الأول، وقد أتمّه: تبويب الختمة', () => {
+    T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1 }, DAY);
+    const t = () => R.openTarget('tadabbur', { tadabbur: T.readTadabbur() }, QM, DAY);
+    expect(t()).toEqual({ page: 'tadabbur', kind: 'tafsir' });
+    T.completeTadabbur(QM, 'tafsir', DAY);
+    expect(t()).toEqual({ page: 'tadabbur', kind: 'meanings' });
+    T.completeTadabbur(QM, 'meanings', DAY);
+    expect(t()).toBe(null);
+    // الغد: يوم الفوائد
+    expect(R.openTarget('tadabbur', { tadabbur: T.readTadabbur() }, QM, '2026-11-21')).toEqual({ page: 'tadabbur', kind: 'fawaid' });
+  });
+
+  it('الحفظ والتدبر: مهمة اليوم نفسها ثم الاستماع، وقد أتمّه: تبويب الختمة', () => {
+    HT.startHifzTadabbur(QM, { dir: 'forward', start: 0, end: LAST, mode: 'count', per: 1 }, DAY);
+    const t = (day = DAY) => R.openTarget('hifzTadabbur', { hifzTadabbur: HT.readHifzTadabbur() }, QM, day);
+    expect(t()).toEqual({ page: 'ht', part: 'hifz' });
+    HT.completeHifzTadabbur(QM, 'hifz', DAY);
+    expect(t()).toBe(null);
+    const next = '2026-11-21';
+    expect(t(next)).toEqual({ page: 'ht', part: 'tafsir' });
+    HT.completeHifzTadabbur(QM, 'tafsir', next);
+    expect(t(next)).toEqual({ page: 'ht', part: 'listen' });
+  });
+
+  it('نوع آخر (خارج أسطر الويدجت): تبويب الختمة', () => {
+    expect(R.openTarget('khatma', { wird: K.startWird('days', 30, DAY) }, Q, DAY)).toBe(null);
   });
 });

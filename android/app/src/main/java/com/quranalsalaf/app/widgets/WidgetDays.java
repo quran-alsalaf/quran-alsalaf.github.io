@@ -10,7 +10,8 @@ import java.util.TimeZone;
 /**
  * حساب ما يعرضه ويدجت «ختمتي اليوم» (الجلسة ٣ ج ١، ٢٠٢٦-١١-٢١) — بلا أندرويد، فيُختبر وحده (WidgetDaysTest).
  *
- * الصفحة (src/lib/widgets.js) ترسل حال الأيام القادمة: { theme, days: [{ day: "YYYY-MM-DD", wird, hifz }] }،
+ * الصفحة (src/lib/widgets.js) ترسل حال الأيام القادمة:
+ * { theme, days: [{ day: "YYYY-MM-DD", wird, hifz, hifzTadabbur, tadabbur, review }] }،
  * والويدجت يختار منها يوم الجهاز المحلي، ويتبدّل عند منتصف الليل (KhatmaWidget).
  */
 public final class WidgetDays {
@@ -61,6 +62,45 @@ public final class WidgetDays {
             if (d != null && today.equals(d.optString("day"))) return d;
         }
         return null;
+    }
+
+    // ---------- الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩) ----------
+
+    /** مفاتيح الختمات في حال اليوم بترتيب تبويب الختمة، ونوع حدث «open» لكلٍّ هو المفتاح نفسه. */
+    public static final String[] KHATMAS = { "wird", "hifz", "hifzTadabbur", "tadabbur", "review" };
+
+    /** عدد الختمات في حال يوم. */
+    public static int count(JSONObject day) {
+        if (day == null) return 0;
+        int c = 0;
+        for (String k : KHATMAS) if (day.optJSONObject(k) != null) c++;
+        return c;
+    }
+
+    /** سطر الختمة الواحد: حين تجتمع ثلاث ختمات أو أكثر، فيُختصر كل سطر وتصير خطوات الحفظ «٢ من ٣». */
+    public static boolean compact(JSONObject day) {
+        return count(day) >= 3;
+    }
+
+    /** خطوات الحفظ مختصرة: «٢ من ٣» (ما أُتمّ من خطوات اليوم)، بأرقام عربية. */
+    public static String stepsSummary(JSONArray steps) {
+        if (steps == null || steps.length() == 0) return "";
+        int done = 0;
+        int total = 0;
+        for (int i = 0; i < steps.length(); i++) {
+            JSONObject s = steps.optJSONObject(i);
+            if (s == null) continue;
+            total++;
+            if (s.optBoolean("done")) done++;
+        }
+        return arabicDigits(done + " من " + total);
+    }
+
+    /** الأرقام الغربية في s بأرقام عربية. */
+    public static String arabicDigits(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
+        return b.toString();
     }
 
     /** لون «#RRGGBB» (أو «#AARRGGBB») عددًا بشفافية كاملة، أو fallback إن لم يصح. */

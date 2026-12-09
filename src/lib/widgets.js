@@ -1,8 +1,10 @@
 // ويدجت «ختمتي اليوم» (تطبيق أندرويد، الجلسة ٣ ج ١، ٢٠٢٦-١١-٢١): على الشاشة الرئيسية للجوال، للعرض فقط
-// (لا يُسجَّل منه شيء، بقرار صاحب المشروع)، والضغط عليه يفتح صفحة الورد أو تبويب الختمة كالضغط على الإشعار.
+// (لا يُسجَّل منه شيء، بقرار صاحب المشروع)، والضغط على سطر ختمة يفتح صفحة مهمة يومها كالضغط على إشعارها
+// (openTarget في src/lib/reminders.js)، أو تبويب الختمة إن أتمّها.
 //
-// • ويدجت واحد للختمتين: الورد بسطره («الورد ١٢ من ٣٠ · من ص ٢٢١ إلى ٢٤٠») وشريط ما أُنجز من الختمة،
-//   والحفظ بخطوات يومه الثلاث وعلامة ✓ عند ما أُتمّ منها؛ وبلا ختمة: «ابدأ ختمة».
+// • ويدجت واحد لكل الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩)، كل ختمة بسطرها وعلامة ✓ إن أتمّ يومها، بترتيب تبويب الختمة:
+//   الورد بسطره («الورد ١٢ من ٣٠ · من ص ٢٢١ إلى ٢٤٠») وشريط ما أُنجز من الختمة، والحفظ بخطوات يومه وعلامة ✓
+//   عند ما أُتمّ منها، و«الحفظ والتدبر» والتدبر والمراجعة بسطر يومها؛ وبلا ختمة: «ابدأ ختمة».
 // • أندرويد نفسه يرسم الويدجت والتطبيق مغلق (android/app/src/main/java/com/quranalsalaf/app/widgets/). والصفحة
 //   ترسل إليه حال الأيام القادمة (WIDGET_DAYS) بنصوصها كتذكير الختمة (src/lib/reminders.js)، فيتبدّل وحده عند
 //   منتصف الليل؛ وتعيد إرسالها كلما تغيّرت الختمة أو المظهر وكلما رجع المستخدم إلى التطبيق. ومن لم يفتحه بعدها
@@ -15,6 +17,10 @@ import { toArabicDigits } from '../data/quran.js';
 import { addDays, dayKey, splitWirds, wirdState } from './khatma.js';
 import { LAST_PAGE } from './position.js';
 import { hifzSteps } from './reminders.js';
+import { reviewState } from './review.js';
+import { DAY_NAMES, dayIndexText, tadabburState } from './tadabbur.js';
+import { DAY_NAMES as HT_DAYS, hifzTadabburState } from './hifzTadabbur.js';
+import { verseLabel } from './study.js';
 import { isNative } from './native.js';
 
 const n = toArabicDigits;
@@ -50,22 +56,53 @@ export function hifzDay(quran, k, day) {
   return { steps, done: steps.every((x) => x.done) };
 }
 
+// المراجعة في يوم: { line, done } أو { finished: true, line }. وقد أتمّ مراجعة اليوم: «أتممت مراجعة اليوم»
+export function reviewDay(quran, k, day) {
+  const fin = { finished: true, line: 'أتممت ختمة المراجعة، تقبل الله منك' };
+  if (k.finished) return fin;
+  const s = reviewState(quran, k, day);
+  if (s.doneToday) return { line: 'أتممت مراجعة اليوم', done: true };
+  if (!s.current) return fin;
+  const r = s.current.ranges;
+  const what = s.current.unit ?? verseLabel(quran, [r[0][0], r.at(-1)[1]]);
+  return { line: `المراجعة ${n(s.index)} من ${n(s.total)} · ${what}`, done: false };
+}
+
+// التدبر و«الحفظ والتدبر» في يوم: «اليوم ٢ من ٣: الفوائد»، وقد أتمّه: «أتممت تدبر اليوم» / «أتممت يومك»
+function cycleDay(s, names, doneLine, fin) {
+  if (s.doneToday) return { line: doneLine, done: true };
+  if (!s.current || !s.day) return fin;
+  return { line: `${dayIndexText(s.step, s.days)}: ${names[s.day]}`, done: false };
+}
+export function tadabburDay(quran, k, day) {
+  const fin = { finished: true, line: 'أتممت ختمة التدبر، تقبل الله منك' };
+  return k.finished ? fin : cycleDay(tadabburState(quran, k, day), DAY_NAMES, 'أتممت تدبر اليوم', fin);
+}
+export function hifzTadabburDay(quran, k, day) {
+  const fin = { finished: true, line: 'أتممت ختمة الحفظ والتدبر، تقبل الله منك' };
+  return k.finished ? fin : cycleDay(hifzTadabburState(quran, k, day), HT_DAYS, 'أتممت يومك', fin);
+}
+
 /*
-  أيام الويدجت: [{ day: 'YYYY-MM-DD', wird, hifz }] من اليوم، WIDGET_DAYS يومًا
+  أيام الويدجت: [{ day: 'YYYY-MM-DD', wird, hifz, hifzTadabbur, tadabbur, review }] من اليوم، WIDGET_DAYS يومًا
   • اليوم بحاله الآن (ما أُتمّ منه)، وما بعده بحال يوم لم يُعمل فيه شيء بعد آخر إتمام.
   • لا شيء إن لم تكن ختمة (فيظهر «ابدأ ختمة»).
-  quran: مصحف حفص، ولا يلزم إلا لختمة الحفظ
+  quran: مصحف حفص، ولا يلزم إلا لغير ختمة الورد
 */
-export function widgetDays({ wird, hifz, quran, now = new Date(), days = WIDGET_DAYS }) {
-  if (!wird && !hifz) return [];
+export function widgetDays({ wird, hifz, review, tadabbur, hifzTadabbur, quran, now = new Date(), days = WIDGET_DAYS }) {
+  if (!wird && !hifz && !review && !tadabbur && !hifzTadabbur) return [];
   const today = dayKey(now);
+  const of = (k, fn, day) => (k && quran ? fn(quran, k, day) : null);
   const out = [];
   for (let i = 0; i < days; i++) {
     const day = addDays(today, i);
     out.push({
       day,
       wird: wird ? wirdDay(wird, day) : null,
-      hifz: hifz && quran ? hifzDay(quran, hifz, day) : null,
+      hifz: of(hifz, hifzDay, day),
+      hifzTadabbur: of(hifzTadabbur, hifzTadabburDay, day),
+      tadabbur: of(tadabbur, tadabburDay, day),
+      review: of(review, reviewDay, day),
     });
   }
   return out;
@@ -88,7 +125,8 @@ export function widgetTheme(root = document.documentElement) {
 /*
   إضافة QuranWidgets (android/app/src/main/java/com/quranalsalaf/app/widgets/QuranWidgetsPlugin.java):
     setKhatma({ data: { theme, days } }) يحفظ حال الأيام ويعيد رسم كل ويدجت «ختمتي اليوم» على الشاشة.
-    والضغط على الويدجت يفتح التطبيق بحدث «open» في QuranReminders (src/lib/reminders.js) بنوع: wird · hifz · khatma
+    والضغط على الويدجت يفتح التطبيق بحدث «open» في QuranReminders (src/lib/reminders.js) بنوع الختمة
+    (wird · hifz · hifzTadabbur · tadabbur · review)، أو khatma خارج أسطرها
 */
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranWidgets'));
@@ -97,10 +135,10 @@ export const widgetsAvailable = () => isNative();
 
 // آخر ما أُرسل في هذه الجلسة، فلا يُعاد إرسال الحال نفسها
 let sent = null;
-export function syncWidgets({ wird, hifz, hafs, now = new Date(), theme }) {
+export function syncWidgets({ wird, hifz, review, tadabbur, hifzTadabbur, hafs, now = new Date(), theme }) {
   if (!widgetsAvailable()) return;
-  if (hifz && !hifz.finished && !hafs) return; // ينتظر مصحف حفص
-  const data = { theme: theme ?? widgetTheme(), days: widgetDays({ wird, hifz, quran: hafs, now }) };
+  if ([hifz, review, tadabbur, hifzTadabbur].some((k) => k && !k.finished) && !hafs) return; // ينتظر مصحف حفص
+  const data = { theme: theme ?? widgetTheme(), days: widgetDays({ wird, hifz, review, tadabbur, hifzTadabbur, quran: hafs, now }) };
   const key = JSON.stringify(data);
   if (sent === key) return;
   sent = key;
