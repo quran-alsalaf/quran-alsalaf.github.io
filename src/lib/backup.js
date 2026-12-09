@@ -15,6 +15,7 @@
 import { countText, DAYS, KHATMAS } from './count.js';
 import { dayKey, daysBetween, formatDates } from './khatma.js';
 import { RIWAYAT } from './riwayah.js';
+import { AMAL } from './amal.js';
 import { FIRST_PAGE, LAST_PAGE } from './position.js';
 
 export const BACKUP_APP = 'quran-alsalaf';
@@ -43,6 +44,7 @@ export const BACKUP_KEYS = {
   'hq.readSpeed': (x) => typeof x === 'number' && Number.isFinite(x), // سرعة وضع القراءة
   'hq.tafsir': isText, // التفسير المختار
   'hq.listen': isObject, // إعدادات الاستماع (القارئ لكل رواية، والتكرار)
+  'hq.amal': Array.isArray, // سجل العمل بالآيات (src/lib/amal.js)
 };
 
 function storage() {
@@ -125,6 +127,7 @@ export function summarizeBackup(backup) {
   const notes = Object.values(d['hq.notes'] ?? {}).filter((n) => (typeof n === 'string' ? n !== '' : n != null)).length;
   const bookmarks = (d['hq.bookmarks'] ?? []).filter(Boolean).length;
   const khatmas = (d['hq.khatmas'] ?? []).length;
+  const amal = (d['hq.amal'] ?? []).length;
   const riwayah = RIWAYAT.find((r) => r.id === d['hq.riwayah']);
   const dates = formatDates(dayKey(new Date(backup.created)));
   return {
@@ -132,7 +135,8 @@ export function summarizeBackup(backup) {
     hijri: dates.hijri,
     riwayah: riwayah ? riwayah.full : null,
     counts: { notes, bookmarks, khatmas },
-    lines: [amount(bookmarks, BOOKMARKS), amount(notes, NOTES), amount(khatmas, KHATMAS)],
+    // سطر سجل العمل لمن سجّل فيه شيئًا وحده
+    lines: [amount(bookmarks, BOOKMARKS), amount(notes, NOTES), amount(khatmas, KHATMAS), ...(amal ? [`${amount(amal, AMAL)} في سجل العمل`] : [])],
   };
 }
 

@@ -34,6 +34,7 @@ import { StepCard, SummaryRows, useSteps } from './PlanSteps.jsx';
 import { planSteps } from '../lib/planSteps.js';
 import { isTime, remindersAvailable, timeText } from '../lib/reminders.js';
 import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.jsx';
+import { AmalLogButton } from './AmalLog.jsx';
 import { hifzLabel } from './HifzTab.jsx';
 import { countNoun, countText, KHATMAS } from '../lib/count.js';
 import './Khatma.css';
@@ -452,6 +453,7 @@ export function TadabburCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCoun
           </p>
           <ReminderLine time={k.reminder} />
           {doneCount > 0 && <p className="khatma__count">أتممت قبلها {countText(doneCount, KHATMAS, n)} تدبر</p>}
+          <AmalLogButton quran={quran} onToast={onToast} className="khatma__btn amal__cardbtn" />
           <DetailsFooter confirm={confirm} setConfirm={setConfirm} onEdit={onEdit} onRemove={removeTadabbur} question="حذف ختمة التدبر وكل تقدمها؟" />
         </Details>
       </section>
