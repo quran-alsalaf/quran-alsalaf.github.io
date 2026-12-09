@@ -64,8 +64,11 @@ async function finishRecite(page) {
     for (let i = 0; i < n; i++) await rows.nth(i).locator('.mrec__hidden').click();
     for (let i = 0; i < n; i++) await rows.nth(i).getByRole('button', { name: '✓ عرفتها' }).click();
     const end = box.getByRole('button', { name: 'إنهاء' });
+    const next = box.getByRole('button', { name: 'المجموعة التالية' });
+    // ينتظر ظهور أحدهما قبل الفحص، لئلا يُفحص «إنهاء» قبل أن يُرسم
+    await expect(end.or(next).first()).toBeVisible();
     if (await end.isVisible()) return end.click();
-    await box.getByRole('button', { name: 'المجموعة التالية' }).click();
+    await next.click();
   }
   throw new Error('لم يظهر «إنهاء»');
 }
