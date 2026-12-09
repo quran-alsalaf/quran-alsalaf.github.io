@@ -48,7 +48,9 @@ test('صفحات المحتوى: زر واحد «نسخ المحتوى» في ك
   await clickDock(page, 'التدبّر');
   for (const tab of ['تفسير', 'معاني الكلمات', 'العمل بالآيات']) {
     await study(page).getByRole('tab', { name: tab }).click();
-    await expect(study(page).locator('.study__copy > button')).toHaveText(['نسخ المحتوى', 'مشاركة']);
+    // وفي وسط صفّ «معاني الكلمات» زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
+    const middle = tab === 'معاني الكلمات' ? ['تسميع المعاني'] : [];
+    await expect(study(page).locator('.study__copy > button')).toHaveText(['نسخ المحتوى', ...middle, 'مشاركة']);
     await expect(study(page).getByRole('button', { name: 'نسخ الآيات' })).toHaveCount(0);
   }
 });
