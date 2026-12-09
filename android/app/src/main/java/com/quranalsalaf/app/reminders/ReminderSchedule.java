@@ -12,14 +12,14 @@ import java.util.TimeZone;
  */
 public final class ReminderSchedule {
 
-    /** نوعا الختمة اللذان لهما تذكير. */
-    public static final String[] TYPES = { "wird", "hifz" };
+    /** أنواع الختمة التي لها تذكير (والمراجعة منذ ٢٠٢٦-١٢-٠٩). */
+    public static final String[] TYPES = { "wird", "hifz", "review" };
     /** أكثر عدد من الإشعارات المجدولة لكل نوع (والصفحة ترسل ٣٠ يومًا). */
     public static final int MAX_ITEMS = 40;
 
     private ReminderSchedule() {}
 
-    /** رقم النوع (١ للورد، ٢ للحفظ)، أو ٠ إن لم يكن نوعًا معروفًا. */
+    /** رقم النوع (١ للورد، ٢ للحفظ، ٣ للمراجعة)، أو ٠ إن لم يكن نوعًا معروفًا. */
     public static int typeIndex(String type) {
         for (int i = 0; i < TYPES.length; i++) if (TYPES[i].equals(type)) return i + 1;
         return 0;

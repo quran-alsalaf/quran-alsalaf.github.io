@@ -6,9 +6,9 @@ const k = (type, finished = null) => ({ type, finished });
 const ok = (type, list) => availability(type, list).ok;
 
 describe('قواعد الاجتماع', () => {
-  it('خمس ختمات، والجاهز منها الآن الورد والحفظ بهذا الترتيب', () => {
+  it('خمس ختمات، والجاهز منها الآن الورد والحفظ والمراجعة بهذا الترتيب', () => {
     expect(KHATMA_TYPES).toEqual(['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review']);
-    expect(READY).toEqual(['wird', 'hifz']);
+    expect(READY).toEqual(['wird', 'hifz', 'review']);
   });
 
   it('الورد يجتمع مع كل الختمات، وكلها تجتمع معه', () => {
@@ -62,14 +62,17 @@ describe('الشاشة وزرّ «إضافة ختمة»', () => {
     expect(choices([])).toEqual([
       { type: 'wird', ok: true, reason: null },
       { type: 'hifz', ok: true, reason: null },
+      { type: 'review', ok: true, reason: null },
     ]);
     expect(canAdd([])).toBe(true);
   });
 
-  it('مع ختمة ورد: الحفظ وحده متاح، ومع الختمتين لا زرّ', () => {
-    expect(choices([k('wird')]).map((c) => c.ok)).toEqual([false, true]);
+  it('مع ختمة ورد: الحفظ والمراجعة متاحتان، ومع الورد والحفظ لا زرّ (المراجعة لا تجتمع مع الحفظ)', () => {
+    expect(choices([k('wird')]).map((c) => c.ok)).toEqual([false, true, true]);
     expect(canAdd([k('wird')])).toBe(true);
     expect(canAdd([k('wird'), k('hifz')])).toBe(false);
+    expect(canAdd([k('wird'), k('review')])).toBe(false);
+    expect(canAdd([k('review')])).toBe(true);
   });
 
   it('بالأنواع الخمسة: ورد وحفظ ⇐ يبقى التدبر وحده', () => {

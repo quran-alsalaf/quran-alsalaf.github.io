@@ -78,8 +78,8 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await openTab(page);
   // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍّ أيقونة واسم وسطر شرح
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
-  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ']);
-  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(2);
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة المراجعة']);
+  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(3);
   await expect(choice(page, 'ختمة الحفظ')).toContainText('تحفظ كل يوم وردا جديدا');
   await choose(page, 'ختمة الحفظ');
   // في الموقع سبع خطوات (لا تذكير)

@@ -93,7 +93,12 @@ export const linesOf = (quran, a, b) => {
   return prefix[b + 1] - prefix[a];
 };
 export const totalLines = (quran) => index(quran).total;
-const linesOfRanges = (quran, ranges) => ranges.reduce((s, [a, b]) => s + linesOf(quran, a, b), 0);
+// أول آية في كل سورة وآخرها (بالفهرس، ورقم السورة مفتاح)
+export const suraBounds = (quran) => {
+  const { suraFirst, suraLast } = index(quran);
+  return { suraFirst, suraLast };
+};
+export const linesOfRanges = (quran, ranges) => ranges.reduce((s, [a, b]) => s + linesOf(quran, a, b), 0);
 
 // ---------- الخطة ----------
 // هل البداية والنهاية صالحتان في هذا الاتجاه؟ في المتقدم: النهاية بعد البداية. وفي العكسي: سورة النهاية
@@ -147,8 +152,13 @@ function chunks(quran, a, b, target) {
 // والثالثة تختلف عن الأولى في ورد يجمع سورًا كاملة في الاتجاه العكسي: أوله في المصحف أول أقدم سوره، وأول
 // ما يُحفظ منه أول آخر سوره (الناس قبل الفلق). وبها يُعرف موضع الحفظ بعد إتمامه (next)
 export function splitHifz(quran, dir, start, end, target) {
-  const blocks = planBlocks(quran, dir, start, end);
-  if (dir === 'forward') return blocks.length ? chunks(quran, blocks[0][0], blocks[0][1], target).map(([a, b]) => [a, b, a]) : [];
+  return splitBlocks(quran, dir, planBlocks(quran, dir, start, end), target);
+}
+
+// تقسيم قطع بترتيب الخطة ([أول آية، آخر آية، أهي سورة كاملة]) أورادًا: في المتقدم كل قطعة متصلة وحدها، وفي
+// العكسي تجتمع السور الكاملة المتجاورة. يستعمله الحفظ (قطع planBlocks) وختمة المراجعة (ما بقي منها، review.js)
+export function splitBlocks(quran, dir, blocks, target) {
+  if (dir === 'forward') return blocks.flatMap(([a, b]) => chunks(quran, a, b, target).map(([x, y]) => [x, y, x]));
   const { suraFirst } = index(quran);
   const out = [];
   let group = null; // سور كاملة متجاورة في ورد واحد: { a, b, lines }
@@ -183,10 +193,16 @@ export const durationDays = (start, months) => daysBetween(start, addMonths(star
 // أقل حفظ يومي بالأسطر يختم الخطة (من from إلى end) في days يوما أو أقل، بالتقسيم نفسه (أوراد تنتهي عند نهاية
 // آية). وnull إن لم يكفِ الحد الأعلى للحفظ اليومي (MAX_LINES): المدة أقصر من أن يُحفظ فيها هذا المقدار
 export function linesForDays(quran, dir, from, end, days) {
-  if (!(days >= 1) || !validPlan(quran, dir, from, end)) return null;
-  const fits = (t) => splitHifz(quran, dir, from, end, t).length <= days;
-  if (!fits(MAX_LINES)) return null;
-  let [lo, hi] = [0, MAX_LINES];
+  if (!validPlan(quran, dir, from, end)) return null;
+  return linesForBlocks(quran, dir, planBlocks(quran, dir, from, end), days, MAX_LINES);
+}
+
+// أقل مقدار يومي بالأسطر يقسم القطع (بترتيب الخطة) في days يوما أو أقل، وnull إن لم يكفِ max
+export function linesForBlocks(quran, dir, blocks, days, max) {
+  if (!(days >= 1) || !blocks.length) return null;
+  const fits = (t) => splitBlocks(quran, dir, blocks, t).length <= days;
+  if (!fits(max)) return null;
+  let [lo, hi] = [0, max];
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2;
     if (fits(mid)) hi = mid;
@@ -194,7 +210,7 @@ export function linesForDays(quran, dir, from, end, days) {
   }
   // بمنزلتين عشريتين، والتقريب إلى الأعلى لا ينقص المدة
   const t = Math.ceil(hi * 100) / 100;
-  return fits(t) ? Math.min(t, MAX_LINES) : hi;
+  return fits(t) ? Math.min(t, max) : hi;
 }
 
 export function beforeRanges(quran, dir, start) {
@@ -258,9 +274,10 @@ export function farUnits(quran, unit) {
     quran.verses.forEach((v, i) => {
       if (juz.length < v.j) juz.push(i);
     });
-    const every = unit === 'juz' ? 1 : 2;
+    const every = unit === 'juz' ? 1 : unit === 'juz2' ? 2 : 3; // juz3: لختمة المراجعة (review.js)
     starts = juz.filter((_, i) => i % every === 0);
-    name = (i) => (unit === 'juz' ? `الجزء ${n(i + 1)}` : `الجزءان ${n(i * 2 + 1)} و${n(i * 2 + 2)}`);
+    name = (i) =>
+      unit === 'juz' ? `الجزء ${n(i + 1)}` : unit === 'juz2' ? `الجزءان ${n(i * 2 + 1)} و${n(i * 2 + 2)}` : `الأجزاء ${n(i * 3 + 1)}–${n(i * 3 + 3)}`;
   }
   const out = starts.map((a, i) => [a, (starts[i + 1] ?? count) - 1, name(i)]);
   byUnit[unit] = out;
@@ -268,7 +285,7 @@ export function farUnits(quran, unit) {
 }
 
 // المحفوظ من آيات الوحدة [a, b]
-const intersect = (ranges, a, b) => ranges.map(([x, y]) => [Math.max(x, a), Math.min(y, b)]).filter(([x, y]) => x <= y);
+export const intersect = (ranges, a, b) => ranges.map(([x, y]) => [Math.max(x, a), Math.min(y, b)]).filter(([x, y]) => x <= y);
 
 // وحدة المراجعة البعيدة الحالية: من الوحدة التي فيها farNext (أو أول الوحدات) بترتيب الخطة، أول وحدة فيها
 // محفوظ؛ فإن لم تبقَ وحدة فيها محفوظ عادت إلى أول الدورة. والنتيجة { name, ranges، index } أو null (لا محفوظ)

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as H from '../../src/lib/hifz.js';
 import * as K from '../../src/lib/khatma.js';
 import * as R from '../../src/lib/reminders.js';
+import * as V from '../../src/lib/review.js';
 
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const Q = { ...load('quran'), qcf: load('qcf4') };
@@ -120,6 +121,31 @@ describe('ختمة الحفظ', () => {
 
   it('بلا مصحف حفص بعد (لم يُحمَّل): لا شيء', () => {
     expect(R.reminderItems('hifz', start(), null, time(9))).toEqual([]);
+  });
+});
+
+describe('ختمة المراجعة', () => {
+  // من الناس إلى الملك، جزء كل يوم: الجزء ٣٠ ثم الجزء ٢٩
+  const review = (reminder) =>
+    V.startReview(Q, { dir: 'reverse', start: at(114, 1), end: at(67, 1), mode: 'unit', unit: 'juz', reminder }, '2026-11-20');
+
+  it('بلا تذكير: لا إشعارات', () => {
+    expect(R.reminderItems('review', review(null), Q, time(10))).toEqual([]);
+  });
+
+  it('قبل الوقت: من اليوم، بنص المراجعة الحالية', () => {
+    const items = R.reminderItems('review', review('06:00'), Q, time(5));
+    expect(items).toHaveLength(R.REMINDER_DAYS);
+    expect(items[0]).toEqual({ day: '2026-11-20', time: '06:00', title: 'حان وقت المراجعة', body: 'المراجعة ١ من ٢، الجزء ٣٠' });
+  });
+
+  it('راجع اليوم: لا إشعار اليوم، ومن الغد بالمراجعة التالية', () => {
+    review('20:00');
+    V.completeReviewDay(Q, '2026-11-20');
+    const items = R.reminderItems('review', V.readReview(), Q, time(10));
+    expect(items[0].day).toBe('2026-11-21');
+    expect(items[0].body).toBe('المراجعة ٢ من ٢، الجزء ٢٩');
+    expect(R.doneToday('review', V.readReview(), Q, time(10))).toBe(true);
   });
 });
 

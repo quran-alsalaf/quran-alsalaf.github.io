@@ -11,7 +11,7 @@
 export const KHATMA_TYPES = ['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review'];
 
 // الجاهزة في التطبيق الآن، بترتيب الشاشة
-export const READY = ['wird', 'hifz'];
+export const READY = ['wird', 'hifz', 'review'];
 
 export const TYPE_NAMES = {
   wird: 'ختمة الورد',

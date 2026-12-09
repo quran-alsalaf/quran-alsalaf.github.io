@@ -15,7 +15,9 @@ import SearchOverlay from './components/SearchOverlay.jsx';
 import KhatmaPage from './components/KhatmaPage.jsx';
 import HifzPage from './components/HifzPage.jsx';
 import { finishHifz, finishReview } from './components/HifzTab.jsx';
+import { finishReviewDay } from './components/ReviewTab.jsx';
 import { hifzState } from './lib/hifz.js';
+import { reviewState } from './lib/review.js';
 import { completeWird, useKhatma, wirdState } from './lib/khatma.js';
 import { FOREVER, pause, play, resume, retarget, setSettings as setListenSettings, stop, timerShort, usePlayer, useTimerTick } from './lib/player.js';
 import { countText, MINUTES } from './lib/count.js';
@@ -80,6 +82,8 @@ export default function App() {
   // صفحة ختمة الحفظ (٢٠٢٦-١١-١٦): 'learn' | 'near' | 'far'، أو null. والخطة بترقيم حفص ومصحفه
   const [hifzOpen, setHifzOpen] = useState(null);
   const hifz = useMemo(() => (hafs && khatma.hifz && !khatma.hifz.finished ? hifzState(hafs, khatma.hifz) : null), [hafs, khatma.hifz]);
+  // ختمة المراجعة (٢٠٢٦-١٢-٠٩): تسميع مراجعة اليوم في صفحة الحفظ نفسها (hifzOpen === 'review')
+  const review = useMemo(() => (hafs && khatma.review && !khatma.review.finished ? reviewState(hafs, khatma.review) : null), [hafs, khatma.review]);
   // الآية المميَّزة تمييزًا مؤقتًا بعد الانتقال إليها من البحث: { v: موضعها، n }
   const [flash, setFlash] = useState(null);
   // صفحة لوحة الإعدادات الظاهرة: الإعدادات نفسها، أو صفحة فرعية فيها («عن التطبيق»)
@@ -498,10 +502,22 @@ export default function App() {
   }, [afterHifz]);
   const completeHifzStep = () => {
     if (hifzOpen === 'learn') finishHifz(hafs, showToast);
+    else if (hifzOpen === 'review') finishReviewDay(hafs, showToast);
     else finishReview(hafs, hifzOpen, showToast);
     closeHifz();
   };
-  const hifzSegments = !hifz || !hifzOpen ? null : hifzOpen === 'learn' ? [hifz.current] : hifzOpen === 'near' ? hifz.near : hifz.far?.ranges;
+  const hifzSegments = !hifzOpen
+    ? null
+    : hifzOpen === 'review'
+      ? (review?.current?.ranges ?? null)
+      : !hifz
+        ? null
+        : hifzOpen === 'learn'
+          ? [hifz.current]
+          : hifzOpen === 'near'
+            ? hifz.near
+            : hifz.far?.ranges;
+  const hifzTitle = hifzOpen === 'review' ? review?.current?.unit : hifz?.far?.name;
 
   const openSideMenu = useCallback(() => {
     if (window.history.state?.hqSettings) window.history.go(-window.history.state.hqSettings);
@@ -517,12 +533,12 @@ export default function App() {
   // والضغط على ويدجت «آية اليوم» (الجلسة ٣ ج ٢ — src/lib/ayahOfDay.js): { h: آية حفص، n } حتى تُفتح صفحتها
   const [ayahOpen, setAyahOpen] = useState(null);
   const remindRef = useRef(null);
-  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, hafs, active: !!wird, khatmaOpen, hifzOpen, riwayah };
+  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, hafs, active: !!wird, khatmaOpen, hifzOpen, riwayah };
   useEffect(() => {
-    syncReminders({ wird: khatma.wird, hifz: khatma.hifz, hafs });
+    syncReminders({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, hafs });
     // وويدجت «ختمتي اليوم» (الجلسة ٣ ج ١ — src/lib/widgets.js) بالطريقة نفسها
     syncWidgets({ wird: khatma.wird, hifz: khatma.hifz, hafs });
-  }, [khatma.wird, khatma.hifz, hafs]);
+  }, [khatma.wird, khatma.hifz, khatma.review, hafs]);
   // وويدجت «آية اليوم» (الجلسة ٣ ج ٢) يتبع رواية التطبيق
   useEffect(() => {
     syncAyahWidget({ riwayah });
@@ -1012,7 +1028,7 @@ export default function App() {
           quran={quran}
           kind={hifzOpen}
           segments={hifzSegments}
-          title={hifz.far?.name}
+          title={hifzTitle}
           onClose={closeHifz}
           onComplete={completeHifzStep}
           onToast={showToast}
