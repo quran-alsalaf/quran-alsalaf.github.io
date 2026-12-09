@@ -32,6 +32,15 @@ export const addDays = (key, n) => {
   d.setDate(d.getDate() + n);
   return dayKey(d);
 };
+// بعد عدد من الأشهر، واليوم الذي لا يوجد في الشهر الأخير يصير آخر يوم فيه (٣١ يناير + شهر ← ٢٨ أو ٢٩ فبراير)
+export const addMonths = (key, n) => {
+  const d = parseDay(key);
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return dayKey(d);
+};
 // عدد الأيام من a إلى b (بالتقويم لا بالساعات، فلا يتأثر بالتوقيت الصيفي)
 export const daysBetween = (a, b) => {
   const [x, y] = [parseDay(a), parseDay(b)];

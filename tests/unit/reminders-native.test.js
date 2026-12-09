@@ -86,6 +86,9 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
     root = createRoot(el);
     toasts = [];
     await act(() => root.render(h(KhatmaTab, { quran: Q, hafs: Q, onRead() {}, onHifz() {}, onToast: (t) => toasts.push(t) })));
+    // بلا ختمة: شاشة «ختمة جديدة» أولًا (٢٠٢٦-١٢-٠٩)، فتُختار ختمة الورد
+    const wird = el.querySelector('.chooser__item[data-type="wird"]');
+    if (wird) await act(() => wird.click());
   };
   afterEach(() => {
     act(() => root.unmount());
@@ -114,11 +117,11 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
 
   it('ملغى افتراضيًّا، وتفعيله يطلب الإذن ثم يظهر منتقي الوقت على ٨ م، والختمة تُحفظ بالوقت المختار', async () => {
     await render();
-    // داخل التطبيق: خطوة التذكير بين العدد والملخص، فالخطوات خمس
-    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٥');
+    // داخل التطبيق: خطوة التذكير بين العدد والملخص، فالخطوات أربع
+    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٤');
     expect(reminderGroup()).toBeNull();
     await nextUntil('reminder');
-    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ٤ من ٥');
+    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ٣ من ٤');
     expect(el.querySelector('.steps__question').textContent).toBe('هل تريد تذكيرا يوميا؟');
     expect(reminderGroup()).not.toBeNull();
     expect(button('بلا تذكير').getAttribute('aria-checked')).toBe('true');
@@ -181,11 +184,12 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
   it('ختمة الحفظ لها تذكيرها المستقل', async () => {
     K.startWird('days', 30, '2026-11-18', '20:00');
     await render();
-    await act(() => button('ختمة حفظ جديدة').click());
-    // مع ختمة قائمة: لا خطوة للنوع، فخطوات الحفظ سبع (منها التذكير)
-    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٧');
+    await act(() => button('إضافة ختمة').click());
+    await act(() => el.querySelector('.chooser__item[data-type="hifz"]').click());
+    // خطوات الحفظ ثمان (منها طريقة التحديد والتذكير)، وشاشة الاختيار قبلها لا تُعدّ
+    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٨');
     await nextUntil('reminder');
-    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ٦ من ٧');
+    expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ٧ من ٨');
     const groups = el.querySelectorAll('[aria-label="التذكير اليومي"]');
     expect(groups).toHaveLength(1); // نموذج الحفظ (وبطاقة الورد فيها سطر الوقت وحده)
     await act(() => [...groups[0].querySelectorAll('button')].find((b) => b.textContent === 'تذكير يومي').click());

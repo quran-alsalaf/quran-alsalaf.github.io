@@ -10,7 +10,7 @@
 // • ما قبل البداية في اتجاه الخطة يُعدّ محفوظًا (للمراجعة البعيدة وحساب النصف)، إلا أن يختار المستخدم
 //   «لا أراجع ما قبل البداية».
 // • الورد يتبع الإنجاز لا التاريخ كختمة الورد (src/lib/khatma.js)، والمراجعة لا توقف الخطة.
-import { addDays, announceTaskDone, dayKey, daysBetween, readKhatmas, saveKhatma, bumpDoneCount } from './khatma.js';
+import { addDays, addMonths, announceTaskDone, dayKey, daysBetween, readKhatmas, saveKhatma, bumpDoneCount } from './khatma.js';
 import { toArabicDigits } from '../data/quran.js';
 import { rubName } from './rubs.js';
 import { countText } from './count.js';
@@ -33,6 +33,13 @@ export const FAR_NAMES = { rub: 'ربع حزب', hizb: 'حزب', juz: 'جزء', 
 export const LINES = { one: 'سطر واحد', two: ['سطران', 'سطرين'], plural: 'أسطر', acc: 'سطرا' };
 export const WIRDS = { one: 'ورد واحد', two: ['وردان', 'وردين'], plural: 'أوراد', acc: 'وردا' };
 export const JUZS = { one: 'جزء واحد', two: ['جزءان', 'جزأين'], plural: 'أجزاء', acc: 'جزءا' };
+export const MONTHS = { one: 'شهر واحد', two: ['شهران', 'شهرين'], plural: 'أشهر', acc: 'شهرا' };
+
+// طريقة التحديد (٢٠٢٦-١٢-٠٩، بقرار صاحب المشروع): «مقدار كل يوم» بالأسطر، أو «أختم في مدة» بالأشهر
+// فيُحسب الحفظ اليومي منها. والمدة بالأشهر لا بالأيام: الحفظ يطول
+export const MONTH_PRESETS = [3, 6, 12, 24, 36];
+export const DEFAULT_MONTHS = 12;
+export const MAX_MONTHS = 60; // «مدة أخرى»: إلى خمس سنوات
 
 // «٣ أسطر» · «نصف وجه» · «وجه» · «وجهان» · «٤٥ سطرا»
 export function linesText(lines) {
@@ -42,6 +49,15 @@ export function linesText(lines) {
   return countText(lines, LINES, n, true);
 }
 export const wirdsText = (c, nominative = true) => countText(c, WIRDS, n, nominative);
+// «٣ أشهر» · «سنة» · «سنتان» · «٣ سنوات» · «١٨ شهرا»
+export function monthsText(m) {
+  if (m === 12) return 'سنة';
+  if (m === 24) return 'سنتان';
+  if (m === 36) return '٣ سنوات';
+  return countText(m, MONTHS, n, true);
+}
+// الحفظ اليومي المحسوب من المدة تقريبًا: «نحو ٨ أسطر» · «نحو وجه» · «أقل من سطر»
+export const approxLinesText = (lines) => (lines < 1 ? 'أقل من سطر' : `نحو ${linesText(Math.round(lines))}`);
 
 // ---------- السور والأسطر ----------
 const cache = new WeakMap();
@@ -160,6 +176,27 @@ export function splitHifz(quran, dir, start, end, target) {
 
 // ما يُعدّ محفوظًا قبل البداية في اتجاه الخطة: في المتقدم ما قبلها في المصحف، وفي العكسي السور بعد سورتها
 // وأولُ سورتها إلى ما قبلها
+// ---------- الحفظ بالمدة ----------
+// عدد أيام المدة من يوم البداية: من اليوم نفسه إلى مثله بعد الأشهر (بلا يومه)
+export const durationDays = (start, months) => daysBetween(start, addMonths(start, months));
+
+// أقل حفظ يومي بالأسطر يختم الخطة (من from إلى end) في days يوما أو أقل، بالتقسيم نفسه (أوراد تنتهي عند نهاية
+// آية). وnull إن لم يكفِ الحد الأعلى للحفظ اليومي (MAX_LINES): المدة أقصر من أن يُحفظ فيها هذا المقدار
+export function linesForDays(quran, dir, from, end, days) {
+  if (!(days >= 1) || !validPlan(quran, dir, from, end)) return null;
+  const fits = (t) => splitHifz(quran, dir, from, end, t).length <= days;
+  if (!fits(MAX_LINES)) return null;
+  let [lo, hi] = [0, MAX_LINES];
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  // بمنزلتين عشريتين، والتقريب إلى الأعلى لا ينقص المدة
+  const t = Math.ceil(hi * 100) / 100;
+  return fits(t) ? Math.min(t, MAX_LINES) : hi;
+}
+
 export function beforeRanges(quran, dir, start) {
   const { count, suraFirst, suraLast } = index(quran);
   if (dir === 'forward') return start > 0 ? [[0, start - 1]] : [];
@@ -265,7 +302,8 @@ const save = (k) => saveKhatma('hifz', k);
   ختمة الحفظ المحفوظة:
     type 'hifz' · created يوم الإنشاء
     dir 'forward' | 'reverse' · start وend آيتا البداية والنهاية (بترقيم حفص) · known ما قبل البداية محفوظ
-    lines الحفظ اليومي بالأسطر · near عدد أوراد المراجعة القريبة · far وحدة المراجعة البعيدة
+    lines الحفظ اليومي بالأسطر (وبالمدة: المحسوب منها، بكسر) · months المدة بالأشهر لمن اختار «أختم في مدة»
+      (null لمن اختار «مقدار كل يوم»، ولختمات ما قبل ٢٠٢٦-١٢-٠٩) · near عدد أوراد المراجعة القريبة · far وحدة المراجعة البعيدة
     next أول آية لم تُحفظ (null إن خُتمت) · recent آخر الأوراد المحفوظة (٢٠ على الأكثر) بترتيب حفظها
     planStart يوم بداية الخطة الحالية · done الأوراد المحفوظة في الخطة الحالية · doneBefore ما قبل آخر تعديل
     lastDone آخر يوم حُفظ فيه ورد · farNext آية تبدأ منها وحدة المراجعة البعيدة التالية
@@ -273,7 +311,7 @@ const save = (k) => saveKhatma('hifz', k);
     hintDismissed اقتراح زيادة المراجعة الذي أغلقه المستخدم ('juz') · finished يوم الختم
     reminder وقت التذكير اليومي «HH:MM» أو null (داخل التطبيق الأصلي وحده، src/lib/reminders.js)
 */
-export function startHifz({ dir, start, end, known, lines, near, far, reminder = null }, today = dayKey()) {
+export function startHifz({ dir, start, end, known, lines, months = null, near, far, reminder = null }, today = dayKey()) {
   const k = {
     type: 'hifz',
     created: today,
@@ -282,6 +320,7 @@ export function startHifz({ dir, start, end, known, lines, near, far, reminder =
     end,
     known,
     lines,
+    months,
     near,
     far,
     next: start,
@@ -303,12 +342,14 @@ export function startHifz({ dir, start, end, known, lines, near, far, reminder =
 
 // تعديل الخطة: الحفظ اليومي والمراجعتان. يُعاد التقسيم من أول آية لم تُحفظ دون أن يضيع ما حُفظ، ويبدأ
 // من الغد إن حُفظ ورد اليوم
-export function editHifz({ lines, near, far }, today = dayKey()) {
+export function editHifz({ lines, months, near, far }, today = dayKey()) {
   const k = readHifz();
   if (!k || k.finished) return null;
   const updated = {
     ...k,
     lines,
+    // undefined: تبقى طريقة التحديد كما كانت (كقبول اقتراح زيادة المراجعة)
+    months: months === undefined ? (k.months ?? null) : months,
     near,
     far,
     planStart: k.lastDone === today ? addDays(today, 1) : today,

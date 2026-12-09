@@ -54,6 +54,9 @@ const step = (page, name) => side(page).locator('.task').filter({ hasText: name 
 const check = (page, name) => step(page, name).getByRole('button', { name: /سجّل أنك أتممت/ });
 const details = (page) => side(page).locator('.hifz-card').getByRole('button', { name: 'التفاصيل' }).click();
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
+// شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩): مستطيل لكل ختمة قبل الخطوات
+const choice = (page, name) => side(page).locator('.chooser__item').filter({ hasText: name });
+const choose = (page, name) => choice(page, name).click();
 // نموذج الإنشاء خطوات (تنسيق تبويب الختمة، الجزء ٢): الخطوة الظاهرة، و«التالي»
 const stepOf = (page) => side(page).locator('.steps');
 const next = (page) => side(page).getByRole('button', { name: 'التالي' }).click();
@@ -73,15 +76,16 @@ async function revealAll(page, done) {
 test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  // ختمة الورد أولًا كما كانت، والنوع أول خطوة
-  await expect(radio(page, 'ختمة الورد')).toHaveAttribute('aria-checked', 'true');
-  await radio(page, 'ختمة الحفظ').click();
+  // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍّ أيقونة واسم وسطر شرح
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ']);
+  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(2);
+  await expect(choice(page, 'ختمة الحفظ')).toContainText('تحفظ كل يوم وردا جديدا');
+  await choose(page, 'ختمة الحفظ');
   // في الموقع سبع خطوات (لا تذكير)
   await expect(side(page).locator('.steps__count')).toHaveText('الخطوة ١ من ٧');
 
   const question = side(page).locator('.steps__question');
-  await next(page);
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة حفظ جديدة');
   await expect(question).toHaveText('بأي اتجاه تحفظ؟');
   await expect(radio(page, 'من الفاتحة إلى الناس')).toHaveAttribute('aria-checked', 'true');
@@ -91,6 +95,10 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await expect(side(page).locator('.hifz__pick').nth(1)).toContainText('الناس ٦');
   // من أول المصحف: لا شيء قبل البداية
   await expect(side(page).getByText('لا أراجع ما قبل البداية')).toHaveCount(0);
+  await next(page);
+  // طريقة التحديد: «مقدار كل يوم» افتراضيًّا
+  await expect(question).toHaveText('كيف تحدد حفظك؟');
+  await expect(radio(page, 'مقدار كل يوم')).toHaveAttribute('aria-checked', 'true');
   await next(page);
   await expect(question).toHaveText('كم تحفظ كل يوم؟');
   await expect(radio(page, 'نصف وجه')).toHaveAttribute('aria-checked', 'true');
@@ -114,6 +122,7 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await expect(side(page).locator('.steps__row')).toHaveText([
     /الاتجاه\s*من الفاتحة إلى الناس/,
     /البداية والنهاية\s*من الفاتحة ١ إلى الناس ٦/,
+    /طريقة التحديد\s*مقدار كل يوم/,
     /الحفظ اليومي\s*وجه يوميا/,
     /المراجعة القريبة\s*آخر ٥ أوراد/,
     /المراجعة البعيدة\s*حزب كل يوم \(مقترح\)/,
@@ -130,15 +139,15 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await expect(step(page, 'المراجعة البعيدة')).toContainText('لا محفوظ للمراجعة بعد');
   await expect(step(page, 'المراجعة القريبة')).toContainText('تبدأ بعد أول ورد تحفظه');
   // ويمكن إضافة ختمة ورد معها
-  await expect(side(page).getByRole('button', { name: 'ختمة ورد جديدة' })).toBeVisible();
+  await expect(side(page).getByRole('button', { name: 'إضافة ختمة' })).toBeVisible();
   const [k] = await stored(page, 'hq.khatmas');
-  expect([k.type, k.dir, k.start, k.end, k.lines, k.near, k.far, k.known]).toEqual(['hifz', 'forward', 0, LAST, 15, 5, 'hizb', true]);
+  expect([k.type, k.dir, k.start, k.end, k.lines, k.months, k.near, k.far, k.known]).toEqual(['hifz', 'forward', 0, LAST, 15, null, 5, 'hizb', true]);
 });
 
 test('البداية والنهاية بالمنتقي، و«لا أراجع ما قبل البداية»، والمقترح بحسب النصف، والاتجاه العكسي', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await radio(page, 'ختمة الحفظ').click();
+  await choose(page, 'ختمة الحفظ');
   await nextTo(page, 'range');
 
   // من مريم: ما قبلها أكثر من نصف القرآن ⇐ جزء مقترح
@@ -392,7 +401,7 @@ test('اقتراح زيادة المراجعة بعد النصف، وتعديل 
   await details(page);
   await side(page).getByRole('button', { name: 'حذف الختمة' }).click();
   await side(page).getByRole('button', { name: 'نعم، احذفها' }).click();
-  await expect(radio(page, 'ختمة الورد')).toBeVisible();
+  await expect(choice(page, 'ختمة الورد')).toBeVisible();
   expect(await stored(page, 'hq.khatmas')).toEqual([]);
 });
 
@@ -401,17 +410,22 @@ test('ختمة الورد وختمة الحفظ معا: لكلٍّ بطاقته�
   await open(page, { 'hq.khatmas': [wird] });
   await openTab(page);
   await expect(side(page).getByRole('button', { name: 'اقرأ', exact: true })).toBeVisible();
-  await side(page).getByRole('button', { name: 'ختمة حفظ جديدة' }).click();
+  await side(page).getByRole('button', { name: 'إضافة ختمة' }).click();
+  // ختمة الورد قائمة: مستطيلها باهت وتحته السبب، والحفظ متاح
+  await expect(choice(page, 'ختمة الورد')).toBeDisabled();
+  await expect(choice(page, 'ختمة الورد')).toContainText('عندك ختمة الورد، ومن كل ختمة واحدة');
+  await expect(choice(page, 'ختمة الحفظ')).toBeEnabled();
+  await choose(page, 'ختمة الحفظ');
   await expect(side(page).locator('.khatma__title').last()).toHaveText('ختمة حفظ جديدة');
-  // مع ختمة قائمة: لا خطوة للنوع، فأول خطوة الاتجاه
   await expect(stepOf(page)).toHaveAttribute('data-step', 'dir');
-  await expect(side(page).locator('.steps__count')).toHaveText('الخطوة ١ من ٦');
+  await expect(side(page).locator('.steps__count')).toHaveText('الخطوة ١ من ٧');
   await nextTo(page, 'summary');
   await side(page).getByRole('button', { name: 'ابدأ ختمة الحفظ' }).click();
   await expect(side(page).locator('.khatma__card')).toHaveCount(2);
   await expect(side(page).getByRole('button', { name: 'اقرأ', exact: true })).toBeVisible();
   await expect(side(page).locator('.hifz-card')).toBeVisible();
-  await expect(side(page).getByRole('button', { name: /ختمة (ورد|حفظ) جديدة/ })).toHaveCount(0);
+  // لم تبقَ ختمة تُضاف: لا زرّ «إضافة ختمة»
+  await expect(side(page).getByRole('button', { name: 'إضافة ختمة' })).toHaveCount(0);
   expect((await stored(page, 'hq.khatmas')).map((k) => k.type)).toEqual(['wird', 'hifz']);
 });
 
@@ -424,4 +438,69 @@ test('ورش: الورد بترقيمه، والتسميع على الورد و�
   await hpage(page).getByRole('button', { name: 'تسميع الورد' }).click();
   await expect.poll(() => hpage(page).locator('.sheet--current .w--hidden').count()).toBeGreaterThan(0);
   await revealAll(page, 'أتممت حفظ الورد ✓');
+});
+
+// طريقة التحديد في ختمة الحفظ (٢٠٢٦-١٢-٠٩): «أختم في مدة» بالأشهر، فيُحسب الحفظ اليومي منها
+test('ختمة حفظ «أختم في مدة»: المدد بالأشهر، والحفظ اليومي ويوم الختم منها، والمدة القصيرة لا تصح', async ({ page }) => {
+  await open(page);
+  await openTab(page);
+  await choose(page, 'ختمة الحفظ');
+  const question = side(page).locator('.steps__question');
+  const summary = side(page).locator('.khatma__summary');
+  // جزء عمّ
+  await nextTo(page, 'range');
+  await side(page).locator('.hifz__pick').nth(0).click();
+  await pickVerse(page, at(78, 1));
+  await next(page);
+  await radio(page, 'أختم في مدة').click();
+  await next(page);
+  await expect(question).toHaveText('في كم تختم الحفظ؟');
+  await expect(side(page).getByRole('radiogroup', { name: 'المدة' }).getByRole('radio')).toHaveText(['٣ أشهر', '٦ أشهر', 'سنة', 'سنتان', '٣ سنوات', 'مدة أخرى']);
+  await expect(radio(page, 'سنة')).toHaveAttribute('aria-checked', 'true');
+  await radio(page, '٣ أشهر').click();
+  // ٣ أشهر من ١٦ نوفمبر: يختم يوم ١٥ فبراير أو قبله، بنحو ٣ أو ٤ أسطر كل يوم
+  await expect(summary).toContainText(/نحو (٣|٤) أسطر يوميا/);
+  await expect(summary).toContainText(/(يناير|فبراير) ٢٠٢٧م/);
+  // «مدة أخرى» بعدد الأشهر
+  await radio(page, 'مدة أخرى').click();
+  const input = side(page).locator('.khatma__custom input');
+  await input.fill('');
+  await expect(side(page).getByRole('button', { name: 'التالي' })).toBeDisabled();
+  await input.fill('1');
+  await expect(summary).toContainText(/نحو \S+ (سطرا|أسطر) يوميا/);
+  await next(page);
+  await nextTo(page, 'summary');
+  await expect(row(page, 'طريقة التحديد')).toContainText('أختم في مدة');
+  await expect(row(page, 'المدة')).toContainText(/شهر واحد، نحو .+ يوميا/);
+
+  // المصحف كله في شهر: يزيد على ١٥٠ سطرا كل يوم، فلا يصح
+  await row(page, 'البداية والنهاية').click();
+  await side(page).locator('.hifz__pick').nth(0).click();
+  await pickVerse(page, at(1, 1));
+  await side(page).getByRole('button', { name: 'العودة إلى الملخص' }).click();
+  await expect(row(page, 'المدة')).toContainText('—');
+  await expect(side(page).getByRole('button', { name: 'ابدأ ختمة الحفظ' })).toBeDisabled();
+  await row(page, 'المدة').click();
+  await expect(summary).toContainText('المدة قصيرة: يزيد الحفظ فيها على ١٥٠ سطرا كل يوم. اختر مدة أطول.');
+  await radio(page, 'سنة').click();
+  await expect(summary).toContainText(/نحو ٢٥ سطرا يوميا|نحو ٢٤ سطرا يوميا|نحو ٢٦ سطرا يوميا/);
+  await side(page).getByRole('button', { name: 'العودة إلى الملخص' }).click();
+  await side(page).getByRole('button', { name: 'ابدأ ختمة الحفظ' }).click();
+  const [k] = await stored(page, 'hq.khatmas');
+  expect(k.months).toBe(12);
+  expect(k.lines).toBeGreaterThan(23);
+  expect(k.lines).toBeLessThan(27);
+
+  // تعديل الخطة: طريقة التحديد والمدة فيها، والانتقال إلى «مقدار كل يوم»
+  await details(page);
+  await side(page).getByRole('button', { name: 'تعديل الخطة' }).click();
+  await expect(radio(page, 'أختم في مدة')).toHaveAttribute('aria-checked', 'true');
+  await expect(radio(page, 'سنة')).toHaveAttribute('aria-checked', 'true');
+  await radio(page, 'مقدار كل يوم').click();
+  await expect(radio(page, 'نصف وجه')).toHaveAttribute('aria-checked', 'true');
+  await radio(page, 'وجه').click();
+  await side(page).getByRole('button', { name: 'حفظ الخطة' }).click();
+  await expect(toast(page)).toHaveText('تم تعديل الخطة');
+  const [edited] = await stored(page, 'hq.khatmas');
+  expect([edited.lines, edited.months]).toEqual([15, null]);
 });
