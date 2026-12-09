@@ -68,13 +68,14 @@ export function Details({ children }) {
 }
 
 // رأس بطاقة الختمة: الاسم ورقم الورد، ثم شريط التقدّم وتحته النسبة والحالة
-export function CardHead({ title, index, total, percent, label, status, extra }) {
+// (noun: «الورد»، أو «المراجعة» في ختمة المراجعة)
+export function CardHead({ title, index, total, percent, label, status, extra, noun = 'الورد' }) {
   return (
     <>
       <header className="khatma__head">
         <h3 className="khatma__title">{title}</h3>
         <span className="khatma__index">
-          الورد {n(index)} من {n(total)}
+          {noun} {n(index)} من {n(total)}
         </span>
       </header>
       <div className="khatma__meter">

@@ -46,23 +46,24 @@ beforeEach(async () => {
 });
 
 describe('الإرسال إلى أندرويد', () => {
-  it('يُرسل إشعارات النوعين، ولا يعيد إرسال الجدول نفسه، ويعيده إذا تغيّر', () => {
+  it('يُرسل إشعارات الأنواع الثلاثة، ولا يعيد إرسال الجدول نفسه، ويعيده إذا تغيّر', () => {
     const now = new Date(2026, 10, 20, 9, 0);
     const wird = K.startWird('days', 30, '2026-11-20', '20:00');
     R.syncReminders({ wird, hifz: null, hafs: Q, now });
     const sets = () => fake.calls.filter((c) => c.method === 'set');
-    expect(sets().map((c) => c.type)).toEqual(['wird', 'hifz']);
+    expect(sets().map((c) => c.type)).toEqual(['wird', 'hifz', 'review']);
     expect(sets()[0].items).toHaveLength(30);
     expect(sets()[0].dismiss).toBe(false);
     expect(sets()[1].items).toEqual([]); // بلا ختمة حفظ: يُلغى ما كان لها
+    expect(sets()[2].items).toEqual([]); // وبلا ختمة مراجعة كذلك
     R.syncReminders({ wird, hifz: null, hafs: Q, now });
-    expect(sets()).toHaveLength(2);
+    expect(sets()).toHaveLength(3);
     // أتمّ ورده: يُعاد إرسال الورد من الغد، ويُزال إشعار اليوم إن كان ظاهرًا
     K.completeWird('2026-11-20');
     R.syncReminders({ wird: K.readWird(), hifz: null, hafs: Q, now });
-    expect(sets()).toHaveLength(3);
-    expect(sets()[2].items[0].day).toBe('2026-11-21');
-    expect(sets()[2].dismiss).toBe(true);
+    expect(sets()).toHaveLength(4);
+    expect(sets()[3].items[0].day).toBe('2026-11-21');
+    expect(sets()[3].dismiss).toBe(true);
   });
 
   it('إلغاء التذكير يلغي إشعاراته', () => {

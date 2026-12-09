@@ -23,7 +23,7 @@ import './Khatma.css';
 const n = toArabicDigits;
 const VERSE_REPEATS = [1, 3, 5, 10];
 const WIRD_REPEATS = [1, 3, 5, FOREVER];
-const TITLES = { learn: 'حفظ الورد', recite: 'تسميع الورد', near: 'المراجعة القريبة', far: 'المراجعة البعيدة' };
+const TITLES = { learn: 'حفظ الورد', recite: 'تسميع الورد', near: 'المراجعة القريبة', far: 'المراجعة البعيدة', review: 'مراجعة اليوم' };
 
 export default function HifzPage({ quran, kind, segments, title, onClose, onComplete, onToast, marks }) {
   const [mode, setMode] = useState(kind); // learn ثم recite
@@ -135,7 +135,8 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
     [reciting, marks, state, scope, a, b, player.vs]
   );
 
-  const heading = kind === 'far' ? `${TITLES.far}، ${title}` : TITLES[mode];
+  // والمراجعة البعيدة ومراجعة ختمة المراجعة (٢٠٢٦-١٢-٠٩) باسم وحدتها: «مراجعة اليوم، الجزء ٣٠»
+  const heading = (kind === 'far' || kind === 'review') && title ? `${TITLES[kind]}، ${title}` : TITLES[mode];
   const where = segs.length > 1 ? `القطعة ${n(seg + 1)} من ${n(segs.length)}: ` : '';
   const playing = player.status !== 'idle';
 

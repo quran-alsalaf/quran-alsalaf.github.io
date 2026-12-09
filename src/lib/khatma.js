@@ -237,8 +237,10 @@ const snapshot = () => {
   return {
     wird: list.find((k) => k.type === 'wird') ?? null,
     hifz: list.find((k) => k.type === 'hifz') ?? null,
+    review: list.find((k) => k.type === 'review') ?? null,
     doneCount: readDoneCount('wird'),
     hifzDoneCount: readDoneCount('hifz'),
+    reviewDoneCount: readDoneCount('review'),
   };
 };
 export function useKhatma() {
