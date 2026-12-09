@@ -14,9 +14,12 @@ export const HIFZ_STEPS = ['dir', 'range', 'mode', 'lines', 'near', 'far', 'remi
 // ختمة المراجعة (٢٠٢٦-١٢-٠٩): المحفوظ كالحفظ، ثم طريقة التحديد، ثم المقدار أو المدة
 export const REVIEW_STEPS = ['dir', 'range', 'mode', 'amount', 'reminder', 'summary'];
 
+// ختمة التدبر (٢٠٢٦-١٢-٠٩، الجلسة ٤أ): النطاق كالمراجعة، ثم طريقة التحديد، ثم عدد المقررات أو المدة
+export const TADABBUR_STEPS = ['dir', 'range', 'mode', 'amount', 'reminder', 'summary'];
+
 // خطوات نوع من الختمة بحسب ما يظهر منها
 export function planSteps(kind, { withReminder = true } = {}) {
-  const all = kind === 'hifz' ? HIFZ_STEPS : kind === 'review' ? REVIEW_STEPS : WIRD_STEPS;
+  const all = kind === 'hifz' ? HIFZ_STEPS : kind === 'review' ? REVIEW_STEPS : kind === 'tadabbur' ? TADABBUR_STEPS : WIRD_STEPS;
   return all.filter((s) => s !== 'reminder' || withReminder);
 }
 

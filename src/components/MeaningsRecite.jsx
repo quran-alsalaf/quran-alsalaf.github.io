@@ -15,7 +15,8 @@ import './MeaningsRecite.css';
 
 const LABELS = { 1: 'تذكّر معنى كل كلمة، ثم المس المستطيل لتكشفه.', 2: 'الكلمات بترتيب جديد. تذكّر المعنى ثم اكشفه، و«إعادة» تغيّر الترتيب.', 3: 'في صفوفٍ المعنى مخفي، وفي صفوفٍ الكلمة. تذكّر ثم اكشف، وقيّم نفسك.' };
 
-export default function MeaningsRecite({ quran, verses, onClose }) {
+// onFinish: «إنهاء» بعد آخر مجموعة (يسجّل يوم المعاني في ختمة التدبر)، وإلا يُغلق وحده
+export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
   useLayer(onClose);
   const groups = useMemo(() => splitGroups(collectWords(verses, memoIndex(quran).meaningsOf)), [quran, verses]);
   const [g, setG] = useState(0);
@@ -235,7 +236,7 @@ export default function MeaningsRecite({ quran, verses, onClose }) {
                       ابدأ من جديد
                     </button>
                   )}
-                  <button type="button" className="mrec__primary" onClick={onClose}>
+                  <button type="button" className="mrec__primary" onClick={onFinish ?? onClose}>
                     إنهاء
                   </button>
                 </>
