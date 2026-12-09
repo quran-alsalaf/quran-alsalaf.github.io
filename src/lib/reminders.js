@@ -14,7 +14,7 @@ import { toArabicDigits } from '../data/quran.js';
 import { addDays, dayKey, wirdState } from './khatma.js';
 import { hifzState } from './hifz.js';
 import { reviewState } from './review.js';
-import { DAY_NAMES, cycleIndexText, dayIndexText, tadabburState } from './tadabbur.js';
+import { DAY_NAMES, STUDY_PARTS, cycleIndexText, dayIndexText, tadabburState } from './tadabbur.js';
 import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
 import { isNative } from './native.js';
@@ -144,6 +144,51 @@ export function doneToday(type, k, quran, now = new Date()) {
   return !!quran && hifzSteps(quran, k, today).left.length === 0;
 }
 
+// ---------- ما يفتحه الضغط على الإشعار أو سطر الويدجت ----------
+/*
+  ويدجت لكل الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩، بقرار صاحب المشروع): الضغط على إشعار ختمة أو على سطرها في ويدجت
+  «ختمتي اليوم» يفتح صفحة مهمة يومها مباشرة، بحسب حالها ساعة الضغط:
+    • عليها مهمة لم تُتمّ ← أول ما بقي منها (الحفظ: البعيدة ثم القريبة ثم الحفظ، كترتيب بطاقته)
+    • أتمّ ما عليه اليوم، أو خُتمت، أو لا ختمة ← null: تبويب «الختمة»
+  type: wird · hifz · review · tadabbur · hifzTadabbur (وغيرها: khatma ← null)
+  khatmas: { wird, hifz, review, tadabbur, hifzTadabbur } كما تُحفظ، وhafs مصحف حفص (لغير الورد)
+  الناتج: { page: 'wird' } · { page: 'hifz', kind } · { page: 'tadabbur', kind } · { page: 'ht', part } · null
+*/
+export function openTarget(type, khatmas, hafs, today = dayKey()) {
+  const k = khatmas?.[type];
+  if (!k || k.finished) return null;
+  if (type === 'wird') {
+    const s = wirdState(k, today);
+    return s.current && !s.doneToday ? { page: 'wird' } : null;
+  }
+  if (!hafs) return null;
+  if (type === 'hifz') {
+    const s = hifzState(hafs, k, today);
+    if (!s.current) return null;
+    if (s.far && !s.farDone) return { page: 'hifz', kind: 'far' };
+    if (k.near > 0 && s.near.length && !s.nearDone) return { page: 'hifz', kind: 'near' };
+    return s.doneToday ? null : { page: 'hifz', kind: 'learn' };
+  }
+  if (type === 'review') {
+    const s = reviewState(hafs, k, today);
+    return s.current && !s.doneToday ? { page: 'hifz', kind: 'review' } : null;
+  }
+  if (type === 'tadabbur') {
+    const s = tadabburState(hafs, k, today);
+    if (!s.current || s.doneToday || !s.day) return null;
+    const part = (s.day === 'study' ? STUDY_PARTS : [s.day]).find((p) => !s.parts.includes(p));
+    return part ? { page: 'tadabbur', kind: part } : null;
+  }
+  if (type === 'hifzTadabbur') {
+    const s = hifzTadabburState(hafs, k, today);
+    if (!s.current || s.doneToday || !s.day) return null;
+    // مهمة اليوم نفسها أولًا، ثم الاستماع
+    const part = [s.day, ...s.need.filter((p) => p !== s.day)].find((p) => !s.parts.includes(p));
+    return part ? { page: 'ht', part } : null;
+  }
+  return null;
+}
+
 // ---------- الصلة بأندرويد ----------
 /*
   إضافة QuranReminders (android/app/src/main/java/com/quranalsalaf/app/reminders/QuranRemindersPlugin.java):
@@ -201,9 +246,14 @@ export function syncReminders({ wird, hifz, review, tadabbur, hifzTadabbur, hafs
 // للاختبارات: يُنسي ما أُرسل
 export const resetSent = () => Object.keys(sent).forEach((k) => delete sent[k]);
 
-// الضغط على الإشعار: handler(type)
+// الضغط على الإشعار أو سطر في الويدجت: handler(type). وفي الموقع لا إشعار ولا ويدجت، فيُسمع الحدث نفسه من الصفحة
+// (window ← 'hq:open' { detail: type }) لتجربته في اختبارات المتصفح وحدها
 export function listenReminderOpen(handler) {
-  if (!remindersAvailable()) return () => {};
+  if (!remindersAvailable()) {
+    const onOpen = (e) => handler(e.detail);
+    window.addEventListener('hq:open', onOpen);
+    return () => window.removeEventListener('hq:open', onOpen);
+  }
   let remove = () => {};
   let cancelled = false;
   Promise.resolve(P().addListener('open', (e) => handler(e?.type)))

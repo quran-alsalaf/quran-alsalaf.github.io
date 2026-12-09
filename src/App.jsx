@@ -41,7 +41,7 @@ import { MistakesPicker, ReciteBar } from './components/Recite.jsx';
 import { hideFrom, reveal } from './lib/recite.js';
 import { closeTopLayer, hasMouse, hasOpenLayer } from './lib/layers.js';
 import { createBackHandler, exitApp, followSystemBars, leaveBackMode, listenBackButton } from './lib/native.js';
-import { listenReminderOpen, remindersAvailable, syncReminders } from './lib/reminders.js';
+import { listenReminderOpen, openTarget, remindersAvailable, syncReminders } from './lib/reminders.js';
 import { syncAyahWidget, syncWidgets } from './lib/widgets.js';
 import { parseAyahOpen } from './lib/ayahOfDay.js';
 import { useRatePrompt } from './lib/feedback.js';
@@ -596,16 +596,18 @@ export default function App() {
 
   // تذكير الختمة اليومي (تطبيق أندرويد، الجلسة ٣ أ — src/lib/reminders.js): تُرسل إشعارات الأيام القادمة إلى
   // أندرويد كلما تغيّرت الختمتان، وكلما رجع المستخدم إلى التطبيق (فقد يكون اليوم تغيّر). والضغط على الإشعار
-  // يفتح صفحة الورد، أو تبويب «الختمة» لختمة الحفظ (فيها خطوات اليوم الثلاث)
+  // يفتح صفحة مهمة يوم ختمته، أو تبويب «الختمة» إن أتمّها (الجلسة ٦، openTarget أدناه)
   const [sideTabRequest, setSideTabRequest] = useState(null);
   // والضغط على ويدجت «آية اليوم» (الجلسة ٣ ج ٢ — src/lib/ayahOfDay.js): { h: آية حفص، n } حتى تُفتح صفحتها
   const [ayahOpen, setAyahOpen] = useState(null);
+  // والضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» (الجلسة ٦): { type, n } حتى يُحمَّل المصحف
+  const [khatmaOpenReq, setKhatmaOpenReq] = useState(null);
   const remindRef = useRef(null);
-  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs, active: !!wird, khatmaOpen, hifzOpen, tadabburOpen, riwayah };
+  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs, khatmaOpen, hifzOpen, tadabburOpen, riwayah };
   useEffect(() => {
     syncReminders({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs });
     // وويدجت «ختمتي اليوم» (الجلسة ٣ ج ١ — src/lib/widgets.js) بالطريقة نفسها
-    syncWidgets({ wird: khatma.wird, hifz: khatma.hifz, hafs });
+    syncWidgets({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs });
   }, [khatma.wird, khatma.hifz, khatma.review, khatma.tadabbur, khatma.hifzTadabbur, hafs]);
   // وويدجت «آية اليوم» (الجلسة ٣ ج ٢) يتبع رواية التطبيق
   useEffect(() => {
@@ -637,26 +639,21 @@ export default function App() {
         else handle = h;
       })
       .catch(() => {});
-    const unlisten = listenReminderOpen((type) => {
-      const h = parseAyahOpen(type);
-      if (h != null) {
-        setAyahOpen({ h, n: Date.now() });
-        return;
-      }
-      const r = remindRef.current;
-      if (r.khatmaOpen || r.hifzOpen || r.tadabburOpen) return;
-      if (type === 'wird' && r.active) openKhatma();
-      else {
-        setSideTabRequest({ tab: 'khatma', at: Date.now() });
-        openSideMenu();
-      }
-    });
     return () => {
       cancelled = true;
       handle?.remove?.();
-      unlisten();
     };
-  }, [openKhatma, openSideMenu]);
+  }, []);
+  // الضغط على إشعار أو ويدجت (وفي الموقع: حدث 'hq:open' لاختبارات المتصفح، src/lib/reminders.js)
+  useEffect(
+    () =>
+      listenReminderOpen((type) => {
+        const h = parseAyahOpen(type);
+        if (h != null) setAyahOpen({ h, n: Date.now() });
+        else setKhatmaOpenReq({ type, n: Date.now() });
+      }),
+    []
+  );
   useEffect(() => {
     if (window.history.state?.hqSettings) window.history.replaceState(null, '');
     const onPop = () => {
@@ -866,6 +863,24 @@ export default function App() {
     if (recite) exitRecite();
     gotoPageNumber(quran.verses[v].p, v);
   }, [ayahOpen, quran, riwayah, warsh]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // الضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» (الجلسة ٦، src/lib/reminders.js ← openTarget): صفحة
+  // مهمة يومها بحسب حالها، أو تبويب «الختمة» إن أتمّ ما عليه أو خُتمت؛ بعد أن يُحمَّل المصحف. ومن كان في صفحة
+  // ورد أو حفظ أو تدبر يبقى فيها
+  useEffect(() => {
+    if (!khatmaOpenReq || !quran || !hafs) return;
+    setKhatmaOpenReq(null);
+    if (khatmaOpen || hifzOpen || tadabburOpen) return;
+    const t = openTarget(khatmaOpenReq.type, khatma, hafs);
+    if (t?.page === 'wird') openKhatma();
+    else if (t?.page === 'hifz') openHifz(t.kind);
+    else if (t?.page === 'tadabbur') openTadabbur(t.kind);
+    else if (t?.page === 'ht') openHifzTadabbur(t.part);
+    else {
+      setSideTabRequest({ tab: 'khatma', at: Date.now() });
+      openSideMenu();
+    }
+  }, [khatmaOpenReq, quran, hafs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // التمييز المؤقت (٢٠٢٦-١١-١٢): يبدأ حين تُرسم الآية في صفحتها (ولو تأخر خط الصفحة)، ويتلاشى
   // بعد نحو ٣ ثوانٍ (MushafPage.css)، فيزول بنهاية تلاشيه، وإلا بعد مهلة احتياطية إن لم تُرسم

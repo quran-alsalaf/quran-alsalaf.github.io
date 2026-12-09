@@ -1,6 +1,8 @@
 package com.quranalsalaf.app.widgets;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 import org.json.JSONArray;
@@ -79,5 +81,41 @@ public class WidgetDaysTest {
         assertEquals(7, WidgetDays.parseColor("rgb(1,2,3)", 7));
         assertEquals(7, WidgetDays.parseColor(null, 7));
         assertEquals(0x40112233, WidgetDays.withAlpha(0xFF112233, 0x40));
+    }
+
+    // ---------- ويدجت لكل الختمات (الجلسة ٦) ----------
+
+    private static JSONObject line(String s) throws Exception {
+        return new JSONObject().put("line", s);
+    }
+
+    @Test
+    public void عدد_الختمات_وسطر_الختمة_الواحد_عند_ثلاث() throws Exception {
+        JSONObject two = new JSONObject().put("day", "2026-12-09").put("wird", line("أ")).put("tadabbur", line("ب"));
+        assertEquals(2, WidgetDays.count(two));
+        assertFalse(WidgetDays.compact(two));
+        JSONObject three = new JSONObject(two.toString()).put("review", line("ج"));
+        assertEquals(3, WidgetDays.count(three));
+        assertTrue(WidgetDays.compact(three));
+        // الأسطر الفارغة (null في JSON) لا تُعدّ
+        JSONObject nulls = new JSONObject().put("day", "2026-12-09").put("wird", line("أ")).put("hifz", JSONObject.NULL).put("review", JSONObject.NULL);
+        assertEquals(1, WidgetDays.count(nulls));
+        assertEquals(0, WidgetDays.count(null));
+    }
+
+    @Test
+    public void ترتيب_الختمات_كتبويب_الختمة() {
+        assertEquals("wird,hifz,hifzTadabbur,tadabbur,review", String.join(",", WidgetDays.KHATMAS));
+    }
+
+    @Test
+    public void خطوات_الحفظ_مختصرة() throws Exception {
+        JSONArray steps = new JSONArray()
+            .put(new JSONObject().put("name", "المراجعة البعيدة").put("done", true))
+            .put(new JSONObject().put("name", "المراجعة القريبة").put("done", true))
+            .put(new JSONObject().put("name", "حفظ الورد").put("done", false));
+        assertEquals("٢ من ٣", WidgetDays.stepsSummary(steps));
+        assertEquals("", WidgetDays.stepsSummary(new JSONArray()));
+        assertEquals("", WidgetDays.stepsSummary(null));
     }
 }

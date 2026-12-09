@@ -25,12 +25,14 @@ import java.util.TimeZone;
  * ويدجت «ختمتي اليوم» على الشاشة الرئيسية (الجلسة ٣ ج ١، ٢٠٢٦-١١-٢١): للعرض فقط، بلا تسجيل منه.
  *
  *   • ختمة الورد: سطر ورد اليوم وعلامة ✓ إن أُتمّ، وشريط ما أُنجز من الختمة. وختمة الحفظ: خطوات اليوم الثلاث
- *     وعلامة ✓ عند ما أُتمّ منها. وبلا ختمة: «ابدأ ختمة».
+ *     وعلامة ✓ عند ما أُتمّ منها. و«الحفظ والتدبر» والتدبر والمراجعة (الجلسة ٦، ٢٠٢٦-١٢-٠٩): سطر يومها وعلامة ✓.
+ *     وإن اجتمعت ثلاث ختمات صارت كل ختمة سطرًا واحدًا (اسمها ثم حالها)، والحفظ «٢ من ٣». وبلا ختمة: «ابدأ ختمة».
  *   • حال الأيام القادمة ترسلها الصفحة (QuranWidgetsPlugin ← src/lib/widgets.js) وتُحفظ في ذاكرة التطبيق، فيختار
  *     الويدجت يومه ويتبدّل عند منتصف الليل والتطبيق مغلق (منبّه غير موقظ: إن كانت الشاشة مطفأة تبدّل حين تُضاء).
  *     ومن لم يفتح التطبيق بعد الأيام المرسلة: «افتح التطبيق لتحديث ختمتك».
- *   • الضغط يفتح التطبيق كالضغط على إشعار التذكير (ReminderAlarms.EXTRA_OPEN ← حدث «open» في QuranReminders):
- *     على الورد ← صفحة الورد، وعلى الحفظ أو غيرهما ← تبويب «الختمة».
+ *   • الضغط على سطر ختمة يفتح التطبيق كالضغط على إشعارها (ReminderAlarms.EXTRA_OPEN = نوعها ← حدث «open» في
+ *     QuranReminders): صفحة مهمة يومها، أو تبويب «الختمة» إن أتمّها (openTarget في src/lib/reminders.js).
+ *     وخارج الأسطر ← تبويب «الختمة».
  *   • ألوانه ألوان التطبيق، وحجمه يُغيَّر، والخط يصغر في المقاس الصغير.
  */
 public class KhatmaWidget extends AppWidgetProvider {
@@ -126,7 +128,7 @@ public class KhatmaWidget extends AppWidgetProvider {
 
     // ---------- الرسم ----------
 
-    /** فتح التطبيق على type (wird · hifz · khatma). */
+    /** فتح التطبيق على type (نوع الختمة، أو khatma). */
     private static PendingIntent openIntent(Context c, String type, int code) {
         Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (open == null) open = new Intent();
@@ -164,16 +166,17 @@ public class KhatmaWidget extends AppWidgetProvider {
         JSONObject day = kind == WidgetDays.Kind.DAY ? WidgetDays.dayOf(data, today) : null;
         JSONObject wird = day == null ? null : day.optJSONObject("wird");
         JSONObject hifz = day == null ? null : day.optJSONObject("hifz");
+        // ثلاث ختمات أو أكثر: كل ختمة سطر واحد، وبلا العنوان
+        boolean compact = WidgetDays.compact(day);
+        if (compact) v.setViewVisibility(R.id.widget_title, View.GONE);
 
         // ختمة الورد
         if (wird != null) {
             v.setViewVisibility(R.id.widget_wird, View.VISIBLE);
-            text(v, R.id.widget_wird_name, "ختمة الورد", ink, name);
             boolean finished = wird.optBoolean("finished");
             boolean done = wird.optBoolean("done");
-            text(v, R.id.widget_wird_line, wird.optString("line"), done || finished ? accentText : muted, line);
-            v.setViewVisibility(R.id.widget_wird_check, done ? View.VISIBLE : View.GONE);
-            v.setTextColor(R.id.widget_wird_check, accentText);
+            row(v, R.id.widget_wird_name, R.id.widget_wird_tail, R.id.widget_wird_line, R.id.widget_wird_check,
+                "ختمة الورد", wird.optString("line"), done, done || finished ? accentText : muted, ink, accentText, name, line, compact);
             if (finished) {
                 v.setViewVisibility(R.id.widget_bar, View.GONE);
             } else {
@@ -197,7 +200,15 @@ public class KhatmaWidget extends AppWidgetProvider {
             boolean finished = hifz.optBoolean("finished") || steps == null;
             v.setViewVisibility(R.id.widget_hifz_check, !finished && hifz.optBoolean("done") ? View.VISIBLE : View.GONE);
             v.setTextColor(R.id.widget_hifz_check, accentText);
-            if (finished) {
+            v.setViewVisibility(R.id.widget_hifz_tail, View.GONE);
+            if (compact) {
+                // سطر واحد: «ختمة الحفظ  ٢ من ٣ ✓»
+                String t = finished ? hifz.optString("line") : WidgetDays.stepsSummary(steps);
+                text(v, R.id.widget_hifz_tail, t, finished || hifz.optBoolean("done") ? accentText : muted, line);
+                v.setViewVisibility(R.id.widget_hifz_tail, View.VISIBLE);
+                v.setViewVisibility(R.id.widget_hifz_inline, View.GONE);
+                for (int sid : STEP_IDS) v.setViewVisibility(sid, View.GONE);
+            } else if (finished) {
                 text(v, R.id.widget_hifz_inline, hifz.optString("line"), accentText, line);
                 v.setViewVisibility(R.id.widget_hifz_inline, View.VISIBLE);
                 for (int sid : STEP_IDS) v.setViewVisibility(sid, View.GONE);
@@ -231,8 +242,16 @@ public class KhatmaWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.widget_hifz, View.GONE);
         }
 
+        // «الحفظ والتدبر» والتدبر والمراجعة (الجلسة ٦): سطر يومها
+        simple(c, v, day, "hifzTadabbur", "ختمة الحفظ والتدبر", 3, R.id.widget_ht, R.id.widget_ht_name, R.id.widget_ht_tail, R.id.widget_ht_line, R.id.widget_ht_check,
+            ink, muted, accentText, name, line, compact);
+        simple(c, v, day, "tadabbur", "ختمة التدبر", 4, R.id.widget_tdb, R.id.widget_tdb_name, R.id.widget_tdb_tail, R.id.widget_tdb_line, R.id.widget_tdb_check,
+            ink, muted, accentText, name, line, compact);
+        simple(c, v, day, "review", "ختمة المراجعة", 5, R.id.widget_review, R.id.widget_review_name, R.id.widget_review_tail, R.id.widget_review_line, R.id.widget_review_check,
+            ink, muted, accentText, name, line, compact);
+
         // بلا ختمة، أو انتهت الأيام المرسلة
-        if (kind == WidgetDays.Kind.DAY && (wird != null || hifz != null)) {
+        if (kind == WidgetDays.Kind.DAY && WidgetDays.count(day) > 0) {
             v.setViewVisibility(R.id.widget_message, View.GONE);
             v.setViewVisibility(R.id.widget_action, View.GONE);
         } else {
@@ -244,6 +263,33 @@ public class KhatmaWidget extends AppWidgetProvider {
         }
 
         m.updateAppWidget(id, v);
+    }
+
+    /** ختمة بسطر يومها ({ line, done, finished }): تُخفى إن لم تكن في اليوم. */
+    private static void simple(Context c, RemoteViews v, JSONObject day, String key, String title, int code, int block,
+                               int nameId, int tailId, int lineId, int checkId,
+                               int ink, int muted, int accentText, float name, float line, boolean compact) {
+        JSONObject k = day == null ? null : day.optJSONObject(key);
+        if (k == null) {
+            v.setViewVisibility(block, View.GONE);
+            return;
+        }
+        v.setViewVisibility(block, View.VISIBLE);
+        boolean done = k.optBoolean("done");
+        boolean finished = k.optBoolean("finished");
+        row(v, nameId, tailId, lineId, checkId, title, k.optString("line"), done, done || finished ? accentText : muted, ink, accentText, name, line, compact);
+        v.setOnClickPendingIntent(block, openIntent(c, key, code));
+    }
+
+    /** اسم الختمة وحالها: في سطرين، أو سطرًا واحدًا (compact) يتبع الحالُ فيه الاسمَ. */
+    private static void row(RemoteViews v, int nameId, int tailId, int lineId, int checkId, String title, String s, boolean done,
+                            int lineColor, int ink, int accentText, float name, float line, boolean compact) {
+        text(v, nameId, title, ink, name);
+        text(v, compact ? tailId : lineId, s, lineColor, line);
+        v.setViewVisibility(tailId, compact ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(lineId, compact ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(checkId, done ? View.VISIBLE : View.GONE);
+        v.setTextColor(checkId, accentText);
     }
 
     private static void text(RemoteViews v, int id, String s, int color, float sp) {
