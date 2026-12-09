@@ -6,6 +6,7 @@ import * as H from '../../src/lib/hifz.js';
 import * as K from '../../src/lib/khatma.js';
 import * as R from '../../src/lib/reminders.js';
 import * as V from '../../src/lib/review.js';
+import * as T from '../../src/lib/tadabbur.js';
 
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const Q = { ...load('quran'), qcf: load('qcf4') };
@@ -146,6 +147,36 @@ describe('ختمة المراجعة', () => {
     expect(items[0].day).toBe('2026-11-21');
     expect(items[0].body).toBe('المراجعة ٢ من ٢، الجزء ٢٩');
     expect(R.doneToday('review', V.readReview(), Q, time(10))).toBe(true);
+  });
+});
+
+describe('ختمة التدبر', () => {
+  // من الناس إلى الإخلاص: مقرر واحد (الإخلاص–الناس)، دورة واحدة من ثلاثة أيام
+  const QM = { ...Q, memos: load('memos') };
+  const tadabbur = (reminder) =>
+    T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1, reminder }, '2026-11-20');
+
+  it('قبل الوقت: من اليوم، بالدورة واليوم ومقداره', () => {
+    const items = R.reminderItems('tadabbur', tadabbur('06:00'), QM, time(5));
+    expect(items).toHaveLength(R.REMINDER_DAYS);
+    expect(items[0]).toEqual({
+      day: '2026-11-20',
+      time: '06:00',
+      title: 'حان وقت التدبر',
+      body: 'الدورة ١ من ١، اليوم ١ من ٣: التفسير ومعاني الكلمات، الإخلاص ١ – الناس ٦',
+    });
+  });
+
+  it('جزء من اليوم الأول لا يكفي: يبقى إشعار اليوم؛ وبعد إتمامه فمن الغد باليوم التالي', () => {
+    tadabbur('20:00');
+    T.completeTadabbur(QM, 'tafsir', '2026-11-20');
+    expect(R.doneToday('tadabbur', T.readTadabbur(), QM, time(10))).toBe(false);
+    expect(R.reminderItems('tadabbur', T.readTadabbur(), QM, time(10))[0].day).toBe('2026-11-20');
+    T.completeTadabbur(QM, 'meanings', '2026-11-20');
+    const items = R.reminderItems('tadabbur', T.readTadabbur(), QM, time(10));
+    expect(items[0].day).toBe('2026-11-21');
+    expect(items[0].body).toBe('الدورة ١ من ١، اليوم ٢ من ٣: الفوائد، الإخلاص ١ – الناس ٦');
+    expect(R.doneToday('tadabbur', T.readTadabbur(), QM, time(10))).toBe(true);
   });
 });
 

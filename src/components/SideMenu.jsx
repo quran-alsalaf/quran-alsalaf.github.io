@@ -44,7 +44,7 @@ const readTab = () => {
   }
 };
 
-export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWird, onHifz, onEditNote, onToast, tabRequest }) {
+export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWird, onHifz, onTadabbur, onEditNote, onToast, tabRequest }) {
   const [tab, setTabState] = useState(readTab);
   const setTab = (t) => {
     setTabState(t);
@@ -114,7 +114,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
         </header>
 
         <div className="sidemenu__body" ref={bodyRef}>
-          {tab === 'khatma' && <KhatmaTab quran={quran} hafs={hafs ?? quran} onRead={onReadWird} onHifz={onHifz} onToast={onToast} />}
+          {tab === 'khatma' && <KhatmaTab quran={quran} hafs={hafs ?? quran} onRead={onReadWird} onHifz={onHifz} onTadabbur={onTadabbur} onToast={onToast} />}
 
           {tab === 'suras' && (
             <>

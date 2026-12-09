@@ -78,8 +78,8 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await openTab(page);
   // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍّ أيقونة واسم وسطر شرح
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
-  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة المراجعة']);
-  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(3);
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة التدبر', 'ختمة المراجعة']);
+  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(4);
   await expect(choice(page, 'ختمة الحفظ')).toContainText('تحفظ كل يوم وردا جديدا');
   await choose(page, 'ختمة الحفظ');
   // في الموقع سبع خطوات (لا تذكير)
@@ -424,8 +424,9 @@ test('ختمة الورد وختمة الحفظ معا: لكلٍّ بطاقته�
   await expect(side(page).locator('.khatma__card')).toHaveCount(2);
   await expect(side(page).getByRole('button', { name: 'اقرأ', exact: true })).toBeVisible();
   await expect(side(page).locator('.hifz-card')).toBeVisible();
-  // لم تبقَ ختمة تُضاف: لا زرّ «إضافة ختمة»
-  await expect(side(page).getByRole('button', { name: 'إضافة ختمة' })).toHaveCount(0);
+  // بقيت ختمة التدبر وحدها تُضاف (والمراجعة لا تجتمع مع الحفظ)
+  await side(page).getByRole('button', { name: 'إضافة ختمة' }).click();
+  await expect(side(page).locator('.chooser__item:not([disabled]) .chooser__name')).toHaveText(['ختمة التدبر']);
   expect((await stored(page, 'hq.khatmas')).map((k) => k.type)).toEqual(['wird', 'hifz']);
 });
 

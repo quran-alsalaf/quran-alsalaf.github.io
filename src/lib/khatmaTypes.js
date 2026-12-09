@@ -11,7 +11,7 @@
 export const KHATMA_TYPES = ['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review'];
 
 // الجاهزة في التطبيق الآن، بترتيب الشاشة
-export const READY = ['wird', 'hifz', 'review'];
+export const READY = ['wird', 'hifz', 'tadabbur', 'review'];
 
 export const TYPE_NAMES = {
   wird: 'ختمة الورد',
@@ -26,7 +26,7 @@ export const TYPE_HINTS = {
   wird: 'تقرأ القرآن كله بورد كل يوم حتى تختمه.',
   hifz: 'تحفظ كل يوم وردا جديدا، وتسمعه وتراجع محفوظك.',
   hifzTadabbur: 'تحفظ مقدار كل أسبوع، وتتدبره بالتفسير ومعاني الكلمات والعمل به.',
-  tadabbur: 'تتدبر ما تحفظه: التفسير، ومعاني الكلمات، والعمل بالآيات، والفوائد.',
+  tadabbur: 'تتدبر ما تحفظه: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.',
   review: 'تراجع محفوظك بالتسميع حتى تختمه.',
 };
 

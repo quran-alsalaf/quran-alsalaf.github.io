@@ -23,6 +23,7 @@ import { FIRST_PAGE, LAST_PAGE } from '../lib/position.js';
 import { countNoun, countText, KHATMAS, PAGES } from '../lib/count.js';
 import { HifzCard, HifzFinished, HifzForm } from './HifzTab.jsx';
 import { ReviewCard, ReviewFinished, ReviewForm } from './ReviewTab.jsx';
+import { TadabburCard, TadabburFinished, TadabburForm } from './TadabburTab.jsx';
 import ReminderField, { ReminderLine } from './ReminderField.jsx';
 import { StepCard, SummaryRows, useSteps } from './PlanSteps.jsx';
 import KhatmaChooser from './KhatmaChooser.jsx';
@@ -46,15 +47,16 @@ import './Khatma.css';
 */
 const n = toArabicDigits;
 
-export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
-  const { wird, hifz, review, doneCount, hifzDoneCount, reviewDoneCount } = useKhatma();
+export default function KhatmaTab({ quran, hafs, onRead, onHifz, onTadabbur, onToast }) {
+  const { wird, hifz, review, tadabbur, doneCount, hifzDoneCount, reviewDoneCount, tadabburDoneCount } = useKhatma();
   const [editing, setEditing] = useState(false);
   const [hifzEditing, setHifzEditing] = useState(false);
   const [reviewEditing, setReviewEditing] = useState(false);
+  const [tadabburEditing, setTadabburEditing] = useState(false);
   // إضافة ختمة (٢٠٢٦-١٢-٠٩): null، أو 'choose' (شاشة «ختمة جديدة»)، أو نوع تُنشأ خطواته
   const [adding, setAdding] = useState(null);
   const today = dayKey();
-  const khatmas = [wird, hifz, review].filter(Boolean);
+  const khatmas = [wird, hifz, tadabbur, review].filter(Boolean);
 
   const wirdForm = (cancel, creating = false) => {
     const state = wird && wirdState(wird, today);
@@ -106,10 +108,26 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
       onCancel={cancel}
     />
   );
+  const tadabburForm = (cancel, creating = false) => (
+    <TadabburForm
+      quran={quran}
+      hafs={hafs}
+      k={!creating && tadabbur && !tadabbur.finished ? tadabbur : null}
+      onDone={(msg) => {
+        if (msg) onToast(msg);
+        setTadabburEditing(false);
+        setAdding(null);
+      }}
+      onCancel={cancel}
+    />
+  );
   // خطوات إنشاء الختمة المختارة، و«رجوع» في أولاها يعود إلى شاشة الاختيار
   const createForm = (type) => {
     const back = () => setAdding('choose');
-    return type === 'wird' ? wirdForm(back, true) : type === 'review' ? reviewForm(back, true) : hifzForm(back, true);
+    if (type === 'wird') return wirdForm(back, true);
+    if (type === 'review') return reviewForm(back, true);
+    if (type === 'tadabbur') return tadabburForm(back, true);
+    return hifzForm(back, true);
   };
 
   // بلا ختمة: شاشة «ختمة جديدة» أولًا، ثم خطوات المختارة
@@ -134,6 +152,14 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
           <HifzFinished date={hifz.finished} doneCount={hifzDoneCount} />
         ) : (
           <HifzCard quran={quran} hafs={hafs} k={hifz} doneCount={hifzDoneCount} onOpen={onHifz} onEdit={() => setHifzEditing(true)} onToast={onToast} />
+        ))}
+      {tadabbur &&
+        (tadabburEditing ? (
+          tadabburForm(() => setTadabburEditing(false))
+        ) : tadabbur.finished ? (
+          <TadabburFinished hafs={hafs} date={tadabbur.finished} doneCount={tadabburDoneCount} />
+        ) : (
+          <TadabburCard quran={quran} hafs={hafs} k={tadabbur} doneCount={tadabburDoneCount} onOpen={onTadabbur} onEdit={() => setTadabburEditing(true)} onToast={onToast} />
         ))}
       {review &&
         (reviewEditing ? (

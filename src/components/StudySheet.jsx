@@ -190,7 +190,8 @@ const StudySheet = forwardRef(function StudySheet(
 export default StudySheet;
 
 // ---------- تفسير ----------
-function TafsirTab({ quran, verses, pages, onToast }) {
+// والتبويبات الأربعة تُعرض أيضًا في صفحة يوم ختمة التدبر (TadabburPage.jsx، ٢٠٢٦-١٢-٠٩)
+export function TafsirTab({ quran, verses, pages, onToast }) {
   const [source, setSource] = useTafsirSource();
   const [data, setData] = useState({});
   const [failed, setFailed] = useState(false);
@@ -291,7 +292,8 @@ export function TafsirBody({ text, source }) {
 // ---------- معاني الكلمات: جدول لكل آية — الكلمة بلفظها من المصحف، ومعناها ----------
 // وفي وسط صفّ النسخ زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩): وضع تسميع معاني كلمات المقدار (MeaningsRecite)
 // (ويُغلق مع «التدبّر» إذا أُغلق من تحته، كزرّ الرجوع في المتصفح)
-function MeaningsTab({ quran, verses, onToast, open }) {
+// onReciteFinish: «إنهاء» بعد آخر مجموعة (في يوم المعاني من ختمة التدبر يسجّل سطرها)
+export function MeaningsTab({ quran, verses, onToast, open, onReciteFinish }) {
   const idx = memoIndex(quran);
   const covered = verses.filter((v) => idx.meaningsCovered[v]);
   const [reciting, setReciting] = useState(false);
@@ -305,7 +307,7 @@ function MeaningsTab({ quran, verses, onToast, open }) {
         <ReciteIcon />
         تسميع المعاني
       </button>
-      {reciting && <MeaningsRecite quran={quran} verses={withWords} onClose={() => setReciting(false)} />}
+      {reciting && <MeaningsRecite quran={quran} verses={withWords} onClose={() => setReciting(false)} onFinish={onReciteFinish} />}
     </CopyBar>
   );
   if (!covered.length) return (
@@ -368,7 +370,7 @@ function MeaningsTab({ quran, verses, onToast, open }) {
 }
 
 // ---------- العمل بالآيات: بالموضوع لا بالآية ----------
-function ActionsTab({ quran, verses, onToast }) {
+export function ActionsTab({ quran, verses, onToast }) {
   const idx = memoIndex(quran);
   const covered = verses.filter((v) => idx.sectionOf.a[v] >= 0);
   const list = useMemo(() => actionsInRange(quran, verses), [quran, verses]);
@@ -432,9 +434,17 @@ export function useFawaid() {
   return [data, failed];
 }
 
-function FawaidTab({ quran, verses, onToast }) {
+// startsOnly (يوم الفوائد في ختمة التدبر): الفوائد العامة عن السورة أو مقطع منها في المقدار الذي فيه أول آياتها
+// وحده، فلا تتكرر في كل مقررات السورة
+export function FawaidTab({ quran, verses, onToast, startsOnly = false }) {
   const [data, failed] = useFawaid();
-  const blocks = useMemo(() => (data ? fawaidBlocks(quran, data, verses) : []), [data, quran, verses]);
+  const blocks = useMemo(() => {
+    if (!data) return [];
+    const all = fawaidBlocks(quran, data, verses);
+    if (!startsOnly) return all;
+    const inside = new Set(verses);
+    return all.filter((b) => !b.all || inside.has(b.verses[0]));
+  }, [data, quran, verses, startsOnly]);
   // آيات كل فائدة ثم الفائدة، والفوائد المتتالية على الآيات نفسها تحت آياتها مرة واحدة
   const fawaidText = () =>
     copyContent(

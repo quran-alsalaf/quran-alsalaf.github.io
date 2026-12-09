@@ -61,7 +61,7 @@ async function createSmall(page) {
 test('ختمة المراجعة في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة المراجعة']);
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة التدبر', 'ختمة المراجعة']);
   await expect(choice(page, 'ختمة المراجعة')).toContainText('تراجع محفوظك بالتسميع حتى تختمه.');
   await choose(page, 'ختمة المراجعة');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة مراجعة جديدة');
