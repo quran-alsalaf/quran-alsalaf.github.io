@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { nextLabel, nextStep, planSteps, prevStep } from '../../src/lib/planSteps.js';
 
 describe('قائمة الخطوات', () => {
-  it('ختمة الورد: النوع ثم الطريقة ثم العدد ثم التذكير ثم الملخص', () => {
-    expect(planSteps('wird')).toEqual(['type', 'mode', 'count', 'reminder', 'summary']);
+  // النوع يُختار قبل الخطوات في شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩)، فلا خطوة له
+  it('ختمة الورد: الطريقة ثم العدد ثم التذكير ثم الملخص', () => {
+    expect(planSteps('wird')).toEqual(['mode', 'count', 'reminder', 'summary']);
   });
-  it('ختمة الحفظ: النوع ثم الاتجاه ثم البداية والنهاية ثم الحفظ اليومي ثم المراجعتان ثم التذكير ثم الملخص', () => {
-    expect(planSteps('hifz')).toEqual(['type', 'dir', 'range', 'lines', 'near', 'far', 'reminder', 'summary']);
+  it('ختمة الحفظ: الاتجاه ثم البداية والنهاية ثم طريقة التحديد ثم الحفظ اليومي ثم المراجعتان ثم التذكير ثم الملخص', () => {
+    expect(planSteps('hifz')).toEqual(['dir', 'range', 'mode', 'lines', 'near', 'far', 'reminder', 'summary']);
   });
-  it('بلا خطوة النوع مع ختمة قائمة، وبلا التذكير في الموقع', () => {
-    expect(planSteps('wird', { withType: false })).toEqual(['mode', 'count', 'reminder', 'summary']);
-    expect(planSteps('wird', { withReminder: false })).toEqual(['type', 'mode', 'count', 'summary']);
-    expect(planSteps('hifz', { withType: false, withReminder: false })).toEqual(['dir', 'range', 'lines', 'near', 'far', 'summary']);
+  it('بلا التذكير في الموقع', () => {
+    expect(planSteps('wird', { withReminder: false })).toEqual(['mode', 'count', 'summary']);
+    expect(planSteps('hifz', { withReminder: false })).toEqual(['dir', 'range', 'mode', 'lines', 'near', 'far', 'summary']);
   });
 });
 
@@ -21,11 +21,10 @@ describe('التنقّل', () => {
   const steps = planSteps('hifz');
 
   it('«التالي» إلى الخطوة التي بعدها، و«رجوع» إلى التي قبلها، وفي الأولى null (إلغاء)', () => {
-    expect(nextStep(steps, 'type')).toEqual({ step: 'dir', fromSummary: false });
+    expect(nextStep(steps, 'dir')).toEqual({ step: 'range', fromSummary: false });
     expect(nextStep(steps, 'reminder')).toEqual({ step: 'summary', fromSummary: false });
     expect(prevStep(steps, 'range')).toBe('dir');
-    expect(prevStep(steps, 'type')).toBe(null);
-    expect(prevStep(planSteps('hifz', { withType: false }), 'dir')).toBe(null);
+    expect(prevStep(steps, 'dir')).toBe(null);
   });
 
   it('من الملخص: الخطوة تعود إليه مباشرة', () => {
@@ -41,6 +40,11 @@ describe('التنقّل', () => {
     expect(after).toEqual({ step: 'range', fromSummary: true });
     expect(nextLabel(steps, 'range', { fromSummary: true })).toBe('العودة إلى الملخص');
     expect(nextStep(steps, 'range', after)).toEqual({ step: 'summary', fromSummary: false });
+  });
+
+  it('من الملخص: تغيير طريقة الحفظ يمرّ بالحفظ اليومي ثم يعود إلى الملخص', () => {
+    expect(nextStep(steps, 'mode', { fromSummary: true, reset: true })).toEqual({ step: 'lines', fromSummary: true });
+    expect(nextStep(steps, 'lines', { fromSummary: true })).toEqual({ step: 'summary', fromSummary: false });
   });
 
   it('من الملخص: تغيير طريقة الورد يمرّ بالعدد ثم يعود إلى الملخص', () => {

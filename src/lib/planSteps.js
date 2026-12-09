@@ -1,19 +1,20 @@
 /*
   خطوات نموذج إنشاء الختمة (تنسيق تبويب الختمة، الجزء ٢، ٢٠٢٦-١١-٢٠ بقرار صاحب المشروع):
   سؤال في كل شاشة، و«التالي» و«رجوع»، وفي آخره ملخص كل سطر فيه يفتح خطوته. و«تعديل الخطة» شاشة واحدة كما كان.
-  • خطوة «نوع الختمة» لا تكون إلا بلا ختمة (ومع ختمة قائمة يُعرف النوع: من كل نوع واحدة).
+  • لا خطوة لنوع الختمة: يُختار قبل الخطوات في شاشة «ختمة جديدة» (KhatmaChooser.jsx، ٢٠٢٦-١٢-٠٩)، فلا تُعدّ.
   • خطوة «التذكير» داخل تطبيق أندرويد وحده (في الموقع لا تذكير).
   • من الملخص: الخطوة تعود إليه، إلا خطوة غيّرت ما بعدها (reset) فبعدها تلك الخطوة ثم الملخص: «الاتجاه» يعيد
-    البداية والنهاية، و«طريقة التحديد» تعيد العدد.
+    البداية والنهاية، و«طريقة التحديد» تعيد العدد (في الورد) أو الحفظ اليومي (في الحفظ: بالأسطر أو بالمدة).
 */
 
-export const WIRD_STEPS = ['type', 'mode', 'count', 'reminder', 'summary'];
-export const HIFZ_STEPS = ['type', 'dir', 'range', 'lines', 'near', 'far', 'reminder', 'summary'];
+export const WIRD_STEPS = ['mode', 'count', 'reminder', 'summary'];
+// «طريقة التحديد» في الحفظ (٢٠٢٦-١٢-٠٩): مقدار كل يوم أو مدة، ثم «lines» الحفظ اليومي أو المدة
+export const HIFZ_STEPS = ['dir', 'range', 'mode', 'lines', 'near', 'far', 'reminder', 'summary'];
 
 // خطوات نوع من الختمة بحسب ما يظهر منها
-export function planSteps(kind, { withType = true, withReminder = true } = {}) {
+export function planSteps(kind, { withReminder = true } = {}) {
   const all = kind === 'hifz' ? HIFZ_STEPS : WIRD_STEPS;
-  return all.filter((s) => (s !== 'type' || withType) && (s !== 'reminder' || withReminder));
+  return all.filter((s) => s !== 'reminder' || withReminder);
 }
 
 // بعد «التالي» (أو «العودة إلى الملخص»): الخطوة التالية، وهل ما زال الرجوع إلى الملخص

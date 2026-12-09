@@ -23,7 +23,9 @@ import { FIRST_PAGE, LAST_PAGE } from '../lib/position.js';
 import { countNoun, countText, KHATMAS, PAGES } from '../lib/count.js';
 import { HifzCard, HifzFinished, HifzForm } from './HifzTab.jsx';
 import ReminderField, { ReminderLine } from './ReminderField.jsx';
-import { StepCard, SummaryRows, TypeSwitch, useSteps } from './PlanSteps.jsx';
+import { StepCard, SummaryRows, useSteps } from './PlanSteps.jsx';
+import KhatmaChooser from './KhatmaChooser.jsx';
+import { availability, canAdd } from '../lib/khatmaTypes.js';
 import { planSteps } from '../lib/planSteps.js';
 import { isTime, remindersAvailable, timeText } from '../lib/reminders.js';
 import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.jsx';
@@ -31,8 +33,10 @@ import './Khatma.css';
 
 /*
   تبويب «الختمة» في القائمة اليمنى (٢٠٢٦-١١-١٢): ختمة الورد اليومي (src/lib/khatma.js)، وختمة الحفظ
-  (٢٠٢٦-١١-١٦، HifzTab.jsx). تجتمع الختمتان، ومن كل نوع واحدة؛ وبلا ختمة يُختار النوع أعلى النموذج.
-  • بلا ختمة: الإنشاء خطوات (الجزء ٢، PlanSteps.jsx) — بالأيام أو بالصفحات يوميا، ويظهر المقابل ويوم الختم
+  (٢٠٢٦-١١-١٦، HifzTab.jsx). ومن كل نوع واحدة، وما يجتمع منها في src/lib/khatmaTypes.js.
+  • شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩، KhatmaChooser.jsx): بلا ختمة هي أول ما يظهر، ومع ختمات يفتحها زرّ
+    «إضافة ختمة» تحت البطاقات (ويختفي إذا لم تبقَ ختمة تُضاف).
+  • الإنشاء خطوات (الجزء ٢، PlanSteps.jsx) — بالأيام أو بالصفحات يوميا، ويظهر المقابل ويوم الختم
     تحت العدد وفي الملخص قبل «ابدأ».
   • أثناء الختمة (تنسيق ٢٠٢٦-١١-٢٠): بطاقة مختصرة — التقدم والحالة، ثم مهمة اليوم سطرًا بدائرة تسجّله
     (ومعها «تراجع») وزرّ «اقرأ» يفتح صفحة الختمة، ثم «التفاصيل» المطوية: الختم المتوقع بالميلادي والهجري،
@@ -45,22 +49,22 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
   const { wird, hifz, doneCount, hifzDoneCount } = useKhatma();
   const [editing, setEditing] = useState(false);
   const [hifzEditing, setHifzEditing] = useState(false);
-  // نوع الختمة الجديدة: في الإنشاء بلا ختمة يُختار في أول خطوة، ومع ختمة قائمة بزرّ النوع الآخر تحتها
-  const [newType, setNewType] = useState('wird');
-  const [adding, setAdding] = useState(false);
+  // إضافة ختمة (٢٠٢٦-١٢-٠٩): null، أو 'choose' (شاشة «ختمة جديدة»)، أو نوع تُنشأ خطواته
+  const [adding, setAdding] = useState(null);
   const today = dayKey();
+  const khatmas = [wird, hifz].filter(Boolean);
 
-  const wirdForm = (cancel, typeStep = null) => {
+  const wirdForm = (cancel, creating = false) => {
     const state = wird && wirdState(wird, today);
     return (
       <PlanForm
-        editing={!!wird}
-        initial={wird ? { mode: wird.mode, value: wird.value, reminder: wird.reminder ?? null } : { ...DEFAULT_PLAN, reminder: null }}
+        editing={!creating}
+        initial={!creating ? { mode: wird.mode, value: wird.value, reminder: wird.reminder ?? null } : { ...DEFAULT_PLAN, reminder: null }}
         from={state ? state.next : FIRST_PAGE}
         start={wird?.lastDone === today ? addDays(today, 1) : today}
         doneCount={doneCount}
         onSubmit={(mode, value, reminder) => {
-          if (wird) {
+          if (!creating) {
             // تغيير التذكير وحده لا يعيد تقسيم الخطة
             const onlyReminder = mode === wird.mode && value === wird.value && reminder !== (wird.reminder ?? null);
             if (!onlyReminder) editWird(mode, value, today);
@@ -68,35 +72,36 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
             onToast(onlyReminder ? 'تم حفظ التذكير' : 'تم تعديل الخطة');
           } else startWird(mode, value, today, reminder);
           setEditing(false);
-          setAdding(false);
+          setAdding(null);
         }}
         onCancel={cancel}
-        typeStep={typeStep}
       />
     );
   };
-  const hifzForm = (cancel, typeStep = null) => (
+  const hifzForm = (cancel, creating = false) => (
     <HifzForm
       quran={quran}
       hafs={hafs}
-      k={hifz && !hifz.finished ? hifz : null}
+      k={!creating && hifz && !hifz.finished ? hifz : null}
       onDone={(msg) => {
         if (msg) onToast(msg);
         setHifzEditing(false);
-        setAdding(false);
+        setAdding(null);
       }}
       onCancel={cancel}
-      typeStep={typeStep}
     />
   );
+  // خطوات إنشاء الختمة المختارة، و«رجوع» في أولاها يعود إلى شاشة الاختيار
+  const createForm = (type) => {
+    const back = () => setAdding('choose');
+    return type === 'wird' ? wirdForm(back, true) : hifzForm(back, true);
+  };
 
-  // بلا ختمة: خطوات الإنشاء أولها نوع الختمة
-  if (!wird && !hifz) {
-    const typeStep = { type: newType, onType: setNewType };
-    return newType === 'wird' ? wirdForm(null, typeStep) : hifzForm(null, typeStep);
+  // بلا ختمة: شاشة «ختمة جديدة» أولًا، ثم خطوات المختارة
+  if (!khatmas.length) {
+    return adding && adding !== 'choose' ? createForm(adding) : <KhatmaChooser khatmas={khatmas} onPick={setAdding} />;
   }
 
-  const missing = !wird ? 'wird' : !hifz ? 'hifz' : null;
   return (
     <>
       {wird &&
@@ -115,24 +120,27 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onToast }) {
         ) : (
           <HifzCard quran={quran} hafs={hafs} k={hifz} doneCount={hifzDoneCount} onOpen={onHifz} onEdit={() => setHifzEditing(true)} onToast={onToast} />
         ))}
-      {missing &&
-        (adding ? (
-          missing === 'wird' ? wirdForm(() => setAdding(false)) : hifzForm(() => setAdding(false))
-        ) : (
+      {adding === 'choose' ? (
+        <KhatmaChooser khatmas={khatmas} onPick={setAdding} onCancel={() => setAdding(null)} />
+      ) : adding && availability(adding, khatmas).ok ? (
+        createForm(adding)
+      ) : (
+        canAdd(khatmas) && (
           <div className="khatma-extra khatma-extra--add">
-            <button type="button" className="khatma__btn khatma__add" onClick={() => setAdding(true)}>
-              {missing === 'wird' ? 'ختمة ورد جديدة' : 'ختمة حفظ جديدة'}
+            <button type="button" className="khatma__btn khatma__add" onClick={() => setAdding('choose')}>
+              إضافة ختمة
             </button>
           </div>
-        ))}
+        )
+      )}
     </>
   );
 }
 
 // ---------- نموذج الإنشاء وتعديل الخطة ----------
-// الإنشاء خطوات (الجزء ٢، ٢٠٢٦-١١-٢٠): نوع الختمة ← طريقة التحديد ← العدد ← التذكير ← الملخص و«ابدأ»؛
+// الإنشاء خطوات (الجزء ٢، ٢٠٢٦-١١-٢٠؛ والنوع قبلها في شاشة «ختمة جديدة»): طريقة التحديد ← العدد ← التذكير ← الملخص و«ابدأ»؛
 // و«تعديل الخطة» شاشة واحدة كما كان (بقرار صاحب المشروع)
-function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel, typeStep }) {
+function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel }) {
   const [mode, setMode] = useState(initial.mode);
   const presets = mode === 'days' ? DAY_PRESETS : PAGE_PRESETS;
   const [value, setValue] = useState(initial.value);
@@ -140,7 +148,7 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   const [draft, setDraft] = useState(custom ? String(initial.value) : '');
   const [reminder, setReminderTime] = useState(initial.reminder ?? null);
   const [modeChanged, setModeChanged] = useState(false);
-  const steps = useSteps(planSteps('wird', { withType: !!typeStep, withReminder: remindersAvailable() }), onCancel);
+  const steps = useSteps(planSteps('wird', { withReminder: remindersAvailable() }), onCancel);
   const remaining = LAST_PAGE - from + 1;
 
   const switchMode = (m) => {
@@ -250,11 +258,6 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
 
   const next = { label: steps.nextLabel(), onClick: () => steps.next() };
   const step = {
-    type: typeStep && {
-      question: 'أي ختمة تبدأ؟',
-      hint: 'ختمة الورد لقراءة القرآن كله بورد يومي، وختمة الحفظ لحفظه مع مراجعته.',
-      body: <TypeSwitch type={typeStep.type} onType={typeStep.onType} />,
-    },
     mode: {
       question: 'كيف تحدد ختمتك؟',
       hint: 'بعدد الأيام التي تختم فيها، أو بعدد الصفحات التي تقرؤها كل يوم.',
@@ -303,7 +306,7 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   }
 
   return (
-    <StepCard title={steps.id === 'type' ? 'ختمة جديدة' : 'ختمة ورد جديدة'} steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} after={count}>
+    <StepCard title="ختمة ورد جديدة" steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} after={count}>
       {step.body}
     </StepCard>
   );

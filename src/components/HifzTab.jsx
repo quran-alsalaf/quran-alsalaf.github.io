@@ -6,29 +6,36 @@ import { verseLabel } from '../lib/study.js';
 import { hafsOf, shownOf } from '../lib/verseMap.js';
 import { dayKey, addDays, daysText, formatDates, setReminder } from '../lib/khatma.js';
 import ReminderField, { ReminderLine } from './ReminderField.jsx';
-import { StepCard, SummaryRows, TypeSwitch, useSteps } from './PlanSteps.jsx';
+import { StepCard, SummaryRows, useSteps } from './PlanSteps.jsx';
 import { planSteps } from '../lib/planSteps.js';
 import { isTime, remindersAvailable, timeText } from '../lib/reminders.js';
 import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.jsx';
 import {
   DEFAULT_LINES,
+  DEFAULT_MONTHS,
   DEFAULT_NEAR,
   FAR_NAMES,
   FAR_UNITS,
   LINE_PRESETS,
   LINES,
   MAX_LINES,
+  MAX_MONTHS,
   MAX_NEAR,
+  MONTH_PRESETS,
   NEAR_PRESETS,
+  approxLinesText,
   beforeRanges,
   completeHifz,
   completeReview,
   dismissHint,
+  durationDays,
   editHifz,
   hifzState,
+  linesForDays,
   linesOf,
   linesText,
   memorizedText,
+  monthsText,
   readHifz,
   removeHifz,
   splitHifz,
@@ -43,8 +50,8 @@ import './Khatma.css';
 /*
   ختمة الحفظ في تبويب «الختمة» (٢٠٢٦-١١-١٦) — المنطق في src/lib/hifz.js.
   • HifzForm: الإنشاء خطوات (الجزء ٢، PlanSteps.jsx: الاتجاه، والبداية والنهاية و«لا أراجع ما قبل البداية»،
-    والحفظ اليومي بالأسطر، والمراجعتان، والتذكير، ثم الملخص) وتعديل الخطة شاشة واحدة (الحفظ اليومي والمراجعتان
-    وحدها).
+    وطريقة التحديد (٢٠٢٦-١٢-٠٩: «مقدار كل يوم» أو «أختم في مدة»)، والحفظ اليومي بالأسطر أو المدة بالأشهر،
+    والمراجعتان، والتذكير، ثم الملخص) وتعديل الخطة شاشة واحدة (طريقة التحديد والحفظ اليومي والمراجعتان وحدها).
   • HifzCard: التقدّم والمحفوظ، وخطوات اليوم الثلاث أسطرًا: المراجعة البعيدة، والمراجعة القريبة، وحفظ الورد. لكل
     خطوة زرّ يفتح صفحتها (HifzPage) ودائرة تسجّلها لمن سمّع على شيخ أو من مصحف ورقي (ومعها «تراجع»)، و✓ إذا
     أُتمّت اليوم؛ ثم «التفاصيل» المطوية (KhatmaTasks.jsx).
@@ -66,7 +73,7 @@ export function hifzLabel(quran, [a, b]) {
 }
 
 // ---------- الإنشاء وتعديل الخطة ----------
-export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
+export function HifzForm({ quran, hafs, k, onDone, onCancel }) {
   const editing = !!k;
   const last = hafs.verses.length - 1;
   const nasStart = hafs.verses.findIndex((v) => v.s === 114);
@@ -75,9 +82,17 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
   const [start, setStart] = useState(k?.start ?? 0);
   const [end, setEnd] = useState(k?.end ?? last);
   const [known, setKnown] = useState(k?.known ?? true);
-  const [lines, setLines] = useState(k?.lines ?? DEFAULT_LINES);
-  const [customLines, setCustomLines] = useState(!!k && !LINE_PRESETS.includes(k.lines));
-  const [linesDraft, setLinesDraft] = useState(k && !LINE_PRESETS.includes(k.lines) ? String(k.lines) : '');
+  // الحفظ اليومي بالأسطر (ومن كانت خطته بالمدة يبدأ من الافتراضي إن انتقل إلى «مقدار كل يوم»)
+  const byLines = k && !k.months ? k : null;
+  const [lines, setLines] = useState(byLines?.lines ?? DEFAULT_LINES);
+  const [customLines, setCustomLines] = useState(!!byLines && !LINE_PRESETS.includes(byLines.lines));
+  const [linesDraft, setLinesDraft] = useState(byLines && !LINE_PRESETS.includes(byLines.lines) ? String(byLines.lines) : '');
+  // طريقة التحديد: 'lines' مقدار كل يوم، أو 'months' أختم في مدة (فيُحسب الحفظ اليومي منها)
+  const [mode, setMode] = useState(k?.months ? 'months' : 'lines');
+  const [modeChanged, setModeChanged] = useState(false);
+  const [months, setMonths] = useState(k?.months && MONTH_PRESETS.includes(k.months) ? k.months : DEFAULT_MONTHS);
+  const [customMonths, setCustomMonths] = useState(!!k?.months && !MONTH_PRESETS.includes(k.months));
+  const [monthsDraft, setMonthsDraft] = useState(k?.months && !MONTH_PRESETS.includes(k.months) ? String(k.months) : '');
   const [near, setNear] = useState(k?.near ?? DEFAULT_NEAR);
   const [customNear, setCustomNear] = useState(!!k && !NEAR_PRESETS.includes(k.near));
   const [nearDraft, setNearDraft] = useState(k && !NEAR_PRESETS.includes(k.near) ? String(k.near) : '');
@@ -85,7 +100,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
   const [picking, setPicking] = useState(null); // 'start' | 'end'
   const [reminder, setReminderTime] = useState(k?.reminder ?? null);
   const [dirChanged, setDirChanged] = useState(false);
-  const steps = useSteps(planSteps('hifz', { withType: !!typeStep, withReminder: remindersAvailable() }), onCancel);
+  const steps = useSteps(planSteps('hifz', { withReminder: remindersAvailable() }), onCancel);
 
   const switchDir = (d) => {
     if (d === dir) return;
@@ -99,17 +114,25 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
   const before = valid ? beforeRanges(hafs, dir, start) : [];
   const suggested = suggestFar(hafs, editing ? [] : known ? before : []);
   const farChosen = far ?? suggested;
-  const chosenLines = customLines ? (toNumber(linesDraft) >= 1 ? Math.min(toNumber(linesDraft), MAX_LINES) : null) : lines;
+  const typedLines = customLines ? (toNumber(linesDraft) >= 1 ? Math.min(toNumber(linesDraft), MAX_LINES) : null) : lines;
+  const chosenMonths = customMonths ? (toNumber(monthsDraft) >= 1 ? Math.min(toNumber(monthsDraft), MAX_MONTHS) : null) : months;
   const typedNear = toNumber(nearDraft);
   const chosenNear = customNear ? (typedNear >= 0 ? Math.min(typedNear, MAX_NEAR) : null) : near;
   const today = dayKey();
   const from = editing ? k.next : start;
+  const startDay = editing && k.lastDone === today ? addDays(today, 1) : today;
+  // بالمدة: أقل حفظ يومي يختم ما بقي في أيامها (null إن زاد على الحد الأعلى: المدة قصيرة)
+  const monthLines = useMemo(
+    () => (mode === 'months' && valid && chosenMonths ? linesForDays(hafs, dir, from, end, durationDays(startDay, chosenMonths)) : null),
+    [mode, hafs, valid, dir, from, end, startDay, chosenMonths],
+  );
+  const chosenLines = mode === 'months' ? monthLines : typedLines;
   const wirds = useMemo(
     () => (valid && chosenLines ? splitHifz(hafs, dir, from, end, chosenLines) : []),
     [hafs, valid, dir, from, end, chosenLines],
   );
-  const startDay = editing && k.lastDone === today ? addDays(today, 1) : today;
   const ready = valid && chosenLines && chosenNear != null && wirds.length > 0;
+  const tooShort = mode === 'months' && valid && chosenMonths && !monthLines;
   const dates = ready && formatDates(addDays(startDay, wirds.length - 1));
 
   const pick = (v) => {
@@ -119,10 +142,14 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
     setPicking(null);
   };
   const submit = () => {
-    const plan = { lines: chosenLines, near: chosenNear, far: farChosen };
-    // تغيير التذكير وحده لا يعيد تقسيم الخطة
-    const onlyReminder =
-      editing && plan.lines === k.lines && plan.near === k.near && plan.far === k.far && reminder !== (k.reminder ?? null);
+    const plan = { lines: chosenLines, months: mode === 'months' ? chosenMonths : null, near: chosenNear, far: farChosen };
+    // تغيير التذكير وحده لا يعيد تقسيم الخطة (وبالمدة: المدة نفسها، والحفظ اليومي المحسوب منها يبقى كما كان)
+    const samePlan =
+      editing &&
+      (plan.months ? plan.months === k.months : !k.months && plan.lines === k.lines) &&
+      plan.near === k.near &&
+      plan.far === k.far;
+    const onlyReminder = samePlan && reminder !== (k.reminder ?? null);
     if (editing) {
       if (!onlyReminder) editHifz(plan, today);
       setReminder('hifz', reminder);
@@ -132,6 +159,11 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
   const shownVerse = (h) => shownOf(quran, h)[0] ?? h;
   const nearText = (p) => (p === 0 ? 'بلا' : p === 1 ? 'ورد واحد' : `آخر ${wirdsText(p, false)}`);
 
+  const switchMode = (m) => {
+    if (m === mode) return;
+    setMode(m);
+    setModeChanged(true);
+  };
   // الحقول: كلٌّ خطوة في الإنشاء، وتجتمع في «تعديل الخطة». و«label» اسم الحقل (null في الخطوة: سؤالها اسمه)
   const dirField = (
     <div className="khatma__segment" role="radiogroup" aria-label="الاتجاه">
@@ -216,6 +248,56 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
       )}
     </div>
   );
+  const modeField = (
+    <div className="khatma__segment" role="radiogroup" aria-label="طريقة التحديد">
+      <button type="button" role="radio" aria-checked={mode === 'lines'} onClick={() => switchMode('lines')}>
+        مقدار كل يوم
+      </button>
+      <button type="button" role="radio" aria-checked={mode === 'months'} onClick={() => switchMode('months')}>
+        أختم في مدة
+      </button>
+    </div>
+  );
+  const monthsField = (label) => (
+    <div className="hifz__field">
+      {label && <span className="hifz__label">{label}</span>}
+      <div className="khatma__chips" role="radiogroup" aria-label="المدة">
+        {MONTH_PRESETS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="radio"
+            aria-checked={!customMonths && months === p}
+            onClick={() => {
+              setCustomMonths(false);
+              setMonths(p);
+            }}
+          >
+            {monthsText(p)}
+          </button>
+        ))}
+        <button type="button" role="radio" aria-checked={customMonths} onClick={() => setCustomMonths(true)}>
+          مدة أخرى
+        </button>
+      </div>
+      {customMonths && (
+        <label className="khatma__custom">
+          <span>عدد الأشهر</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoFocus
+            value={monthsDraft}
+            onChange={(e) => setMonthsDraft(e.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 2))}
+            placeholder={`١–${n(MAX_MONTHS)}`}
+          />
+        </label>
+      )}
+    </div>
+  );
+  // الحفظ اليومي: بالأسطر، أو المدة بحسب طريقة التحديد
+  const amountField = (label) => (mode === 'months' ? monthsField(label && 'المدة') : linesField(label));
+  const dailyText = (l) => (mode === 'months' ? approxLinesText(l) : linesText(l));
   const nearField = (label) => (
     <div className="hifz__field">
       {label && <span className="hifz__label">{label}</span>}
@@ -271,7 +353,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
   const preview = ready ? (
     <div className="khatma__summary" aria-live="polite">
       <p className="khatma__summaryMain">
-        {wirdsText(wirds.length)}، {linesText(chosenLines)} يوميا
+        {wirdsText(wirds.length)}، {dailyText(chosenLines)} يوميا
       </p>
       <p className="khatma__date">
         <span>تختم الحفظ يوم</span>
@@ -280,7 +362,11 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
       </p>
     </div>
   ) : (
-    valid && <p className="khatma__summary khatma__summary--empty">اكتب عددا صحيحا</p>
+    valid && (
+      <p className="khatma__summary khatma__summary--empty">
+        {tooShort ? `المدة قصيرة: يزيد الحفظ فيها على ${linesText(MAX_LINES)} كل يوم. اختر مدة أطول.` : 'اكتب عددا صحيحا'}
+      </p>
+    )
   );
   const picker =
     picking &&
@@ -304,7 +390,11 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
       <div className="khatma">
         <section className="khatma__card hifz-form">
           <h3 className="khatma__title">تعديل خطة الحفظ</h3>
-          {linesField('الحفظ اليومي')}
+          <div className="hifz__field">
+            <span className="hifz__label">طريقة التحديد</span>
+            {modeField}
+          </div>
+          {amountField('الحفظ اليومي')}
           {nearField('المراجعة القريبة قبل الحفظ')}
           {farField('المراجعة البعيدة كل يوم')}
           {preview}
@@ -324,16 +414,12 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
     );
   }
 
-  // الإنشاء خطوات (الجزء ٢): نوع الختمة ← الاتجاه ← البداية والنهاية ← الحفظ اليومي ← المراجعة القريبة ←
+  // الإنشاء خطوات (الجزء ٢؛ والنوع قبلها في شاشة «ختمة جديدة»): الاتجاه ← البداية والنهاية ← طريقة التحديد ←
+  // الحفظ اليومي أو المدة ← المراجعة القريبة ←
   // المراجعة البعيدة ← التذكير ← الملخص و«ابدأ»
   const next = { label: steps.nextLabel(), onClick: () => steps.next() };
   const range = `من ${hifzLabel(quran, [start, start])} إلى ${hifzLabel(quran, [end, end])}`;
   const step = {
-    type: typeStep && {
-      question: 'أي ختمة تبدأ؟',
-      hint: 'ختمة الورد لقراءة القرآن كله بورد يومي، وختمة الحفظ لحفظه مع مراجعته.',
-      body: <TypeSwitch type={typeStep.type} onType={typeStep.onType} />,
-    },
     dir: {
       question: 'بأي اتجاه تحفظ؟',
       hint: 'اختر ترتيب السور في حفظك.',
@@ -347,17 +433,37 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
       body: rangeField,
       primary: { ...next, disabled: !valid },
     },
-    lines: {
-      question: 'كم تحفظ كل يوم؟',
-      hint: 'بأسطر صفحة المصحف، وتظهر لك مدة الختمة ويوم ختمها.',
-      body: (
-        <>
-          {linesField(null)}
-          {preview}
-        </>
-      ),
-      primary: { ...next, disabled: !chosenLines || !ready },
+    mode: {
+      question: 'كيف تحدد حفظك؟',
+      hint: 'بمقدار تحفظه كل يوم، أو بمدة تختم فيها فيحسب لك حفظ كل يوم.',
+      body: modeField,
+      // تغيير الطريقة يغيّر الخطوة التالية (الأسطر أو المدة)، فمن الملخص تمرّ بها قبل الرجوع إليه
+      primary: { label: steps.nextLabel(modeChanged), onClick: () => (setModeChanged(false), steps.next(modeChanged)) },
     },
+    lines:
+      mode === 'months'
+        ? {
+            question: 'في كم تختم الحفظ؟',
+            hint: 'يقسم ما تحفظه على المدة، فيظهر لك حفظ كل يوم ويوم الختم.',
+            body: (
+              <>
+                {monthsField(null)}
+                {preview}
+              </>
+            ),
+            primary: { ...next, disabled: !ready },
+          }
+        : {
+            question: 'كم تحفظ كل يوم؟',
+            hint: 'بأسطر صفحة المصحف، وتظهر لك مدة الختمة ويوم ختمها.',
+            body: (
+              <>
+                {linesField(null)}
+                {preview}
+              </>
+            ),
+            primary: { ...next, disabled: !chosenLines || !ready },
+          },
     near: {
       question: 'كم تراجع من آخر ما حفظت؟',
       hint: 'المراجعة القريبة: تراجع آخر الأوراد التي حفظتها قبل أن تحفظ ورد اليوم.',
@@ -382,12 +488,16 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
           <SummaryRows
             onOpen={(id) => {
               setDirChanged(false);
+              setModeChanged(false);
               steps.open(id);
             }}
             rows={[
               { step: 'dir', label: 'الاتجاه', value: dir === 'forward' ? 'من الفاتحة إلى الناس' : 'من الناس إلى الفاتحة' },
               { step: 'range', label: 'البداية والنهاية', value: range, note: before.length > 0 && !known ? 'لا تراجع ما قبل البداية' : null },
-              { step: 'lines', label: 'الحفظ اليومي', value: chosenLines ? `${linesText(chosenLines)} يوميا` : '—' },
+              { step: 'mode', label: 'طريقة التحديد', value: mode === 'months' ? 'أختم في مدة' : 'مقدار كل يوم' },
+              mode === 'months'
+                ? { step: 'lines', label: 'المدة', value: chosenMonths && chosenLines ? `${monthsText(chosenMonths)}، ${approxLinesText(chosenLines)} يوميا` : '—' }
+                : { step: 'lines', label: 'الحفظ اليومي', value: chosenLines ? `${linesText(chosenLines)} يوميا` : '—' },
               { step: 'near', label: 'المراجعة القريبة', value: chosenNear == null ? '—' : nearText(chosenNear) },
               { step: 'far', label: 'المراجعة البعيدة', value: `${FAR_NAMES[farChosen]} كل يوم${farChosen === suggested ? ' (مقترح)' : ''}` },
               remindersAvailable() && { step: 'reminder', label: 'التذكير اليومي', value: isTime(reminder) ? timeText(reminder) : 'بلا تذكير' },
@@ -402,7 +512,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel, typeStep }) {
 
   return (
     <StepCard
-      title={steps.id === 'type' ? 'ختمة جديدة' : 'ختمة حفظ جديدة'}
+      title="ختمة حفظ جديدة"
       steps={steps}
       question={step.question}
       hint={step.hint}

@@ -375,3 +375,68 @@ describe('التسميع على آيات معيّنة', () => {
     expect(reveal(Q, [604], state, 2, scope)).toBeNull();
   });
 });
+
+describe('طريقة التحديد: «أختم في مدة» (٢٠٢٦-١٢-٠٩)', () => {
+  it('المدد بالأشهر: ٣ أشهر · ٦ أشهر · سنة · سنتان · ٣ سنوات، وما سواها بالأشهر', () => {
+    expect(H.MONTH_PRESETS.map(H.monthsText)).toEqual(['٣ أشهر', '٦ أشهر', 'سنة', 'سنتان', '٣ سنوات']);
+    expect(H.monthsText(1)).toBe('شهر واحد');
+    expect(H.monthsText(18)).toBe('١٨ شهرا');
+    expect(H.MAX_MONTHS).toBe(60);
+  });
+
+  it('أيام المدة بالتقويم، وآخر الشهر يبقى آخره', () => {
+    expect(K.addMonths('2026-12-09', 12)).toBe('2027-12-09');
+    expect(K.addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(H.durationDays('2026-12-09', 12)).toBe(365);
+    expect(H.durationDays('2026-12-09', 3)).toBe(90);
+  });
+
+  it('الحفظ اليومي من المدة: يختم في أيامها أو قبلها، وأقل منه لا يكفي', () => {
+    const [from, end] = [at(78, 1), LAST]; // جزء عمّ
+    const days = H.durationDays('2026-12-09', 3);
+    const t = H.linesForDays(Q, 'forward', from, end, days);
+    expect(H.splitHifz(Q, 'forward', from, end, t).length).toBeLessThanOrEqual(days);
+    expect(H.splitHifz(Q, 'forward', from, end, t * 0.9).length).toBeGreaterThan(days);
+    // جزء عمّ نحو ٣٠٠ سطر في ٩٠ يوما: نحو ٣ أسطر
+    expect(H.approxLinesText(t)).toMatch(/^نحو (٣|٤) أسطر$/);
+  });
+
+  it('المصحف كله في سنة: نحو ٢٥ سطرا كل يوم، ويُختم في سنة', () => {
+    const days = H.durationDays('2026-12-09', 12);
+    const t = H.linesForDays(Q, 'forward', 0, LAST, days);
+    expect(Math.round(t)).toBeGreaterThanOrEqual(24);
+    expect(Math.round(t)).toBeLessThanOrEqual(26);
+    expect(H.splitHifz(Q, 'forward', 0, LAST, t).length).toBeLessThanOrEqual(days);
+  });
+
+  it('العكسي كالمتقدم', () => {
+    const [start, end] = [at(114, 1), at(67, 30)];
+    const days = H.durationDays('2026-12-09', 6);
+    const t = H.linesForDays(Q, 'reverse', start, end, days);
+    expect(H.splitHifz(Q, 'reverse', start, end, t).length).toBeLessThanOrEqual(days);
+  });
+
+  it('مدة أقصر من أن يُحفظ فيها المقدار بأكثر من ١٥٠ سطرا: لا تصح', () => {
+    expect(H.linesForDays(Q, 'forward', 0, LAST, 30)).toBe(null);
+    expect(H.linesForDays(Q, 'forward', 0, LAST, 0)).toBe(null);
+  });
+
+  it('سورة قصيرة في مدة طويلة: آية كل يوم، و«أقل من سطر»', () => {
+    const t = H.linesForDays(Q, 'forward', at(112, 1), at(112, 4), 365);
+    expect(H.splitHifz(Q, 'forward', at(112, 1), at(112, 4), t).length).toBeLessThanOrEqual(4);
+    expect(H.approxLinesText(0.4)).toBe('أقل من سطر');
+    expect(H.approxLinesText(15.2)).toBe('نحو وجه');
+  });
+
+  it('تُحفظ المدة في الختمة، ويبقيها التعديل الذي لا يذكرها، وتصير null بـ«مقدار كل يوم»', () => {
+    H.startHifz({ dir: 'forward', start: 0, end: LAST, known: true, lines: 24.6, months: 12, near: 3, far: 'hizb' }, '2026-12-09');
+    expect(H.readHifz()).toMatchObject({ lines: 24.6, months: 12 });
+    H.editHifz({ lines: 24.6, near: 3, far: 'juz' }, '2026-12-10');
+    expect(H.readHifz()).toMatchObject({ months: 12, far: 'juz' });
+    H.editHifz({ lines: 15, months: null, near: 3, far: 'juz' }, '2026-12-10');
+    expect(H.readHifz()).toMatchObject({ lines: 15, months: null });
+    // ختمة قديمة بلا months: بمقدار كل يوم
+    H.startHifz({ dir: 'forward', start: 0, end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-12-09');
+    expect(H.readHifz().months).toBe(null);
+  });
+});

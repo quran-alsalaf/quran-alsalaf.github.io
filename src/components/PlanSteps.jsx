@@ -7,7 +7,7 @@ import { nextLabel, nextStep, prevStep } from '../lib/planSteps.js';
   • useSteps: الخطوة الحالية، و«التالي» و«رجوع»، وفتح خطوة من الملخص (فيعود إليه زرّها).
   • StepCard: بطاقة الخطوة — العنوان ومؤشر الخطوات، والسؤال وجملة شرحه، ثم المحتوى، ثم الزرّان.
   • SummaryRows: أسطر الملخص، كلٌّ يفتح خطوته.
-  • TypeSwitch: نوع الختمة (أول خطوة بلا ختمة).
+  (ونوع الختمة يُختار قبل الخطوات في شاشة «ختمة جديدة»، KhatmaChooser.jsx، ٢٠٢٦-١٢-٠٩.)
   تستعملها ختمة الورد (KhatmaTab.jsx) وختمة الحفظ (HifzTab.jsx).
 */
 const n = toArabicDigits;
@@ -101,20 +101,5 @@ export function SummaryRows({ rows, onOpen }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-// نوع الختمة الجديدة (٢٠٢٦-١١-١٦): الورد أو الحفظ. وتجتمع الختمتان، ومن كل نوع واحدة. وهو أول خطوات الإنشاء
-// بلا ختمة (الجزء ٢)، فاختيار الحفظ يفتح خطواته
-export function TypeSwitch({ type, onType }) {
-  return (
-    <div className="khatma__segment" role="radiogroup" aria-label="نوع الختمة">
-      <button type="button" role="radio" aria-checked={type === 'wird'} onClick={() => onType('wird')}>
-        ختمة الورد
-      </button>
-      <button type="button" role="radio" aria-checked={type === 'hifz'} onClick={() => onType('hifz')}>
-        ختمة الحفظ
-      </button>
-    </div>
   );
 }
