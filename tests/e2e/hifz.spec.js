@@ -55,7 +55,8 @@ const check = (page, name) => step(page, name).getByRole('button', { name: /سج
 const details = (page) => side(page).locator('.hifz-card').getByRole('button', { name: 'التفاصيل' }).click();
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
 // شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩): مستطيل لكل ختمة قبل الخطوات
-const choice = (page, name) => side(page).locator('.chooser__item').filter({ hasText: name });
+// بالاسم كاملا: «ختمة الحفظ» غير «ختمة الحفظ والتدبر»
+const choice = (page, name) => side(page).locator('.chooser__item').filter({ has: page.locator('.chooser__name', { hasText: new RegExp(`^${name}$`) }) });
 const choose = (page, name) => choice(page, name).click();
 // نموذج الإنشاء خطوات (تنسيق تبويب الختمة، الجزء ٢): الخطوة الظاهرة، و«التالي»
 const stepOf = (page) => side(page).locator('.steps');
@@ -78,8 +79,8 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   await openTab(page);
   // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍّ أيقونة واسم وسطر شرح
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
-  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة التدبر', 'ختمة المراجعة']);
-  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(4);
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة الحفظ والتدبر', 'ختمة التدبر', 'ختمة المراجعة']);
+  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(5);
   await expect(choice(page, 'ختمة الحفظ')).toContainText('تحفظ كل يوم وردا جديدا');
   await choose(page, 'ختمة الحفظ');
   // في الموقع سبع خطوات (لا تذكير)

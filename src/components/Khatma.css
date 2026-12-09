@@ -509,6 +509,31 @@
   font-weight: 600;
 }
 
+/* قطع المقدار غير المتصلة (ختمة «الحفظ والتدبر» في الاتجاه العكسي) */
+.hpage__segs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hpage__segs button {
+  min-height: 30px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--text-xs);
+}
+
+.hpage__segs button[aria-checked='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
 .hpage .recitebar--inline {
   max-width: 560px;
 }
@@ -944,4 +969,23 @@ button.task__check::before {
   display: grid;
   place-items: center;
   padding: 20px 0 8px;
+}
+
+/* ختمة «الحفظ والتدبر» (HifzTadabburTab.jsx): خياران طويلان واحد تحت الآخر، وتنبيه المقدار الكبير */
+.khatma__segment--stack {
+  flex-direction: column;
+  gap: 3px;
+  border-radius: 14px;
+}
+
+.khatma__segment--stack button {
+  border-radius: 11px;
+  line-height: 1.6;
+}
+
+.ht__heavy {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--danger);
 }

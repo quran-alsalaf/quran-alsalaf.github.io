@@ -17,10 +17,15 @@ export const REVIEW_STEPS = ['dir', 'range', 'mode', 'amount', 'reminder', 'summ
 // ختمة التدبر (٢٠٢٦-١٢-٠٩، الجلسة ٤أ): النطاق كالمراجعة، ثم طريقة التحديد، ثم عدد المقررات أو المدة
 export const TADABBUR_STEPS = ['dir', 'range', 'mode', 'amount', 'reminder', 'summary'];
 
-// خطوات نوع من الختمة بحسب ما يظهر منها
-export function planSteps(kind, { withReminder = true } = {}) {
-  const all = kind === 'hifz' ? HIFZ_STEPS : kind === 'review' ? REVIEW_STEPS : kind === 'tadabbur' ? TADABBUR_STEPS : WIRD_STEPS;
-  return all.filter((s) => s !== 'reminder' || withReminder);
+// ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩، الجلسة ٥): النطاق، ثم «ماذا تراجع» (known، إن كان قبل البداية شيء)، ثم طريقة
+// التحديد، ثم عدد المقررات أو المدة، ثم مقدار المراجعة الكبيرة
+export const HIFZ_TADABBUR_STEPS = ['dir', 'range', 'known', 'mode', 'amount', 'far', 'reminder', 'summary'];
+
+// خطوات نوع من الختمة بحسب ما يظهر منها (withKnown: أيظهر سؤال «ماذا تراجع»)
+export function planSteps(kind, { withReminder = true, withKnown = true } = {}) {
+  const all =
+    kind === 'hifz' ? HIFZ_STEPS : kind === 'review' ? REVIEW_STEPS : kind === 'tadabbur' ? TADABBUR_STEPS : kind === 'hifzTadabbur' ? HIFZ_TADABBUR_STEPS : WIRD_STEPS;
+  return all.filter((s) => (s !== 'reminder' || withReminder) && (s !== 'known' || withKnown));
 }
 
 // بعد «التالي» (أو «العودة إلى الملخص»): الخطوة التالية، وهل ما زال الرجوع إلى الملخص

@@ -26,7 +26,8 @@ async function waitHpage(page) {
 const card = (page) => side(page).locator('.review-card');
 const step = (page, name) => side(page).locator('.task').filter({ hasText: name });
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
-const choice = (page, name) => side(page).locator('.chooser__item').filter({ hasText: name });
+// بالاسم كاملا: «ختمة الحفظ» غير «ختمة الحفظ والتدبر»
+const choice = (page, name) => side(page).locator('.chooser__item').filter({ has: page.locator('.chooser__name', { hasText: new RegExp(`^${name}$`) }) });
 const choose = (page, name) => choice(page, name).click();
 const stepOf = (page) => side(page).locator('.steps');
 const question = (page) => side(page).locator('.steps__question');
@@ -61,7 +62,7 @@ async function createSmall(page) {
 test('ختمة المراجعة في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة التدبر', 'ختمة المراجعة']);
+  await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة الحفظ والتدبر', 'ختمة التدبر', 'ختمة المراجعة']);
   await expect(choice(page, 'ختمة المراجعة')).toContainText('تراجع محفوظك بالتسميع حتى تختمه.');
   await choose(page, 'ختمة المراجعة');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة مراجعة جديدة');

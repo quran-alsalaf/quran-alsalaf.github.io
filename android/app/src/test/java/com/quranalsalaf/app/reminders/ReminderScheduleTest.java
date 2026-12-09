@@ -57,6 +57,7 @@ public class ReminderScheduleTest {
         assertEquals(2, ReminderSchedule.typeIndex("hifz"));
         assertEquals(3, ReminderSchedule.typeIndex("review"));
         assertEquals(4, ReminderSchedule.typeIndex("tadabbur"));
+        assertEquals(5, ReminderSchedule.typeIndex("hifzTadabbur"));
         assertEquals(0, ReminderSchedule.typeIndex("unknown"));
         assertEquals(0, ReminderSchedule.typeIndex(null));
         int lastWird = ReminderSchedule.requestCode("wird", ReminderSchedule.MAX_ITEMS - 1);
