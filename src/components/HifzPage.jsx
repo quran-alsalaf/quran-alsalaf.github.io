@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Reader from './Reader.jsx';
 import { MistakesPicker, ReciteBar } from './Recite.jsx';
 import { toArabicDigits } from '../data/quran.js';
@@ -7,7 +7,7 @@ import { useLayer } from '../lib/layers.js';
 import { allRevealed, hideFrom, reveal } from '../lib/recite.js';
 import { shownRange } from '../lib/verseMap.js';
 import { FOREVER, pause, play, resume, setSettings, stop, usePlayer } from '../lib/player.js';
-import { hifzLabel } from './HifzTab.jsx';
+import { verseLabel } from '../lib/study.js';
 import './Khatma.css';
 
 /*
@@ -18,12 +18,23 @@ import './Khatma.css';
     المراجعة البعيدة)، وبقية الصفحة ظاهرة. والقطع غير المتصلة في المصحف (أوراد الاتجاه العكسي، أو ما حُفظ
     من وحدة المراجعة) تُسمَّع قطعةً بعد قطعة، وكل قطعة محدودة بصفحاتها.
   • إذا كُشف آخر كلمة ظهر زرّ الإتمام: «أتممت حفظ الورد» أو «أتممت المراجعة».
+  • ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩): 'listen' (استمع لمقرر الأسبوع) كـ'learn' بلا تسميع، وزرّه «أتممت الاستماع»،
+    ويُسجَّل وحده إذا انتهى التشغيل إلى آخر المقدار. و'big' (المراجعة الكبيرة) كـ'far' باسمها. وفي 'learn' و'listen'
+    بقطع غير متصلة: يُشغَّل المقدار كله بترتيبه، وتتبع الصفحةُ القطعةَ الجارية، ويُتنقَّل بينها بأزرارها.
   segments: مقادير الخطوة بترقيم حفص؛ وتُنقل هنا إلى ترقيم المصحف المعروض.
 */
 const n = toArabicDigits;
 const VERSE_REPEATS = [1, 3, 5, 10];
 const WIRD_REPEATS = [1, 3, 5, FOREVER];
-const TITLES = { learn: 'حفظ الورد', recite: 'تسميع الورد', near: 'المراجعة القريبة', far: 'المراجعة البعيدة', review: 'مراجعة اليوم' };
+const TITLES = {
+  learn: 'حفظ الورد',
+  recite: 'تسميع الورد',
+  near: 'المراجعة القريبة',
+  far: 'المراجعة البعيدة',
+  review: 'مراجعة اليوم',
+  listen: 'الاستماع لمقرر الأسبوع',
+  big: 'المراجعة الكبيرة',
+};
 
 export default function HifzPage({ quran, kind, segments, title, onClose, onComplete, onToast, marks }) {
   const [mode, setMode] = useState(kind); // learn ثم recite
@@ -46,11 +57,13 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   const onSpread = useCallback((s) => setSpread(s), []);
   const shown = (spread ? [spreadStart(page), spreadStart(page) + 1] : [page]).filter((p) => p >= bounds[0] && p <= bounds[1]);
   const [goto, setGoto] = useState(null);
-  const reciting = mode !== 'learn';
+  const reciting = mode !== 'learn' && mode !== 'listen';
 
   // ---------- الاستماع (احفظ) ----------
   const player = usePlayer();
   const verses = useMemo(() => Array.from({ length: b - a + 1 }, (_, i) => a + i), [a, b]);
+  // التشغيل على المقدار كله بقطعه وترتيبها، وتتبع الصفحةُ القطعةَ التي فيها الآية الجارية
+  const allVerses = useMemo(() => segs.flatMap(([x, y]) => Array.from({ length: y - x + 1 }, (_, i) => x + i)), [segs]);
   // يقف الصوت عند الخروج من الصفحة أو الانتقال إلى التسميع
   useEffect(() => () => stop(), []);
   useEffect(() => {
@@ -59,12 +72,44 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   // التقليب مع القارئ: آية خارج الصفحات الظاهرة ⇐ صفحتها
   useEffect(() => {
     if (reciting || player.v == null || !quran.verses[player.v]) return;
+    const at = segs.findIndex(([x, y]) => player.v >= x && player.v <= y);
+    if (at >= 0 && at !== seg) {
+      setGoto(null);
+      setSeg(at);
+      return;
+    }
     const p = quran.verses[player.v].p;
     if (p >= bounds[0] && p <= bounds[1] && !shown.includes(p)) setGoto({ page: p, n: Date.now() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player.v, player.n]);
+  // الاستماع (listen): يُسجَّل إذا انتهى التشغيل بعد أن بلغ آخر آية في المقدار، لا إذا أوقفه المستخدم
+  const reachedEnd = useRef(false);
+  const userStopped = useRef(false);
   const startPlay = () => {
-    if (play(quran, verses) === 'unsupported') onToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    reachedEnd.current = false;
+    userStopped.current = false;
+    if (play(quran, allVerses) === 'unsupported') onToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+  };
+  const stopPlay = () => {
+    userStopped.current = true;
+    stop();
+  };
+  useEffect(() => {
+    if (kind !== 'listen') return;
+    if (player.status !== 'idle') {
+      if (player.vs?.includes(allVerses.at(-1))) reachedEnd.current = true;
+      return;
+    }
+    if (reachedEnd.current && !userStopped.current) {
+      reachedEnd.current = false;
+      onComplete();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player.status, player.vs]);
+  const pickSeg = (i) => {
+    if (i === seg) return;
+    setGoto(null);
+    setSeg(i);
   };
 
   // ---------- التسميع ----------
@@ -73,6 +118,7 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   const [mistakes, setMistakes] = useState(false);
   const enterRecite = () => {
     setGoto(null);
+    setSeg(0);
     setState({});
     setMode('recite');
     try {
@@ -136,7 +182,7 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   );
 
   // والمراجعة البعيدة ومراجعة ختمة المراجعة (٢٠٢٦-١٢-٠٩) باسم وحدتها: «مراجعة اليوم، الجزء ٣٠»
-  const heading = (kind === 'far' || kind === 'review') && title ? `${TITLES[kind]}، ${title}` : TITLES[mode];
+  const heading = (kind === 'far' || kind === 'review' || kind === 'big') && title ? `${TITLES[kind]}، ${title}` : TITLES[mode];
   const where = segs.length > 1 ? `القطعة ${n(seg + 1)} من ${n(segs.length)}: ` : '';
   const playing = player.status !== 'idle';
 
@@ -152,7 +198,8 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
           <h2>{heading}</h2>
           <span>
             {where}
-            {hifzLabel(quran, [a, b])}
+            {/* a وb بترقيم المصحف المعروض (نُقلا في segs)، فلا يُنقلان ثانية (كان العنوان في ورش على آيات أخرى) */}
+            {verseLabel(quran, [a, b])}
           </span>
         </div>
         {fromLearn && (
@@ -188,6 +235,15 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
           <ReciteBar inline onWord={(hold) => revealNext(1, hold)} onVerse={() => revealNext(Infinity)} onMistakes={() => setMistakes(true)} />
         ) : (
           <div className="hpage__learn">
+            {segs.length > 1 && (
+              <div className="hpage__segs" role="radiogroup" aria-label="القطع">
+                {segs.map((r, i) => (
+                  <button key={r[0]} type="button" role="radio" aria-checked={i === seg} onClick={() => pickSeg(i)}>
+                    القطعة {n(i + 1)}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="hpage__repeats">
               <Repeats label="تكرار الآية" options={VERSE_REPEATS} value={player.settings.verseRepeat} onPick={(v) => setSettings({ verseRepeat: v })} />
               <Repeats label="تكرار الورد" options={WIRD_REPEATS} value={player.settings.rangeRepeat} onPick={(v) => setSettings({ rangeRepeat: v })} />
@@ -198,22 +254,24 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
                   <button type="button" className="khatma__btn" onClick={player.status === 'paused' ? resume : pause}>
                     {player.status === 'paused' ? 'استئناف' : 'إيقاف مؤقت'}
                   </button>
-                  <button type="button" className="khatma__btn" onClick={stop}>
+                  <button type="button" className="khatma__btn" onClick={stopPlay}>
                     إيقاف
                   </button>
                 </>
               ) : (
                 <button type="button" className="khatma__btn" onClick={startPlay}>
-                  تشغيل الورد
+                  {kind === 'listen' ? 'تشغيل' : 'تشغيل الورد'}
                 </button>
               )}
-              <button
-                type="button"
-                className="khatma__btn khatma__btn--primary"
-                onClick={enterRecite}
-              >
-                تسميع الورد
-              </button>
+              {kind === 'listen' ? (
+                <button type="button" className="khatma__btn khatma__btn--primary" onClick={onComplete}>
+                  أتممت الاستماع ✓
+                </button>
+              ) : (
+                <button type="button" className="khatma__btn khatma__btn--primary" onClick={enterRecite}>
+                  تسميع الورد
+                </button>
+              )}
             </div>
           </div>
         )}

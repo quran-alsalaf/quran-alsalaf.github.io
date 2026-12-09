@@ -6,9 +6,9 @@ const k = (type, finished = null) => ({ type, finished });
 const ok = (type, list) => availability(type, list).ok;
 
 describe('قواعد الاجتماع', () => {
-  it('خمس ختمات، والجاهز منها الآن الورد والحفظ والتدبر والمراجعة بهذا الترتيب', () => {
+  it('خمس ختمات، وكلها جاهزة الآن بهذا الترتيب', () => {
     expect(KHATMA_TYPES).toEqual(['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review']);
-    expect(READY).toEqual(['wird', 'hifz', 'tadabbur', 'review']);
+    expect(READY).toEqual(['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review']);
   });
 
   it('الورد يجتمع مع كل الختمات، وكلها تجتمع معه', () => {
@@ -62,14 +62,20 @@ describe('الشاشة وزرّ «إضافة ختمة»', () => {
     expect(choices([])).toEqual([
       { type: 'wird', ok: true, reason: null },
       { type: 'hifz', ok: true, reason: null },
+      { type: 'hifzTadabbur', ok: true, reason: null },
       { type: 'tadabbur', ok: true, reason: null },
       { type: 'review', ok: true, reason: null },
     ]);
     expect(canAdd([])).toBe(true);
   });
 
-  it('مع ختمة ورد: الحفظ والتدبر والمراجعة متاحة، ومع الورد والحفظ والتدبر لا زرّ (المراجعة لا تجتمع مع الحفظ)', () => {
-    expect(choices([k('wird')]).map((c) => c.ok)).toEqual([false, true, true, true]);
+  it('مع ختمة ورد: الحفظ و«الحفظ والتدبر» والتدبر والمراجعة متاحة، ومع الورد والحفظ والتدبر لا زرّ (المراجعة لا تجتمع مع الحفظ)', () => {
+    expect(choices([k('wird')]).map((c) => c.ok)).toEqual([false, true, true, true, true]);
+    // «الحفظ والتدبر» لا تجتمع مع الحفظ ولا التدبر، وتجتمع مع المراجعة
+    expect(choices([k('hifz')]).find((c) => c.type === 'hifzTadabbur').ok).toBe(false);
+    expect(choices([k('tadabbur')]).find((c) => c.type === 'hifzTadabbur').ok).toBe(false);
+    expect(choices([k('review')]).find((c) => c.type === 'hifzTadabbur').ok).toBe(true);
+    expect(canAdd([k('wird'), k('hifzTadabbur'), k('review')])).toBe(false);
     expect(canAdd([k('wird')])).toBe(true);
     expect(canAdd([k('wird'), k('hifz')])).toBe(true);
     expect(canAdd([k('wird'), k('hifz'), k('tadabbur')])).toBe(false);

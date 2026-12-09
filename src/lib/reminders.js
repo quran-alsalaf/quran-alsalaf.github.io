@@ -15,6 +15,7 @@ import { addDays, dayKey, wirdState } from './khatma.js';
 import { hifzState } from './hifz.js';
 import { reviewState } from './review.js';
 import { DAY_NAMES, cycleIndexText, dayIndexText, tadabburState } from './tadabbur.js';
+import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
 import { isNative } from './native.js';
 
@@ -87,6 +88,15 @@ export function tadabburText(quran, k, today = dayKey()) {
   return { title: 'حان وقت التدبر', body: `${cycleIndexText(s.index, s.total)}، ${dayIndexText(s.step, s.days)}: ${DAY_NAMES[s.day]}، ${what}` };
 }
 
+// ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩): «الأسبوع ٣ من ٥٢، اليوم ٢ من ٧: التفسير، الكهف ٩–٢٦»
+export function hifzTadabburText(quran, k, today = dayKey()) {
+  const s = hifzTadabburState(quran, k, today);
+  if (!s.current) return null;
+  const sorted = s.ranges.flat().sort((a, b) => a - b);
+  const what = verseLabel(quran, [sorted[0], sorted.at(-1)]);
+  return { title: 'حان وقت الحفظ والتدبر', body: `${weekIndexText(s.index, s.total)}، ${dayIndexText(s.step, s.days)}: ${HT_DAYS[s.day]}، ${what}` };
+}
+
 // ---------- الجدول ----------
 // الدقائق من أول اليوم لوقت «HH:MM»
 const minutesOf = (t) => {
@@ -106,7 +116,15 @@ export function reminderItems(type, k, quran, now = new Date(), days = REMINDER_
   if (type !== 'wird' && !quran) return [];
   const today = dayKey(now);
   const textOf = (day) =>
-    type === 'wird' ? wirdText(k, day) : type === 'review' ? reviewText(quran, k, day) : type === 'tadabbur' ? tadabburText(quran, k, day) : hifzText(quran, k, day);
+    type === 'wird'
+      ? wirdText(k, day)
+      : type === 'review'
+        ? reviewText(quran, k, day)
+        : type === 'tadabbur'
+          ? tadabburText(quran, k, day)
+          : type === 'hifzTadabbur'
+            ? hifzTadabburText(quran, k, day)
+            : hifzText(quran, k, day);
   // نص يوم بلا عمل فيه: حالة الختمة في يوم بعد آخر إتمام
   const fresh = textOf(addDays(today, 1));
   if (!fresh) return [];
@@ -122,7 +140,7 @@ export function reminderItems(type, k, quran, now = new Date(), days = REMINDER_
 export function doneToday(type, k, quran, now = new Date()) {
   if (!k || k.finished) return true;
   const today = dayKey(now);
-  if (type === 'wird' || type === 'review' || type === 'tadabbur') return k.lastDone === today;
+  if (type === 'wird' || type === 'review' || type === 'tadabbur' || type === 'hifzTadabbur') return k.lastDone === today;
   return !!quran && hifzSteps(quran, k, today).left.length === 0;
 }
 
@@ -160,13 +178,14 @@ export const openNotificationSettings = () => Promise.resolve(P().openSettings()
 
 // آخر ما أُرسل لكل نوع في هذه الجلسة، فلا يُعاد إرسال الجدول نفسه
 const sent = {};
-export function syncReminders({ wird, hifz, review, tadabbur, hafs, now = new Date() }) {
+export function syncReminders({ wird, hifz, review, tadabbur, hifzTadabbur, hafs, now = new Date() }) {
   if (!remindersAvailable()) return;
   for (const [type, k] of [
     ['wird', wird],
     ['hifz', hifz],
     ['review', review],
     ['tadabbur', tadabbur],
+    ['hifzTadabbur', hifzTadabbur],
   ]) {
     if (type !== 'wird' && k && !k.finished && isTime(k.reminder) && !hafs) continue; // ينتظر مصحف حفص
     const items = reminderItems(type, k, hafs, now);

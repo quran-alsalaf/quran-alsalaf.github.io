@@ -23,7 +23,8 @@ async function openTab(page) {
 const card = (page) => side(page).locator('.tadabbur-card');
 const task = (page, name) => side(page).locator('.task').filter({ has: page.locator('.task__title', { hasText: name }) });
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
-const choice = (page, name) => side(page).locator('.chooser__item').filter({ hasText: name });
+// بالاسم كاملا: «ختمة الحفظ» غير «ختمة الحفظ والتدبر»
+const choice = (page, name) => side(page).locator('.chooser__item').filter({ has: page.locator('.chooser__name', { hasText: new RegExp(`^${name}$`) }) });
 const choose = (page, name) => choice(page, name).click();
 const stepOf = (page) => side(page).locator('.steps');
 const question = (page) => side(page).locator('.steps__question');

@@ -19,6 +19,8 @@ import { finishReviewDay } from './components/ReviewTab.jsx';
 import TadabburPage from './components/TadabburPage.jsx';
 import { finishTadabburPart } from './components/TadabburTab.jsx';
 import { tadabburState } from './lib/tadabbur.js';
+import { finishHifzTadabburPart } from './components/HifzTadabburTab.jsx';
+import { hifzTadabburState } from './lib/hifzTadabbur.js';
 import { hifzState } from './lib/hifz.js';
 import { reviewState } from './lib/review.js';
 import { completeWird, useKhatma, wirdState } from './lib/khatma.js';
@@ -58,6 +60,9 @@ const MOUSE_IDLE_MS = 2500;
 // مهلة احتياطية لزوال التمييز المؤقت إن لم تُرسم الآية (كتعذّر خط صفحتها)
 const FLASH_FALLBACK_MS = 12000;
 
+// مهام ختمة «الحفظ والتدبر» التي تُفتح في صفحة الحفظ، ونوع الصفحة لكلٍّ (وما سواها في صفحة يوم التدبر)
+const HT_PAGE = { hifz: 'learn', listen: 'listen', near: 'near', far: 'big' };
+
 export default function App() {
   // مصحف حفص (يُحمَّل دائمًا)، ومصحف ورش (يُحمَّل متى اختيرت ورش). والمعروض quran: ورش إن اختيرت وحُمِّلت،
   // وإلا حفص. وبيانات المستخدم والمحتوى بترقيم حفص، فتُنقل في ورش إلى ترقيمه وتُحفظ بترقيم حفص
@@ -90,6 +95,12 @@ export default function App() {
   // صفحة يوم ختمة التدبر (٢٠٢٦-١٢-٠٩): 'tafsir' | 'meanings' | 'fawaid' | 'actions'، أو null
   const [tadabburOpen, setTadabburOpen] = useState(null);
   const tadabbur = useMemo(() => (hafs && khatma.tadabbur && !khatma.tadabbur.finished ? tadabburState(hafs, khatma.tadabbur) : null), [hafs, khatma.tadabbur]);
+  // ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩): مهامها تُفتح في الصفحتين نفسيهما، بنوع أوله «ht-» — الحفظ والاستماع والمراجعتان
+  // في صفحة الحفظ (hifzOpen)، وأيام التدبر في صفحة يوم التدبر (tadabburOpen)
+  const ht = useMemo(
+    () => (hafs && khatma.hifzTadabbur && !khatma.hifzTadabbur.finished ? hifzTadabburState(hafs, khatma.hifzTadabbur) : null),
+    [hafs, khatma.hifzTadabbur]
+  );
   // الآية المميَّزة تمييزًا مؤقتًا بعد الانتقال إليها من البحث: { v: موضعها، n }
   const [flash, setFlash] = useState(null);
   // صفحة لوحة الإعدادات الظاهرة: الإعدادات نفسها، أو صفحة فرعية فيها («عن التطبيق»)
@@ -506,15 +517,25 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [afterHifz]);
+  const htPart = (kind) => (kind?.startsWith('ht-') ? kind.slice(3) : null);
   const completeHifzStep = () => {
-    if (hifzOpen === 'learn') finishHifz(hafs, showToast);
+    if (htPart(hifzOpen)) finishHifzTadabburPart(hafs, htPart(hifzOpen), showToast);
+    else if (hifzOpen === 'learn') finishHifz(hafs, showToast);
     else if (hifzOpen === 'review') finishReviewDay(hafs, showToast);
     else finishReview(hafs, hifzOpen, showToast);
     closeHifz();
   };
   const hifzSegments = !hifzOpen
     ? null
-    : hifzOpen === 'review'
+    : htPart(hifzOpen)
+      ? !ht
+        ? null
+        : htPart(hifzOpen) === 'near'
+          ? ht.near
+          : htPart(hifzOpen) === 'far'
+            ? ht.far?.ranges
+            : ht.segments
+      : hifzOpen === 'review'
       ? (review?.current?.ranges ?? null)
       : !hifz
         ? null
@@ -523,7 +544,7 @@ export default function App() {
           : hifzOpen === 'near'
             ? hifz.near
             : hifz.far?.ranges;
-  const hifzTitle = hifzOpen === 'review' ? review?.current?.unit : hifz?.far?.name;
+  const hifzTitle = htPart(hifzOpen) ? ht?.far?.name : hifzOpen === 'review' ? review?.current?.unit : hifz?.far?.name;
 
   // صفحة يوم ختمة التدبر: كصفحة الورد، فتحها يغلق القائمة ويضيف خطوة إلى السجل، وإغلاقها يعيد القائمة على تبويب الختمة
   const tadabburOpenRef = useRef(null);
@@ -555,9 +576,16 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, [afterTadabbur]);
   const completeTadabburDay = () => {
-    finishTadabburPart(hafs, tadabburOpen, showToast);
+    if (htPart(tadabburOpen)) finishHifzTadabburPart(hafs, htPart(tadabburOpen), showToast);
+    else finishTadabburPart(hafs, tadabburOpen, showToast);
     closeTadabbur();
   };
+  const tadabburRanges = htPart(tadabburOpen) ? ht?.ranges : tadabbur?.ranges;
+  // مهمة من ختمة «الحفظ والتدبر»: في صفحة الحفظ أو في صفحة يوم التدبر
+  const openHifzTadabbur = useCallback(
+    (part) => (HT_PAGE[part] ? openHifz(`ht-${part}`) : openTadabbur(`ht-${part}`)),
+    [openHifz, openTadabbur]
+  );
 
   const openSideMenu = useCallback(() => {
     if (window.history.state?.hqSettings) window.history.go(-window.history.state.hqSettings);
@@ -573,12 +601,12 @@ export default function App() {
   // والضغط على ويدجت «آية اليوم» (الجلسة ٣ ج ٢ — src/lib/ayahOfDay.js): { h: آية حفص، n } حتى تُفتح صفحتها
   const [ayahOpen, setAyahOpen] = useState(null);
   const remindRef = useRef(null);
-  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hafs, active: !!wird, khatmaOpen, hifzOpen, tadabburOpen, riwayah };
+  remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs, active: !!wird, khatmaOpen, hifzOpen, tadabburOpen, riwayah };
   useEffect(() => {
-    syncReminders({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hafs });
+    syncReminders({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs });
     // وويدجت «ختمتي اليوم» (الجلسة ٣ ج ١ — src/lib/widgets.js) بالطريقة نفسها
     syncWidgets({ wird: khatma.wird, hifz: khatma.hifz, hafs });
-  }, [khatma.wird, khatma.hifz, khatma.review, khatma.tadabbur, hafs]);
+  }, [khatma.wird, khatma.hifz, khatma.review, khatma.tadabbur, khatma.hifzTadabbur, hafs]);
   // وويدجت «آية اليوم» (الجلسة ٣ ج ٢) يتبع رواية التطبيق
   useEffect(() => {
     syncAyahWidget({ riwayah });
@@ -1041,6 +1069,7 @@ export default function App() {
           hafs={hafs}
           onHifz={openHifz}
           onTadabbur={openTadabbur}
+          onHifzTadabbur={openHifzTadabbur}
           open={sideMenuOpen}
           onGoto={gotoPageNumber}
           onClose={() => setSideMenuOpen(false)}
@@ -1067,7 +1096,7 @@ export default function App() {
         <HifzPage
           key={hifzOpen}
           quran={quran}
-          kind={hifzOpen}
+          kind={htPart(hifzOpen) ? HT_PAGE[htPart(hifzOpen)] : hifzOpen}
           segments={hifzSegments}
           title={hifzTitle}
           onClose={closeHifz}
@@ -1076,12 +1105,12 @@ export default function App() {
           marks={khatmaMarks}
         />
       )}
-      {quran && tadabburOpen && tadabbur?.ranges.length > 0 && (
+      {quran && tadabburOpen && tadabburRanges?.length > 0 && (
         <TadabburPage
           key={tadabburOpen}
           quran={quran}
-          kind={tadabburOpen}
-          ranges={tadabbur.ranges}
+          kind={htPart(tadabburOpen) ?? tadabburOpen}
+          ranges={tadabburRanges}
           onClose={closeTadabbur}
           onComplete={completeTadabburDay}
           onToast={showToast}

@@ -54,6 +54,8 @@ export function monthsText(m) {
   if (m === 12) return 'سنة';
   if (m === 24) return 'سنتان';
   if (m === 36) return '٣ سنوات';
+  if (m === 48) return '٤ سنوات';
+  if (m === 60) return '٥ سنوات';
   return countText(m, MONTHS, n, true);
 }
 // الحفظ اليومي المحسوب من المدة تقريبًا: «نحو ٨ أسطر» · «نحو وجه» · «أقل من سطر»

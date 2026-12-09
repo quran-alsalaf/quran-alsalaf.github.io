@@ -26,7 +26,8 @@ const next = (page) => side(page).getByRole('button', { name: 'التالي' }).
 const back = (page) => side(page).getByRole('button', { name: 'رجوع' }).click();
 // شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩): مستطيل لكل ختمة قبل الخطوات
 const chooser = (page) => side(page).locator('.chooser');
-const choice = (page, name) => side(page).locator('.chooser__item').filter({ hasText: name });
+// بالاسم كاملا: «ختمة الحفظ» غير «ختمة الحفظ والتدبر»
+const choice = (page, name) => side(page).locator('.chooser__item').filter({ has: page.locator('.chooser__name', { hasText: new RegExp(`^${name}$`) }) });
 const choose = (page, name) => choice(page, name).click();
 async function nextTo(page, id) {
   for (let i = 0; i < 10 && (await stepOf(page).getAttribute('data-step')) !== id; i++) await next(page);
