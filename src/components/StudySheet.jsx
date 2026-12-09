@@ -24,6 +24,7 @@ import { actionGroups, fawaidGroups, meaningGroups, rangeFileName, rangeNote, ra
 import ShareImages from './ShareImages.jsx';
 import RangeBar from './RangeBar.jsx';
 import TafsirPicker from './TafsirPicker.jsx';
+import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
 import './StudySheet.css';
 
 /*
@@ -177,7 +178,7 @@ const StudySheet = forwardRef(function StudySheet(
       <div className="study__body" ref={bodyRef}>
         <div key={tab} className={`study__content${slide ? (slide > 0 ? ' study__content--next' : ' study__content--prev') : ''}`}>
           {tab === 'tafsir' && <TafsirTab quran={quran} verses={verses} pages={pages} onToast={onToast} />}
-          {tab === 'meanings' && <MeaningsTab quran={quran} verses={verses} onToast={onToast} />}
+          {tab === 'meanings' && <MeaningsTab quran={quran} verses={verses} onToast={onToast} open={open} />}
           {tab === 'actions' && <ActionsTab quran={quran} verses={verses} onToast={onToast} />}
           {tab === 'fawaid' && <FawaidTab quran={quran} verses={verses} onToast={onToast} />}
         </div>
@@ -288,11 +289,24 @@ export function TafsirBody({ text, source }) {
 }
 
 // ---------- معاني الكلمات: جدول لكل آية — الكلمة بلفظها من المصحف، ومعناها ----------
-function MeaningsTab({ quran, verses, onToast }) {
+// وفي وسط صفّ النسخ زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩): وضع تسميع معاني كلمات المقدار (MeaningsRecite)
+// (ويُغلق مع «التدبّر» إذا أُغلق من تحته، كزرّ الرجوع في المتصفح)
+function MeaningsTab({ quran, verses, onToast, open }) {
   const idx = memoIndex(quran);
   const covered = verses.filter((v) => idx.meaningsCovered[v]);
+  const [reciting, setReciting] = useState(false);
+  useEffect(() => {
+    if (!open) setReciting(false);
+  }, [open]);
+  const withWords = covered.filter((v) => idx.meaningsOf.get(v)?.length);
   const copyBar = (getText, getSpec) => (
-    <CopyBar getText={getText} getSpec={getSpec} quran={quran} kind="meanings" verses={verses} onToast={onToast} />
+    <CopyBar getText={getText} getSpec={getSpec} quran={quran} kind="meanings" verses={verses} onToast={onToast}>
+      <button type="button" className="study__recite" disabled={!withWords.length} onClick={() => setReciting(true)}>
+        <ReciteIcon />
+        تسميع المعاني
+      </button>
+      {reciting && <MeaningsRecite quran={quran} verses={withWords} onClose={() => setReciting(false)} />}
+    </CopyBar>
   );
   if (!covered.length) return (
     <>

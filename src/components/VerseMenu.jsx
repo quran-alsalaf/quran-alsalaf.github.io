@@ -32,6 +32,7 @@ import { CopyIcon, FaidaBody, NO_ACTIONS, ShareIcon, NO_MEANINGS, QuotedText, Ta
 import { NO_FAWAID_VERSE, faidaPlain, fawaidIn } from '../lib/fawaid.js';
 import TafsirPicker from './TafsirPicker.jsx';
 import ShareImages from './ShareImages.jsx';
+import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
 import { actionUnits, cardSpec, fawaidUnits, meaningUnits, tafsirUnits } from '../lib/shareContent.js';
 import { isWarsh } from '../lib/riwayah.js';
 import './VerseMenu.css';
@@ -404,6 +405,8 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
   // محتوى صور المشاركة (shareContent.js): مع كل محتوى يُنسخ
   let share = null;
   const [sharing, setSharing] = useState(false);
+  // «تسميع المعاني» (٢٠٢٦-١٢-٠٩): وضع تسميع معاني كلمات هذه الآية، فوق البطاقة
+  const [reciting, setReciting] = useState(false);
 
   if (kind === 'tafsir') {
     title = 'التفسير';
@@ -436,6 +439,10 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
     else {
       body = (
         <>
+          <button type="button" className="vcard__recite" onClick={() => setReciting(true)}>
+            <ReciteIcon />
+            تسميع المعاني
+          </button>
           <table className="study__words">
             <tbody>
               {words.map((w, i) => (
@@ -512,6 +519,7 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
           onToast={onToast}
         />
       )}
+      {reciting && <MeaningsRecite quran={quran} verses={[v]} onClose={() => setReciting(false)} />}
     </>
   );
 }
