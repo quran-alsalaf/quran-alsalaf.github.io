@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { useLayer } from '../lib/layers.js';
 import { shownRange } from '../lib/verseMap.js';
+import { amalKey, doneTodayFor, useAmal } from '../lib/amal.js';
+import { actionsInRange, memoIndex } from '../lib/study.js';
 import { ActionsTab, FawaidTab, MeaningsTab, TafsirTab } from './StudySheet.jsx';
 import { tadabburLabel } from './TadabburTab.jsx';
 import './StudySheet.css';
@@ -12,7 +14,7 @@ import './Khatma.css';
   • 'tafsir': آيات المقدار وتفسيرها (التفسير الذي اختاره المستخدم، ويغيّره منها)
   • 'meanings': جدول معاني الكلمات، وزرّ «تسميع المعاني» على كلمات المقدار؛ و«إنهاء» بعد آخر مجموعة يسجّل السطر
   • 'fawaid': الفوائد (والعامة في المقدار الذي فيه أول آياتها وحده)
-  • 'actions': التوجيهات
+  • 'actions': التوجيهات، وتحت كلٍّ «عملت به» (سجل العمل، الجلسة ٤ب)، وتنبيه فوق «أتممت» ما لم يسجّل اليوم شيئًا
   وفي آخرها «أتممت»، وتُغلق بالرجوع وEsc وزرّ رجوع الجهاز فتعود القائمة على تبويب الختمة. ولا يتغيّر بها مقدار
   «التدبّر» المحفوظ عند المستخدم.
   ranges: مقادير الدورة بترقيم حفص وبترتيب الخطة؛ وتُنقل هنا إلى ترقيم المصحف المعروض.
@@ -33,6 +35,14 @@ export default function TadabburPage({ quran, kind, ranges, onClose, onComplete,
   );
   const pages = useMemo(() => [...new Set(verses.map((v) => quran.verses[v].p))], [quran, verses]);
   const title = PAGE_TITLES[kind];
+  // يوم العمل بالآيات (الجلسة ٤ب): تنبيه لطيف فوق «أتممت» ما لم يسجّل اليوم عملًا بأحد توجيهات المقدار
+  const amal = useAmal();
+  const keys = useMemo(() => {
+    if (kind !== 'actions') return [];
+    const idx = memoIndex(quran);
+    return actionsInRange(quran, verses).map((i) => amalKey(idx.actions[i].t));
+  }, [kind, quran, verses]);
+  const nudge = kind === 'actions' && keys.length > 0 && !doneTodayFor(amal, keys);
 
   return (
     <div className="kpage tpage" role="dialog" aria-modal="true" aria-label={title}>
@@ -55,6 +65,7 @@ export default function TadabburPage({ quran, kind, ranges, onClose, onComplete,
           {kind === 'fawaid' && <FawaidTab quran={quran} verses={verses} onToast={onToast} startsOnly />}
           {kind === 'actions' && <ActionsTab quran={quran} verses={verses} onToast={onToast} />}
           <div className="tpage__end">
+            {nudge && <p className="tpage__nudge">اختر توجيها واحدا على الأقل واعمل به، ثم اضغط «عملت به» تحته.</p>}
             <button type="button" className="khatma__btn khatma__btn--primary kpage__done" onClick={onComplete}>
               {DONE_LABELS[kind]}
             </button>

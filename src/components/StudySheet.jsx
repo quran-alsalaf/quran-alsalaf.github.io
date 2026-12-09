@@ -25,6 +25,10 @@ import ShareImages from './ShareImages.jsx';
 import RangeBar from './RangeBar.jsx';
 import TafsirPicker from './TafsirPicker.jsx';
 import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
+import { AmalLogButton, AmalRecords } from './AmalLog.jsx';
+import { QuotedText } from './QuotedText.jsx';
+export { QuotedText };
+import { amalSource } from '../lib/amal.js';
 import './StudySheet.css';
 
 /*
@@ -400,6 +404,10 @@ export function ActionsTab({ quran, verses, onToast }) {
   return (
     <>
       {copyBar}
+      {/* سجل العمل (٢٠٢٦-١٢-٠٩، الجلسة ٤ب): «عملت به» تحت كل توجيه، والصفحة من هنا */}
+      <div className="amal__bar">
+        <AmalLogButton quran={quran} onToast={onToast} />
+      </div>
       {!list.length && <p className="study__note">{NO_ACTIONS}</p>}
       {shown.map((i) => {
         const a = idx.actions[i];
@@ -409,6 +417,7 @@ export function ActionsTab({ quran, verses, onToast }) {
               <QuotedText text={a.t} open="﴿" close="﴾" keepMarks />
             </p>
             <span className="study__ref">{verseLabel(quran, a.v)}</span>
+            <AmalRecords source={amalSource(quran, a)} onToast={onToast} />
           </div>
         );
       })}
@@ -555,28 +564,6 @@ export function VerseCard({ quran, v }) {
 }
 
 // نصّ فيه اقتباسات قرآنية بين علامتين (العمل بالآيات): يُكتب المقتبس بخط المصحف
-export function QuotedText({ text, open, close, keepMarks, className = 'study__quote' }) {
-  const parts = [];
-  let rest = text;
-  let key = 0;
-  while (rest) {
-    const a = rest.indexOf(open);
-    const b = a >= 0 ? rest.indexOf(close, a + 1) : -1;
-    if (a < 0 || b < 0) {
-      parts.push(rest);
-      break;
-    }
-    if (a > 0) parts.push(rest.slice(0, a));
-    const inner = rest.slice(a + open.length, b);
-    parts.push(
-      <span key={key++} className={className}>
-        {keepMarks ? `${open}${inner}${close}` : inner}
-      </span>
-    );
-    rest = rest.slice(b + close.length);
-  }
-  return parts;
-}
 
 // روابط يوتيوب أقسام المذكرات التي تمسّ النطاق — روابط نصية لا صور QR. وأقسام «العمل» من الأعراف إلى
 // التحريم (ملف صاحب المشروع، scripts/data/06b-amal.mjs) بلا روابط، فلا تُذكر
