@@ -22,6 +22,7 @@ import androidx.media3.session.SessionResult;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
+import com.quranalsalaf.app.AppLang;
 import com.quranalsalaf.app.R;
 
 /**
@@ -61,7 +62,7 @@ public class QuranAudioService extends MediaSessionService {
             : PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         CommandButton endButton = new CommandButton.Builder(CommandButton.ICON_STOP)
-            .setDisplayName(getString(R.string.audio_end))
+            .setDisplayName(AppLang.pick(this, getString(R.string.audio_end), "End")) // بلغة التطبيق («اللغات» ١ج)
             .setSessionCommand(END)
             .build();
 

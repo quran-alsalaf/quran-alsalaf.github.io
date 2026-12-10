@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- الجزء المنجز من الشريط: يظهر منه بقدر مستواه (٠–١٠٠٠٠ = ٠–١٠٠٪)، من اليمين لأن الويدجت عربي -->
+<!-- الجزء المنجز من الشريط: يظهر منه بقدر مستواه (٠–١٠٠٠٠ = ٠–١٠٠٪)، من اليمين بالعربية (وبالإنجليزية widget_bar_fill_ltr) -->
 <clip xmlns:android="http://schemas.android.com/apk/res/android"
     android:clipOrientation="horizontal"
     android:drawable="@drawable/widget_bar"

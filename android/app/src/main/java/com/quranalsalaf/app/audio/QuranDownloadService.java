@@ -22,6 +22,8 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
+import com.quranalsalaf.app.AppLang;
+
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,8 +73,8 @@ public class QuranDownloadService extends Service {
         downloads = QuranDownloads.get(this);
         nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "التحميل", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("تقدّم تحميل صوت القرّاء");
+            NotificationChannel ch = new NotificationChannel(CHANNEL, tr("التحميل", "Downloads"), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(tr("تقدّم تحميل صوت القرّاء", "Progress of reciter audio downloads"));
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
@@ -140,7 +142,8 @@ public class QuranDownloadService extends Service {
         switch (r) {
             case DONE:
                 downloads.finish(id, "done");
-                resultNotification("اكتمل تحميل تلاوة " + downloads.nameOf(id), "تعمل الآن بلا إنترنت");
+                resultNotification(tr("اكتمل تحميل تلاوة " + downloads.nameOf(id), "Finished downloading " + downloads.nameOf(id)),
+                    tr("تعمل الآن بلا إنترنت", "It now works without internet"));
                 runNext();
                 break;
             case CANCELLED: // أوقفه المستخدم (السجلّ تكفّل بالحالة)
@@ -151,19 +154,19 @@ public class QuranDownloadService extends Service {
                     waitForNetwork(id);
                 } else {
                     downloads.finish(id, "failed");
-                    resultNotification("توقّف تحميل " + downloads.nameOf(id), "تعذّر الوصول إلى ملفات الصوت؛ أكمله من التطبيق");
+                    resultNotification(stopped(downloads.nameOf(id)), unreachable());
                     runNext();
                 }
                 break;
             case NOSPACE:
                 downloads.finish(id, "nospace");
                 downloads.pauseAll();
-                resultNotification("توقّف تحميل " + downloads.nameOf(id), "لا تكفي المساحة المتاحة على الجهاز");
+                resultNotification(stopped(downloads.nameOf(id)), tr("لا تكفي المساحة المتاحة على الجهاز", "Not enough free space on the device"));
                 runNext();
                 break;
             default:
                 downloads.finish(id, "failed");
-                resultNotification("توقّف تحميل " + downloads.nameOf(id), "تعذّر الوصول إلى ملفات الصوت؛ أكمله من التطبيق");
+                resultNotification(stopped(downloads.nameOf(id)), unreachable());
                 runNext();
         }
     }
@@ -238,7 +241,8 @@ public class QuranDownloadService extends Service {
         String name = downloads.nameOf(id);
         downloads.finish(id, "offline");
         downloads.pauseAll();
-        resultNotification("توقّف تحميل " + name + " لانقطاع الاتصال", "أكمله من التطبيق إذا رجع الاتصال");
+        resultNotification(tr("توقّف تحميل " + name + " لانقطاع الاتصال", "Downloading " + name + " stopped: no connection"),
+            tr("أكمله من التطبيق إذا رجع الاتصال", "Resume it from the app when you're back online"));
         finishService();
     }
 
@@ -251,7 +255,7 @@ public class QuranDownloadService extends Service {
         if (id != null) {
             String name = downloads.nameOf(id);
             downloads.finish(id, "timeout");
-            resultNotification("توقّف تحميل " + name, "أكمله من التطبيق بزرّ الاستئناف");
+            resultNotification(stopped(name), tr("أكمله من التطبيق بزرّ الاستئناف", "Resume it from the app with the resume button"));
         }
         downloads.pauseAll();
         finishService();
@@ -270,21 +274,21 @@ public class QuranDownloadService extends Service {
         PendingIntent pausePi = PendingIntent.getService(this, 2, pause, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(name.isEmpty() ? "تحميل صوت القارئ" : "تحميل تلاوة " + name)
+            .setContentTitle(name.isEmpty() ? tr("تحميل صوت القارئ", "Downloading reciter audio") : tr("تحميل تلاوة " + name, "Downloading " + name))
             .setContentIntent(openApp())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, "إيقاف", pausePi);
+            .addAction(0, tr("إيقاف", "Pause"), pausePi);
         if (waiting) {
             b.setSmallIcon(android.R.drawable.stat_sys_warning);
-            b.setContentText("متوقف لانقطاع الاتصال، ويُستأنف وحده إذا رجع");
+            b.setContentText(tr("متوقف لانقطاع الاتصال، ويُستأنف وحده إذا رجع", "Paused: no connection. It resumes by itself when you're back online"));
         } else if (pct < 0) {
             b.setProgress(100, 0, true);
         } else {
-            b.setContentText(arabicDigits(pct) + "٪");
+            b.setContentText(AppLang.en(this) ? pct + "%" : arabicDigits(pct) + "٪");
             b.setProgress(100, pct, false);
         }
         return b.build();
@@ -302,6 +306,19 @@ public class QuranDownloadService extends Service {
             nm.notify(RESULT_NOTIF_ID, n);
         } catch (RuntimeException ignored) {
         }
+    }
+
+    // ---------- النصوص بلغة التطبيق («اللغات» ١ج، AppLang) ----------
+    private String tr(String ar, String en) {
+        return AppLang.pick(this, ar, en);
+    }
+
+    private String stopped(String name) {
+        return tr("توقّف تحميل " + name, "Downloading " + name + " stopped");
+    }
+
+    private String unreachable() {
+        return tr("تعذّر الوصول إلى ملفات الصوت؛ أكمله من التطبيق", "Couldn't reach the audio files; resume it from the app");
     }
 
     static String arabicDigits(int n) {

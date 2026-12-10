@@ -7,9 +7,9 @@
 // • آية اليوم بترتيبها من يوم ثابت (ayahIndex)، كـ AyahDays.index في أندرويد.
 // • الضغط عليه يفتح التطبيق بحدث «open» نوعه «ayah:رقم آية حفص» (parseAyahOpen)، فتُفتح صفحتها وتُميَّز.
 import { AYAH_EPOCH, AYAT_OF_DAY } from '../data/ayahOfDay.js';
-import { toArabicDigits } from '../data/quran.js';
+import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
+import { arDigits } from './i18n.js';
 
-const n = toArabicDigits;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // رقم يوم «YYYY-MM-DD» (أيام منذ ١٩٧٠-٠١-٠١) بلا أثر للمنطقة الزمنية
@@ -24,9 +24,11 @@ export function ayahIndex(day, count = AYAT_OF_DAY.length) {
   return k < 0 ? k + count : k;
 }
 
-// «سورة الشرح · ٥–٦» · «سورة الزمر · ٥٣»
-export function ayahRef(name, first, last = first) {
-  return `سورة ${name} · ${first === last ? n(first) : `${n(first)}–${n(last)}`}`;
+// «سورة الشرح · ٥–٦» · «سورة الزمر · ٥٣»، وبالإنجليزية (en) «Surah Ash-Sharh · 5–6» («اللغات» ١ج)
+export function ayahRef(name, first, last = first, en = false) {
+  const d = en ? String : arDigits;
+  const nums = first === last ? d(first) : `${d(first)}–${d(last)}`;
+  return en ? `Surah ${name} · ${nums}` : `سورة ${name} · ${nums}`;
 }
 
 // نص آيات المصحف from..to (بالترتيب) بخط المصحف، وكل آية بعلامة نهايتها
@@ -44,7 +46,7 @@ export function warshVersesOf(warsh, h0, h1) {
 /*
   بيانات الويدجت: لكل آية من القائمة بترتيبها
     { h: [أول آية حفص، آخرها] (من ٠، لفتح صفحتها)، topic، e: نصها الإملائي (لقارئ الشاشة)،
-      hafs: { text, ref }، warsh: { text, ref } }
+      hafs: { text, ref, refEn }، warsh: { text, ref, refEn } } — refEn سطر السورة بالإنجليزية («اللغات» ١ج)
   hafs وwarsh: بيانات المصحفين (public/data/quran.json وpublic/data/warsh/quran.json)
 */
 export function ayahEntries(hafs, warsh, list = AYAT_OF_DAY) {
@@ -65,8 +67,12 @@ export function ayahEntries(hafs, warsh, list = AYAT_OF_DAY) {
         .slice(h0, h1 + 1)
         .map((v) => v.e)
         .join(' '),
-      hafs: { text: textOf(hafs, h0, h1), ref: ayahRef(hafs.suras[s - 1].name, a, b) },
-      warsh: { text: textOf(warsh, ws[0], ws.at(-1)), ref: ayahRef(warsh.suras[s - 1].name, w0.a, w1.a) },
+      hafs: { text: textOf(hafs, h0, h1), ref: ayahRef(hafs.suras[s - 1].name, a, b), refEn: ayahRef(SURA_NAMES_EN[s - 1], a, b, true) },
+      warsh: {
+        text: textOf(warsh, ws[0], ws.at(-1)),
+        ref: ayahRef(warsh.suras[s - 1].name, w0.a, w1.a),
+        refEn: ayahRef(SURA_NAMES_EN[s - 1], w0.a, w1.a, true),
+      },
     };
   });
 }

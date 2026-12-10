@@ -221,6 +221,31 @@ test.describe('الواجهة الإنجليزية', () => {
     await expectNoArabic(card);
   });
 
+  // «اللغات» ١ج: «عن التطبيق» و«المساعدة والتواصل» بأسئلتها الشائعة (مفتوحةً كلها) ورسالة واتساب الجاهزة
+  test('«عن التطبيق» و«المساعدة والتواصل» بلا نص عربي، وواتساب بالرقم نفسه ورسالة إنجليزية', async ({ page }) => {
+    await topbar(page, 'Settings');
+    const settings = page.locator('.settings');
+    const sub = settings.locator('.settings__page--in:not(.settings__page--behind)');
+
+    await settings.getByRole('button', { name: 'About the app', exact: true }).click();
+    await expect(sub.getByRole('heading', { name: 'Quran AlSalaf' })).toBeVisible();
+    await expect(sub.getByRole('button', { name: 'App guide' })).toBeVisible();
+    await expect(sub).toContainText('King Fahd Glorious Quran Printing Complex');
+    await expectNoArabic(sub);
+    await sub.getByRole('button', { name: 'Back' }).click();
+
+    await settings.getByRole('button', { name: 'Help & contact', exact: true }).click();
+    await expect(sub.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
+    await expect(sub.locator('.faq__sectionTitle')).toHaveText(['Reading and the Mushaf', 'Listening', 'Khatma and memorization', 'My data', 'General']);
+    await sub.locator('details.faq__item').evaluateAll((els) => els.forEach((d) => (d.open = true)));
+    await expect(sub.locator('.faq__a').first()).toBeVisible();
+    await expectNoArabic(sub);
+    const wa = sub.getByRole('link', { name: 'Message us on WhatsApp' });
+    const text = new URL(await wa.getAttribute('href')).searchParams.get('text');
+    expect(new URL(await wa.getAttribute('href')).pathname).toBe('/966548470724');
+    expect(text).toMatch(/^Assalamu alaikum,\n\n\n—\nQuran AlSalaf \(Website\) · Riwayah: Hafs$/);
+  });
+
   test('التدبّر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {
     await dock(page, 'Reflection');
     const study = page.locator('.study');

@@ -13,7 +13,9 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import com.quranalsalaf.app.AppLang;
 import com.quranalsalaf.app.R;
+import com.quranalsalaf.app.Texts;
 import com.quranalsalaf.app.reminders.ReminderAlarms;
 
 import org.json.JSONArray;
@@ -155,6 +157,10 @@ public class KhatmaWidget extends AppWidgetProvider {
         float line = small ? 12 : 13.5f;
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_khatma);
+        // لغة التطبيق («اللغات» ١ج): أسماء الختمات والعنوان والرسائل، واتجاه الويدجت والشريط (والأسطر تأتي من الصفحة بلغتها)
+        boolean en = AppLang.en(c);
+        if (en) v.setInt(R.id.widget_content, "setLayoutDirection", View.LAYOUT_DIRECTION_LTR);
+        v.setTextViewText(R.id.widget_title, Texts.pick(en, "ختمتي اليوم", "My khatma today"));
         v.setInt(R.id.widget_bg, "setColorFilter", bg);
         v.setInt(R.id.widget_bg, "setImageAlpha", 0xF5);
         v.setTextColor(R.id.widget_title, accentText);
@@ -176,11 +182,12 @@ public class KhatmaWidget extends AppWidgetProvider {
             boolean finished = wird.optBoolean("finished");
             boolean done = wird.optBoolean("done");
             row(v, R.id.widget_wird_name, R.id.widget_wird_tail, R.id.widget_wird_line, R.id.widget_wird_check,
-                "ختمة الورد", wird.optString("line"), done, done || finished ? accentText : muted, ink, accentText, name, line, compact);
+                Texts.pick(en, "ختمة الورد", "Daily Reading Khatma"), wird.optString("line"), done, done || finished ? accentText : muted, ink, accentText, name, line, compact);
             if (finished) {
                 v.setViewVisibility(R.id.widget_bar, View.GONE);
             } else {
                 v.setViewVisibility(R.id.widget_bar, View.VISIBLE);
+                v.setImageViewResource(R.id.widget_bar_fill, en ? R.drawable.widget_bar_fill_ltr : R.drawable.widget_bar_fill);
                 v.setInt(R.id.widget_bar_track, "setColorFilter", ink);
                 v.setInt(R.id.widget_bar_track, "setImageAlpha", 0x2E);
                 v.setInt(R.id.widget_bar_fill, "setColorFilter", accent);
@@ -195,7 +202,7 @@ public class KhatmaWidget extends AppWidgetProvider {
         // ختمة الحفظ
         if (hifz != null) {
             v.setViewVisibility(R.id.widget_hifz, View.VISIBLE);
-            text(v, R.id.widget_hifz_name, "ختمة الحفظ", ink, name);
+            text(v, R.id.widget_hifz_name, Texts.pick(en, "ختمة الحفظ", "Memorization Khatma"), ink, name);
             JSONArray steps = hifz.optJSONArray("steps");
             boolean finished = hifz.optBoolean("finished") || steps == null;
             v.setViewVisibility(R.id.widget_hifz_check, !finished && hifz.optBoolean("done") ? View.VISIBLE : View.GONE);
@@ -203,7 +210,7 @@ public class KhatmaWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.widget_hifz_tail, View.GONE);
             if (compact) {
                 // سطر واحد: «ختمة الحفظ  ٢ من ٣ ✓»
-                String t = finished ? hifz.optString("line") : WidgetDays.stepsSummary(steps);
+                String t = finished ? hifz.optString("line") : WidgetDays.stepsSummary(steps, en);
                 text(v, R.id.widget_hifz_tail, t, finished || hifz.optBoolean("done") ? accentText : muted, line);
                 v.setViewVisibility(R.id.widget_hifz_tail, View.VISIBLE);
                 v.setViewVisibility(R.id.widget_hifz_inline, View.GONE);
@@ -243,11 +250,11 @@ public class KhatmaWidget extends AppWidgetProvider {
         }
 
         // «الحفظ والتدبر» والتدبر والمراجعة (الجلسة ٦): سطر يومها
-        simple(c, v, day, "hifzTadabbur", "ختمة الحفظ والتدبر", 3, R.id.widget_ht, R.id.widget_ht_name, R.id.widget_ht_tail, R.id.widget_ht_line, R.id.widget_ht_check,
+        simple(c, v, day, "hifzTadabbur", Texts.pick(en, "ختمة الحفظ والتدبر", "Memorize & Reflect Khatma"), 3, R.id.widget_ht, R.id.widget_ht_name, R.id.widget_ht_tail, R.id.widget_ht_line, R.id.widget_ht_check,
             ink, muted, accentText, name, line, compact);
-        simple(c, v, day, "tadabbur", "ختمة التدبر", 4, R.id.widget_tdb, R.id.widget_tdb_name, R.id.widget_tdb_tail, R.id.widget_tdb_line, R.id.widget_tdb_check,
+        simple(c, v, day, "tadabbur", Texts.pick(en, "ختمة التدبر", "Reflection Khatma"), 4, R.id.widget_tdb, R.id.widget_tdb_name, R.id.widget_tdb_tail, R.id.widget_tdb_line, R.id.widget_tdb_check,
             ink, muted, accentText, name, line, compact);
-        simple(c, v, day, "review", "ختمة المراجعة", 5, R.id.widget_review, R.id.widget_review_name, R.id.widget_review_tail, R.id.widget_review_line, R.id.widget_review_check,
+        simple(c, v, day, "review", Texts.pick(en, "ختمة المراجعة", "Revision Khatma"), 5, R.id.widget_review, R.id.widget_review_name, R.id.widget_review_tail, R.id.widget_review_line, R.id.widget_review_check,
             ink, muted, accentText, name, line, compact);
 
         // بلا ختمة، أو انتهت الأيام المرسلة
@@ -256,8 +263,9 @@ public class KhatmaWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.widget_action, View.GONE);
         } else {
             boolean stale = kind == WidgetDays.Kind.STALE;
-            text(v, R.id.widget_message, stale ? "افتح التطبيق لتحديث ختمتك" : "لا ختمة لديك الآن", muted, line);
-            text(v, R.id.widget_action, stale ? "فتح التطبيق" : "ابدأ ختمة", accentText, name);
+            text(v, R.id.widget_message, stale ? Texts.pick(en, "افتح التطبيق لتحديث ختمتك", "Open the app to update your khatma")
+                : Texts.pick(en, "لا ختمة لديك الآن", "You have no khatma right now"), muted, line);
+            text(v, R.id.widget_action, stale ? Texts.pick(en, "فتح التطبيق", "Open the app") : Texts.pick(en, "ابدأ ختمة", "Start a khatma"), accentText, name);
             v.setViewVisibility(R.id.widget_message, View.VISIBLE);
             v.setViewVisibility(R.id.widget_action, View.VISIBLE);
         }
