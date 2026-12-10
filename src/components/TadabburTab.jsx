@@ -37,6 +37,7 @@ import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.
 import { AmalLogButton } from './AmalLog.jsx';
 import { hifzLabel } from './HifzTab.jsx';
 import { countNoun, countText, KHATMAS } from '../lib/count.js';
+import { t } from '../lib/i18n.js';
 import './Khatma.css';
 
 /*
@@ -53,11 +54,16 @@ const n = toArabicDigits;
 const toNumber = (text) => parseInt(text.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
 
 // مقدار دورة في المصحف المعروض: «الكهف ٩–٢٦»، ومقاديرها غير المتصلة مفصولة («الملك ١–١٥، التحريم ١–١٢»)
-export const tadabburLabel = (quran, ranges) => mergeRanges(ranges.map(([a, b]) => [a, b])).map((r) => hifzLabel(quran, r)).join('، ');
+export const tadabburLabel = (quran, ranges) =>
+  mergeRanges(ranges.map(([a, b]) => [a, b]))
+    .map((r) => hifzLabel(quran, r))
+    .join(t('، '));
 
 // مقررات الدورة: «مقرر واحد في كل دورة» · «مقرر أو مقرران في كل دورة» · «٤–٥ مقررات في كل دورة»
 export const perText = (min, max) =>
-  `${min === max ? unitsText(max) : max === 2 ? 'مقرر أو مقرران' : `${n(min)}–${n(max)} ${countNoun(max, UNITS)}`} في كل دورة`;
+  t('{units} في كل دورة', {
+    units: min === max ? unitsText(max) : max === 2 ? t('مقرر أو مقرران') : `${n(min)}–${n(max)} ${countNoun(max, UNITS)}`,
+  });
 
 // ---------- الإنشاء وتعديل الخطة ----------
 export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
@@ -122,68 +128,81 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
       const onlyReminder = same && reminder !== (k.reminder ?? null);
       if (!onlyReminder) editTadabbur(hafs, amount, today);
       setReminder('tadabbur', reminder);
-      onDone(onlyReminder ? 'تم حفظ التذكير' : 'تم تعديل الخطة');
+      onDone(onlyReminder ? t('تم حفظ التذكير') : t('تم تعديل الخطة'));
     } else {
       startTadabbur(hafs, { dir, start, end, mode, per: chosenPer, months: chosenMonths, reminder }, today);
       onDone(null);
     }
   };
   const shownVerse = (h) => shownOf(quran, h)[0] ?? h;
-  const range = `من ${hifzLabel(quran, [start, start])} إلى ${hifzLabel(quran, [end, end])}`;
+  const range = t('من {a} إلى {b}', { a: hifzLabel(quran, [start, start]), b: hifzLabel(quran, [end, end]) });
   const amountText =
-    mode === 'count' ? (chosenPer ? `${unitsText(chosenPer)} في كل دورة` : '—') : chosenMonths ? `في ${monthsText(chosenMonths)}` : '—';
+    mode === 'count'
+      ? chosenPer
+        ? t('{units} في كل دورة', { units: unitsText(chosenPer) })
+        : '—'
+      : chosenMonths
+        ? t('في {months}', { months: monthsText(chosenMonths) })
+        : '—';
   // أول مقرر في الخطة وآخرها: الختمة على المقررات كاملة
   const unitLabel = (i) => hifzLabel(quran, unitRanges(hafs, [i])[0]);
 
   // ---------- الحقول ----------
   const dirField = (
-    <div className="khatma__segment" role="radiogroup" aria-label="الاتجاه">
+    <div className="khatma__segment" role="radiogroup" aria-label={t('الاتجاه')}>
       <button type="button" role="radio" aria-checked={dir === 'forward'} onClick={() => switchDir('forward')}>
-        من الفاتحة إلى الناس
+        {t('من الفاتحة إلى الناس')}
       </button>
       <button type="button" role="radio" aria-checked={dir === 'reverse'} onClick={() => switchDir('reverse')}>
-        من الناس إلى الفاتحة
+        {t('من الناس إلى الفاتحة')}
       </button>
     </div>
   );
   const rangeField = (
     <>
       <div className="hifz__range">
-        <button type="button" className="hifz__pick" onClick={() => setPicking('start')} aria-label={`البداية: ${hifzLabel(quran, [start, start])}`}>
-          <span>البداية</span>
+        <button
+          type="button"
+          className="hifz__pick"
+          onClick={() => setPicking('start')}
+          aria-label={t('البداية: {v}', { v: hifzLabel(quran, [start, start]) })}
+        >
+          <span>{t('البداية')}</span>
           <strong>{hifzLabel(quran, [start, start])}</strong>
         </button>
-        <button type="button" className="hifz__pick" onClick={() => setPicking('end')} aria-label={`النهاية: ${hifzLabel(quran, [end, end])}`}>
-          <span>النهاية</span>
+        <button type="button" className="hifz__pick" onClick={() => setPicking('end')} aria-label={t('النهاية: {v}', { v: hifzLabel(quran, [end, end]) })}>
+          <span>{t('النهاية')}</span>
           <strong>{hifzLabel(quran, [end, end])}</strong>
         </button>
       </div>
       {!valid ? (
         <p className="hifz__error" role="alert">
-          {dir === 'forward' ? 'النهاية قبل البداية. اختر نهاية بعدها.' : 'في هذا الاتجاه تكون سورة النهاية قبل سورة البداية.'}
+          {dir === 'forward' ? t('النهاية قبل البداية. اختر نهاية بعدها.') : t('في هذا الاتجاه تكون سورة النهاية قبل سورة البداية.')}
         </p>
       ) : (
         units.length > 0 && (
           <p className="tdb__units" aria-live="polite">
-            {units.length === 1 ? `مقرر واحد: ${unitLabel(units[0])}` : `من مقرر ${unitLabel(units[0])} إلى مقرر ${unitLabel(units.at(-1))}، ${unitsText(units.length)}`}
+            {units.length === 1
+              ? t('مقرر واحد: {v}', { v: unitLabel(units[0]) })
+              : t('من مقرر {a} إلى مقرر {b}، {count}', { a: unitLabel(units[0]), b: unitLabel(units.at(-1)), count: unitsText(units.length) })}
           </p>
         )
       )}
     </>
   );
   const modeField = (
-    <div className="khatma__segment" role="radiogroup" aria-label="طريقة التحديد">
+    <div className="khatma__segment" role="radiogroup" aria-label={t('طريقة التحديد')}>
       <button type="button" role="radio" aria-checked={mode === 'count'} onClick={() => switchMode('count')}>
-        مقدار كل دورة
+        {t('مقدار كل دورة')}
       </button>
       <button type="button" role="radio" aria-checked={mode === 'months'} onClick={() => switchMode('months')}>
-        أختم في مدة
+        {t('أختم في مدة')}
       </button>
     </div>
   );
   const perField = (
     <>
-      <div className="khatma__chips" role="radiogroup" aria-label="المقررات في كل دورة">
+      <div className="khatma__chips" role="radiogroup" aria-label={t('المقررات في كل دورة')}>
         {PER_PRESETS.map((p) => (
           <button
             key={p}
@@ -199,19 +218,19 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
           </button>
         ))}
         <button type="button" role="radio" aria-checked={customPer} onClick={() => setCustomPer(true)}>
-          عدد آخر
+          {t('عدد آخر')}
         </button>
       </div>
       {customPer && (
         <label className="khatma__custom">
-          <span>عدد المقررات</span>
+          <span>{t('عدد المقررات')}</span>
           <input
             type="text"
             inputMode="numeric"
             autoFocus
             value={perDraft}
             onChange={(e) => setPerDraft(e.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 2))}
-            placeholder={`١–${n(MAX_PER)}`}
+            placeholder={`${n(1)}–${n(MAX_PER)}`}
           />
         </label>
       )}
@@ -219,7 +238,7 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
   );
   const monthsField = (
     <>
-      <div className="khatma__chips" role="radiogroup" aria-label="المدة">
+      <div className="khatma__chips" role="radiogroup" aria-label={t('المدة')}>
         {MONTH_PRESETS.map((m) => (
           <button
             key={m}
@@ -235,19 +254,19 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
           </button>
         ))}
         <button type="button" role="radio" aria-checked={customMonths} onClick={() => setCustomMonths(true)}>
-          مدة أخرى
+          {t('مدة أخرى')}
         </button>
       </div>
       {customMonths && (
         <label className="khatma__custom">
-          <span>عدد الأشهر</span>
+          <span>{t('عدد الأشهر')}</span>
           <input
             type="text"
             inputMode="numeric"
             autoFocus
             value={monthsDraft}
             onChange={(e) => setMonthsDraft(e.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 2))}
-            placeholder={`١–${n(MAX_MONTHS)}`}
+            placeholder={`${n(1)}–${n(MAX_MONTHS)}`}
           />
         </label>
       )}
@@ -258,16 +277,24 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
   const preview = ready ? (
     <div className="khatma__summary" aria-live="polite">
       <p className="khatma__summaryMain">
-        {cyclesText(plan.count)}، {mode === 'count' ? `${unitsText(chosenPer)} في كل دورة` : plan.max ? perText(plan.min, plan.max) : daysText(plan.days, n, true)}
+        {t('{a}، {b}', {
+          a: cyclesText(plan.count),
+          b:
+            mode === 'count'
+              ? t('{units} في كل دورة', { units: unitsText(chosenPer) })
+              : plan.max
+                ? perText(plan.min, plan.max)
+                : daysText(plan.days, n, true),
+        })}
       </p>
       <p className="khatma__date">
-        <span>تختم يوم</span>
+        <span>{t('تختم يوم')}</span>
         <strong>{dates.gregorian}</strong>
         <strong>{dates.hijri}</strong>
       </p>
     </div>
   ) : (
-    (valid || editing) && <p className="khatma__summary khatma__summary--empty">اكتب عددا صحيحا</p>
+    (valid || editing) && <p className="khatma__summary khatma__summary--empty">{t('اكتب عددا صحيحا')}</p>
   );
   const picker =
     picking &&
@@ -276,7 +303,7 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
         <RangePicker
           quran={quran}
           mode="start"
-          title={picking === 'start' ? 'اختر آية البداية' : 'اختر آية النهاية'}
+          title={picking === 'start' ? t('اختر آية البداية') : t('اختر آية النهاية')}
           near={shownVerse(picking === 'start' ? start : end)}
           onPick={pick}
           onClose={() => setPicking(null)}
@@ -291,25 +318,27 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
     return (
       <div className="khatma">
         <section className="khatma__card tadabbur-form">
-          <h3 className="khatma__title">تعديل خطة التدبر</h3>
-          <p className="khatma__hint">يعاد تقسيم ما بقي دون أن يضيع ما تدبرته{mid ? '، وتكمل الدورة الحالية كما هي' : ''}.</p>
+          <h3 className="khatma__title">{t('تعديل خطة التدبر')}</h3>
+          <p className="khatma__hint">
+            {mid ? t('يعاد تقسيم ما بقي دون أن يضيع ما تدبرته، وتكمل الدورة الحالية كما هي.') : t('يعاد تقسيم ما بقي دون أن يضيع ما تدبرته.')}
+          </p>
           <div className="hifz__field">
-            <span className="hifz__label">طريقة التحديد</span>
+            <span className="hifz__label">{t('طريقة التحديد')}</span>
             {modeField}
           </div>
           <div className="hifz__field">
-            <span className="hifz__label">{mode === 'count' ? 'المقررات في كل دورة' : 'المدة'}</span>
+            <span className="hifz__label">{mode === 'count' ? t('المقررات في كل دورة') : t('المدة')}</span>
             {amountField}
           </div>
           {preview}
-          <ReminderField value={reminder} onChange={setReminderTime} label="تدبر اليوم" />
+          <ReminderField value={reminder} onChange={setReminderTime} label={t('تدبر اليوم')} />
           <div className="khatma__actions">
             <button type="button" className="khatma__btn khatma__btn--primary" disabled={!ready} onClick={submit}>
-              حفظ الخطة
+              {t('حفظ الخطة')}
             </button>
             {onCancel && (
               <button type="button" className="khatma__btn" onClick={onCancel}>
-                إلغاء
+                {t('إلغاء')}
               </button>
             )}
           </div>
@@ -321,35 +350,35 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
   const next = { label: steps.nextLabel(), onClick: () => steps.next() };
   const step = {
     dir: {
-      question: 'بأي اتجاه تتدبر؟',
-      hint: 'اختر ترتيب السور في ختمتك.',
+      question: t('بأي اتجاه تتدبر؟'),
+      hint: t('اختر ترتيب السور في ختمتك.'),
       body: dirField,
       primary: { label: steps.nextLabel(dirChanged), onClick: () => (setDirChanged(false), steps.next(dirChanged)) },
     },
     range: {
-      question: 'ما الذي تتدبره؟',
-      hint: 'اختر آية البداية وآية النهاية. والختمة على مقررات الأسابيع كاملة، فلا يقطع مقرر.',
+      question: t('ما الذي تتدبره؟'),
+      hint: t('اختر آية البداية وآية النهاية. والختمة على مقررات الأسابيع كاملة، فلا يقطع مقرر.'),
       body: rangeField,
       primary: { ...next, disabled: !valid },
     },
     mode: {
-      question: 'كيف تحدد ختمتك؟',
-      hint: 'بعدد المقررات في كل دورة، أو بمدة تختم فيها. والدورة ثلاثة أيام: التفسير ومعاني الكلمات، ثم الفوائد، ثم العمل بالآيات.',
+      question: t('كيف تحدد ختمتك؟'),
+      hint: t('بعدد المقررات في كل دورة، أو بمدة تختم فيها. والدورة ثلاثة أيام: التفسير ومعاني الكلمات، ثم الفوائد، ثم العمل بالآيات.'),
       body: modeField,
       primary: { label: steps.nextLabel(modeChanged), onClick: () => (setModeChanged(false), steps.next(modeChanged)) },
     },
     amount:
       mode === 'count'
-        ? { question: 'كم مقررا في كل دورة؟', hint: 'المقرر مقطع في موضوع واحد، من ١٠ إلى ٢٥ سطرا تقريبا.', body: perField }
-        : { question: 'في كم تختم؟', hint: 'تقسم المقررات على الدورات بالتساوي، فيظهر لك ما في كل دورة.', body: monthsField },
+        ? { question: t('كم مقررا في كل دورة؟'), hint: t('المقرر مقطع في موضوع واحد، من ١٠ إلى ٢٥ سطرا تقريبا.'), body: perField }
+        : { question: t('في كم تختم؟'), hint: t('تقسم المقررات على الدورات بالتساوي، فيظهر لك ما في كل دورة.'), body: monthsField },
     reminder: {
-      question: 'هل تريد تذكيرا يوميا؟',
-      hint: 'يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت تدبر اليوم قبله.',
-      body: <ReminderField bare value={reminder} onChange={setReminderTime} label="تدبر اليوم" />,
+      question: t('هل تريد تذكيرا يوميا؟'),
+      hint: t('يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت تدبر اليوم قبله.'),
+      body: <ReminderField bare value={reminder} onChange={setReminderTime} label={t('تدبر اليوم')} />,
     },
     summary: {
-      question: 'ملخص الختمة',
-      hint: 'راجع ختمتك، واضغط على أي سطر لتغييره.',
+      question: t('ملخص الختمة'),
+      hint: t('راجع ختمتك، واضغط على أي سطر لتغييره.'),
       body: (
         <>
           <SummaryRows
@@ -359,17 +388,17 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
               steps.open(id);
             }}
             rows={[
-              { step: 'dir', label: 'الاتجاه', value: dir === 'forward' ? 'من الفاتحة إلى الناس' : 'من الناس إلى الفاتحة' },
-              { step: 'range', label: 'النطاق', value: range },
-              { step: 'mode', label: 'طريقة التحديد', value: mode === 'count' ? 'مقدار كل دورة' : 'أختم في مدة' },
-              { step: 'amount', label: mode === 'count' ? 'المقدار' : 'المدة', value: amountText },
-              remindersAvailable() && { step: 'reminder', label: 'التذكير اليومي', value: isTime(reminder) ? timeText(reminder) : 'بلا تذكير' },
+              { step: 'dir', label: t('الاتجاه'), value: dir === 'forward' ? t('من الفاتحة إلى الناس') : t('من الناس إلى الفاتحة') },
+              { step: 'range', label: t('النطاق'), value: range },
+              { step: 'mode', label: t('طريقة التحديد'), value: mode === 'count' ? t('مقدار كل دورة') : t('أختم في مدة') },
+              { step: 'amount', label: mode === 'count' ? t('المقدار') : t('المدة'), value: amountText },
+              remindersAvailable() && { step: 'reminder', label: t('التذكير اليومي'), value: isTime(reminder) ? timeText(reminder) : t('بلا تذكير') },
             ].filter(Boolean)}
           />
           {preview}
         </>
       ),
-      primary: { label: 'ابدأ ختمة التدبر', disabled: !ready, onClick: submit },
+      primary: { label: t('ابدأ ختمة التدبر'), disabled: !ready, onClick: submit },
     },
   }[steps.id];
   if (steps.id === 'amount') {
@@ -383,7 +412,7 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
   }
 
   return (
-    <StepCard title="ختمة تدبر جديدة" steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} className="tadabbur-form" after={picker}>
+    <StepCard title={t('ختمة تدبر جديدة')} steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} className="tadabbur-form" after={picker}>
       {step.body}
     </StepCard>
   );
@@ -392,10 +421,10 @@ export function TadabburForm({ quran, hafs, k, onDone, onCancel }) {
 // إتمام مهمة من يوم الدورة (من البطاقة أو من صفحة اليوم): part 'tafsir' · 'meanings' · 'fawaid' · 'actions'
 export function finishTadabburPart(hafs, part, onToast) {
   const result = completeTadabbur(hafs, part);
-  if (result === 'part') onToast(part === 'tafsir' ? 'أحسنت، بقيت معاني الكلمات' : 'أحسنت، بقي التفسير');
-  else if (result === 'day') onToast('أحسنت، تم تسجيل تدبر اليوم');
-  else if (result === 'cycle') onToast('أحسنت، أتممت الدورة');
-  else if (result === 'finished') onToast('أتممت ختمة التدبر، تقبل الله منك');
+  if (result === 'part') onToast(part === 'tafsir' ? t('أحسنت، بقيت معاني الكلمات') : t('أحسنت، بقي التفسير'));
+  else if (result === 'day') onToast(t('أحسنت، تم تسجيل تدبر اليوم'));
+  else if (result === 'cycle') onToast(t('أحسنت، أتممت الدورة'));
+  else if (result === 'finished') onToast(t('أتممت ختمة التدبر، تقبل الله منك'));
 }
 
 // ---------- أثناء الختمة ----------
@@ -405,12 +434,12 @@ export function TadabburCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCoun
   const [confirm, setConfirm] = useState(false);
   const dates = formatDates(s.end);
   const status = s.behind
-    ? { text: `متأخر عن الخطة ${daysText(s.behind, n)}`, kind: 'behind' }
+    ? { text: t('متأخر عن الخطة {days}', { days: daysText(s.behind, n) }), kind: 'behind' }
     : s.ahead
-      ? { text: `متقدم على الخطة ${daysText(s.ahead, n)}`, kind: 'ahead' }
+      ? { text: t('متقدم على الخطة {days}', { days: daysText(s.ahead, n) }), kind: 'ahead' }
       : s.doneToday
-        ? { text: 'أتممت تدبر اليوم ✓', kind: 'done' }
-        : { text: 'على الخطة', kind: 'on' };
+        ? { text: t('أتممت تدبر اليوم ✓'), kind: 'done' }
+        : { text: t('على الخطة'), kind: 'on' };
   const check = (part) => () => withUndo(onToast, (toast) => finishTadabburPart(hafs, part, toast));
   const task = (part, title, label, sub) => (
     <Task
@@ -426,35 +455,51 @@ export function TadabburCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCoun
   return (
     <div className="khatma">
       <section className="khatma__card tadabbur-card">
-        <CardHead title="ختمة التدبر" noun="الدورة" index={s.index} total={s.total} percent={s.percent} label="تقدم ختمة التدبر" status={status} />
+        <CardHead
+          title={t('ختمة التدبر')}
+          noun={t('الدورة')}
+          index={s.index}
+          total={s.total}
+          percent={s.percent}
+          label={t('تقدم ختمة التدبر')}
+          status={status}
+        />
         {s.current && (
           <div className="tdb__now">
             <p className="tdb__day">
-              {s.doneToday ? 'التالي: ' : ''}
-              {dayIndexText(s.step, s.days)}، {DAY_NAMES[s.day]}
+              {t(s.doneToday ? 'التالي: {a}، {b}' : '{a}، {b}', { a: dayIndexText(s.step, s.days), b: t(DAY_NAMES[s.day]) })}
             </p>
             <p className="tdb__range">
-              {tadabburLabel(quran, s.ranges)}، {pagesText(pagesOf(hafs, s.ranges), n, true)} تقريبا
+              {t('{range}، {pages} تقريبا', { range: tadabburLabel(quran, s.ranges), pages: pagesText(pagesOf(hafs, s.ranges), n, true) })}
             </p>
-            {!s.days.includes('fawaid') && <p className="tdb__note">لا فوائد في هذا المقدار</p>}
+            {!s.days.includes('fawaid') && <p className="tdb__note">{t('لا فوائد في هذا المقدار')}</p>}
           </div>
         )}
         <ul className="tasks">
-          {s.doneToday && <Task title="تدبر اليوم" done />}
-          {s.day === 'study' && [task('tafsir', 'التفسير', 'اقرأ', 'اقرأ تفسير آيات المقدار'), task('meanings', 'معاني الكلمات', 'سمع', 'احفظ معاني الكلمات ثم سمعها')]}
-          {s.day === 'fawaid' && task('fawaid', 'الفوائد', 'اقرأ', 'اقرأ فوائد الآيات')}
-          {s.day === 'actions' && task('actions', 'العمل بالآيات', 'اقرأ', 'اقرأ التوجيهات واعمل بها')}
+          {s.doneToday && <Task title={t('تدبر اليوم')} done />}
+          {s.day === 'study' && [
+            task('tafsir', t('التفسير'), t('اقرأ'), t('اقرأ تفسير آيات المقدار')),
+            task('meanings', t('معاني الكلمات'), t('سمع'), t('احفظ معاني الكلمات ثم سمعها')),
+          ]}
+          {s.day === 'fawaid' && task('fawaid', t('الفوائد'), t('اقرأ'), t('اقرأ فوائد الآيات'))}
+          {s.day === 'actions' && task('actions', t('العمل بالآيات'), t('اقرأ'), t('اقرأ التوجيهات واعمل بها'))}
         </ul>
         <Details>
           <p className="khatma__date">
-            <span>ختم التدبر المتوقع</span>
+            <span>{t('ختم التدبر المتوقع')}</span>
             <strong>{dates.gregorian}</strong>
             <strong>{dates.hijri}</strong>
           </p>
           <ReminderLine time={k.reminder} />
-          {doneCount > 0 && <p className="khatma__count">أتممت قبلها {countText(doneCount, KHATMAS, n)} تدبر</p>}
+          {doneCount > 0 && <p className="khatma__count">{t('أتممت قبلها {count} تدبر', { count: countText(doneCount, KHATMAS, n) })}</p>}
           <AmalLogButton quran={quran} onToast={onToast} className="khatma__btn amal__cardbtn" />
-          <DetailsFooter confirm={confirm} setConfirm={setConfirm} onEdit={onEdit} onRemove={removeTadabbur} question="حذف ختمة التدبر وكل تقدمها؟" />
+          <DetailsFooter
+            confirm={confirm}
+            setConfirm={setConfirm}
+            onEdit={onEdit}
+            onRemove={removeTadabbur}
+            question={t('حذف ختمة التدبر وكل تقدمها؟')}
+          />
         </Details>
       </section>
     </div>
@@ -467,17 +512,17 @@ export function TadabburFinished({ hafs, date, doneCount }) {
   return (
     <div className="khatma">
       <section className="khatma__card khatma__card--done tadabbur-card">
-        <h3 className="khatma__title">أتممت ختمة التدبر</h3>
-        <p className="khatma__hint">تقبل الله منك، وجعلك من أهل القرآن العاملين به.</p>
+        <h3 className="khatma__title">{t('أتممت ختمة التدبر')}</h3>
+        <p className="khatma__hint">{t('تقبل الله منك، وجعلك من أهل القرآن العاملين به.')}</p>
         <p className="khatma__date">
-          <span>ختمت التدبر يوم</span>
+          <span>{t('ختمت التدبر يوم')}</span>
           <strong>{dates.gregorian}</strong>
           <strong>{dates.hijri}</strong>
         </p>
-        <p className="khatma__progress">أتممت {countText(doneCount, KHATMAS, n)} تدبر في هذا التطبيق</p>
+        <p className="khatma__progress">{t('أتممت {count} تدبر في هذا التطبيق', { count: countText(doneCount, KHATMAS, n) })}</p>
         <div className="khatma__actions">
           <button type="button" className="khatma__btn khatma__btn--primary" onClick={() => restartTadabbur(hafs)}>
-            ابدأ ختمة تدبر جديدة
+            {t('ابدأ ختمة تدبر جديدة')}
           </button>
         </div>
       </section>

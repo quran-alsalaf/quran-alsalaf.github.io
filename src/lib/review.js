@@ -10,6 +10,7 @@
 import { addDays, announceTaskDone, bumpDoneCount, dayKey, daysBetween, readKhatmas, saveKhatma } from './khatma.js';
 import { FAR_NAMES, farUnits, intersect, linesForBlocks, linesOfRanges, mergeRanges, planBlocks, splitBlocks, suraBounds, totalLines } from './hifz.js';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -185,4 +186,4 @@ export function previewReview(quran, { dir, start, end, mode, unit, days }) {
 }
 
 // «المراجعة ٣ من ٣٠»
-export const reviewIndexText = (i, total) => `المراجعة ${n(i)} من ${n(total)}`;
+export const reviewIndexText = (i, total) => t('المراجعة {i} من {total}', { i: n(i), total: n(total) });

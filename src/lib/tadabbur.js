@@ -15,6 +15,7 @@ import { DEFAULT_MONTHS, MAX_MONTHS, MONTH_PRESETS, durationDays, linesOfRanges,
 import { planRanges } from './review.js';
 import { countText } from './count.js';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -24,8 +25,8 @@ export const DEFAULT_PER = 1;
 export const MAX_PER = 99;
 export { MONTH_PRESETS, DEFAULT_MONTHS, MAX_MONTHS };
 
-export const UNITS = { one: 'مقرر واحد', two: ['مقرران', 'مقررين'], plural: 'مقررات', acc: 'مقررا' };
-export const CYCLES = { one: 'دورة واحدة', two: ['دورتان', 'دورتين'], plural: 'دورات', acc: 'دورة' };
+export const UNITS = { one: 'مقرر واحد', two: ['مقرران', 'مقررين'], plural: 'مقررات', acc: 'مقررا', en: ['portion', 'portions'] };
+export const CYCLES = { one: 'دورة واحدة', two: ['دورتان', 'دورتين'], plural: 'دورات', acc: 'دورة', en: ['cycle', 'cycles'] };
 // «مقرر واحد» · «مقرران» · «٣ مقررات» · «١٥ مقررا»
 export const unitsText = (c, nominative = true) => countText(c, UNITS, n, nominative);
 export const cyclesText = (c, nominative = true) => countText(c, CYCLES, n, nominative);
@@ -290,6 +291,6 @@ export function previewEdit(quran, k, amount, startDay) {
 export const pagesOf = (quran, ranges) => Math.max(1, Math.round(linesOfRanges(quran, mergeRanges(ranges)) / 15));
 
 // «الدورة ٣ من ١٢٢»
-export const cycleIndexText = (i, total) => `الدورة ${n(i)} من ${n(total)}`;
+export const cycleIndexText = (i, total) => t('الدورة {i} من {total}', { i: n(i), total: n(total) });
 // «اليوم ١ من ٣»
-export const dayIndexText = (step, days) => `اليوم ${n(step + 1)} من ${n(days.length)}`;
+export const dayIndexText = (step, days) => t('اليوم {i} من {total}', { i: n(step + 1), total: n(days.length) });

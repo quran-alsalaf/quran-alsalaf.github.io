@@ -5,6 +5,7 @@ import { spreadStart } from '../lib/layout.js';
 import { useLayer } from '../lib/layers.js';
 import { wirdSuras } from './KhatmaTab.jsx';
 import { useRubAlert } from '../lib/rubs.js';
+import { t } from '../lib/i18n.js';
 import './Khatma.css';
 
 /*
@@ -31,21 +32,21 @@ export default function KhatmaPage({ quran, wird, next, onClose, onComplete, onL
   const pageMarks = useMemo(() => ({ ...marks, rubFlash }), [marks, rubFlash]);
   const atEnd = shown.includes(b);
   const where =
-    at.length > 1 ? `الصفحتان ${n(at[0])}–${n(at[1])} من ${n(count)}` : `الصفحة ${n(at[0] ?? 1)} من ${n(count)}`;
+    at.length > 1
+      ? t('الصفحتان {a}–{b} من {c}', { a: n(at[0]), b: n(at[1]), c: n(count) })
+      : t('الصفحة {a} من {c}', { a: n(at[0] ?? 1), c: n(count) });
 
   return (
-    <div className="kpage" role="dialog" aria-modal="true" aria-label="ورد الختمة">
+    <div className="kpage" role="dialog" aria-modal="true" aria-label={t('ورد الختمة')}>
       <header className="kpage__head">
-        <button type="button" className="kpage__back" onClick={onClose} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="kpage__back" onClick={onClose} aria-label={t('رجوع')}>
+          <svg className="flip-ltr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         <div className="kpage__title">
-          <h2>{next ? 'الورد التالي' : 'ورد اليوم'}</h2>
-          <span>
-            {where}، {wirdSuras(quran, a, b)}
-          </span>
+          <h2>{next ? t('الورد التالي') : t('ورد اليوم')}</h2>
+          <span>{t('{where}، {suras}', { where, suras: wirdSuras(quran, a, b) })}</span>
         </div>
       </header>
 
@@ -67,10 +68,10 @@ export default function KhatmaPage({ quran, wird, next, onClose, onComplete, onL
       <footer className="kpage__foot">
         {atEnd ? (
           <button type="button" className="khatma__btn khatma__btn--primary kpage__done" onClick={onComplete}>
-            أتممت الورد ✓
+            {t('أتممت الورد ✓')}
           </button>
         ) : (
-          <span className="kpage__hint">انتقل إلى الصفحة التالية</span>
+          <span className="kpage__hint">{t('انتقل إلى الصفحة التالية')}</span>
         )}
       </footer>
     </div>

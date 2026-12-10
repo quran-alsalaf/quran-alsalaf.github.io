@@ -8,6 +8,7 @@ import { allRevealed, hideFrom, reveal } from '../lib/recite.js';
 import { shownRange } from '../lib/verseMap.js';
 import { FOREVER, pause, play, resume, setSettings, stop, usePlayer } from '../lib/player.js';
 import { verseLabel } from '../lib/study.js';
+import { t } from '../lib/i18n.js';
 import './Khatma.css';
 
 /*
@@ -26,6 +27,7 @@ import './Khatma.css';
 const n = toArabicDigits;
 const VERSE_REPEATS = [1, 3, 5, 10];
 const WIRD_REPEATS = [1, 3, 5, FOREVER];
+// بالعربية، وتُترجم عند العرض: t(TITLES[x])
 const TITLES = {
   learn: 'حفظ الورد',
   recite: 'تسميع الورد',
@@ -88,7 +90,7 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   const startPlay = () => {
     reachedEnd.current = false;
     userStopped.current = false;
-    if (play(quran, allVerses) === 'unsupported') onToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (play(quran, allVerses) === 'unsupported') onToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
   const stopPlay = () => {
     userStopped.current = true;
@@ -164,7 +166,7 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
       setGoto(null);
       setSeg(seg + 1);
       setState({});
-      onToast(`القطعة ${n(seg + 2)} من ${n(segs.length)}`);
+      onToast(t('القطعة {i} من {n}', { i: n(seg + 2), n: n(segs.length) }));
     }
   };
   const onWordTap = useCallback(
@@ -182,15 +184,16 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
   );
 
   // والمراجعة البعيدة ومراجعة ختمة المراجعة (٢٠٢٦-١٢-٠٩) باسم وحدتها: «مراجعة اليوم، الجزء ٣٠»
-  const heading = (kind === 'far' || kind === 'review' || kind === 'big') && title ? `${TITLES[kind]}، ${title}` : TITLES[mode];
-  const where = segs.length > 1 ? `القطعة ${n(seg + 1)} من ${n(segs.length)}: ` : '';
+  const heading =
+    (kind === 'far' || kind === 'review' || kind === 'big') && title ? t('{name}، {unit}', { name: t(TITLES[kind]), unit: title }) : t(TITLES[mode]);
+  const where = segs.length > 1 ? `${t('القطعة {i} من {n}', { i: n(seg + 1), n: n(segs.length) })}: ` : '';
   const playing = player.status !== 'idle';
 
   return (
     <div className="kpage hpage" role="dialog" aria-modal="true" aria-label={heading}>
       <header className="kpage__head">
-        <button type="button" className="kpage__back" onClick={goBack} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="kpage__back" onClick={goBack} aria-label={t('رجوع')}>
+          <svg className="flip-ltr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -204,7 +207,7 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
         </div>
         {fromLearn && (
           <button type="button" className="hpage__relearn" onClick={goBack}>
-            العودة إلى الحفظ
+            {t('العودة إلى الحفظ')}
           </button>
         )}
       </header>
@@ -229,47 +232,47 @@ export default function HifzPage({ quran, kind, segments, title, onClose, onComp
       <footer className="kpage__foot hpage__foot">
         {complete ? (
           <button type="button" className="khatma__btn khatma__btn--primary kpage__done" onClick={onComplete}>
-            {kind === 'learn' ? 'أتممت حفظ الورد ✓' : 'أتممت المراجعة ✓'}
+            {kind === 'learn' ? t('أتممت حفظ الورد ✓') : t('أتممت المراجعة ✓')}
           </button>
         ) : reciting ? (
           <ReciteBar inline onWord={(hold) => revealNext(1, hold)} onVerse={() => revealNext(Infinity)} onMistakes={() => setMistakes(true)} />
         ) : (
           <div className="hpage__learn">
             {segs.length > 1 && (
-              <div className="hpage__segs" role="radiogroup" aria-label="القطع">
+              <div className="hpage__segs" role="radiogroup" aria-label={t('القطع')}>
                 {segs.map((r, i) => (
                   <button key={r[0]} type="button" role="radio" aria-checked={i === seg} onClick={() => pickSeg(i)}>
-                    القطعة {n(i + 1)}
+                    {t('القطعة {n}', { n: n(i + 1) })}
                   </button>
                 ))}
               </div>
             )}
             <div className="hpage__repeats">
-              <Repeats label="تكرار الآية" options={VERSE_REPEATS} value={player.settings.verseRepeat} onPick={(v) => setSettings({ verseRepeat: v })} />
-              <Repeats label="تكرار الورد" options={WIRD_REPEATS} value={player.settings.rangeRepeat} onPick={(v) => setSettings({ rangeRepeat: v })} />
+              <Repeats label={t('تكرار الآية')} options={VERSE_REPEATS} value={player.settings.verseRepeat} onPick={(v) => setSettings({ verseRepeat: v })} />
+              <Repeats label={t('تكرار الورد')} options={WIRD_REPEATS} value={player.settings.rangeRepeat} onPick={(v) => setSettings({ rangeRepeat: v })} />
             </div>
             <div className="khatma__actions">
               {playing ? (
                 <>
                   <button type="button" className="khatma__btn" onClick={player.status === 'paused' ? resume : pause}>
-                    {player.status === 'paused' ? 'استئناف' : 'إيقاف مؤقت'}
+                    {player.status === 'paused' ? t('استئناف') : t('إيقاف مؤقت')}
                   </button>
                   <button type="button" className="khatma__btn" onClick={stopPlay}>
-                    إيقاف
+                    {t('إيقاف')}
                   </button>
                 </>
               ) : (
                 <button type="button" className="khatma__btn" onClick={startPlay}>
-                  {kind === 'listen' ? 'تشغيل' : 'تشغيل الورد'}
+                  {kind === 'listen' ? t('تشغيل') : t('تشغيل الورد')}
                 </button>
               )}
               {kind === 'listen' ? (
                 <button type="button" className="khatma__btn khatma__btn--primary" onClick={onComplete}>
-                  أتممت الاستماع ✓
+                  {t('أتممت الاستماع ✓')}
                 </button>
               ) : (
                 <button type="button" className="khatma__btn khatma__btn--primary" onClick={enterRecite}>
-                  تسميع الورد
+                  {t('تسميع الورد')}
                 </button>
               )}
             </div>
@@ -288,7 +291,7 @@ function Repeats({ label, options, value, onPick }) {
       <span>{label}</span>
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onPick(o)}>
-          {o === 1 ? 'مرة' : o === FOREVER ? '∞' : n(o)}
+          {o === 1 ? t('مرة') : o === FOREVER ? '∞' : n(o)}
         </button>
       ))}
     </div>

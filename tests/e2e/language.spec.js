@@ -234,3 +234,138 @@ test.describe('الواجهة الإنجليزية', () => {
     }
   });
 });
+
+/*
+  الختمات بالإنجليزية («اللغات» ١ب، ٢٠٢٦-١٢-١٠): كل ختمة تُنشأ بخطواتها الافتراضية من الواجهة الإنجليزية، ثم
+  بطاقتها وتفاصيلها وصفحات مهامها بلا نص عربي (إلا المصحف داخل الصفحة: ترويسته برقم الصفحة العربي كالمطبوع).
+  والحفظ لا يجتمع مع المراجعة ولا مع «الحفظ والتدبر»، والتدبر لا يجتمع مع «الحفظ والتدبر»: فمجموعتان.
+*/
+test.describe('الختمات بالإنجليزية', () => {
+  const TODAY = new Date('2026-11-16T10:00:00');
+  const side = (page) => page.locator('.sidemenu');
+  // صفحة المهمة بلا المصحف الذي فيها
+  const outsideMushaf = (page, sel) =>
+    page.locator(sel).evaluate((root) => {
+      const AR = /[؀-ۿ]/;
+      const found = [];
+      const skip = (el) => !!el.closest('[lang="ar"], .reader, [aria-hidden="true"]');
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || skip(el) || !el.getClientRects().length) continue;
+        if (AR.test(n.textContent)) found.push(n.textContent.trim());
+      }
+      for (const el of root.querySelectorAll('*')) {
+        if (skip(el)) continue;
+        for (const a of ['aria-label', 'title', 'placeholder']) {
+          const v = el.getAttribute(a);
+          if (v && AR.test(v)) found.push(`${a}: ${v}`);
+        }
+      }
+      return found;
+    });
+
+  async function openKhatmaTab(page) {
+    await page.clock.setFixedTime(TODAY);
+    await openApp(page, EN);
+    await topbar(page, 'Menu');
+    await expect(side(page)).toHaveClass(/sidemenu--open/);
+    await side(page).getByRole('tab', { name: 'Khatma' }).click();
+  }
+
+  // ينشئ الختمة من شاشة «New khatma» بالخيارات الافتراضية، ويفحص كل خطوة
+  async function create(page, type) {
+    const add = side(page).getByRole('button', { name: 'Add khatma' });
+    if (await add.count()) await add.click();
+    await side(page).locator(`.chooser__item[data-type="${type}"]`).click();
+    for (let i = 0; i < 12; i++) {
+      await expect(side(page).locator('.steps, .khatma__summary').first()).toBeVisible();
+      await expectNoArabic(side(page));
+      const start = side(page).getByRole('button', { name: /^Start (khatma|the )/ });
+      if (await start.count()) {
+        await start.click();
+        return;
+      }
+      await side(page).getByRole('button', { name: 'Next', exact: true }).click();
+    }
+    throw new Error(`لم تظهر «Start» في ختمة ${type}`);
+  }
+
+  // البطاقات بتفاصيلها، ثم كل صفحة مهمة فيها
+  async function checkCards(page, count) {
+    await expect(side(page).locator('.khatma__card')).toHaveCount(count);
+    for (const toggle of await side(page).getByRole('button', { name: 'Details' }).all()) await toggle.click();
+    await expect(side(page).getByRole('button', { name: 'Hide details' })).toHaveCount(count);
+    await expectNoArabic(side(page));
+    const actions = side(page).locator('.task__action');
+    const n = await actions.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await actions.nth(i).click();
+      const opened = page.locator('.kpage, .hpage, .tpage').last();
+      await expect(opened).toBeVisible();
+      expect(await outsideMushaf(page, '.kpage, .hpage, .tpage >> nth=-1')).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.kpage, .hpage, .tpage')).toHaveCount(0);
+    }
+  }
+
+  test('شاشة «New khatma» وأسماؤها وأسباب المنع بالإنجليزية', async ({ page }) => {
+    await openKhatmaTab(page);
+    const chooser = side(page).locator('.chooser');
+    await expect(chooser.getByRole('heading', { name: 'New khatma' })).toBeVisible();
+    await expect(chooser.locator('.chooser__name')).toHaveText([
+      'Daily Reading Khatma',
+      'Memorization Khatma',
+      'Memorize & Reflect Khatma',
+      'Reflection Khatma',
+      'Revision Khatma',
+    ]);
+    await expectNoArabic(side(page));
+    await create(page, 'hifz');
+    await side(page).getByRole('button', { name: 'Add khatma' }).click();
+    // سبب المنع بالإنجليزية تحت الختمة الباهتة
+    await expect(side(page).locator('.chooser__item[data-type="review"]')).toBeDisabled();
+    await expect(side(page).locator('.chooser__item[data-type="review"] .chooser__hint--reason')).toHaveText(/^You already have a Memorization Khatma/);
+    await expectNoArabic(side(page));
+  });
+
+  test('الورد والحفظ والتدبر: الخطوات والبطاقات وصفحات المهام', async ({ page }) => {
+    await openKhatmaTab(page);
+    for (const type of ['wird', 'hifz', 'tadabbur']) await create(page, type);
+    await checkCards(page, 3);
+  });
+
+  test('«الحفظ والتدبر» والمراجعة: الخطوات والبطاقات وصفحات المهام', async ({ page }) => {
+    await openKhatmaTab(page);
+    for (const type of ['hifzTadabbur', 'review']) await create(page, type);
+    await checkCards(page, 2);
+  });
+
+  test('سجل العمل وتسميع معاني الكلمات بالإنجليزية، ومحتواهما عربي من اليمين', async ({ page }) => {
+    await page.clock.setFixedTime(TODAY);
+    await openApp(page, EN);
+    await dock(page, 'Reflection');
+    const study = page.locator('section.study');
+    await study.getByRole('tab', { name: 'Acting on the verses' }).click();
+    const box = study.locator('.study__box--action').first();
+    await box.getByRole('button', { name: /^I acted on it/ }).click();
+    await box.getByRole('textbox', { name: /How did you act on it/ }).fill('Test');
+    await box.getByRole('button', { name: 'Save' }).click();
+    await expectNoArabic(study);
+    await study.getByRole('button', { name: /^Action log/ }).click();
+    const log = page.getByRole('dialog', { name: 'Action log' });
+    await expect(log).toBeVisible();
+    expect(await log.locator('[lang="ar"]').first().evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
+    await expectNoArabic(log);
+    await page.keyboard.press('Escape');
+    await expect(log).toHaveCount(0);
+
+    await study.getByRole('tab', { name: 'Word meanings' }).click();
+    await study.getByRole('button', { name: 'Test the meanings' }).click();
+    const recite = page.getByRole('dialog', { name: 'Word meanings test mode' });
+    await expect(recite).toBeVisible();
+    await expectNoArabic(recite);
+    expect(await recite.locator('.mrec__word').first().evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
+  });
+});

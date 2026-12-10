@@ -29,6 +29,7 @@ import { isTime, remindersAvailable, timeText } from '../lib/reminders.js';
 import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.jsx';
 import { hifzLabel } from './HifzTab.jsx';
 import { countText, KHATMAS } from '../lib/count.js';
+import { t } from '../lib/i18n.js';
 import './Khatma.css';
 
 /*
@@ -44,7 +45,7 @@ const n = toArabicDigits;
 const toNumber = (text) => parseInt(text.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
 
 // المقدار اليومي المحسوب من المدة: «نحو ٨ أسطر» أو «نحو ٢٠ صفحة»
-const dailyText = (lines) => (lines < 15 ? approxLinesText(lines) : `نحو ${pagesText(Math.round(lines / 15), n, true)}`);
+const dailyText = (lines) => (lines < 15 ? approxLinesText(lines) : t('نحو {pages}', { pages: pagesText(Math.round(lines / 15), n, true) }));
 // مقادير المراجعة في المصحف المعروض: «الملك ١ – المرسلات ٥٠»
 const rangesLabel = (quran, ranges) => hifzLabel(quran, [ranges[0][0], ranges.at(-1)[1]]);
 
@@ -112,68 +113,69 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
       const onlyReminder = same && reminder !== (k.reminder ?? null);
       if (!onlyReminder) editReview(hafs, amount, today);
       setReminder('review', reminder);
-      onDone(onlyReminder ? 'تم حفظ التذكير' : 'تم تعديل الخطة');
+      onDone(onlyReminder ? t('تم حفظ التذكير') : t('تم تعديل الخطة'));
     } else {
       startReview(hafs, { dir, start, end, ...amount, reminder }, today);
       onDone(null);
     }
   };
   const shownVerse = (h) => shownOf(quran, h)[0] ?? h;
-  const range = `من ${hifzLabel(quran, [start, start])} إلى ${hifzLabel(quran, [end, end])}`;
-  const amountText = mode === 'unit' ? `${UNIT_NAMES[unit]} كل يوم` : chosenDays ? `في ${daysText(chosenDays, n)}` : '—';
+  const range = t('من {from} إلى {to}', { from: hifzLabel(quran, [start, start]), to: hifzLabel(quran, [end, end]) });
+  const unitDaily = t('{unit} كل يوم', { unit: t(UNIT_NAMES[unit]) });
+  const amountText = mode === 'unit' ? unitDaily : chosenDays ? t('في {days}', { days: daysText(chosenDays, n) }) : '—';
 
   // ---------- الحقول ----------
   const dirField = (
-    <div className="khatma__segment" role="radiogroup" aria-label="الاتجاه">
+    <div className="khatma__segment" role="radiogroup" aria-label={t('الاتجاه')}>
       <button type="button" role="radio" aria-checked={dir === 'forward'} onClick={() => switchDir('forward')}>
-        من الفاتحة إلى الناس
+        {t('من الفاتحة إلى الناس')}
       </button>
       <button type="button" role="radio" aria-checked={dir === 'reverse'} onClick={() => switchDir('reverse')}>
-        من الناس إلى الفاتحة
+        {t('من الناس إلى الفاتحة')}
       </button>
     </div>
   );
   const rangeField = (
     <>
       <div className="hifz__range">
-        <button type="button" className="hifz__pick" onClick={() => setPicking('start')} aria-label={`البداية: ${hifzLabel(quran, [start, start])}`}>
-          <span>البداية</span>
+        <button type="button" className="hifz__pick" onClick={() => setPicking('start')} aria-label={t('البداية: {v}', { v: hifzLabel(quran, [start, start]) })}>
+          <span>{t('البداية')}</span>
           <strong>{hifzLabel(quran, [start, start])}</strong>
         </button>
-        <button type="button" className="hifz__pick" onClick={() => setPicking('end')} aria-label={`النهاية: ${hifzLabel(quran, [end, end])}`}>
-          <span>النهاية</span>
+        <button type="button" className="hifz__pick" onClick={() => setPicking('end')} aria-label={t('النهاية: {v}', { v: hifzLabel(quran, [end, end]) })}>
+          <span>{t('النهاية')}</span>
           <strong>{hifzLabel(quran, [end, end])}</strong>
         </button>
       </div>
       {!valid && (
         <p className="hifz__error" role="alert">
-          {dir === 'forward' ? 'النهاية قبل البداية. اختر نهاية بعدها.' : 'في هذا الاتجاه تكون سورة النهاية قبل سورة البداية.'}
+          {dir === 'forward' ? t('النهاية قبل البداية. اختر نهاية بعدها.') : t('في هذا الاتجاه تكون سورة النهاية قبل سورة البداية.')}
         </p>
       )}
     </>
   );
   const modeField = (
-    <div className="khatma__segment" role="radiogroup" aria-label="طريقة التحديد">
+    <div className="khatma__segment" role="radiogroup" aria-label={t('طريقة التحديد')}>
       <button type="button" role="radio" aria-checked={mode === 'unit'} onClick={() => switchMode('unit')}>
-        مقدار كل يوم
+        {t('مقدار كل يوم')}
       </button>
       <button type="button" role="radio" aria-checked={mode === 'days'} onClick={() => switchMode('days')}>
-        أختم في مدة
+        {t('أختم في مدة')}
       </button>
     </div>
   );
   const unitField = (
-    <div className="khatma__chips" role="radiogroup" aria-label="مقدار المراجعة">
+    <div className="khatma__chips" role="radiogroup" aria-label={t('مقدار المراجعة')}>
       {REVIEW_UNITS.map((u) => (
         <button key={u} type="button" role="radio" aria-checked={unit === u} onClick={() => setUnit(u)}>
-          {UNIT_NAMES[u]}
+          {t(UNIT_NAMES[u])}
         </button>
       ))}
     </div>
   );
   const daysField = (
     <>
-      <div className="khatma__chips" role="radiogroup" aria-label="عدد الأيام">
+      <div className="khatma__chips" role="radiogroup" aria-label={t('عدد الأيام')}>
         {REVIEW_DAYS.map((d) => (
           <button
             key={d}
@@ -189,19 +191,19 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
           </button>
         ))}
         <button type="button" role="radio" aria-checked={customDays} onClick={() => setCustomDays(true)}>
-          عدد آخر
+          {t('عدد آخر')}
         </button>
       </div>
       {customDays && (
         <label className="khatma__custom">
-          <span>عدد الأيام</span>
+          <span>{t('عدد الأيام')}</span>
           <input
             type="text"
             inputMode="numeric"
             autoFocus
             value={daysDraft}
             onChange={(e) => setDaysDraft(e.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 3))}
-            placeholder={`١–${n(MAX_DAYS)}`}
+            placeholder={t('١–{max}', { max: n(MAX_DAYS) })}
           />
         </label>
       )}
@@ -212,16 +214,19 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
   const preview = ready ? (
     <div className="khatma__summary" aria-live="polite">
       <p className="khatma__summaryMain">
-        {daysText(plan.count, n, true)}، {mode === 'unit' ? `${UNIT_NAMES[unit]} كل يوم` : `${dailyText(plan.lines)} يوميا`}
+        {t('{days}، {amount}', {
+          days: daysText(plan.count, n, true),
+          amount: mode === 'unit' ? unitDaily : t('{amount} يوميا', { amount: dailyText(plan.lines) }),
+        })}
       </p>
       <p className="khatma__date">
-        <span>تختم المراجعة يوم</span>
+        <span>{t('تختم المراجعة يوم')}</span>
         <strong>{dates.gregorian}</strong>
         <strong>{dates.hijri}</strong>
       </p>
     </div>
   ) : (
-    (valid || editing) && <p className="khatma__summary khatma__summary--empty">اكتب عددا صحيحا</p>
+    (valid || editing) && <p className="khatma__summary khatma__summary--empty">{t('اكتب عددا صحيحا')}</p>
   );
   const picker =
     picking &&
@@ -230,7 +235,7 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
         <RangePicker
           quran={quran}
           mode="start"
-          title={picking === 'start' ? 'اختر آية البداية' : 'اختر آية النهاية'}
+          title={picking === 'start' ? t('اختر آية البداية') : t('اختر آية النهاية')}
           near={shownVerse(picking === 'start' ? start : end)}
           onPick={pick}
           onClose={() => setPicking(null)}
@@ -244,25 +249,25 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
     return (
       <div className="khatma">
         <section className="khatma__card review-form">
-          <h3 className="khatma__title">تعديل خطة المراجعة</h3>
-          <p className="khatma__hint">يعاد تقسيم ما بقي دون أن يضيع ما راجعته.</p>
+          <h3 className="khatma__title">{t('تعديل خطة المراجعة')}</h3>
+          <p className="khatma__hint">{t('يعاد تقسيم ما بقي دون أن يضيع ما راجعته.')}</p>
           <div className="hifz__field">
-            <span className="hifz__label">طريقة التحديد</span>
+            <span className="hifz__label">{t('طريقة التحديد')}</span>
             {modeField}
           </div>
           <div className="hifz__field">
-            <span className="hifz__label">{mode === 'unit' ? 'مقدار المراجعة' : 'المدة'}</span>
+            <span className="hifz__label">{mode === 'unit' ? t('مقدار المراجعة') : t('المدة')}</span>
             {amountField}
           </div>
           {preview}
-          <ReminderField value={reminder} onChange={setReminderTime} label="مراجعة اليوم" />
+          <ReminderField value={reminder} onChange={setReminderTime} label={t('مراجعة اليوم')} />
           <div className="khatma__actions">
             <button type="button" className="khatma__btn khatma__btn--primary" disabled={!ready} onClick={submit}>
-              حفظ الخطة
+              {t('حفظ الخطة')}
             </button>
             {onCancel && (
               <button type="button" className="khatma__btn" onClick={onCancel}>
-                إلغاء
+                {t('إلغاء')}
               </button>
             )}
           </div>
@@ -274,35 +279,39 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
   const next = { label: steps.nextLabel(), onClick: () => steps.next() };
   const step = {
     dir: {
-      question: 'بأي اتجاه تراجع؟',
-      hint: 'اختر ترتيب السور في مراجعتك.',
+      question: t('بأي اتجاه تراجع؟'),
+      hint: t('اختر ترتيب السور في مراجعتك.'),
       body: dirField,
       primary: { label: steps.nextLabel(dirChanged), onClick: () => (setDirChanged(false), steps.next(dirChanged)) },
     },
     range: {
-      question: 'ما المحفوظ الذي تراجعه؟',
-      hint: 'اختر آية البداية وآية النهاية من محفوظك.',
+      question: t('ما المحفوظ الذي تراجعه؟'),
+      hint: t('اختر آية البداية وآية النهاية من محفوظك.'),
       body: rangeField,
       primary: { ...next, disabled: !valid },
     },
     mode: {
-      question: 'كيف تحدد مراجعتك؟',
-      hint: 'بمقدار تراجعه كل يوم، أو بمدة تختم فيها فيقسم المحفوظ على أيامها.',
+      question: t('كيف تحدد مراجعتك؟'),
+      hint: t('بمقدار تراجعه كل يوم، أو بمدة تختم فيها فيقسم المحفوظ على أيامها.'),
       body: modeField,
       primary: { label: steps.nextLabel(modeChanged), onClick: () => (setModeChanged(false), steps.next(modeChanged)) },
     },
     amount:
       mode === 'unit'
-        ? { question: 'كم تراجع كل يوم؟', hint: 'بأجزاء المصحف وأحزابه، وكل جزء من أوله.', body: unitField }
-        : { question: 'في كم يوما تختم المراجعة؟', hint: 'يقسم المحفوظ على الأيام بالتساوي، فيظهر لك مقدار كل يوم.', body: daysField },
+        ? { question: t('كم تراجع كل يوم؟'), hint: t('بأجزاء المصحف وأحزابه، وكل جزء من أوله.'), body: unitField }
+        : {
+            question: t('في كم يوما تختم المراجعة؟'),
+            hint: t('يقسم المحفوظ على الأيام بالتساوي، فيظهر لك مقدار كل يوم.'),
+            body: daysField,
+          },
     reminder: {
-      question: 'هل تريد تذكيرا يوميا؟',
-      hint: 'يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت مراجعة اليوم قبله.',
-      body: <ReminderField bare value={reminder} onChange={setReminderTime} label="مراجعة اليوم" />,
+      question: t('هل تريد تذكيرا يوميا؟'),
+      hint: t('يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت مراجعة اليوم قبله.'),
+      body: <ReminderField bare value={reminder} onChange={setReminderTime} label={t('مراجعة اليوم')} />,
     },
     summary: {
-      question: 'ملخص الختمة',
-      hint: 'راجع ختمتك، واضغط على أي سطر لتغييره.',
+      question: t('ملخص الختمة'),
+      hint: t('راجع ختمتك، واضغط على أي سطر لتغييره.'),
       body: (
         <>
           <SummaryRows
@@ -312,17 +321,21 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
               steps.open(id);
             }}
             rows={[
-              { step: 'dir', label: 'الاتجاه', value: dir === 'forward' ? 'من الفاتحة إلى الناس' : 'من الناس إلى الفاتحة' },
-              { step: 'range', label: 'المحفوظ', value: range },
-              { step: 'mode', label: 'طريقة التحديد', value: mode === 'unit' ? 'مقدار كل يوم' : 'أختم في مدة' },
-              { step: 'amount', label: mode === 'unit' ? 'المقدار' : 'المدة', value: amountText },
-              remindersAvailable() && { step: 'reminder', label: 'التذكير اليومي', value: isTime(reminder) ? timeText(reminder) : 'بلا تذكير' },
+              { step: 'dir', label: t('الاتجاه'), value: dir === 'forward' ? t('من الفاتحة إلى الناس') : t('من الناس إلى الفاتحة') },
+              { step: 'range', label: t('المحفوظ'), value: range },
+              { step: 'mode', label: t('طريقة التحديد'), value: mode === 'unit' ? t('مقدار كل يوم') : t('أختم في مدة') },
+              { step: 'amount', label: mode === 'unit' ? t('المقدار') : t('المدة'), value: amountText },
+              remindersAvailable() && {
+                step: 'reminder',
+                label: t('التذكير اليومي'),
+                value: isTime(reminder) ? timeText(reminder) : t('بلا تذكير'),
+              },
             ].filter(Boolean)}
           />
           {preview}
         </>
       ),
-      primary: { label: 'ابدأ ختمة المراجعة', disabled: !ready, onClick: submit },
+      primary: { label: t('ابدأ ختمة المراجعة'), disabled: !ready, onClick: submit },
     },
   }[steps.id];
   if (steps.id === 'amount') {
@@ -336,7 +349,7 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
   }
 
   return (
-    <StepCard title="ختمة مراجعة جديدة" steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} className="review-form" after={picker}>
+    <StepCard title={t('ختمة مراجعة جديدة')} steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} className="review-form" after={picker}>
       {step.body}
     </StepCard>
   );
@@ -345,8 +358,8 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
 // إتمام مراجعة اليوم (من البطاقة أو من صفحة التسميع)
 export function finishReviewDay(hafs, onToast) {
   const result = completeReviewDay(hafs);
-  if (result === 'next') onToast('أحسنت، تمت مراجعة اليوم');
-  else if (result === 'finished') onToast('أتممت ختمة المراجعة، تقبل الله منك');
+  if (result === 'next') onToast(t('أحسنت، تمت مراجعة اليوم'));
+  else if (result === 'finished') onToast(t('أتممت ختمة المراجعة، تقبل الله منك'));
 }
 
 // ---------- أثناء الختمة ----------
@@ -356,40 +369,58 @@ export function ReviewCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount 
   const [confirm, setConfirm] = useState(false);
   const dates = formatDates(s.end);
   const status = s.behind
-    ? { text: `متأخر عن الخطة ${daysText(s.behind, n)}`, kind: 'behind' }
+    ? { text: t('متأخر عن الخطة {days}', { days: daysText(s.behind, n) }), kind: 'behind' }
     : s.ahead
-      ? { text: `متقدم على الخطة ${daysText(s.ahead, n)}`, kind: 'ahead' }
+      ? { text: t('متقدم على الخطة {days}', { days: daysText(s.ahead, n) }), kind: 'ahead' }
       : s.doneToday
-        ? { text: 'أتممت مراجعة اليوم ✓', kind: 'done' }
-        : { text: 'على الخطة', kind: 'on' };
+        ? { text: t('أتممت مراجعة اليوم ✓'), kind: 'done' }
+        : { text: t('على الخطة'), kind: 'on' };
   const c = s.current;
   const pages = c ? Math.max(1, Math.round(linesOfRanges(hafs, c.ranges) / 15)) : 0;
 
   return (
     <div className="khatma">
       <section className="khatma__card review-card">
-        <CardHead title="ختمة المراجعة" noun="المراجعة" index={s.index} total={s.total} percent={s.percent} label="تقدم ختمة المراجعة" status={status} />
+        <CardHead
+          title={t('ختمة المراجعة')}
+          noun={t('المراجعة')}
+          index={s.index}
+          total={s.total}
+          percent={s.percent}
+          label={t('تقدم ختمة المراجعة')}
+          status={status}
+        />
         <ul className="tasks">
-          {s.doneToday && <Task title="مراجعة اليوم" done />}
+          {s.doneToday && <Task title={t('مراجعة اليوم')} done />}
           {c && (
             <Task
-              title={s.doneToday ? 'المراجعة التالية' : 'مراجعة اليوم'}
+              title={s.doneToday ? t('المراجعة التالية') : t('مراجعة اليوم')}
               detail={c.unit ?? rangesLabel(quran, c.ranges)}
-              sub={c.unit ? `${rangesLabel(quran, c.ranges)}، ${pagesText(pages, n, true)} تقريبا` : `${pagesText(pages, n, true)} تقريبا`}
-              action={{ label: 'سمع', onClick: () => onOpen('review') }}
+              sub={
+                c.unit
+                  ? t('{range}، {pages} تقريبا', { range: rangesLabel(quran, c.ranges), pages: pagesText(pages, n, true) })
+                  : t('{pages} تقريبا', { pages: pagesText(pages, n, true) })
+              }
+              action={{ label: t('سمع'), onClick: () => onOpen('review') }}
               onCheck={() => withUndo(onToast, (toast) => finishReviewDay(hafs, toast))}
             />
           )}
         </ul>
         <Details>
           <p className="khatma__date">
-            <span>ختم المراجعة المتوقع</span>
+            <span>{t('ختم المراجعة المتوقع')}</span>
             <strong>{dates.gregorian}</strong>
             <strong>{dates.hijri}</strong>
           </p>
           <ReminderLine time={k.reminder} />
-          {doneCount > 0 && <p className="khatma__count">أتممت قبلها {countText(doneCount, KHATMAS, n)} مراجعة</p>}
-          <DetailsFooter confirm={confirm} setConfirm={setConfirm} onEdit={onEdit} onRemove={removeReview} question="حذف ختمة المراجعة وكل تقدمها؟" />
+          {doneCount > 0 && <p className="khatma__count">{t('أتممت قبلها {count} مراجعة', { count: countText(doneCount, KHATMAS, n) })}</p>}
+          <DetailsFooter
+            confirm={confirm}
+            setConfirm={setConfirm}
+            onEdit={onEdit}
+            onRemove={removeReview}
+            question={t('حذف ختمة المراجعة وكل تقدمها؟')}
+          />
         </Details>
       </section>
     </div>
@@ -402,17 +433,17 @@ export function ReviewFinished({ hafs, date, doneCount }) {
   return (
     <div className="khatma">
       <section className="khatma__card khatma__card--done review-card">
-        <h3 className="khatma__title">أتممت ختمة المراجعة</h3>
-        <p className="khatma__hint">تقبل الله منك، وثبت القرآن في قلبك.</p>
+        <h3 className="khatma__title">{t('أتممت ختمة المراجعة')}</h3>
+        <p className="khatma__hint">{t('تقبل الله منك، وثبت القرآن في قلبك.')}</p>
         <p className="khatma__date">
-          <span>ختمت المراجعة يوم</span>
+          <span>{t('ختمت المراجعة يوم')}</span>
           <strong>{dates.gregorian}</strong>
           <strong>{dates.hijri}</strong>
         </p>
-        <p className="khatma__progress">أتممت {countText(doneCount, KHATMAS, n)} مراجعة في هذا التطبيق</p>
+        <p className="khatma__progress">{t('أتممت {count} مراجعة في هذا التطبيق', { count: countText(doneCount, KHATMAS, n) })}</p>
         <div className="khatma__actions">
           <button type="button" className="khatma__btn khatma__btn--primary" onClick={() => restartReview(hafs)}>
-            ابدأ ختمة مراجعة جديدة
+            {t('ابدأ ختمة مراجعة جديدة')}
           </button>
         </div>
       </section>

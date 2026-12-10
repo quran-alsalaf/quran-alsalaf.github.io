@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
 import { nextLabel, nextStep, prevStep } from '../lib/planSteps.js';
+import { t } from '../lib/i18n.js';
 
 /*
   نموذج إنشاء الختمة خطوات (تنسيق تبويب الختمة، الجزء ٢، ٢٠٢٦-١١-٢٠) — المنطق في src/lib/planSteps.js.
@@ -54,9 +55,7 @@ export function StepCard({ title, steps, question, hint, children, primary, afte
       <section className={`khatma__card steps ${className}`} data-step={steps.id}>
         <div className="steps__top">
           <h3 className="khatma__title">{title}</h3>
-          <span className="steps__count">
-            الخطوة {n(steps.index + 1)} من {n(steps.total)}
-          </span>
+          <span className="steps__count">{t('الخطوة {i} من {total}', { i: n(steps.index + 1), total: n(steps.total) })}</span>
         </div>
         <div className="steps__dots" aria-hidden="true">
           {Array.from({ length: steps.total }, (_, i) => (
@@ -74,7 +73,7 @@ export function StepCard({ title, steps, question, hint, children, primary, afte
           </button>
           {steps.canBack && (
             <button type="button" className="khatma__btn" onClick={steps.back}>
-              رجوع
+              {t('رجوع')}
             </button>
           )}
         </div>
@@ -95,7 +94,7 @@ export function SummaryRows({ rows, onOpen }) {
             <strong className="steps__rowValue">{r.value}</strong>
             {r.note && <span className="steps__rowNote">{r.note}</span>}
             <span className="steps__rowEdit" aria-hidden="true">
-              تغيير
+              {t('تغيير')}
             </span>
           </button>
         </li>

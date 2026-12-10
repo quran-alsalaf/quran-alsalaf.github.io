@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toArabicDigits as ar } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 import { useLayer } from '../lib/layers.js';
 import { memoIndex, verseLabel } from '../lib/study.js';
 import { collectWords, roundResult, shuffle, splitGroups, stagesFor, testRound } from '../lib/meaningsRecite.js';
@@ -85,56 +86,58 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
   }, [result?.done, result?.missed.length]);
 
   const last = g === groups.length - 1;
+  // بعد آخر مجموعة من مجموعات عدة
+  const allDone = last && groups.length > 1;
   const nextStage = stages.find((s) => s.id > stage);
   const first = items[0];
   const end = items.at(-1);
 
   const box = (
-    <div className="mrec" role="dialog" aria-modal="true" aria-label="وضع تسميع معاني الكلمات">
+    <div className="mrec" role="dialog" aria-modal="true" aria-label={t('وضع تسميع معاني الكلمات')}>
       <div className="mrec__backdrop" onClick={onClose} />
       <section className="mrec__box">
         <header className="mrec__head">
           <div className="mrec__title">
-            <h2>وضع تسميع معاني الكلمات</h2>
+            <h2>{t('وضع تسميع معاني الكلمات')}</h2>
             {first && <span>{verseLabel(quran, [first.v, end.v])}</span>}
           </div>
           <button type="button" className="mrec__exit" onClick={onClose}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
-            خروج
+            {t('خروج')}
           </button>
         </header>
 
         {groups.length > 1 && (
-          <nav className="mrec__groups" aria-label="المجموعات">
-            <button type="button" aria-label="المجموعة السابقة" disabled={g === 0} onClick={() => goGroup(g - 1)}>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <nav className="mrec__groups" aria-label={t('المجموعات')}>
+            <button type="button" aria-label={t('المجموعة السابقة')} disabled={g === 0} onClick={() => goGroup(g - 1)}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flip-ltr">
                 <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
             <span className="mrec__groupName">
-              المجموعة {ar(g + 1)} من {ar(groups.length)}
+              {t('المجموعة {i} من {n}', { i: ar(g + 1), n: ar(groups.length) })}
             </span>
-            <button type="button" aria-label="المجموعة اللاحقة" disabled={last} onClick={() => goGroup(g + 1)}>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <button type="button" aria-label={t('المجموعة اللاحقة')} disabled={last} onClick={() => goGroup(g + 1)}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flip-ltr">
                 <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           </nav>
         )}
 
-        <div className="mrec__stages" role="tablist" aria-label="المراحل">
+        <div className="mrec__stages" role="tablist" aria-label={t('المراحل')}>
           {stages.map((s, i) => (
             <button key={s.id} type="button" role="tab" aria-selected={stage === s.id} onClick={() => start(s.id)}>
               <b>{ar(i + 1)}</b>
-              {s.name}
+              {t(s.name)}
             </button>
           ))}
         </div>
 
         <div className="mrec__body" ref={bodyRef}>
-          <p className="mrec__hint">{LABELS[stage]}</p>
+          <p className="mrec__hint">{t(LABELS[stage])}</p>
           <table className="study__words mrec__table">
             <tbody>
               {order.map((r) => {
@@ -147,33 +150,44 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
                   <tr key={`${stage}-${r}`} className={ratings[r] === false ? 'mrec__row--missed' : undefined}>
                     <th scope="row">
                       {hideWord ? (
-                        <button type="button" className="mrec__hidden" aria-label="اكشف الكلمة" onClick={() => reveal(r)}>
-                          اكشف الكلمة
+                        <button type="button" className="mrec__hidden" aria-label={t('اكشف الكلمة')} onClick={() => reveal(r)}>
+                          {t('اكشف الكلمة')}
                         </button>
                       ) : (
-                        <span className="mrec__word">{w.word}</span>
+                        <span className="mrec__word" lang="ar" dir="rtl">
+                          {w.word}
+                        </span>
                       )}
                       <span className="mrec__ref">{verseLabel(quran, [w.v])}</span>
                     </th>
                     <td>
                       {hideMeaning ? (
-                        <button type="button" className="mrec__hidden" aria-label="اكشف المعنى" onClick={() => reveal(r)}>
-                          اكشف المعنى
+                        <button type="button" className="mrec__hidden" aria-label={t('اكشف المعنى')} onClick={() => reveal(r)}>
+                          {t('اكشف المعنى')}
                         </button>
                       ) : stage !== 3 ? (
-                        <button type="button" className="mrec__open" aria-label={`أخفِ المعنى: ${w.meaning}`} onClick={() => reveal(r)}>
+                        <button
+                          type="button"
+                          className="mrec__open"
+                          lang="ar"
+                          dir="rtl"
+                          aria-label={t('أخفِ المعنى: {meaning}', { meaning: w.meaning })}
+                          onClick={() => reveal(r)}
+                        >
                           {w.meaning}
                         </button>
                       ) : (
-                        <span>{w.meaning}</span>
+                        <span lang="ar" dir="rtl">
+                          {w.meaning}
+                        </span>
                       )}
                       {stage === 3 && open && (
                         <span className="mrec__rate">
                           <button type="button" aria-pressed={ratings[r] === true} className="mrec__ok" onClick={() => rate(r, true)}>
-                            ✓ عرفتها
+                            {t('✓ عرفتها')}
                           </button>
                           <button type="button" aria-pressed={ratings[r] === false} className="mrec__miss" onClick={() => rate(r, false)}>
-                            ✗ لم أعرفها
+                            {t('✗ لم أعرفها')}
                           </button>
                         </span>
                       )}
@@ -188,61 +202,66 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
         <footer className="mrec__foot">
           {stage === 1 && (
             <button type="button" className="mrec__primary" onClick={() => start(nextStage.id)}>
-              التالي: {nextStage.name}
+              {t('التالي: {stage}', { stage: t(nextStage.name) })}
             </button>
           )}
           {stage === 2 && (
             <>
               <button type="button" onClick={() => start(2, order)}>
-                إعادة
+                {t('إعادة')}
               </button>
               <button type="button" className="mrec__primary" onClick={() => start(3)}>
-                التالي: الاختبار
+                {t('التالي: الاختبار')}
               </button>
             </>
           )}
           {stage === 3 && !result?.done && !done && (
             <p className="mrec__status">
-              قيّمت {ar(Object.keys(ratings).length)} من {ar(test?.order.length ?? 0)}
+              {t('قيّمت {a} من {b}', { a: ar(Object.keys(ratings).length), b: ar(test?.order.length ?? 0) })}
             </p>
           )}
           {stage === 3 && result?.done && result.missed.length > 0 && !done && (
             <>
               <p className="mrec__status" role="status">
-                عرفت {ar(result.known)} من {ar(result.total)}
+                {t('عرفت {a} من {b}', { a: ar(result.known), b: ar(result.total) })}
               </p>
               <button type="button" onClick={() => setDone(true)}>
-                تخطَّ
+                {t('تخطَّ')}
               </button>
               <button type="button" className="mrec__primary" onClick={retry}>
-                أعِد ما لم أعرفه
+                {t('أعِد ما لم أعرفه')}
               </button>
             </>
           )}
           {stage === 3 && done && (
             <>
               <p className="mrec__status" role="status">
-                {result && !result.missed.length ? `أحسنت، عرفت ${ar(result.known)} من ${ar(result.total)}` : 'انتهت هذه المجموعة'}
-                {last && (groups.length > 1 ? '، وأتممت المجموعات كلها' : '')}
+                {result && !result.missed.length
+                  ? allDone
+                    ? t('أحسنت، عرفت {a} من {b}، وأتممت المجموعات كلها', { a: ar(result.known), b: ar(result.total) })
+                    : t('أحسنت، عرفت {a} من {b}', { a: ar(result.known), b: ar(result.total) })
+                  : allDone
+                    ? t('انتهت هذه المجموعة، وأتممت المجموعات كلها')
+                    : t('انتهت هذه المجموعة')}
               </p>
               {last ? (
                 <>
                   {groups.length > 1 ? (
                     <button type="button" onClick={() => goGroup(0)}>
-                      ابدأ من الأول
+                      {t('ابدأ من الأول')}
                     </button>
                   ) : (
                     <button type="button" onClick={() => start(1)}>
-                      ابدأ من جديد
+                      {t('ابدأ من جديد')}
                     </button>
                   )}
                   <button type="button" className="mrec__primary" onClick={onFinish ?? onClose}>
-                    إنهاء
+                    {t('إنهاء')}
                   </button>
                 </>
               ) : (
                 <button type="button" className="mrec__primary" onClick={() => goGroup(g + 1)}>
-                  المجموعة التالية
+                  {t('المجموعة التالية')}
                 </button>
               )}
             </>

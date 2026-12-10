@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toArabicDigits } from '../data/quran.js';
+import { suraName, toArabicDigits } from '../data/quran.js';
 import { pageVerses } from '../lib/study.js';
 import {
   DAY_PRESETS,
@@ -32,6 +32,7 @@ import { availability, canAdd } from '../lib/khatmaTypes.js';
 import { planSteps } from '../lib/planSteps.js';
 import { isTime, remindersAvailable, timeText } from '../lib/reminders.js';
 import { CardHead, Details, DetailsFooter, Task, withUndo } from './KhatmaTasks.jsx';
+import { t } from '../lib/i18n.js';
 import './Khatma.css';
 
 /*
@@ -76,7 +77,7 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onTadabbur, onH
             const onlyReminder = mode === wird.mode && value === wird.value && reminder !== (wird.reminder ?? null);
             if (!onlyReminder) editWird(mode, value, today);
             setReminder('wird', reminder);
-            onToast(onlyReminder ? 'تم حفظ التذكير' : 'تم تعديل الخطة');
+            onToast(onlyReminder ? t('تم حفظ التذكير') : t('تم تعديل الخطة'));
           } else startWird(mode, value, today, reminder);
           setEditing(false);
           setAdding(null);
@@ -210,7 +211,7 @@ export default function KhatmaTab({ quran, hafs, onRead, onHifz, onTadabbur, onH
         canAdd(khatmas) && (
           <div className="khatma-extra khatma-extra--add">
             <button type="button" className="khatma__btn khatma__add" onClick={() => setAdding('choose')}>
-              إضافة ختمة
+              {t('إضافة ختمة')}
             </button>
           </div>
         )
@@ -249,18 +250,18 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   const submit = () => onSubmit(mode, chosen, reminder);
 
   const modeField = (
-    <div className="khatma__segment" role="radiogroup" aria-label="طريقة التحديد">
+    <div className="khatma__segment" role="radiogroup" aria-label={t('طريقة التحديد')}>
       <button type="button" role="radio" aria-checked={mode === 'days'} onClick={() => switchMode('days')}>
-        بالأيام
+        {t('بالأيام')}
       </button>
       <button type="button" role="radio" aria-checked={mode === 'pages'} onClick={() => switchMode('pages')}>
-        بالصفحات يوميا
+        {t('بالصفحات يوميا')}
       </button>
     </div>
   );
   const countField = (
     <>
-      <div className="khatma__chips" role="radiogroup" aria-label={mode === 'days' ? 'عدد الأيام' : 'عدد الصفحات يوميا'}>
+      <div className="khatma__chips" role="radiogroup" aria-label={mode === 'days' ? t('عدد الأيام') : t('عدد الصفحات يوميا')}>
         {presets.map((p) => (
           <button
             key={p}
@@ -276,20 +277,20 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
           </button>
         ))}
         <button type="button" role="radio" aria-checked={custom} onClick={() => setCustom(true)}>
-          عدد آخر
+          {t('عدد آخر')}
         </button>
       </div>
 
       {custom && (
         <label className="khatma__custom">
-          <span>{mode === 'days' ? 'عدد الأيام' : 'عدد الصفحات يوميا'}</span>
+          <span>{mode === 'days' ? t('عدد الأيام') : t('عدد الصفحات يوميا')}</span>
           <input
             type="text"
             inputMode="numeric"
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 3))}
-            placeholder={`١–${n(remaining)}`}
+            placeholder={`${n(1)}–${n(remaining)}`}
           />
         </label>
       )}
@@ -299,37 +300,47 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   const preview = plan ? (
     <div className="khatma__summary" aria-live="polite">
       <p className="khatma__summaryMain">
-        {daysText(plan.days, n, true)}، {mode === 'days' ? (plan.min === plan.max ? pagesText(plan.max, n, true) : `${n(plan.min)}–${n(plan.max)} ${countNoun(plan.max, PAGES)}`) : pagesText(chosen, n, true)} يوميا
+        {t('{days}، {pages} يوميا', {
+          days: daysText(plan.days, n, true),
+          pages:
+            mode === 'days'
+              ? plan.min === plan.max
+                ? pagesText(plan.max, n, true)
+                : `${n(plan.min)}–${n(plan.max)} ${countNoun(plan.max, PAGES)}`
+              : pagesText(chosen, n, true),
+        })}
       </p>
       <p className="khatma__date">
-        <span>تختم يوم</span>
+        <span>{t('تختم يوم')}</span>
         <strong>{dates.gregorian}</strong>
         <strong>{dates.hijri}</strong>
       </p>
     </div>
   ) : (
-    <p className="khatma__summary khatma__summary--empty">اكتب عددا من ١ إلى {n(remaining)}</p>
+    <p className="khatma__summary khatma__summary--empty">{t('اكتب عددا من {a} إلى {b}', { a: n(1), b: n(remaining) })}</p>
   );
-  const count = doneCount > 0 && <p className="khatma__count">أتممت {khatmasText(doneCount)} في هذا التطبيق</p>;
+  const count = doneCount > 0 && <p className="khatma__count">{t('أتممت {count} في هذا التطبيق', { count: khatmasText(doneCount) })}</p>;
 
   if (editing) {
     return (
       <div className="khatma">
         <section className="khatma__card">
-          <h3 className="khatma__title">تعديل الخطة</h3>
+          <h3 className="khatma__title">{t('تعديل الخطة')}</h3>
           {/* يبين ما يعاد تقسيمه */}
-          <p className="khatma__hint">{`يعاد تقسيم ما بقي (${pagesText(remaining, n, true)}، من الصفحة ${n(from)}) دون أن يضيع ما قرأته.`}</p>
+          <p className="khatma__hint">
+            {t('يعاد تقسيم ما بقي ({pages}، من الصفحة {from}) دون أن يضيع ما قرأته.', { pages: pagesText(remaining, n, true), from: n(from) })}
+          </p>
           {modeField}
           {countField}
           {preview}
           <ReminderField value={reminder} onChange={setReminderTime} label="ورد اليوم" />
           <div className="khatma__actions">
             <button type="button" className="khatma__btn khatma__btn--primary" disabled={!plan} onClick={submit}>
-              حفظ الخطة
+              {t('حفظ الخطة')}
             </button>
             {onCancel && (
               <button type="button" className="khatma__btn" onClick={onCancel}>
-                إلغاء
+                {t('إلغاء')}
               </button>
             )}
           </div>
@@ -341,23 +352,23 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   const next = { label: steps.nextLabel(), onClick: () => steps.next() };
   const step = {
     mode: {
-      question: 'كيف تحدد ختمتك؟',
-      hint: 'بعدد الأيام التي تختم فيها، أو بعدد الصفحات التي تقرؤها كل يوم.',
+      question: t('كيف تحدد ختمتك؟'),
+      hint: t('بعدد الأيام التي تختم فيها، أو بعدد الصفحات التي تقرؤها كل يوم.'),
       body: modeField,
       primary: { label: steps.nextLabel(modeChanged), onClick: () => (setModeChanged(false), steps.next(modeChanged)) },
     },
     count:
       mode === 'days'
-        ? { question: 'في كم يوما تختم؟', hint: 'يقسم المصحف على الأيام بالتساوي، فيظهر لك ورد كل يوم ويوم الختم.' }
-        : { question: 'كم صفحة تقرأ كل يوم؟', hint: 'يظهر لك عدد الأيام ويوم الختم.' },
+        ? { question: t('في كم يوما تختم؟'), hint: t('يقسم المصحف على الأيام بالتساوي، فيظهر لك ورد كل يوم ويوم الختم.') }
+        : { question: t('كم صفحة تقرأ كل يوم؟'), hint: t('يظهر لك عدد الأيام ويوم الختم.') },
     reminder: {
-      question: 'هل تريد تذكيرا يوميا؟',
-      hint: 'يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت ورد اليوم قبله.',
+      question: t('هل تريد تذكيرا يوميا؟'),
+      hint: t('يصلك إشعار في الوقت الذي تختاره، إلا إذا أتممت ورد اليوم قبله.'),
       body: <ReminderField bare value={reminder} onChange={setReminderTime} label="ورد اليوم" />,
     },
     summary: {
-      question: 'ملخص الختمة',
-      hint: 'راجع ختمتك، واضغط على أي سطر لتغييره.',
+      question: t('ملخص الختمة'),
+      hint: t('راجع ختمتك، واضغط على أي سطر لتغييره.'),
       body: (
         <>
           <SummaryRows
@@ -366,15 +377,19 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
               steps.open(id);
             }}
             rows={[
-              { step: 'mode', label: 'طريقة التحديد', value: mode === 'days' ? 'بالأيام' : 'بالصفحات يوميا' },
-              { step: 'count', label: mode === 'days' ? 'عدد الأيام' : 'الصفحات يوميا', value: chosen ? (mode === 'days' ? daysText(chosen, n, true) : pagesText(chosen, n, true)) : '—' },
-              remindersAvailable() && { step: 'reminder', label: 'التذكير اليومي', value: isTime(reminder) ? timeText(reminder) : 'بلا تذكير' },
+              { step: 'mode', label: t('طريقة التحديد'), value: mode === 'days' ? t('بالأيام') : t('بالصفحات يوميا') },
+              {
+                step: 'count',
+                label: mode === 'days' ? t('عدد الأيام') : t('الصفحات يوميا'),
+                value: chosen ? (mode === 'days' ? daysText(chosen, n, true) : pagesText(chosen, n, true)) : '—',
+              },
+              remindersAvailable() && { step: 'reminder', label: t('التذكير اليومي'), value: isTime(reminder) ? timeText(reminder) : t('بلا تذكير') },
             ].filter(Boolean)}
           />
           {preview}
         </>
       ),
-      primary: { label: 'ابدأ الختمة', disabled: !plan, onClick: submit },
+      primary: { label: t('ابدأ الختمة'), disabled: !plan, onClick: submit },
     },
   }[steps.id];
   if (steps.id === 'count') {
@@ -388,7 +403,7 @@ function PlanForm({ editing, initial, from, start, doneCount, onSubmit, onCancel
   }
 
   return (
-    <StepCard title="ختمة ورد جديدة" steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} after={count}>
+    <StepCard title={t('ختمة ورد جديدة')} steps={steps} question={step.question} hint={step.hint} primary={step.primary ?? next} after={count}>
       {step.body}
     </StepCard>
   );
@@ -403,50 +418,50 @@ function Active({ quran, wird, today, doneCount, onRead, onEdit, onToast }) {
   const [a, b] = s.current;
   const dates = formatDates(s.end);
   const status = s.behind
-    ? { text: `متأخر عن الخطة ${daysText(s.behind, n)}`, kind: 'behind' }
+    ? { text: t('متأخر عن الخطة {days}', { days: daysText(s.behind, n) }), kind: 'behind' }
     : s.ahead
-      ? { text: `متقدم على الخطة ${daysText(s.ahead, n)}`, kind: 'ahead' }
+      ? { text: t('متقدم على الخطة {days}', { days: daysText(s.ahead, n) }), kind: 'ahead' }
       : s.doneToday
-        ? { text: 'أتممت ورد اليوم ✓', kind: 'done' }
-        : { text: 'على الخطة', kind: 'on' };
+        ? { text: t('أتممت ورد اليوم ✓'), kind: 'done' }
+        : { text: t('على الخطة'), kind: 'on' };
   // ورد اليوم المتمّ (إن بقي في الخطة الحالية بعد تعديلها)
   const doneWird = s.doneToday ? s.wirds[wird.done - 1] : null;
 
   const complete = () =>
     withUndo(onToast, (toast) => {
       const result = completeWird(today);
-      if (result === 'next') toast('أحسنت، تم تسجيل الورد');
-      else if (result === 'finished') toast('أتممت الختمة، تقبل الله منك');
+      if (result === 'next') toast(t('أحسنت، تم تسجيل الورد'));
+      else if (result === 'finished') toast(t('أتممت الختمة، تقبل الله منك'));
     });
 
   return (
     <div className="khatma">
       <section className="khatma__card">
-        <CardHead title="ختمة الورد" index={s.index} total={s.total} percent={s.percent} label="تقدم الختمة" status={status} />
+        <CardHead title={t('ختمة الورد')} index={s.index} total={s.total} percent={s.percent} label={t('تقدم الختمة')} status={status} />
 
         <ul className="tasks">
-          {s.doneToday && <Task title="ورد اليوم" done detail={doneWird ? pagesRange(doneWird) : null} />}
+          {s.doneToday && <Task title={t('ورد اليوم')} done detail={doneWird ? pagesRange(doneWird) : null} />}
           <Task
-            title={s.doneToday ? 'الورد التالي' : 'ورد اليوم'}
+            title={s.doneToday ? t('الورد التالي') : t('ورد اليوم')}
             detail={pagesRange(s.current)}
-            sub={`${wirdSuras(quran, a, b)}، ${pagesText(b - a + 1, n, true)}`}
-            action={{ label: 'اقرأ', onClick: onRead }}
+            sub={t('{suras}، {pages}', { suras: wirdSuras(quran, a, b), pages: pagesText(b - a + 1, n, true) })}
+            action={{ label: t('اقرأ'), onClick: onRead }}
             onCheck={complete}
           />
         </ul>
 
         <Details>
           <p className="khatma__progress">
-            قرأت {n(s.read)} من {n(LAST_PAGE)} {countNoun(LAST_PAGE, PAGES)}
+            {t('قرأت {read} من {total} {noun}', { read: n(s.read), total: n(LAST_PAGE), noun: countNoun(LAST_PAGE, PAGES) })}
           </p>
           <p className="khatma__date">
-            <span>الختم المتوقع</span>
+            <span>{t('الختم المتوقع')}</span>
             <strong>{dates.gregorian}</strong>
             <strong>{dates.hijri}</strong>
           </p>
           <ReminderLine time={wird.reminder} />
-          {doneCount > 0 && <p className="khatma__count">أتممت قبلها {khatmasText(doneCount)}</p>}
-          <DetailsFooter confirm={confirm} setConfirm={setConfirm} onEdit={onEdit} onRemove={removeWird} question="حذف الختمة وكل تقدمها؟" />
+          {doneCount > 0 && <p className="khatma__count">{t('أتممت قبلها {count}', { count: khatmasText(doneCount) })}</p>}
+          <DetailsFooter confirm={confirm} setConfirm={setConfirm} onEdit={onEdit} onRemove={removeWird} question={t('حذف الختمة وكل تقدمها؟')} />
         </Details>
       </section>
     </div>
@@ -454,7 +469,7 @@ function Active({ quran, wird, today, doneCount, onRead, onEdit, onToast }) {
 }
 
 // «من الصفحة ٢١ إلى ٤٠» أو «الصفحة ٥»
-const pagesRange = ([a, b]) => (a === b ? `الصفحة ${n(a)}` : `من الصفحة ${n(a)} إلى ${n(b)}`);
+const pagesRange = ([a, b]) => (a === b ? t('الصفحة {n}', { n: n(a) }) : t('من الصفحة {a} إلى {b}', { a: n(a), b: n(b) }));
 
 // ---------- بعد الختم ----------
 function Finished({ date, doneCount }) {
@@ -462,17 +477,17 @@ function Finished({ date, doneCount }) {
   return (
     <div className="khatma">
       <section className="khatma__card khatma__card--done">
-        <h3 className="khatma__title">أتممت الختمة</h3>
-        <p className="khatma__hint">تقبل الله منك، وجعل القرآن ربيع قلبك.</p>
+        <h3 className="khatma__title">{t('أتممت الختمة')}</h3>
+        <p className="khatma__hint">{t('تقبل الله منك، وجعل القرآن ربيع قلبك.')}</p>
         <p className="khatma__date">
-          <span>ختمت يوم</span>
+          <span>{t('ختمت يوم')}</span>
           <strong>{dates.gregorian}</strong>
           <strong>{dates.hijri}</strong>
         </p>
-        <p className="khatma__progress">أتممت {khatmasText(doneCount)} في هذا التطبيق</p>
+        <p className="khatma__progress">{t('أتممت {count} في هذا التطبيق', { count: khatmasText(doneCount) })}</p>
         <div className="khatma__actions">
           <button type="button" className="khatma__btn khatma__btn--primary" onClick={removeWird}>
-            ابدأ ختمة جديدة
+            {t('ابدأ ختمة جديدة')}
           </button>
         </div>
       </section>
@@ -487,6 +502,6 @@ const khatmasText = (c) => countText(c, KHATMAS, n);
 export function wirdSuras(quran, a, b) {
   const first = quran.verses[pageVerses(quran, a)[0]].s;
   const last = quran.verses[pageVerses(quran, b).at(-1)].s;
-  const name = (s) => quran.suras[s - 1].name;
+  const name = (s) => suraName(quran, s);
   return first === last ? name(first) : `${name(first)} – ${name(last)}`;
 }

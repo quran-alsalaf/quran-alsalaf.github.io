@@ -18,6 +18,7 @@ import { DAY_NAMES, STUDY_PARTS, cycleIndexText, dayIndexText, tadabburState } f
 import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
 import { isNative } from './native.js';
+import { getLang } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -34,7 +35,9 @@ export function timeText(t) {
   if (!isTime(t)) return '';
   const [h, m] = t.split(':').map(Number);
   const h12 = h % 12 || 12;
-  return `${n(h12)}:${n(String(m).padStart(2, '0'))} ${h < 12 ? 'ص' : 'م'}`;
+  // وبالإنجليزية AM/PM («اللغات» ١ب)
+  const mark = getLang() === 'ar' ? (h < 12 ? 'ص' : 'م') : h < 12 ? 'AM' : 'PM';
+  return `${n(h12)}:${n(String(m).padStart(2, '0'))} ${mark}`;
 }
 
 // «أ» · «أ وب» · «أ، وب، وج»
