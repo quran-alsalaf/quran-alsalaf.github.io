@@ -1,4 +1,4 @@
-import { t } from '../lib/i18n.js';
+import { getLang, t } from '../lib/i18n.js';
 import { TRANSLATION_INFO } from '../data/translationInfo.js';
 import './AboutPage.css';
 
@@ -12,7 +12,7 @@ import './AboutPage.css';
   ٢٠٢٦-١٢-٠٧ (بطلب صاحب المشروع): ذُكر «الميسّر في غريب القرآن الكريم» في بطاقة المصدر، بدل سطر المصدر الذي
   كان تحت معاني الكلمات.
   ٢٠٢٦-١٢-١٠ («اللغات» ١ج): النصوص بلغة الواجهة (src/i18n/).
-  ٢٠٢٦-١٢-١٠ («اللغات» ٢): بطاقة ثانية لمصدر ترجمة المعاني بالإنجليزية (مركز رواد، QuranEnc، ورقم النسخة).
+  ٢٠٢٦-١٢-١٠ («اللغات» ٢): بطاقة ثانية لمصدر ترجمة المعاني (مركز رواد، QuranEnc، ورقم النسخة)، في الإنجليزية وحدها.
   ٢٠٢٦-١١-٢٣: زرّ «دليل التطبيق» يفتح الشاشة الترحيبية (هنا لا سطرًا في الإعدادات، لئلا تطول اللوحة عن شاشة الجوال).
 */
 export const ABOUT_1 =
@@ -46,10 +46,13 @@ export default function AboutContent({ onGuide }) {
         <BookIcon />
         <p>{t(ABOUT_SOURCE)}</p>
       </div>
-      <div className="about__source">
-        <BookIcon />
-        <p>{t(ABOUT_TRANSLATION, { v: TRANSLATION_INFO.version })}</p>
-      </div>
+      {/* مصدر ترجمة المعاني: في الإنجليزية وحدها، كالترجمة نفسها (والصفحة العربية بنصها المعتمد كما هي) */}
+      {getLang() === 'en' && (
+        <div className="about__source">
+          <BookIcon />
+          <p>{t(ABOUT_TRANSLATION, { v: TRANSLATION_INFO.version })}</p>
+        </div>
+      )}
     </div>
   );
 }
