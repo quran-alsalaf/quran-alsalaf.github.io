@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نصوص أندرويد لجوال لغته الإنجليزية («اللغات» الجلسة ١ج، ٢٠٢٦-١٢-١٠): اسم التطبيق تحت أيقونته، واسما الويدجتين
+  ووصفاهما في قائمة الويدجتات — يختارها أندرويد بلغة الجوال نفسه، لا بلغة التطبيق. وما يتبع لغة التطبيق
+  (الإشعارات والويدجت نفسه) في AppLang.
+-->
+<resources>
+    <string name="app_name">Quran AlSalaf</string>
+    <string name="title_activity_main">Quran AlSalaf</string>
+    <string name="audio_channel">Recitation</string>
+    <string name="audio_end">End</string>
+    <string name="widget_khatma_label">My khatma today</string>
+    <string name="widget_khatma_desc">Today\'s tasks for your khatmas</string>
+    <string name="widget_ayah_label">Verse of the day</string>
+    <string name="widget_ayah_desc">A verse every day in the Mushaf script</string>
+</resources>

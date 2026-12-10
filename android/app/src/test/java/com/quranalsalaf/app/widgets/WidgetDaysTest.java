@@ -115,6 +115,9 @@ public class WidgetDaysTest {
             .put(new JSONObject().put("name", "المراجعة القريبة").put("done", true))
             .put(new JSONObject().put("name", "حفظ الورد").put("done", false));
         assertEquals("٢ من ٣", WidgetDays.stepsSummary(steps));
+        // بلغة التطبيق («اللغات» ١ج)
+        assertEquals("٢ من ٣", WidgetDays.stepsSummary(steps, false));
+        assertEquals("2 of 3", WidgetDays.stepsSummary(steps, true));
         assertEquals("", WidgetDays.stepsSummary(new JSONArray()));
         assertEquals("", WidgetDays.stepsSummary(null));
     }

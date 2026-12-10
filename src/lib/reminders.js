@@ -18,7 +18,7 @@ import { DAY_NAMES, STUDY_PARTS, cycleIndexText, dayIndexText, tadabburState } f
 import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
 import { isNative } from './native.js';
-import { getLang } from './i18n.js';
+import { getLang, t } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -40,8 +40,15 @@ export function timeText(t) {
   return `${n(h12)}:${n(String(m).padStart(2, '0'))} ${mark}`;
 }
 
-// «أ» · «أ وب» · «أ، وب، وج»
-const joinAnd = (list) => (list.length <= 2 ? list.join(' و') : `${list.slice(0, -1).join('، و')}، و${list.at(-1)}`);
+// «أ» · «أ وب» · «أ، وب، وج» — وبالإنجليزية «a and b» · «a, b, and c» («اللغات» ١ج)
+const joinAnd = (list) =>
+  getLang() === 'ar'
+    ? list.length <= 2
+      ? list.join(' و')
+      : `${list.slice(0, -1).join('، و')}، و${list.at(-1)}`
+    : list.length <= 2
+      ? list.join(' and ')
+      : `${list.slice(0, -1).join(', ')}, and ${list.at(-1)}`;
 
 // ---------- نص الإشعار ----------
 // ختمة الورد: «الورد ١٢ من ٣٠، من الصفحة ٢٢١ إلى ٢٤٠»
@@ -49,8 +56,13 @@ export function wirdText(k, today = dayKey()) {
   const s = wirdState(k, today);
   if (!s.current) return null;
   const [a, b] = s.current;
-  const pages = a === b ? `الصفحة ${n(a)}` : `من الصفحة ${n(a)} إلى ${n(b)}`;
-  return { title: 'حان وقت وردك', body: `الورد ${n(s.index)} من ${n(s.total)}، ${pages}` };
+  const i = n(s.index);
+  const total = n(s.total);
+  const body =
+    a === b
+      ? t('الورد {i} من {total}، الصفحة {a}', { i, total, a: n(a) })
+      : t('الورد {i} من {total}، من الصفحة {a} إلى {b}', { i, total, a: n(a), b: n(b) });
+  return { title: t('حان وقت وردك'), body };
 }
 
 // خطوات ختمة الحفظ في يوم: ما عليه منها، وما بقي (لم يُتمّ)، وsteps بترتيبها مع إتمام كلٍّ (لويدجت الختمة).
@@ -59,9 +71,10 @@ export function hifzSteps(quran, k, today = dayKey()) {
   const s = hifzState(quran, k, today);
   if (!s.current) return { all: [], left: [], steps: [] };
   const steps = [];
-  if (s.far) steps.push({ name: 'المراجعة البعيدة', done: s.farDone });
-  if (k.near > 0 && s.near.length) steps.push({ name: 'المراجعة القريبة', done: s.nearDone });
-  steps.push({ name: 'حفظ الورد', done: s.doneToday });
+  // الأسماء بلغة الواجهة (للإشعار والويدجت)
+  if (s.far) steps.push({ name: t('المراجعة البعيدة'), done: s.farDone });
+  if (k.near > 0 && s.near.length) steps.push({ name: t('المراجعة القريبة'), done: s.nearDone });
+  steps.push({ name: t('حفظ الورد'), done: s.doneToday });
   return { all: steps.map((x) => x.name), left: steps.filter((x) => !x.done).map((x) => x.name), steps };
 }
 
@@ -69,8 +82,8 @@ export function hifzSteps(quran, k, today = dayKey()) {
 export function hifzText(quran, k, today = dayKey()) {
   const { all, left } = hifzSteps(quran, k, today);
   if (!left.length) return null;
-  const lead = left.length < all.length ? 'بقي عليك اليوم' : 'عليك اليوم';
-  return { title: 'حان وقت الحفظ', body: `${lead}: ${joinAnd(left)}` };
+  const lead = left.length < all.length ? 'بقي عليك اليوم: {list}' : 'عليك اليوم: {list}';
+  return { title: t('حان وقت الحفظ'), body: t(lead, { list: joinAnd(left) }) };
 }
 
 // ختمة المراجعة (٢٠٢٦-١٢-٠٩): «المراجعة ٣ من ٣٠، الجزء ٢٨»
@@ -79,7 +92,7 @@ export function reviewText(quran, k, today = dayKey()) {
   if (!s.current) return null;
   const r = s.current.ranges;
   const what = s.current.unit ?? verseLabel(quran, [r[0][0], r.at(-1)[1]]);
-  return { title: 'حان وقت المراجعة', body: `المراجعة ${n(s.index)} من ${n(s.total)}، ${what}` };
+  return { title: t('حان وقت المراجعة'), body: t('{a}، {b}', { a: t('المراجعة {i} من {total}', { i: n(s.index), total: n(s.total) }), b: what }) };
 }
 
 // ختمة التدبر (٢٠٢٦-١٢-٠٩): «الدورة ٣ من ١٢٢، اليوم ١ من ٣: التفسير ومعاني الكلمات، الكهف ٩–٢٦»
@@ -88,7 +101,7 @@ export function tadabburText(quran, k, today = dayKey()) {
   if (!s.current) return null;
   const sorted = s.ranges.flat().sort((a, b) => a - b);
   const what = verseLabel(quran, [sorted[0], sorted.at(-1)]);
-  return { title: 'حان وقت التدبر', body: `${cycleIndexText(s.index, s.total)}، ${dayIndexText(s.step, s.days)}: ${DAY_NAMES[s.day]}، ${what}` };
+  return { title: t('حان وقت التدبر'), body: dayBody(cycleIndexText(s.index, s.total), dayIndexText(s.step, s.days), DAY_NAMES[s.day], what) };
 }
 
 // ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩): «الأسبوع ٣ من ٥٢، اليوم ٢ من ٧: التفسير، الكهف ٩–٢٦»
@@ -97,7 +110,12 @@ export function hifzTadabburText(quran, k, today = dayKey()) {
   if (!s.current) return null;
   const sorted = s.ranges.flat().sort((a, b) => a - b);
   const what = verseLabel(quran, [sorted[0], sorted.at(-1)]);
-  return { title: 'حان وقت الحفظ والتدبر', body: `${weekIndexText(s.index, s.total)}، ${dayIndexText(s.step, s.days)}: ${HT_DAYS[s.day]}، ${what}` };
+  return { title: t('حان وقت الحفظ والتدبر'), body: dayBody(weekIndexText(s.index, s.total), dayIndexText(s.step, s.days), HT_DAYS[s.day], what) };
+}
+
+// «الدورة ٣ من ١٢٢، اليوم ١ من ٣: التفسير ومعاني الكلمات، الكهف ٩–٢٦» بلغة الواجهة
+function dayBody(cycle, day, name, what) {
+  return t('{cycle}، {day}: {name}، {what}', { cycle, day, name: t(name), what });
 }
 
 // ---------- الجدول ----------

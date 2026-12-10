@@ -17,7 +17,9 @@
         android:src="@drawable/widget_bg"
         android:tint="#F5EDDC" />
 
+    <!-- من اليمين بالعربية، ويقلبه AyahWidget من اليسار بالإنجليزية («اللغات» ١ج)؛ والآية صورة لا تتأثر به -->
     <LinearLayout
+        android:id="@+id/ayah_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"

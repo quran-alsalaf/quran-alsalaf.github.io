@@ -15,6 +15,7 @@ import { registerPlugin } from '@capacitor/core';
 import { TASK_DONE } from './khatma.js';
 import { hasOpenLayer } from './layers.js';
 import { SITE_URL, isNative } from './native.js';
+import { t } from './i18n.js';
 
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranFeedback'));
@@ -25,7 +26,8 @@ export const STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID
 // ---------- المشاركة ----------
 export const SHARE_TEXT = 'قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.';
 export const shareLink = (native = isNative()) => (native ? STORE_URL : SITE_URL);
-export const shareMessage = (native = isNative()) => `${SHARE_TEXT}\n${shareLink(native)}`;
+// بلغة الواجهة («اللغات» ١ج)
+export const shareMessage = (native = isNative()) => `${t(SHARE_TEXT)}\n${shareLink(native)}`;
 
 // ---------- التواصل ----------
 export const WHATSAPP = '966548470724'; // بالصيغة الدولية لرابط واتساب
@@ -33,17 +35,18 @@ export const WHATSAPP_SHOWN = '0548470724'; // كما يظهر للمستخدم
 export const CONTACT_NOTE =
   'هذا التطبيق تم إنشاؤه بمساعدة الذكاء الاصطناعي، فإذا وجدت أي أخطاء أو كانت لديك اقتراحات فتواصل معنا من فضلك.';
 
-// سطر المعلومات في آخر الرسالة: «قرآن السلف ١.٠ (أندرويد ١٤ · Samsung SM-S918B) · رواية حفص»
+// سطر المعلومات في آخر الرسالة: «قرآن السلف ١.٠ (أندرويد ١٤ · Samsung SM-S918B) · رواية حفص»،
+// وبالإنجليزية «Quran AlSalaf 1.0 (Android 14 · Samsung SM-S918B) · Riwayah: Hafs» («اللغات» ١ج)
 export function contactInfo({ native, version, manufacturer, model, android, riwayah }) {
   const where = native
-    ? ['أندرويد' + (android ? ` ${android}` : ''), [manufacturer, model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
-    : 'الموقع';
-  const app = native && version ? `قرآن السلف ${version}` : 'قرآن السلف';
-  return `${app} (${where}) · رواية ${riwayah === 'warsh' ? 'ورش' : 'حفص'}`;
+    ? [t('أندرويد') + (android ? ` ${android}` : ''), [manufacturer, model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+    : t('الموقع');
+  const app = native && version ? `${t('قرآن السلف')} ${version}` : t('قرآن السلف');
+  return `${app} (${where}) · ${t('رواية {name}', { name: t(riwayah === 'warsh' ? 'ورش' : 'حفص') })}`;
 }
 
-// نص الرسالة الجاهزة: السلام، وسطران فارغان يكتب فيهما، ثم سطر المعلومات
-export const contactMessage = (info) => `السلام عليكم،\n\n\n—\n${contactInfo(info)}`;
+// نص الرسالة الجاهزة: السلام، وسطران فارغان يكتب فيهما، ثم سطر المعلومات (بلغة الواجهة، والرقم نفسه)
+export const contactMessage = (info) => `${t('السلام عليكم،')}\n\n\n—\n${contactInfo(info)}`;
 
 export const whatsappUrl = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 

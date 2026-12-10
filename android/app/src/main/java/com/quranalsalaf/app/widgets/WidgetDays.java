@@ -3,6 +3,8 @@ package com.quranalsalaf.app.widgets;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import com.quranalsalaf.app.Texts;
+
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -84,6 +86,11 @@ public final class WidgetDays {
 
     /** خطوات الحفظ مختصرة: «٢ من ٣» (ما أُتمّ من خطوات اليوم)، بأرقام عربية. */
     public static String stepsSummary(JSONArray steps) {
+        return stepsSummary(steps, false);
+    }
+
+    /** وبلغة التطبيق: «٢ من ٣» بالعربية، و«2 of 3» بالإنجليزية («اللغات» ١ج). */
+    public static String stepsSummary(JSONArray steps, boolean en) {
         if (steps == null || steps.length() == 0) return "";
         int done = 0;
         int total = 0;
@@ -93,7 +100,7 @@ public final class WidgetDays {
             total++;
             if (s.optBoolean("done")) done++;
         }
-        return arabicDigits(done + " من " + total);
+        return Texts.ofTotal(en, done, total);
     }
 
     /** الأرقام الغربية في s بأرقام عربية. */

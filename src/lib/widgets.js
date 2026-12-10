@@ -22,6 +22,7 @@ import { DAY_NAMES, dayIndexText, tadabburState } from './tadabbur.js';
 import { DAY_NAMES as HT_DAYS, hifzTadabburState } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
 import { isNative } from './native.js';
+import { getLang, t } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -29,7 +30,11 @@ const n = toArabicDigits;
 export const WIDGET_DAYS = 30;
 
 // «من ص ٢٢١ إلى ٢٤٠» · «ص ٥»
-const pagesLine = ([a, b]) => (a === b ? `ص ${n(a)}` : `من ص ${n(a)} إلى ${n(b)}`);
+// وبالإنجليزية «p. 221–240» · «p. 5» («اللغات» ١ج)
+const pagesLine = ([a, b]) => (a === b ? t('ص {n}', { n: n(a) }) : t('من ص {a} إلى {b}', { a: n(a), b: n(b) }));
+// «الورد ١٢ من ٣٠ · من ص ٢٢١ إلى ٢٤٠»
+const dotLine = (a, b) => t('{a} · {b}', { a, b });
+const wirdIndex = (i, total) => t('الورد {i} من {total}', { i: n(i), total: n(total) });
 
 /*
   ختمة الورد في يوم: { line, percent, done } أو { finished: true, line }
@@ -37,50 +42,50 @@ const pagesLine = ([a, b]) => (a === b ? `ص ${n(a)}` : `من ص ${n(a)} إلى 
   • ما لم يُتمّ: الورد الحالي (يتبع الإنجاز لا التاريخ)
 */
 export function wirdDay(k, day) {
-  if (k.finished) return { finished: true, line: 'أتممت الختمة، تقبل الله منك' };
+  if (k.finished) return { finished: true, line: t('أتممت الختمة، تقبل الله منك') };
   const s = wirdState(k, day);
   if (s.doneToday && k.done > 0) {
     const wirds = splitWirds(k.from, LAST_PAGE, k.mode, k.value);
     const prev = wirds[k.done - 1];
-    return { line: `الورد ${n(s.index - 1)} من ${n(s.total)} · ${pagesLine(prev)}`, percent: s.percent, done: true };
+    return { line: dotLine(wirdIndex(s.index - 1, s.total), pagesLine(prev)), percent: s.percent, done: true };
   }
-  if (!s.current) return { finished: true, line: 'أتممت الختمة، تقبل الله منك' };
-  return { line: `الورد ${n(s.index)} من ${n(s.total)} · ${pagesLine(s.current)}`, percent: s.percent, done: false };
+  if (!s.current) return { finished: true, line: t('أتممت الختمة، تقبل الله منك') };
+  return { line: dotLine(wirdIndex(s.index, s.total), pagesLine(s.current)), percent: s.percent, done: false };
 }
 
 // ختمة الحفظ في يوم: { steps: [{ name, done }], done } أو { finished: true, line }. quran: مصحف حفص
 export function hifzDay(quran, k, day) {
-  if (k.finished) return { finished: true, line: 'أتممت ختمة الحفظ، تقبل الله منك' };
+  if (k.finished) return { finished: true, line: t('أتممت ختمة الحفظ، تقبل الله منك') };
   const { steps } = hifzSteps(quran, k, day);
-  if (!steps.length) return { finished: true, line: 'أتممت ختمة الحفظ، تقبل الله منك' };
+  if (!steps.length) return { finished: true, line: t('أتممت ختمة الحفظ، تقبل الله منك') };
   return { steps, done: steps.every((x) => x.done) };
 }
 
 // المراجعة في يوم: { line, done } أو { finished: true, line }. وقد أتمّ مراجعة اليوم: «أتممت مراجعة اليوم»
 export function reviewDay(quran, k, day) {
-  const fin = { finished: true, line: 'أتممت ختمة المراجعة، تقبل الله منك' };
+  const fin = { finished: true, line: t('أتممت ختمة المراجعة، تقبل الله منك') };
   if (k.finished) return fin;
   const s = reviewState(quran, k, day);
-  if (s.doneToday) return { line: 'أتممت مراجعة اليوم', done: true };
+  if (s.doneToday) return { line: t('أتممت مراجعة اليوم'), done: true };
   if (!s.current) return fin;
   const r = s.current.ranges;
   const what = s.current.unit ?? verseLabel(quran, [r[0][0], r.at(-1)[1]]);
-  return { line: `المراجعة ${n(s.index)} من ${n(s.total)} · ${what}`, done: false };
+  return { line: dotLine(t('المراجعة {i} من {total}', { i: n(s.index), total: n(s.total) }), what), done: false };
 }
 
 // التدبر و«الحفظ والتدبر» في يوم: «اليوم ٢ من ٣: الفوائد»، وقد أتمّه: «أتممت تدبر اليوم» / «أتممت يومك»
 function cycleDay(s, names, doneLine, fin) {
   if (s.doneToday) return { line: doneLine, done: true };
   if (!s.current || !s.day) return fin;
-  return { line: `${dayIndexText(s.step, s.days)}: ${names[s.day]}`, done: false };
+  return { line: t('{a}: {b}', { a: dayIndexText(s.step, s.days), b: t(names[s.day]) }), done: false };
 }
 export function tadabburDay(quran, k, day) {
-  const fin = { finished: true, line: 'أتممت ختمة التدبر، تقبل الله منك' };
-  return k.finished ? fin : cycleDay(tadabburState(quran, k, day), DAY_NAMES, 'أتممت تدبر اليوم', fin);
+  const fin = { finished: true, line: t('أتممت ختمة التدبر، تقبل الله منك') };
+  return k.finished ? fin : cycleDay(tadabburState(quran, k, day), DAY_NAMES, t('أتممت تدبر اليوم'), fin);
 }
 export function hifzTadabburDay(quran, k, day) {
-  const fin = { finished: true, line: 'أتممت ختمة الحفظ والتدبر، تقبل الله منك' };
-  return k.finished ? fin : cycleDay(hifzTadabburState(quran, k, day), HT_DAYS, 'أتممت يومك', fin);
+  const fin = { finished: true, line: t('أتممت ختمة الحفظ والتدبر، تقبل الله منك') };
+  return k.finished ? fin : cycleDay(hifzTadabburState(quran, k, day), HT_DAYS, t('أتممت يومك'), fin);
 }
 
 /*
@@ -124,7 +129,7 @@ export function widgetTheme(root = document.documentElement) {
 // ---------- الصلة بأندرويد ----------
 /*
   إضافة QuranWidgets (android/app/src/main/java/com/quranalsalaf/app/widgets/QuranWidgetsPlugin.java):
-    setKhatma({ data: { theme, days } }) يحفظ حال الأيام ويعيد رسم كل ويدجت «ختمتي اليوم» على الشاشة.
+    setKhatma({ data: { theme, lang, days } }) يحفظ حال الأيام ويعيد رسم كل ويدجت «ختمتي اليوم» على الشاشة.
     والضغط على الويدجت يفتح التطبيق بحدث «open» في QuranReminders (src/lib/reminders.js) بنوع الختمة
     (wird · hifz · hifzTadabbur · tadabbur · review)، أو khatma خارج أسطرها
 */
@@ -138,7 +143,7 @@ let sent = null;
 export function syncWidgets({ wird, hifz, review, tadabbur, hifzTadabbur, hafs, now = new Date(), theme }) {
   if (!widgetsAvailable()) return;
   if ([hifz, review, tadabbur, hifzTadabbur].some((k) => k && !k.finished) && !hafs) return; // ينتظر مصحف حفص
-  const data = { theme: theme ?? widgetTheme(), days: widgetDays({ wird, hifz, review, tadabbur, hifzTadabbur, quran: hafs, now }) };
+  const data = { theme: theme ?? widgetTheme(), lang: getLang(), days: widgetDays({ wird, hifz, review, tadabbur, hifzTadabbur, quran: hafs, now }) };
   const key = JSON.stringify(data);
   if (sent === key) return;
   sent = key;
@@ -154,13 +159,14 @@ export const resetWidgetsSent = () => {
 // ---------- ويدجت «آية اليوم» (الجلسة ٣ ج ٢) ----------
 /*
   آياته ونصوصها مبنية مع التطبيق (src/lib/ayahOfDay.js)، فلا يُرسل إليه إلا ألوان التطبيق وروايته:
-    setAyah({ data: { theme, riwayah } }) — riwayah: 'hafs' أو 'warsh' (وما لم تُختر رواية: حفص)
+    setAyah({ data: { theme, riwayah, lang } }) — riwayah: 'hafs' أو 'warsh' (وما لم تُختر رواية: حفص)
+    lang: لغة الواجهة ('ar' | 'en')، بها يكتب أندرويد عناوين الويدجت وسورة الآية («اللغات» ١ج)
   كلما تغيّرت الرواية أو المظهر وكلما رجع المستخدم إلى التطبيق، ولا يُعاد إرسال الحال نفسها.
 */
 let sentAyah = null;
 export function syncAyahWidget({ riwayah, theme }) {
   if (!widgetsAvailable()) return;
-  const data = { theme: theme ?? widgetTheme(), riwayah: riwayah === 'warsh' ? 'warsh' : 'hafs' };
+  const data = { theme: theme ?? widgetTheme(), riwayah: riwayah === 'warsh' ? 'warsh' : 'hafs', lang: getLang() };
   const key = JSON.stringify(data);
   if (sentAyah === key) return;
   sentAyah = key;

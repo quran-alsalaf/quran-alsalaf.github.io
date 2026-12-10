@@ -104,6 +104,22 @@ describe('نصوص المصحفين', () => {
     }
   });
 
+  it('وسطر السورة بالإنجليزية (refEn) بأرقام غربية وترقيم كل مصحف («اللغات» ١ج)', () => {
+    expect(find(15, 49).hafs.refEn).toBe('Surah Al-Hijr · 49');
+    expect(find(94, 5).hafs.refEn).toBe('Surah Ash-Sharh · 5–6');
+    expect(find(2, 255).warsh.refEn).toBe('Surah Al-Baqarah · 253–254');
+    expect(find(13, 28).warsh.refEn).toBe("Surah Ar-Ra'd · 29");
+    for (const e of entries) {
+      expect(e.hafs.refEn).toMatch(/^Surah [^\u0600-\u06FF]+ · [0-9]+(–[0-9]+)?$/);
+      expect(e.warsh.refEn).toMatch(/^Surah [^\u0600-\u06FF]+ · [0-9]+(–[0-9]+)?$/);
+    }
+  });
+
+  it('وبيانات أندرويد المبنية (res/raw/ayah_of_day.json) مطابقة لما يُبنى الآن، بسطرها الإنجليزي', () => {
+    const built = JSON.parse(readFileSync('android/app/src/main/res/raw/ayah_of_day.json', 'utf8'));
+    expect(built.entries).toEqual(entries);
+  });
+
   it('آية غير موجودة توقف البناء', () => {
     expect(() => A.ayahEntries(HAFS, WARSH, [[1, 8, 8, 'quran']])).toThrow();
   });
@@ -143,7 +159,7 @@ describe('الإرسال إلى أندرويد', () => {
     const theme = { bg: '#FFFFFF', ink: '#323235', accent: '#0A6FAD', accentText: '#0A6FAD', dark: false };
 
     N.syncAyahWidget({ riwayah: null, theme });
-    expect(calls).toEqual([{ data: { theme, riwayah: 'hafs' } }]);
+    expect(calls).toEqual([{ data: { theme, riwayah: 'hafs', lang: 'ar' } }]);
     N.syncAyahWidget({ riwayah: 'hafs', theme });
     expect(calls).toHaveLength(1);
 
@@ -151,6 +167,14 @@ describe('الإرسال إلى أندرويد', () => {
     expect(calls.at(-1).data.riwayah).toBe('warsh');
     N.syncAyahWidget({ riwayah: 'warsh', theme: { ...theme, bg: '#16181D', dark: true } });
     expect(calls).toHaveLength(3);
+
+    // ولغة الواجهة («اللغات» ١ج): تغييرها يعيد الإرسال بها
+    const { setLang } = await import('../../src/lib/i18n.js');
+    setLang('en');
+    N.syncAyahWidget({ riwayah: 'warsh', theme: { ...theme, bg: '#16181D', dark: true } });
+    expect(calls).toHaveLength(4);
+    expect(calls.at(-1).data.lang).toBe('en');
+    setLang('ar');
     vi.doUnmock('@capacitor/core');
   });
 });

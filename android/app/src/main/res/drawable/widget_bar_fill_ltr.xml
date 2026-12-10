@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الجزء المنجز من الشريط بالإنجليزية («اللغات» ١ج): كـ widget_bar_fill، لكن من اليسار -->
+<clip xmlns:android="http://schemas.android.com/apk/res/android"
+    android:clipOrientation="horizontal"
+    android:drawable="@drawable/widget_bar"
+    android:gravity="left" />

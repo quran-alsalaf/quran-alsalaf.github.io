@@ -24,7 +24,9 @@ import android.widget.RemoteViews;
 
 import androidx.core.content.res.ResourcesCompat;
 
+import com.quranalsalaf.app.AppLang;
 import com.quranalsalaf.app.R;
+import com.quranalsalaf.app.Texts;
 import com.quranalsalaf.app.reminders.ReminderAlarms;
 
 import org.json.JSONArray;
@@ -193,6 +195,10 @@ public class AyahWidget extends AppWidgetProvider {
         v.setInt(R.id.widget_bg, "setColorFilter", bg);
         v.setInt(R.id.widget_bg, "setImageAlpha", 0xF5);
         v.setTextColor(R.id.ayah_title, accentText);
+        // لغة التطبيق («اللغات» ١ج): العنوان وسطر السورة واتجاه الويدجت؛ والآية بخط المصحف في كل لغة
+        boolean en = AppLang.en(c);
+        if (en) v.setInt(R.id.ayah_content, "setLayoutDirection", View.LAYOUT_DIRECTION_LTR);
+        v.setTextViewText(R.id.ayah_title, Texts.pick(en, "آية اليوم", "Verse of the day"));
         v.setViewVisibility(R.id.ayah_title, small ? View.GONE : View.VISIBLE);
 
         JSONObject all = entries(c);
@@ -217,7 +223,8 @@ public class AyahWidget extends AppWidgetProvider {
         if (verse != null) v.setImageViewBitmap(R.id.ayah_text, verse);
         v.setContentDescription(R.id.ayah_text, entry.optString("e"));
 
-        v.setTextViewText(R.id.ayah_ref, shown.optString("ref"));
+        // «سورة الرعد · ٢٨» · «Surah Ar-Ra'd · 28» (refEn، مبني مع التطبيق)
+        v.setTextViewText(R.id.ayah_ref, en ? shown.optString("refEn", shown.optString("ref")) : shown.optString("ref"));
         v.setTextColor(R.id.ayah_ref, muted);
         v.setTextViewTextSize(R.id.ayah_ref, TypedValue.COMPLEX_UNIT_SP, footerSp);
 

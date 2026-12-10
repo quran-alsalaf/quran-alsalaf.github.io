@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CONTACT_NOTE, WHATSAPP_SHOWN, contactMessage, deviceInfo, openExternal, whatsappUrl } from '../lib/feedback.js';
 import { faqFor } from '../lib/faq.js';
 import { isNative } from '../lib/native.js';
+import { t } from '../lib/i18n.js';
 import './ContactPage.css';
 
 /*
@@ -10,6 +11,7 @@ import './ContactPage.css';
   بنسخة التطبيق والجهاز والرواية (لمعرفة سبب الخطأ) — src/lib/feedback.js
   وفي أولها الأسئلة الشائعة (٢٠٢٦-١١-٢٤، بقرار صاحب المشروع) — src/lib/faq.js: أقسام، وكل سؤال يُفتح ويُطوى
   وحده (<details>)، ثم «لم تجد جوابك؟ راسلنا» فالواتساب.
+  والنصوص كلها بلغة الواجهة («اللغات» ١ج، ٢٠٢٦-١٢-١٠): الأسئلة وأجوبتها، والرسالة الجاهزة، والرقم نفسه.
 */
 export default function ContactPage({ riwayah }) {
   const [device, setDevice] = useState({ native: isNative() });
@@ -32,14 +34,14 @@ export default function ContactPage({ riwayah }) {
   return (
     <div className="contact">
       <Faq native={device.native} />
-      <h3 className="contact__title">لم تجد جوابك؟ راسلنا</h3>
-      <p className="contact__note">{CONTACT_NOTE}</p>
+      <h3 className="contact__title">{t('لم تجد جوابك؟ راسلنا')}</h3>
+      <p className="contact__note">{t(CONTACT_NOTE)}</p>
       <div className="contact__number">
         <WhatsAppIcon />
         <span dir="ltr">{WHATSAPP_SHOWN}</span>
       </div>
       <a className="contact__button" href={url} target="_blank" rel="noopener noreferrer" onClick={onClick}>
-        مراسلة على واتساب
+        {t('مراسلة على واتساب')}
       </a>
     </div>
   );
@@ -49,20 +51,20 @@ export default function ContactPage({ riwayah }) {
 function Faq({ native }) {
   return (
     <div className="faq">
-      <h3 className="contact__title">الأسئلة الشائعة</h3>
+      <h3 className="contact__title">{t('الأسئلة الشائعة')}</h3>
       {faqFor(native).map((s) => (
         <section className="faq__section" key={s.title}>
-          <h4 className="faq__sectionTitle">{s.title}</h4>
+          <h4 className="faq__sectionTitle">{t(s.title)}</h4>
           <div className="faq__group">
             {s.items.map((i) => (
               <details className="faq__item" key={i.q}>
                 <summary className="faq__q">
-                  <span>{i.q}</span>
+                  <span>{t(i.q)}</span>
                   <svg className="faq__chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </summary>
-                <p className="faq__a">{i.a}</p>
+                <p className="faq__a">{t(i.a)}</p>
               </details>
             ))}
           </div>

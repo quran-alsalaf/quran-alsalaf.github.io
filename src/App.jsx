@@ -616,11 +616,12 @@ export default function App() {
     syncReminders({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs });
     // وويدجت «ختمتي اليوم» (الجلسة ٣ ج ١ — src/lib/widgets.js) بالطريقة نفسها
     syncWidgets({ wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs });
-  }, [khatma.wird, khatma.hifz, khatma.review, khatma.tadabbur, khatma.hifzTadabbur, hafs]);
-  // وويدجت «آية اليوم» (الجلسة ٣ ج ٢) يتبع رواية التطبيق
+    // ونصوص الإشعارات والويدجت بلغة الواجهة، فتُعاد عند تغييرها («اللغات» ١ج)
+  }, [khatma.wird, khatma.hifz, khatma.review, khatma.tadabbur, khatma.hifzTadabbur, hafs, lang]);
+  // وويدجت «آية اليوم» (الجلسة ٣ ج ٢) يتبع رواية التطبيق ولغته
   useEffect(() => {
     syncAyahWidget({ riwayah });
-  }, [riwayah]);
+  }, [riwayah, lang]);
   // وتغيير المظهر (الخلفية أو لون التطبيق) يتبعه الويدجتان
   useEffect(() => {
     const onAppearance = () => {
