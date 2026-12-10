@@ -2,6 +2,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 import MushafPage from './MushafPage.jsx';
 import { pageInfo, toArabicDigits } from '../data/quran.js';
 import { SURA_NAMES_VOWELED } from '../data/suraNamesVoweled.js';
+import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
+import { arDigits, getLang, t } from '../lib/i18n.js';
 import { pageLayout } from '../lib/layout.js';
 import { prefetchPageFonts, usePageFont } from '../lib/qcfFonts.js';
 import { FIRST_PAGE, LAST_PAGE } from '../lib/position.js';
@@ -40,8 +42,9 @@ const MAX_FRAME_MS = 100; // أطول مدة تُحسب لإطار واحد، ف
 // الترويسة بلا تشكيل كما في القارئ العادي (بطلب صاحب المشروع)
 const stripTashkeel = (s) => s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/ٱ/g, 'ا');
 // السور التي تذكرها ترويسة الصفحة (اثنتان أو ثلاث في قصار السور آخر المصحف، كالمطبوع)
-const suraLabel = (suras) => suras.map((s) => stripTashkeel(SURA_NAMES_VOWELED[s.n - 1])).join(' · ');
-const juzLabel = (j) => `الجزء ${toArabicDigits(j)}`;
+const suraLabel = (suras) =>
+  suras.map((s) => (getLang() === 'ar' ? stripTashkeel(SURA_NAMES_VOWELED[s.n - 1]) : SURA_NAMES_EN[s.n - 1])).join(' · ');
+const juzLabel = (j) => t('الجزء {n}', { n: toArabicDigits(j) });
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 // startPage: الصفحة التي يبدأ منها · marks: إشارات المستخدم على الآيات · cardOpen: بطاقة آية مفتوحة
@@ -240,7 +243,8 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
   if (layout) for (let p = win.a; p <= win.b; p++) pages.push(p);
 
   return (
-    <div className="reading">
+    // كالمصحف العادي: من اليمين إلى اليسار في كل لغة، ومعه شريط السرعة (اليمين أبطأ)
+    <div className="reading" dir="rtl">
       <div
         ref={flowRef}
         className="flow"
@@ -261,8 +265,8 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
 
       {/* الشريط السفلي يحلّ محل الخانتين طوال بقاء الوضع: ✕ للخروج، وإيقاف/استئناف، ثم شريط السرعة
           (اليمين بطيء واليسار سريع) */}
-      <div className="readbar" role="toolbar" aria-label="التحكم في وضع القراءة">
-        <button type="button" className="readbar__btn" onClick={exit} aria-label="الخروج من وضع القراءة">
+      <div className="readbar" role="toolbar" aria-label={t('التحكم في وضع القراءة')}>
+        <button type="button" className="readbar__btn" onClick={exit} aria-label={t('الخروج من وضع القراءة')}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -271,7 +275,7 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
           type="button"
           className="readbar__btn"
           onClick={() => setPaused((v) => !v)}
-          aria-label={paused ? 'استئناف التمرير' : 'إيقاف التمرير'}
+          aria-label={paused ? t('استئناف التمرير') : t('إيقاف التمرير')}
         >
           {paused ? (
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -298,11 +302,11 @@ const FlowPage = memo(function FlowPage({ quran, page, top, layout, marks }) {
     <section
       className="flow__page"
       style={{ top: `${top}px`, height: `${SEP_H + layout.pageHeight}px` }}
-      aria-label={`الصفحة ${toArabicDigits(page)}`}
+      aria-label={t('الصفحة {n}', { n: toArabicDigits(page) })}
     >
       <div className="flow__sep" style={{ height: `${SEP_H}px`, width: `${layout.width}px` }}>
         <span>{juzLabel(juz)}</span>
-        <span className="flow__num">{toArabicDigits(page)}</span>
+        <span className="flow__num">{arDigits(page)}</span>
         <span>{suraLabel(suras)}</span>
       </div>
       {font === 'ready' ? (
@@ -320,7 +324,7 @@ const FlowPage = memo(function FlowPage({ quran, page, top, layout, marks }) {
           className="mushaf-page mushaf-page--pending"
           style={{ width: `${layout.width}px`, height: `${layout.pageHeight}px` }}
         >
-          {font === 'failed' && 'تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.'}
+          {font === 'failed' && t('تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.')}
         </div>
       )}
     </section>
@@ -367,7 +371,7 @@ function SpeedSlider({ value, min, max, onChange }) {
       className={`speed${active ? ' speed--active' : ''}`}
       role="slider"
       tabIndex={0}
-      aria-label="سرعة التمرير بالأسطر في الدقيقة"
+      aria-label={t('سرعة التمرير بالأسطر في الدقيقة')}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}

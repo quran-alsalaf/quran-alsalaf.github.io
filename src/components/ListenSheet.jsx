@@ -7,6 +7,7 @@ import ReciterPicker from './ReciterPicker.jsx';
 import RangeBar from './RangeBar.jsx';
 import './ListenSheet.css';
 import { useLayer } from '../lib/layers.js';
+import { t } from '../lib/i18n.js';
 
 /*
   إعدادات الاستماع (الفصل ٦): بطاقة تنزلق من أسفل الشاشة عند الخانة اليمنى —
@@ -54,26 +55,26 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
   const missing = !covers(chosen, suras);
 
   const chooseReciter = (id) => {
-    if (!setSettings({ [key]: id })) onToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (!setSettings({ [key]: id })) onToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
 
   const startDownload = async () => {
     const result = await downloadRange(quran, verses);
-    if (result === 'unsupported') onToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
-    else if (result === 'failed') onToast('تعذّر تنزيل الصوت. تحقّق من اتصالك بالإنترنت.');
-    else if (result === 'nospace') onToast('تعذّر تنزيل الصوت: لا تكفي المساحة المتاحة على الجهاز.');
+    if (result === 'unsupported') onToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
+    else if (result === 'failed') onToast(t('تعذّر تنزيل الصوت. تحقّق من اتصالك بالإنترنت.'));
+    else if (result === 'nospace') onToast(t('تعذّر تنزيل الصوت: لا تكفي المساحة المتاحة على الجهاز.'));
   };
 
   return (
     <div className="listen">
       <div className="listen__backdrop" onClick={close} />
-      <section className="listen__card" role="dialog" aria-label="الاستماع للآيات">
+      <section className="listen__card" role="dialog" aria-label={t('الاستماع للآيات')}>
         <header className="listen__head">
           <div>
-            <h2>الاستماع للآيات</h2>
+            <h2>{t('الاستماع للآيات')}</h2>
             <span>{label}</span>
           </div>
-          <button type="button" className="listen__close" onClick={close} aria-label="إغلاق">
+          <button type="button" className="listen__close" onClick={close} aria-label={t('إغلاق')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -83,18 +84,18 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
         <RangeBar quran={quran} range={range} onPickStart={onPickStart} onPickEnd={onPickEnd} onClear={onClearRange} />
 
         <button type="button" className="listen__row listen__row--link" onClick={() => setPickerOpen(true)}>
-          <span>القارئ</span>
+          <span>{t('القارئ')}</span>
           <span className="listen__value">
-            {missing ? 'اختر قارئًا' : reciterTitle(chosen)}
+            {missing ? t('اختر قارئًا') : reciterTitle(chosen)}
             <ChevronIcon />
           </span>
         </button>
-        {missing && <p className="listen__warn">تسجيل {reciterTitle(chosen)} لا يشمل هذا الموضع؛ اختر قارئًا آخر.</p>}
+        {missing && <p className="listen__warn">{t('تسجيل {name} لا يشمل هذا الموضع؛ اختر قارئًا آخر.', { name: reciterTitle(chosen) })}</p>}
 
         <label className="listen__row">
-          <span>تكرار الآية</span>
+          <span>{t('تكرار الآية')}</span>
           <select value={settings.verseRepeat} onChange={(e) => setSettings({ verseRepeat: Number(e.target.value) })}>
-            <option value={1}>بدون تكرار</option>
+            <option value={1}>{t('بدون تكرار')}</option>
             {REPEATS.map((n) => (
               <option key={n} value={n}>
                 {toArabicDigits(n)}
@@ -104,15 +105,15 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
         </label>
 
         <label className={`listen__row${continuous ? ' listen__row--off' : ''}`}>
-          <span>تكرار المقدار</span>
-          <select disabled={continuous} title={continuous ? (range?.length === 1 ? 'حدّد نهاية المقدار لتكراره' : 'حدّد مقدارًا لتكراره') : undefined} value={continuous ? 1 : settings.rangeRepeat} onChange={(e) => setSettings({ rangeRepeat: Number(e.target.value) })}>
-            <option value={1}>بدون تكرار</option>
+          <span>{t('تكرار المقدار')}</span>
+          <select disabled={continuous} title={continuous ? (range?.length === 1 ? t('حدّد نهاية المقدار لتكراره') : t('حدّد مقدارًا لتكراره')) : undefined} value={continuous ? 1 : settings.rangeRepeat} onChange={(e) => setSettings({ rangeRepeat: Number(e.target.value) })}>
+            <option value={1}>{t('بدون تكرار')}</option>
             {REPEATS.map((n) => (
               <option key={n} value={n}>
                 {toArabicDigits(n)}
               </option>
             ))}
-            <option value={FOREVER}>بلا نهاية ∞</option>
+            <option value={FOREVER}>{t('بلا نهاية ∞')}</option>
           </select>
         </label>
 
@@ -120,14 +121,14 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
 
         {active ? (
           <button type="button" className="listen__play" onClick={close}>
-            تم
+            {t('تم')}
           </button>
         ) : (
           <button type="button" className="listen__play" onClick={onPlay} disabled={missing}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" />
             </svg>
-            تشغيل
+            {t('تشغيل')}
           </button>
         )}
 
@@ -135,18 +136,18 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
         {download?.active ? (
           <button type="button" className="listen__download listen__download--active" onClick={cancelDownload}>
             <span className="listen__spin" />
-            {download.fileCount > 1 ? `جارٍ تنزيل الملف ${toArabicDigits(download.fileIndex)} من ${toArabicDigits(download.fileCount)}` : 'جارٍ تنزيل الصوت'}
-            {download.pct != null && ` — ${toArabicDigits(download.pct)}٪`}
-            <span className="listen__download-cancel">إلغاء</span>
+            {download.fileCount > 1 ? t('جارٍ تنزيل الملف {a} من {b}', { a: toArabicDigits(download.fileIndex), b: toArabicDigits(download.fileCount) }) : t('جارٍ تنزيل الصوت')}
+            {download.pct != null && ` — ${toArabicDigits(download.pct)}${t('٪')}`}
+            <span className="listen__download-cancel">{t('إلغاء')}</span>
           </button>
         ) : downloaded ? (
           <p className="listen__downloaded">
-            <CheckIcon /> تم تنزيله — يعمل الآن بلا إنترنت
+            <CheckIcon /> {t('تم تنزيله — يعمل الآن بلا إنترنت')}
           </p>
         ) : (
           <button type="button" className="listen__download" onClick={startDownload} disabled={missing}>
             <DownloadIcon />
-            تنزيل للاستماع بلا إنترنت
+            {t('تنزيل للاستماع بلا إنترنت')}
           </button>
         )}
       </section>
@@ -199,44 +200,44 @@ function TimerRow({ timer, active, onChoose }) {
     <>
       <label className="listen__row">
         <span className="listen__label">
-          مؤقّت التلاوة
+          {t('مؤقّت التلاوة')}
           {active && timer && left != null && !edited && (
-            <small className="listen__left" aria-label={left > 0 ? `يتبقى ${countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true)}` : 'تقف التلاوة بعد الآية الجارية'}>
-              {left > 0 ? `يتبقى ${timerShort(left)}` : 'تقف بعد الآية'}
+            <small className="listen__left" aria-label={left > 0 ? t('يتبقى {time}', { time: countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true) }) : t('تقف التلاوة بعد الآية الجارية')}>
+              {left > 0 ? t('يتبقى {time}', { time: timerShort(left) }) : t('تقف بعد الآية')}
             </small>
           )}
         </span>
         <select value={choice} onChange={(e) => pick(e.target.value)}>
-          <option value="">بلا مؤقت</option>
+          <option value="">{t('بلا مؤقت')}</option>
           {TIMER_OPTIONS.map((n) => (
             <option key={n} value={n}>
               {toArabicDigits(n)} {countNoun(n, MINUTES)}
             </option>
           ))}
-          <option value="custom">وقت آخر…</option>
+          <option value="custom">{t('وقت آخر…')}</option>
         </select>
       </label>
       {choice === 'custom' && (
         <label className="listen__row listen__row--custom">
-          <span>عدد الدقائق</span>
+          <span>{t('عدد الدقائق')}</span>
           <span className="listen__minutes">
             <input
               type="text"
               inputMode="numeric"
               autoComplete="off"
               maxLength={3}
-              placeholder="١–٣٦٠"
+              placeholder={t('١–٣٦٠')}
               aria-invalid={invalid || undefined}
               value={custom}
               onChange={(e) => type(e.target.value)}
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus={edited}
             />
-            دقيقة
+            {t('دقيقة')}
           </span>
         </label>
       )}
-      {invalid && <p className="listen__warn">اكتب عددًا من ١ إلى ٣٦٠ دقيقة.</p>}
+      {invalid && <p className="listen__warn">{t('اكتب عددًا من ١ إلى ٣٦٠ دقيقة.')}</p>}
     </>
   );
 }

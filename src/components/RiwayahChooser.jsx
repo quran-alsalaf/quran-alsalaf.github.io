@@ -1,4 +1,5 @@
 import { RIWAYAT, setRiwayah } from '../lib/riwayah.js';
+import { t } from '../lib/i18n.js';
 import { useLayer } from '../lib/layers.js';
 import './RiwayahChooser.css';
 
@@ -14,14 +15,14 @@ export default function RiwayahChooser() {
     <div className="rchoose" role="dialog" aria-modal="true" aria-labelledby="rchoose-title">
       <div className="rchoose__card">
         <h2 id="rchoose-title" className="rchoose__title">
-          رواية المصحف
+          {t('رواية المصحف')}
         </h2>
-        <p className="rchoose__hint">اختر الرواية التي تقرأ بها، وتغييرها متاح متى شئت من الإعدادات.</p>
+        <p className="rchoose__hint">{t('اختر الرواية التي تقرأ بها، وتغييرها متاح متى شئت من الإعدادات.')}</p>
         <div className="rchoose__options">
           {RIWAYAT.map((r) => (
             <button key={r.id} type="button" className="rchoose__option" onClick={() => setRiwayah(r.id)}>
-              <span className="rchoose__name">{r.full}</span>
-              <span className="rchoose__note">{r.note}</span>
+              <span className="rchoose__name">{t(r.full)}</span>
+              <span className="rchoose__note">{t(r.note)}</span>
             </button>
           ))}
         </div>

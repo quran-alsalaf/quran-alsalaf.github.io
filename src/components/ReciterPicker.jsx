@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { covers, groupReciters, reciterById, reciterTitle, recitersOf } from '../lib/reciters.js';
+import { covers, groupReciters, reciterById, reciterName, reciterTitle, recitersOf } from '../lib/reciters.js';
+import { getLang, t } from '../lib/i18n.js';
 import { previewReciter, stopPreview, usePlayer } from '../lib/player.js';
 import { freeSpaceMB, nativeSaving, pauseDownload, startDownload, supported, useOffline } from '../lib/offline.js';
 import { toArabicDigits } from '../data/quran.js';
@@ -8,8 +9,9 @@ import { useLayer } from '../lib/layers.js';
 
 // الحجم بالعربية: «٤٤٤ ميغابايت» أو «١٫٢ غيغابايت»
 export function sizeText(mb) {
-  if (mb >= 1000) return `${toArabicDigits((mb / 1000).toFixed(1)).replace('.', '٫')} غيغابايت`;
-  return `${toArabicDigits(Math.max(1, Math.round(mb)))} ميغابايت`;
+  const ar = getLang() === 'ar';
+  if (mb >= 1000) return t('{n} غيغابايت', { n: ar ? toArabicDigits((mb / 1000).toFixed(1)).replace('.', '٫') : (mb / 1000).toFixed(1) });
+  return t('{n} ميغابايت', { n: toArabicDigits(Math.max(1, Math.round(mb))) });
 }
 const pctOf = (it) => (it.total ? Math.floor((it.count / it.total) * 100) : 0);
 
@@ -44,11 +46,11 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
   const download = async (id) => {
     const active = offline.active;
     const result = await startDownload(id);
-    if (result === 'busy') onToast?.(`يُحمَّل الآن ${reciterTitle(reciterById(offline.active))}؛ أوقفه أولًا ثم حمّل غيره`);
-    else if (result === 'unsupported') onToast?.('هذا المتصفح لا يتيح حفظ الصوت على الجهاز');
+    if (result === 'busy') onToast?.(t('يُحمَّل الآن {name}؛ أوقفه أولًا ثم حمّل غيره', { name: reciterTitle(reciterById(offline.active)) }));
+    else if (result === 'unsupported') onToast?.(t('هذا المتصفح لا يتيح حفظ الصوت على الجهاز'));
     else if (result === 'queued')
-      onToast?.(`${reciterTitle(reciterById(id))} بالانتظار: يبدأ تحميله وحده بعد ${active ? reciterTitle(reciterById(active)) : 'الجاري'}`);
-    else if (result === 'failed' && queues) onToast?.(`تعذّر بدء تحميل ${reciterTitle(reciterById(id))}`);
+      onToast?.(t('{name} بالانتظار: يبدأ تحميله وحده بعد {active}', { name: reciterTitle(reciterById(id)), active: active ? reciterTitle(reciterById(active)) : t('الجاري') }));
+    else if (result === 'failed' && queues) onToast?.(t('تعذّر بدء تحميل {name}', { name: reciterTitle(reciterById(id)) }));
   };
 
   const onSaveButton = async (r) => {
@@ -56,7 +58,7 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
     if (it?.status === 'downloading' || it?.status === 'queued') return pauseDownload(r.id);
     if (it?.status === 'done') return undefined; // محمَّل: لا حذف
     if (!queues && offline.active && offline.active !== r.id) {
-      onToast?.(`يُحمَّل الآن ${reciterTitle(reciterById(offline.active))}؛ أوقفه أولًا ثم حمّل غيره`);
+      onToast?.(t('يُحمَّل الآن {name}؛ أوقفه أولًا ثم حمّل غيره', { name: reciterTitle(reciterById(offline.active)) }));
       return undefined;
     }
     if (it?.status === 'paused') return download(r.id);
@@ -68,14 +70,14 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
 
   const togglePreview = (r) => {
     if (preview?.id === r.id) stopPreview();
-    else previewReciter(r.id, () => onToast?.('تعذّر تشغيل المعاينة'));
+    else previewReciter(r.id, () => onToast?.(t('تعذّر تشغيل المعاينة')));
   };
 
   return (
-    <div className="rcpick" role="dialog" aria-label="اختر القارئ">
+    <div className="rcpick" role="dialog" aria-label={t('اختر القارئ')}>
       <header className="rcpick__head">
-        <h2>القارئ</h2>
-        <button type="button" className="rcpick__close" onClick={onClose} aria-label="إغلاق">
+        <h2>{t('القارئ')}</h2>
+        <button type="button" className="rcpick__close" onClick={onClose} aria-label={t('إغلاق')}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -85,7 +87,7 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
         {groupReciters(shown).map((g) => (
           <section key={g.id} className="rcpick__group" role="radiogroup" aria-labelledby={`rcpick-${g.id}`}>
             <h3 id={`rcpick-${g.id}`} className="rcpick__group-title">
-              {g.title}
+              {t(g.title)}
             </h3>
             {g.reciters.map((r) => {
               const on = preview?.id === r.id;
@@ -95,7 +97,7 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
                     type="button"
                     role="radio"
                     aria-checked={r.id === chosen}
-                    aria-label={r.name}
+                    aria-label={reciterName(r)}
                     aria-describedby={offline.items[r.id] ? `rcpick-st-${r.id}` : undefined}
                     className="rcpick__row"
                     onClick={() => {
@@ -105,7 +107,7 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
                     }}
                   >
                     <span className="rcpick__label">
-                      <span className="rcpick__name">{r.name}</span>
+                      <span className="rcpick__name">{reciterName(r)}</span>
                       {offline.items[r.id] && <SaveStatus id={`rcpick-st-${r.id}`} item={offline.items[r.id]} />}
                     </span>
                     <span className="rcpick__radio" />
@@ -114,8 +116,8 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
                     <button
                       type="button"
                       className={`rcpick__preview${on ? ' rcpick__preview--on' : ''}`}
-                      aria-label={on ? 'إيقاف المعاينة' : `معاينة صوت ${reciterTitle(r)}`}
-                      title={on ? 'إيقاف المعاينة' : 'معاينة الصوت'}
+                      aria-label={on ? t('إيقاف المعاينة') : t('معاينة صوت {name}', { name: reciterTitle(r) })}
+                      title={on ? t('إيقاف المعاينة') : t('معاينة الصوت')}
                       onClick={() => togglePreview(r)}
                     >
                       {on && preview.status === 'loading' ? (
@@ -154,17 +156,17 @@ function SaveStatus({ id, item }) {
   if (item.status === 'done')
     return (
       <span id={id} className="rcpick__status rcpick__status--done">
-        محمَّل على الجهاز
+        {t('محمَّل على الجهاز')}
       </span>
     );
   const text =
     item.status === 'queued'
-      ? 'بالانتظار'
+      ? t('بالانتظار')
       : item.status === 'downloading'
         ? item.waiting
-          ? `ينتظر الاتصال… ${pct}٪`
-          : `يُحمَّل… ${pct}٪`
-        : `متوقف عند ${pct}٪`;
+          ? t('ينتظر الاتصال… {p}٪', { p: pct })
+          : t('يُحمَّل… {p}٪', { p: pct })
+        : t('متوقف عند {p}٪', { p: pct });
   return (
     <span id={id} className="rcpick__status">
       {text}
@@ -180,7 +182,7 @@ function SaveButton({ r, item, onClick }) {
   const status = item?.status;
   if (status === 'done')
     return (
-      <span className="rcpick__save rcpick__save--done" role="img" aria-label={`${name}: محمَّل على الجهاز`} title="محمَّل على الجهاز">
+      <span className="rcpick__save rcpick__save--done" role="img" aria-label={`${name}: ${t('محمَّل على الجهاز')}`} title={t('محمَّل على الجهاز')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -188,12 +190,12 @@ function SaveButton({ r, item, onClick }) {
     );
   const label =
     status === 'downloading'
-      ? `إيقاف تحميل ${name} مؤقتًا`
+      ? t('إيقاف تحميل {name} مؤقتًا', { name })
       : status === 'queued'
-        ? `إلغاء انتظار تحميل ${name}`
+        ? t('إلغاء انتظار تحميل {name}', { name })
         : status === 'paused'
-          ? `استئناف تحميل ${name}`
-          : `تحميل ${name} لكامل القرآن`;
+          ? t('استئناف تحميل {name}', { name })
+          : t('تحميل {name} لكامل القرآن', { name });
   const C = 2 * Math.PI * 10;
   const ring = item && (
     <>
@@ -243,23 +245,29 @@ function Confirm({ ask, native, onClose, onConfirm }) {
   const tight = r.mb && ask.free != null && ask.free < r.mb;
   return (
     <div className="rcpick__scrim" onClick={onClose} role="presentation">
-      <div className="rcpick__confirm" role="alertdialog" aria-modal="true" aria-label={`تحميل ${name}`} onClick={(e) => e.stopPropagation()}>
-        <h3>تحميل تلاوة {name}</h3>
+      <div className="rcpick__confirm" role="alertdialog" aria-modal="true" aria-label={t('تحميل {name}', { name })} onClick={(e) => e.stopPropagation()}>
+        <h3>{t('تحميل تلاوة {name}', { name })}</h3>
         <p>
-          لكامل القرآن{size && <>، نحو <b>{size}</b></>}. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.
+          {size ? t('لكامل القرآن، نحو {size}. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.', { size }) : t('لكامل القرآن. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.')}
         </p>
         {native ? (
-          <p className="rcpick__hint">يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدّمه في الإشعارات.</p>
+          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدّمه في الإشعارات.')}</p>
         ) : (
-          <p className="rcpick__hint">يُفضَّل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زرّ الاستئناف.</p>
+          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زرّ الاستئناف.')}</p>
         )}
-        {tight && <p className="rcpick__warn">المساحة المتاحة {native ? 'على الجهاز' : 'للتطبيق'} نحو {sizeText(ask.free)}، وقد لا تكفي.</p>}
+        {tight && (
+          <p className="rcpick__warn">
+            {native
+              ? t('المساحة المتاحة على الجهاز نحو {size}، وقد لا تكفي.', { size: sizeText(ask.free) })
+              : t('المساحة المتاحة للتطبيق نحو {size}، وقد لا تكفي.', { size: sizeText(ask.free) })}
+          </p>
+        )}
         <div className="rcpick__confirm-actions">
           <button type="button" className="rcpick__btn rcpick__btn--primary" onClick={onConfirm}>
-            تحميل
+            {t('تحميل')}
           </button>
           <button type="button" className="rcpick__btn" onClick={onClose}>
-            إلغاء
+            {t('إلغاء')}
           </button>
         </div>
       </div>

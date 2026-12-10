@@ -13,6 +13,7 @@ import {
 } from '../lib/backup.js';
 import { deliverBackup } from '../lib/backupFile.js';
 import { useLayer } from '../lib/layers.js';
+import { t } from '../lib/i18n.js';
 
 /*
   صفحة «النسخ الاحتياطي» الفرعية في الإعدادات (٢٠٢٦-١١-١٦، واسمها «النسخة الاحتياطية» حتى ٢٠٢٦-١١-٢٣؛ يفتحها سطر واحد في الإعدادات، وفيها خياران):
@@ -55,12 +56,12 @@ export default function BackupRows() {
       return;
     }
     const parsed = parseBackup(text);
-    setAsk(parsed.ok ? { backup: parsed.backup, summary: summarizeBackup(parsed.backup) } : { error: BACKUP_ERRORS[parsed.error] });
+    setAsk(parsed.ok ? { backup: parsed.backup, summary: summarizeBackup(parsed.backup) } : { error: t(BACKUP_ERRORS[parsed.error]) });
   };
 
   const confirm = () => {
     if (!restoreBackup(ask.backup)) {
-      setAsk({ error: 'تعذّر حفظ البيانات على هذا الجهاز (قد يكون التصفح خاصًّا). لم يتغيّر شيء.' });
+      setAsk({ error: t('تعذّر حفظ البيانات على هذا الجهاز (قد يكون التصفح خاصًّا). لم يتغيّر شيء.') });
       return;
     }
     window.location.reload();
@@ -68,11 +69,11 @@ export default function BackupRows() {
 
   return (
     <>
-      <p className="backup__lead">تحفظ علاماتك وملاحظاتك وختماتك وإعداداتك في ملف واحد، تحتفظ به أو تنقله إلى جهاز آخر وتستعيدها منه.</p>
+      <p className="backup__lead">{t('تحفظ علاماتك وملاحظاتك وختماتك وإعداداتك في ملف واحد، تحتفظ به أو تنقله إلى جهاز آخر وتستعيدها منه.')}</p>
       <div className="settings__group">
         <button type="button" className="settings__row settings__link" onClick={save} disabled={busy}>
           <span className="settings__label">
-            حفظ نسخة احتياطية
+            {t('حفظ نسخة احتياطية')}
             <small className="backup__last">{last}</small>
           </span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="settings__icon">
@@ -80,13 +81,13 @@ export default function BackupRows() {
           </svg>
         </button>
         <button type="button" className="settings__row settings__link" onClick={() => input.current?.click()}>
-          <span className="settings__label">استعادة من نسخة</span>
+          <span className="settings__label">{t('استعادة من نسخة')}</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="settings__icon">
             <path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M5 19.5h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
-      <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label="ملف النسخة الاحتياطية" />
+      <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label={t('ملف النسخة الاحتياطية')} />
       {ask && createPortal(<RestoreDialog ask={ask} onClose={() => setAsk(null)} onConfirm={confirm} />, document.body)}
     </>
   );
@@ -101,40 +102,40 @@ function RestoreDialog({ ask, onClose, onConfirm }) {
         className="backup__dialog"
         role="alertdialog"
         aria-modal="true"
-        aria-label={s ? 'استعادة من نسخة' : 'تعذّرت الاستعادة'}
+        aria-label={s ? t('استعادة من نسخة') : t('تعذّرت الاستعادة')}
         onClick={(e) => e.stopPropagation()}
       >
         {s ? (
           <>
-            <h3>استعادة من نسخة</h3>
+            <h3>{t('استعادة من نسخة')}</h3>
             <p className="backup__date">
-              حُفظت يوم {s.date}
+              {t('حُفظت يوم {date}', { date: s.date })}
               <br />
               <span>{s.hijri}</span>
             </p>
             <ul className="backup__summary">
-              {s.riwayah && <li>رواية {s.riwayah}</li>}
+              {s.riwayah && <li>{t('رواية {name}', { name: s.riwayah })}</li>}
               {s.lines.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
-            <p className="backup__warn">ستُستبدل بياناتك الحالية كلها ببيانات هذه النسخة: العلامات والملاحظات والختمة والإعدادات وموضع القراءة.</p>
+            <p className="backup__warn">{t('ستُستبدل بياناتك الحالية كلها ببيانات هذه النسخة: العلامات والملاحظات والختمة والإعدادات وموضع القراءة.')}</p>
             <div className="backup__actions">
               <button type="button" className="backup__btn backup__btn--primary" onClick={onConfirm}>
-                استعادة
+                {t('استعادة')}
               </button>
               <button type="button" className="backup__btn" onClick={onClose}>
-                إلغاء
+                {t('إلغاء')}
               </button>
             </div>
           </>
         ) : (
           <>
-            <h3>تعذّرت الاستعادة</h3>
+            <h3>{t('تعذّرت الاستعادة')}</h3>
             <p>{ask.error}</p>
             <div className="backup__actions">
               <button type="button" className="backup__btn backup__btn--primary" onClick={onClose}>
-                حسنًا
+                {t('حسنًا')}
               </button>
             </div>
           </>

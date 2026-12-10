@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 import { AYAT, countText } from '../lib/count.js';
 import { verseLabel } from '../lib/study.js';
 import { BOOKMARK_HUES, colorName } from '../lib/userdata.js';
@@ -15,11 +16,11 @@ export const TYPES = [
   { multi: false, name: 'متنقّلة', hint: 'في آية واحدة، وتنتقل إلى حيث تضعها' },
   { multi: true, name: 'متعددة', hint: 'في آيات كثيرة، ولا يزول منها شيء' },
 ];
-export const typeName = (multi) => TYPES[multi ? 1 : 0].name;
+export const typeName = (multi) => t(TYPES[multi ? 1 : 0].name);
 
 // وصف العلامة تحت اسمها: نوعها وموضعها (المتنقّلة) أو عدد آياتها (المتعددة)
 export function bookmarkMeta(quran, b) {
-  if (!b.verses.length) return `${typeName(b.multi)} · بلا آيات`;
+  if (!b.verses.length) return `${typeName(b.multi)} · ${t('بلا آيات')}`;
   if (!b.multi) return `${typeName(false)} · ${verseLabel(quran, [b.verses[0].v])}`;
   return `${typeName(true)} · ${countText(b.verses.length, AYAT, toArabicDigits, true)}`;
 }
@@ -37,19 +38,19 @@ export default function BookmarkForm({ initial, submitLabel, onSubmit, onCancel,
   return (
     <form className="bmform" onSubmit={submit}>
       <label className="bmform__field">
-        <span className="bmform__label">الاسم</span>
-        <input className="bmform__input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="اسم العلامة" />
+        <span className="bmform__label">{t('الاسم')}</span>
+        <input className="bmform__input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label={t('اسم العلامة')} />
       </label>
 
       <div className="bmform__field">
         <span className="bmform__label" id="bmform-type">
-          النوع
+          {t('النوع')}
         </span>
         <div className="bmform__types" role="radiogroup" aria-labelledby="bmform-type">
-          {TYPES.map((t) => (
-            <button key={t.name} type="button" role="radio" aria-checked={multi === t.multi} onClick={() => setMulti(t.multi)}>
-              <strong>{t.name}</strong>
-              <small>{t.hint}</small>
+          {TYPES.map((x) => (
+            <button key={x.name} type="button" role="radio" aria-checked={multi === x.multi} onClick={() => setMulti(x.multi)}>
+              <strong>{t(x.name)}</strong>
+              <small>{t(x.hint)}</small>
             </button>
           ))}
         </div>
@@ -57,7 +58,7 @@ export default function BookmarkForm({ initial, submitLabel, onSubmit, onCancel,
 
       <div className="bmform__field">
         <span className="bmform__label" id="bmform-color">
-          اللون
+          {t('اللون')}
         </span>
         <div className="bmform__palette" role="radiogroup" aria-labelledby="bmform-color">
           {BOOKMARK_HUES.map((hue, h) =>
@@ -78,8 +79,8 @@ export default function BookmarkForm({ initial, submitLabel, onSubmit, onCancel,
       </div>
 
       <div className="bmform__field">
-        <span className="bmform__label">معاينة</span>
-        <p className="bmform__preview" data-testid="bookmark-preview">
+        <span className="bmform__label">{t('معاينة')}</span>
+        <p className="bmform__preview" data-testid="bookmark-preview" lang="ar" dir="rtl">
           <span style={{ '--mark': color }}>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ</span>
         </p>
       </div>
@@ -92,7 +93,7 @@ export default function BookmarkForm({ initial, submitLabel, onSubmit, onCancel,
         </button>
         {onCancel && (
           <button type="button" className="bmform__cancel" onClick={onCancel}>
-            إلغاء
+            {t('إلغاء')}
           </button>
         )}
       </div>

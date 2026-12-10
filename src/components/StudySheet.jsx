@@ -27,6 +27,8 @@ import TafsirPicker from './TafsirPicker.jsx';
 import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
 import { AmalLogButton, AmalRecords } from './AmalLog.jsx';
 import { QuotedText } from './QuotedText.jsx';
+import { suraTitle } from '../data/quran.js';
+import { isRtl, t as tr } from '../lib/i18n.js';
 export { QuotedText };
 import { amalSource } from '../lib/amal.js';
 import './StudySheet.css';
@@ -115,7 +117,8 @@ const StudySheet = forwardRef(function StudySheet(
       const { axis, dx } = s;
       s = null;
       if (axis === 'x' && Math.abs(dx) > TAB_SWIPE_PX) {
-        const i = ACTIVE_TABS.indexOf(tabRef.current) + (dx > 0 ? 1 : -1);
+        // التالي بالسحب يمينًا في العربية ويسارًا في الإنجليزية (اتجاه التبويبات)
+        const i = ACTIVE_TABS.indexOf(tabRef.current) + ((dx > 0) === isRtl() ? 1 : -1);
         if (i >= 0 && i < ACTIVE_TABS.length) goTabRef.current(ACTIVE_TABS[i]);
       }
     };
@@ -139,20 +142,20 @@ const StudySheet = forwardRef(function StudySheet(
       inert={open ? undefined : ''}
       role="dialog"
       aria-modal="true"
-      aria-label="التدبّر"
+      aria-label={tr('التدبّر')}
     >
       {/* في الصفحة الكاملة: سهم الرجوع في أولها (يمينًا) كصفحة الإعدادات. وفي اللوحة: ✕ في آخرها */}
       <header className="study__head">
         {!panel && (
-          <button type="button" className="study__back" onClick={onClose} aria-label="رجوع">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <button type="button" className="study__back" onClick={onClose} aria-label={tr('رجوع')}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flip-ltr">
               <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         )}
-        <h2>التدبّر</h2>
+        <h2>{tr('التدبّر')}</h2>
         {panel && (
-          <button type="button" className="study__close" onClick={onClose} aria-label="إغلاق">
+          <button type="button" className="study__close" onClick={onClose} aria-label={tr('إغلاق')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -174,7 +177,7 @@ const StudySheet = forwardRef(function StudySheet(
             className="study__tab"
             onClick={() => goTab(t.id)}
           >
-            {t.name}
+            {tr(t.name)}
           </button>
         ))}
       </nav>
@@ -240,8 +243,8 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
         <TafsirPicker value={source} onChange={setSource} onToast={onToast} />
       </CopyBar>
 
-      {!t && !failed && <p className="study__note">جارٍ تحميل التفسير…</p>}
-      {failed && <p className="study__note">تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.</p>}
+      {!t && !failed && <p className="study__note">{tr('جارٍ تحميل التفسير…')}</p>}
+      {failed && <p className="study__note">{tr('تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.')}</p>}
 
       {t &&
         shown.map((v) => {
@@ -250,13 +253,13 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
             <div key={v} className="study__item">
               {verse.a === 1 && <SuraTitle quran={quran} sura={verse.s} />}
               {mukhtasar && verse.a === 1 && t.maqasid[verse.s] && (
-                <div className="study__box study__box--note">
+                <div className="study__box study__box--note" lang="ar">
                   <h3>من مقاصد السورة</h3>
                   <p>{t.maqasid[verse.s]}</p>
                 </div>
               )}
               <VerseCard quran={quran} v={v} />
-              <div className="study__box study__box--explain">
+              <div className="study__box study__box--explain" lang="ar">
                 <TafsirBody text={shownTafsirText(source, t, quran, v)} source={source} />
               </div>
             </div>
@@ -264,7 +267,7 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
         })}
 
       {fawaid.length > 0 && (
-        <div className="study__box study__box--note">
+        <div className="study__box study__box--note" lang="ar">
           <h3>من فوائد الآيات</h3>
           <ul>
             {fawaid.map((f, i) => (
@@ -276,7 +279,7 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
 
       {/* رابط يوتيوب قسم التفسير في المذكرات — مع المختصر وحده (الميسّر بلا روابط) */}
       {t && mukhtasar && <Links quran={quran} kind="t" verses={verses} />}
-      <p className="study__credit">{tafsirInfo(source).title}</p>
+      <p className="study__credit">{tr(tafsirInfo(source).title)}</p>
     </>
   );
 }
@@ -285,9 +288,9 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
 // البغوي أو ابن كثير أو الطبري) كلامًا خاصًّا
 // والآيات المقتبسة ﴿…﴾ بلون التطبيق، وبين الفقرات خط فاصل (٢٠٢٦-١١-١٦، كتطبيق «آية»)
 export function TafsirBody({ text, source }) {
-  if (!text) return <p className="study__shared">{sharedNote(source)}</p>;
+  if (!text) return <p className="study__shared" lang="ar">{sharedNote(source)}</p>;
   return paragraphs(text).map((p, i) => (
-    <p key={i}>
+    <p key={i} lang="ar">
       <QuotedText text={p} open="﴿" close="﴾" keepMarks className="study__ayah" />
     </p>
   ));
@@ -309,7 +312,7 @@ export function MeaningsTab({ quran, verses, onToast, open, onReciteFinish }) {
     <CopyBar getText={getText} getSpec={getSpec} quran={quran} kind="meanings" verses={verses} onToast={onToast}>
       <button type="button" className="study__recite" disabled={!withWords.length} onClick={() => setReciting(true)}>
         <ReciteIcon />
-        تسميع المعاني
+        {tr('تسميع المعاني')}
       </button>
       {reciting && <MeaningsRecite quran={quran} verses={withWords} onClose={() => setReciting(false)} onFinish={onReciteFinish} />}
     </CopyBar>
@@ -317,14 +320,14 @@ export function MeaningsTab({ quran, verses, onToast, open, onReciteFinish }) {
   if (!covered.length) return (
     <>
       {copyBar(null, null)}
-      <p className="study__note">{UNAVAILABLE}</p>
+      <p className="study__note">{tr(UNAVAILABLE)}</p>
     </>
   );
   // كل آية لها معانٍ ثم معانيها (والآية بلا معانٍ لا تُنسخ)
   const meaningsText = () =>
     copyContent(
       quran,
-      'معاني الكلمات',
+      tr('معاني الكلمات'),
       covered
         .filter((v) => idx.meaningsOf.get(v)?.length)
         .map((v) => ({ verses: [v], text: idx.meaningsOf.get(v).map((w) => `${w.mushaf ?? w.word}: ${w.meaning}`).join('\n') }))
@@ -350,7 +353,7 @@ export function MeaningsTab({ quran, verses, onToast, open, onReciteFinish }) {
             {quran.verses[v].a === 1 && <SuraTitle quran={quran} sura={quran.verses[v].s} />}
             <VerseCard quran={quran} v={v} />
             {words.length ? (
-              <table className="study__words">
+              <table className="study__words" lang="ar">
                 <tbody>
                   {words.map((w, i) => (
                     <tr key={i}>
@@ -362,7 +365,7 @@ export function MeaningsTab({ quran, verses, onToast, open, onReciteFinish }) {
               </table>
             ) : (
               <div className="study__box study__box--explain">
-                <p className="study__empty">{NO_MEANINGS}</p>
+                <p className="study__empty">{tr(NO_MEANINGS)}</p>
               </div>
             )}
           </div>
@@ -380,7 +383,7 @@ export function ActionsTab({ quran, verses, onToast }) {
   const list = useMemo(() => actionsInRange(quran, verses), [quran, verses]);
   // آيات كل توجيه ثم التوجيه (والتوجيهات المتتالية على الآيات نفسها تُجمع تحتها)
   const actionsText = () =>
-    copyContent(quran, 'العمل بالآيات', list.map((i) => ({ verses: idx.actions[i].v, text: `• ${idx.actions[i].t}` })));
+    copyContent(quran, tr('العمل بالآيات'), list.map((i) => ({ verses: idx.actions[i].v, text: `• ${idx.actions[i].t}` })));
   const actionsSpec = () => rangeSpec(quran, 'actions', verses, actionGroups(list.map((i) => idx.actions[i])));
   const copyBar = (
     <CopyBar
@@ -395,7 +398,7 @@ export function ActionsTab({ quran, verses, onToast }) {
   if (!covered.length) return (
     <>
       {copyBar}
-      <p className="study__note">{UNAVAILABLE}</p>
+      <p className="study__note">{tr(UNAVAILABLE)}</p>
     </>
   );
 
@@ -408,12 +411,12 @@ export function ActionsTab({ quran, verses, onToast }) {
       <div className="amal__bar">
         <AmalLogButton quran={quran} onToast={onToast} />
       </div>
-      {!list.length && <p className="study__note">{NO_ACTIONS}</p>}
+      {!list.length && <p className="study__note">{tr(NO_ACTIONS)}</p>}
       {shown.map((i) => {
         const a = idx.actions[i];
         return (
           <div key={i} className="study__box study__box--action">
-            <p>
+            <p lang="ar">
               <QuotedText text={a.t} open="﴿" close="﴾" keepMarks />
             </p>
             <span className="study__ref">{verseLabel(quran, a.v)}</span>
@@ -458,7 +461,7 @@ export function FawaidTab({ quran, verses, onToast, startsOnly = false }) {
   const fawaidText = () =>
     copyContent(
       quran,
-      'الفوائد',
+      tr('الفوائد'),
       blocks.map((b) => ({
         verses: b.verses,
         head: b.all ? wholeHeading(quran, b.verses) : undefined,
@@ -471,7 +474,7 @@ export function FawaidTab({ quran, verses, onToast, startsOnly = false }) {
   const headingOf = (b) => {
     const v = quran.verses[b.verses[0]];
     const head = b.all ? wholeHeading(quran, b.verses) : null;
-    if (head && !head.startsWith('سورة ')) return <h3 className="study__sura">{head}</h3>;
+    if (head && !head.startsWith('سورة ')) return <h3 className="study__sura" lang="ar">{head}</h3>;
     if (suraShown.has(v.s) || (!head && v.a !== 1)) return null;
     suraShown.add(v.s);
     return <SuraTitle quran={quran} sura={v.s} />;
@@ -486,16 +489,16 @@ export function FawaidTab({ quran, verses, onToast, startsOnly = false }) {
         verses={verses}
         onToast={onToast}
       />
-      {!data && !failed && <p className="study__note">جارٍ تحميل الفوائد…</p>}
-      {failed && <p className="study__note">تعذّر تحميل الفوائد.</p>}
-      {data && !blocks.length && <p className="study__note">{NO_FAWAID}</p>}
+      {!data && !failed && <p className="study__note">{tr('جارٍ تحميل الفوائد…')}</p>}
+      {failed && <p className="study__note">{tr('تعذّر تحميل الفوائد.')}</p>}
+      {data && !blocks.length && <p className="study__note">{tr(NO_FAWAID)}</p>}
       {data &&
         blocks.map((b) => (
           <div key={b.items[0].id} className="study__item">
             {headingOf(b)}
             {/* الفوائد العامة بلا سرد آياتها (٢٠٢٦-١١-٢٢، بطلب صاحب المشروع)، وغيرها تحت آياتها */}
             {!b.all && b.verses.map((v) => <VerseCard key={v} quran={quran} v={v} />)}
-            <div className="study__box study__box--explain study__fawaid">
+            <div className="study__box study__box--explain study__fawaid" lang="ar">
               {b.items.map((f) => (
                 <FaidaBody key={f.id} f={f} />
               ))}
@@ -552,7 +555,7 @@ function FaidaLine({ text }) {
 
 // ---------- أجزاء مشتركة ----------
 function SuraTitle({ quran, sura }) {
-  return <h3 className="study__sura">سورة {quran.suras[sura - 1].name}</h3>;
+  return <h3 className="study__sura">{suraTitle(quran, sura)}</h3>;
 }
 
 export function VerseCard({ quran, v }) {
@@ -578,7 +581,7 @@ function Links({ quran, kind, verses }) {
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 5.5v13l11-6.5Z" fill="currentColor" />
           </svg>
-          شرح {sectionLabel(quran, sections[i])} على يوتيوب
+          {tr('شرح {range} على يوتيوب', { range: sectionLabel(quran, sections[i]) })}
         </a>
       ))}
     </div>
@@ -589,19 +592,19 @@ function Links({ quran, kind, verses }) {
 // المشروع)، وما بعده (اختيار التفسير) في الوسط، وزرّ «مشاركة» يسارًا (٢٠٢٦-١١-٢٣، «المشاركة» الجلسة ٢):
 // getSpec ⇐ مواصفة صور المقدار (rangeSpec)، ومعطَّل كالنسخ إن خلا المقدار من المحتوى
 function CopyBar({ getText, getSpec, quran, kind, verses, onToast, children }) {
-  const copy = async (text) => onToast?.((await copyText(text)) ? 'نُسخ النص' : 'تعذّر النسخ');
+  const copy = async (text) => onToast?.((await copyText(text)) ? tr('نُسخ النص') : tr('تعذّر النسخ'));
   const [sharing, setSharing] = useState(null);
   return (
     <div className="study__copy">
       <button type="button" disabled={!getText} onClick={() => copy(getText())}>
         <CopyIcon />
-        نسخ المحتوى
+        {tr('نسخ المحتوى')}
       </button>
       {children ?? <span />}
       {quran ? (
         <button type="button" disabled={!getSpec} onClick={() => setSharing(getSpec())}>
           <ShareIcon />
-          مشاركة
+          {tr('مشاركة')}
         </button>
       ) : (
         <span />

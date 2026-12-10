@@ -6,6 +6,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { tafsirInfo } from '../data/tafsirs.js';
 import { isTafsirReady, readDownloadedTafsir, subscribeTafsirDownloads, tafsirDownloads } from './tafsirDownload.js';
 import { hafsOf } from './verseMap.js';
+import { suraName } from '../data/quran.js';
+import { num } from './i18n.js';
 
 // (import.meta.env غائب خارج Vite، كاختبارات المتصفح التي تستورد paragraphs)
 const BASE = import.meta.env?.BASE_URL ?? '/';
@@ -228,14 +230,15 @@ export function actionsInRange(quran, verses) {
 // «البقرة ٣» أو «البقرة ٣–٥»
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/\d/g, (d) => DIGITS[d]);
+// (بلغة الواجهة: «Al-Baqarah 3–5» في الإنجليزية)
 export function verseLabel(quran, list) {
   const first = quran.verses[list[0]];
   const last = quran.verses[list.at(-1)];
-  const name = quran.suras[first.s - 1].name;
+  const name = suraName(quran, first.s);
   // آية واحدة (ولو حُددت بدايةً ونهاية معًا) تُكتب بلا «–»
-  if (list.length === 1 || list[0] === list.at(-1)) return `${name} ${ar(first.a)}`;
-  if (first.s === last.s) return `${name} ${ar(first.a)}–${ar(last.a)}`;
-  return `${name} ${ar(first.a)} – ${quran.suras[last.s - 1].name} ${ar(last.a)}`;
+  if (list.length === 1 || list[0] === list.at(-1)) return `${name} ${num(first.a)}`;
+  if (first.s === last.s) return `${name} ${num(first.a)}–${num(last.a)}`;
+  return `${name} ${num(first.a)} – ${suraName(quran, last.s)} ${num(last.a)}`;
 }
 
 export function sectionLabel(quran, section) {

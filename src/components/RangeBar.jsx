@@ -1,5 +1,6 @@
 import { verseLabel } from '../lib/study.js';
 import './RangeBar.css';
+import { t } from '../lib/i18n.js';
 
 /*
   شريط «تحديد مقدار الآيات» (٢٠٢٦-١١-١٠): آية البداية وآية النهاية، يفتح كلٌّ منهما منتقي
@@ -10,19 +11,19 @@ export default function RangeBar({ quran, range, onPickStart, onPickEnd, onClear
   const start = range?.[0];
   const end = range?.length === 2 ? range[1] : null;
   return (
-    <div className="rbar" role="group" aria-label="تحديد مقدار الآيات">
-      <span className="rbar__title">تحديد مقدار الآيات</span>
+    <div className="rbar" role="group" aria-label={t('تحديد مقدار الآيات')}>
+      <span className="rbar__title">{t('تحديد مقدار الآيات')}</span>
       <div className="rbar__row">
         <button type="button" className="rbar__pick" onClick={onPickStart}>
-          <small>البداية</small>
-          <span>{start != null ? verseLabel(quran, [start]) : 'اختر الآية'}</span>
+          <small>{t('البداية')}</small>
+          <span>{start != null ? verseLabel(quran, [start]) : t('اختر الآية')}</span>
         </button>
         <button type="button" className="rbar__pick" onClick={onPickEnd} disabled={start == null}>
-          <small>النهاية</small>
-          <span>{end != null ? verseLabel(quran, [end]) : 'اختر الآية'}</span>
+          <small>{t('النهاية')}</small>
+          <span>{end != null ? verseLabel(quran, [end]) : t('اختر الآية')}</span>
         </button>
         {start != null && (
-          <button type="button" className="rbar__clear" onClick={onClear} aria-label="إلغاء المقدار">
+          <button type="button" className="rbar__clear" onClick={onClear} aria-label={t('إلغاء المقدار')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>

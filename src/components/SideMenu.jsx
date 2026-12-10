@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { juzName, toArabicDigits } from '../data/quran.js';
+import { juzName, suraMeaning, suraTitle, toArabicDigits } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 import { AYAT, countNoun } from '../lib/count.js';
 import { noteShareText, verseLabel } from '../lib/study.js';
-import { noteOf, removeBookmark, setNote, shareText, unplaceBookmark, updateBookmark, useUserData } from '../lib/userdata.js';
+import { bookmarkName, noteOf, removeBookmark, setNote, shareText, unplaceBookmark, updateBookmark, useUserData } from '../lib/userdata.js';
 import BookmarkForm, { bookmarkMeta } from './BookmarkForm.jsx';
 import KhatmaTab from './KhatmaTab.jsx';
 import { ShareIcon } from './StudySheet.jsx';
@@ -103,10 +104,10 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
   return (
     <div className={`sidemenu${open ? ' sidemenu--open' : ''}`} aria-hidden={!open} inert={open ? undefined : ''}>
       <div className="sidemenu__backdrop" onClick={onClose} />
-      <section className="sidemenu__card" role="dialog" aria-modal="true" aria-label="القائمة">
+      <section className="sidemenu__card" role="dialog" aria-modal="true" aria-label={t('القائمة')}>
         <header className="sidemenu__head">
-          <h2>القائمة</h2>
-          <button className="sidemenu__close" type="button" onClick={onClose} aria-label="إغلاق">
+          <h2>{t('القائمة')}</h2>
+          <button className="sidemenu__close" type="button" onClick={onClose} aria-label={t('إغلاق')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -118,10 +119,10 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
 
           {tab === 'suras' && (
             <>
-              <div className="sidemenu__index" role="radiogroup" aria-label="الفهرس">
+              <div className="sidemenu__index" role="radiogroup" aria-label={t('الفهرس')}>
                 {indexesOf(warsh).map((x) => (
                   <button key={x.id} type="button" role="radio" aria-checked={index === x.id} onClick={() => pickIndex(x.id)}>
-                    {x.name}
+                    {t(x.name)}
                   </button>
                 ))}
               </div>
@@ -132,7 +133,10 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                     <li key={s.n}>
                       <button type="button" onClick={() => goto(quran.verses.findIndex((v) => v.s === s.n))}>
                         <span className="sidemenu__suraNum">{toArabicDigits(s.n)}</span>
-                        <span className="sidemenu__suraName">سورة {s.name}</span>
+                        <span className="sidemenu__suraName">
+                          {suraTitle(quran, s.n)}
+                          {suraMeaning(s.n) && <small>{suraMeaning(s.n)}</small>}
+                        </span>
                         <span className="sidemenu__suraMeta">{toArabicDigits(s.count)} {countNoun(s.count, AYAT)}</span>
                       </button>
                     </li>
@@ -150,7 +154,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                           {juzName(i + 1)}
                           <small>{verseLabel(quran, [v])}</small>
                         </span>
-                        <span className="sidemenu__suraMeta">صفحة {toArabicDigits(quran.verses[v].p)}</span>
+                        <span className="sidemenu__suraMeta">{t('صفحة {n}', { n: toArabicDigits(quran.verses[v].p) })}</span>
                       </button>
                     </li>
                   ))}
@@ -174,7 +178,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                                 {divisionName(quran, i)}
                                 <small>{rubOpening(quran, i)}</small>
                               </span>
-                              <span className="sidemenu__suraMeta">صفحة {toArabicDigits(quran.verses[v].p)}</span>
+                              <span className="sidemenu__suraMeta">{t('صفحة {n}', { n: toArabicDigits(quran.verses[v].p) })}</span>
                             </button>
                           </li>
                         );
@@ -205,7 +209,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">لا توجد ملاحظات بعد. اضغط ضغطًا مطوّلًا على أي آية لإضافة واحدة.</p>
+              <p className="sidemenu__empty">{t('لا توجد ملاحظات بعد. اضغط ضغطًا مطوّلًا على أي آية لإضافة واحدة.')}</p>
             ))}
 
           {tab === 'bookmarks' &&
@@ -217,25 +221,25 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                   <li key={b.id} className="sidemenu__row">
                     <button type="button" className="sidemenu__rowMain" onClick={() => setOpenMark(b.id)}>
                       <span className="sidemenu__dot" style={{ background: b.color }} />
-                      <span className="sidemenu__rowLabel">{b.name}</span>
+                      <span className="sidemenu__rowLabel">{bookmarkName(b)}</span>
                       <span className="sidemenu__rowText">{bookmarkMeta(quran, b)}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">لا توجد علامات مرجعية بعد. اضغط ضغطًا مطوّلًا على آية ثم «علامة».</p>
+              <p className="sidemenu__empty">{t('لا توجد علامات مرجعية بعد. اضغط ضغطًا مطوّلًا على آية ثم «علامة».')}</p>
             ))}
         </div>
 
         {/* شريط التبويبات أسفل القائمة (بطلب صاحب المشروع)، فيُبدَّل بينها بالإبهام */}
-        <nav className="sidemenu__tabs" role="tablist" aria-label="أقسام القائمة">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+        <nav className="sidemenu__tabs" role="tablist" aria-label={t('أقسام القائمة')}>
+          {TABS.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d={t.icon} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={x.icon} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>{t.name}</span>
+              <span>{t(x.name)}</span>
             </button>
           ))}
         </nav>
@@ -251,26 +255,26 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
 function NoteRow({ quran, vs, noteKey, note, onGoto, onEdit, onToast }) {
   const share = async () => {
     const result = await shareText(noteShareText(quran, vs, note));
-    if (result === 'copied') onToast('نُسخت الملاحظة');
-    else if (result === 'failed') onToast('تعذّرت المشاركة');
+    if (result === 'copied') onToast(t('نُسخت الملاحظة'));
+    else if (result === 'failed') onToast(t('تعذّرت المشاركة'));
   };
   return (
     <li className="sidemenu__row">
       <button type="button" className="sidemenu__rowMain" onClick={onGoto}>
         <span className="sidemenu__rowLabel">
           {verseLabel(quran, vs)}
-          {note.verse && <span className="sidemenu__withVerse">الآية مُدرجة</span>}
+          {note.verse && <span className="sidemenu__withVerse">{t('الآية مُدرجة')}</span>}
         </span>
         {note.text.trim() && <span className="sidemenu__rowText">{note.text}</span>}
       </button>
       <div className="sidemenu__rowActions">
-        <button type="button" aria-label="مشاركة الملاحظة" onClick={share}>
+        <button type="button" aria-label={t('مشاركة الملاحظة')} onClick={share}>
           <ShareIcon />
         </button>
-        <button type="button" aria-label="تعديل الملاحظة" onClick={onEdit}>
+        <button type="button" aria-label={t('تعديل الملاحظة')} onClick={onEdit}>
           <PencilIcon />
         </button>
-        <button type="button" aria-label="حذف الملاحظة" onClick={() => setNote(noteKey, '')}>
+        <button type="button" aria-label={t('حذف الملاحظة')} onClick={() => setNote(noteKey, '')}>
           <TrashIcon />
         </button>
       </div>
@@ -309,20 +313,20 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
   return (
     <div className="bmdetail">
       <header className="bmdetail__head">
-        <button type="button" className="bmdetail__icon" aria-label="رجوع إلى العلامات" onClick={onBack}>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="bmdetail__icon" aria-label={t('رجوع إلى العلامات')} onClick={onBack}>
+          <svg className="flip-ltr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         <span className="sidemenu__dot" style={{ background: b.color }} />
         <h3 className="bmdetail__name">
-          {b.name}
+          {bookmarkName(b)}
           <small>{bookmarkMeta(quran, b)}</small>
         </h3>
         <button
           type="button"
           className="bmdetail__icon"
-          aria-label="إعدادات العلامة"
+          aria-label={t('إعدادات العلامة')}
           aria-expanded={settings}
           onClick={() => (setSettings((x) => !x), setConfirm(null))}
         >
@@ -335,28 +339,30 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
       </header>
 
       {settings && (
-        <section className="bmdetail__settings" aria-label="إعدادات العلامة">
-          <BookmarkForm key={b.id} initial={b} submitLabel="حفظ" onSubmit={save} onCancel={() => (setSettings(false), setConfirm(null))}>
+        <section className="bmdetail__settings" aria-label={t('إعدادات العلامة')}>
+          <BookmarkForm key={b.id} initial={b} submitLabel={t('حفظ')} onSubmit={save} onCancel={() => (setSettings(false), setConfirm(null))}>
             {confirm?.kind === 'single' && (
               <p className="bmdetail__confirm" role="alert">
-                ستصير العلامة متنقّلة، فتبقى آخر آية وُضعت عليها وحدها وتُزال {toArabicDigits(b.verses.length - 1)} من آياتها. اضغط «حفظ» مرة أخرى للتأكيد.
+                {t('ستصير العلامة متنقّلة، فتبقى آخر آية وُضعت عليها وحدها وتُزال {n} من آياتها. اضغط «حفظ» مرة أخرى للتأكيد.', {
+                  n: toArabicDigits(b.verses.length - 1),
+                })}
               </p>
             )}
           </BookmarkForm>
           <div className="bmdetail__danger">
             {confirm?.kind === 'delete' ? (
               <>
-                <span>{b.verses.length ? 'حذف العلامة وكل آياتها؟' : 'حذف العلامة؟'}</span>
+                <span>{b.verses.length ? t('حذف العلامة وكل آياتها؟') : t('حذف العلامة؟')}</span>
                 <button type="button" className="bmdetail__link bmdetail__link--danger" onClick={remove}>
-                  نعم، احذفها
+                  {t('نعم، احذفها')}
                 </button>
                 <button type="button" className="bmdetail__link" onClick={() => setConfirm(null)}>
-                  لا
+                  {t('لا')}
                 </button>
               </>
             ) : (
               <button type="button" className="bmdetail__link bmdetail__link--danger" onClick={remove}>
-                حذف العلامة
+                {t('حذف العلامة')}
               </button>
             )}
           </div>
@@ -369,10 +375,10 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
             <li key={v} className={`sidemenu__row${unplacing === v ? ' sidemenu__row--ask' : ''}`}>
               <button type="button" className="sidemenu__rowMain" onClick={() => onGoto(v)}>
                 <span className="sidemenu__rowLabel">{verseLabel(quran, [v])}</span>
-                <span className="sidemenu__rowText">{quran.verses[v].t}</span>
+                <span className="sidemenu__rowText" lang="ar" dir="rtl">{quran.verses[v].t}</span>
               </button>
               <div className="sidemenu__rowActions">
-                <button type="button" aria-label={`إزالة ${verseLabel(quran, [v])} من العلامة`} onClick={() => setUnplacing(v)}>
+                <button type="button" aria-label={t('إزالة {v} من العلامة', { v: verseLabel(quran, [v]) })} onClick={() => setUnplacing(v)}>
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                   </svg>
@@ -380,7 +386,7 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
               </div>
               {unplacing === v && (
                 <div className="bmdetail__ask" role="alert">
-                  <span>إزالة {verseLabel(quran, [v])} من العلامة؟</span>
+                  <span>{t('إزالة {v} من العلامة؟', { v: verseLabel(quran, [v]) })}</span>
                   <button
                     type="button"
                     className="bmdetail__link bmdetail__link--danger"
@@ -390,10 +396,10 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
                       setUnplacing(null);
                     }}
                   >
-                    نعم، أزلها
+                    {t('نعم، أزلها')}
                   </button>
                   <button type="button" className="bmdetail__link" onClick={() => setUnplacing(null)}>
-                    لا
+                    {t('لا')}
                   </button>
                 </div>
               )}
@@ -401,7 +407,7 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
           ))}
         </ul>
       ) : (
-        <p className="sidemenu__empty">لا آيات في هذه العلامة. اضغط ضغطًا مطوّلًا على آية ثم «علامة» لتضعها عليها.</p>
+        <p className="sidemenu__empty">{t('لا آيات في هذه العلامة. اضغط ضغطًا مطوّلًا على آية ثم «علامة» لتضعها عليها.')}</p>
       )}
     </div>
   );

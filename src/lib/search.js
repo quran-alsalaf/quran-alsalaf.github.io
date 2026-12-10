@@ -6,6 +6,8 @@
 // وما يكتبه المستخدم — تطبيعًا واحدًا، فيجد «الرحمن» ولو كتبه بلا همزة، أو كتب
 // «الرحمه» بالهاء، أو «على» بالياء.
 
+import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
+
 const DIACRITICS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 
 export function normalizeArabic(s) {
@@ -21,6 +23,18 @@ export function normalizeArabic(s) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+// أسماء السور بالحروف اللاتينية (٢٠٢٦-١٢-١٠، «اللغات» الجلسة ١أ): «Al-Baqarah» و«baqara» و«Surah Yasin».
+// تُطبَّع بحذف ما ليس حرفًا (الشَّرطة والفاصلة العليا والمسافة) وعلامات الحروف، وتُقارن بالاسم كاملًا
+// («albaqarah») وبلا أداة التعريف («baqarah»). وكلمة «surah/sura/surat» في أوله لا تؤثر
+const hasLatin = (s) => /[a-z]/i.test(s || '');
+export const normalizeLatin = (s) =>
+  (s || '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .replace(/^(surah|surat|sura)(?=[a-z])/, '');
+const enKeys = (name) => ({ en: normalizeLatin(name), enBare: normalizeLatin(name.replace(/^A[a-z]{1,2}-/, '')) });
 
 // الأرقام العربية والفارسية ← إنجليزية
 const latinDigits = (s) =>
@@ -38,6 +52,11 @@ export function parseVerseRef(query) {
   const raw = latinDigits(query).trim();
   const byNumber = raw.match(/^(\d+)\s*[:：]\s*(\d+)$/);
   if (byNumber) return { n: Number(byNumber[1]), a: Number(byNumber[2]) };
+  if (hasLatin(raw)) {
+    const l = raw.match(/^(.*[a-z'’-])\s*(\d+)$/i);
+    const name = l && normalizeLatin(l[1]);
+    return name ? { name, a: Number(l[2]), latin: true } : null;
+  }
   const q = normalizeArabic(raw);
   const m = q.match(/^(.*[ء-ي])\s*(\d+)$/);
   if (!m) return null;
@@ -54,7 +73,14 @@ export function buildSearchIndex(quran) {
   quran.verses.forEach((v, i) => (suraStart[v.s - 1] ??= i));
   return {
     verses: quran.verses.map((v, i) => ({ i, key: normalizeArabic(v.e) })),
-    suras: quran.suras.map((s, k) => ({ n: s.n, key: normalizeArabic(s.name), page: s.page, count: s.count, start: suraStart[k] })),
+    suras: quran.suras.map((s, k) => ({
+      n: s.n,
+      key: normalizeArabic(s.name),
+      ...enKeys(SURA_NAMES_EN[s.n - 1]),
+      page: s.page,
+      count: s.count,
+      start: suraStart[k],
+    })),
     pageCount: quran.pages.length,
     juzPages,
   };
@@ -72,7 +98,12 @@ export function searchNumber(index, n) {
 
 // السور التي يدل عليها الاسم: المطابقة تمامًا (بـ«ال» أو بدونها) إن وُجدت، وإلا كل سورة
 // يحتوي اسمها ما كُتب (حرفان فأكثر)، بترتيب المصحف
-function surasByName(index, name) {
+function surasByName(index, name, latin = false) {
+  if (latin) {
+    const same = index.suras.filter((s) => s.en === name || s.enBare === name);
+    if (same.length) return same;
+    return name.length < 3 ? [] : index.suras.filter((s) => s.en.includes(name));
+  }
   const exact = index.suras.filter((s) => s.key === name || s.key === `ال${name}`);
   if (exact.length) return exact;
   return name.length < 2 ? [] : index.suras.filter((s) => s.key.includes(name));
@@ -81,7 +112,7 @@ function surasByName(index, name) {
 // نتائج السورة ورقم الآية: لكل سورة { s, a, i } — i موضع الآية في قائمة الآيات، أو null
 // إن جاوز الرقم عدد آيات السورة. ولا سورة بالاسم أو الرقم ← null (فيبقى بحثًا نصيًّا)
 export function searchVerseRef(index, ref) {
-  const suras = ref.n != null ? index.suras.filter((s) => s.n === ref.n) : surasByName(index, ref.name);
+  const suras = ref.n != null ? index.suras.filter((s) => s.n === ref.n) : surasByName(index, ref.name, ref.latin);
   if (!suras.length) return null;
   return suras.map((s) => ({ s: s.n, a: ref.a, i: ref.a >= 1 && ref.a <= s.count ? s.start + ref.a - 1 : null }));
 }
@@ -96,6 +127,12 @@ export function search(index, query, limit = 50) {
   const ref = parseVerseRef(query);
   const refs = ref && searchVerseRef(index, ref);
   if (refs) return { suras: refs.map((r) => r.s), verses: [], total: 0, refs };
+
+  // بالحروف اللاتينية: أسماء السور وحدها (نص الآيات عربي)
+  if (hasLatin(query)) {
+    const l = normalizeLatin(query);
+    return { suras: l.length < 3 ? [] : surasByName(index, l, true).map((s) => s.n), verses: [], total: 0 };
+  }
 
   const q = normalizeArabic(query);
   if (q.length < 2) return { suras: [], verses: [], total: 0 };

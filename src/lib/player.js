@@ -21,6 +21,7 @@ import { basmalaFile, covers, DEFAULT_RECITER, reciterById, reciterFor, reciterT
 import { isWarsh } from './riwayah.js';
 import { hasOfflineFiles, isOfflineComplete, localAudioUrl } from './offline.js';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 import { adoptCmd, latestCmd, listenNative, nativeItems, send, useNativeAudio, verseTitle } from './nativeAudio.js';
 import { cancelFiles, missingFiles, saveFiles } from './nativeFiles.js';
 
@@ -347,7 +348,7 @@ export function useTimerTick() {
 }
 
 // ما بقي من المؤقّت مختصرًا للعرض («٢٨ د»)، وبعد انتهاء الوقت تكمل الآية الجارية: «بعد الآية»
-export const timerShort = (ms) => (ms > 0 ? `${toArabicDigits(Math.ceil(ms / 60000))} د` : 'بعد الآية');
+export const timerShort = (ms) => (ms > 0 ? t('{n} د', { n: toArabicDigits(Math.ceil(ms / 60000)) }) : t('بعد الآية'));
 
 const timerExpired = () => state.timer != null && timerLeft() <= 0;
 
@@ -404,7 +405,7 @@ function segmentDone() {
   // انتهى مؤقّت التلاوة: تقف بعد الآية الجارية (ولو بقي من تكرارها)
   if (timerExpired()) {
     stop();
-    set({ notice: { text: 'انتهى مؤقّت التلاوة', n: Date.now() } });
+    set({ notice: { text: t('انتهى مؤقّت التلاوة'), n: Date.now() } });
     return;
   }
   const { verseRepeat, rangeRepeat } = state.settings;
@@ -524,7 +525,7 @@ export function applyNativeState(e) {
     nativeSeg = null;
     const patch = { status: 'idle', v: null, vs: null };
     if (state.status !== 'idle') patch.timer = null;
-    if (e.reason === 'timer') patch.notice = { text: 'انتهى مؤقّت التلاوة', n: Date.now() };
+    if (e.reason === 'timer') patch.notice = { text: t('انتهى مؤقّت التلاوة'), n: Date.now() };
     if (e.reason === 'error') patch.error = { text: PLAY_ERROR, n: Date.now() };
     if (state.status === 'idle' && !patch.notice && !patch.error) return;
     set(patch);
@@ -570,7 +571,7 @@ function updateMetadata() {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: verseTitle(quran, seg.unit.vs[0]),
       artist: reciterTitle(r),
-      album: 'قرآن السلف',
+      album: t('قرآن السلف'),
       artwork: [{ src: `${import.meta.env.BASE_URL}icons/icon-512.png`, sizes: '512x512', type: 'image/png' }],
     });
     navigator.mediaSession.playbackState = 'playing';

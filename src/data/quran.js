@@ -31,6 +31,8 @@
 // الموقع إن وُجد، وإلا من المبني معه (src/lib/contentUpdate.js، ٢٠٢٦-١٢-٠٤)
 import { CONTENT_FILES } from './contentFiles.js';
 import { readContent } from '../lib/contentUpdate.js';
+import { getLang, num, t as tr } from '../lib/i18n.js';
+import { SURA_MEANINGS_EN, SURA_NAMES_EN } from './suraNamesEn.js';
 
 let pending = null;
 
@@ -68,8 +70,9 @@ export function loadWarsh() {
 
 export const linesPerPage = (page) => (page <= 2 ? 8 : 15);
 
-const DIGITS = '٠١٢٣٤٥٦٧٨٩';
-export const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => DIGITS[d]);
+// الأرقام بخط لغة الواجهة (٢٠٢٦-١٢-١٠): ٠١٢ في العربية و012 في الإنجليزية (src/lib/i18n.js). والاسم باقٍ لكثرة
+// مواضعه. وما يبقى عربيًّا في كل لغة (ترويسة صفحة المصحف) يستعمل arDigits من src/lib/i18n.js
+export const toArabicDigits = (n) => num(n);
 
 const JUZ = [
   'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
@@ -78,7 +81,14 @@ const JUZ = [
   'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون',
   'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون',
 ];
-export const juzName = (j) => `الجزء ${JUZ[j - 1]}`;
+export const juzName = (j) => (getLang() === 'ar' ? `الجزء ${JUZ[j - 1]}` : tr('الجزء {n}', { n: num(j) }));
+
+// اسم السورة بلغة الواجهة: كما في المصحف بالعربية، وبالنقل الحرفي في الإنجليزية (src/data/suraNamesEn.js)
+export const suraName = (quran, s) => (getLang() === 'ar' ? quran.suras[s - 1].name : SURA_NAMES_EN[s - 1]);
+// «سورة البقرة» ⇐ «Surah Al-Baqarah»
+export const suraTitle = (quran, s) => tr('سورة {name}', { name: suraName(quran, s) });
+// معنى اسم السورة (في غير العربية وحدها، سطرًا ثانويًّا في الفهرس)
+export const suraMeaning = (s) => (getLang() === 'ar' ? '' : SURA_MEANINGS_EN[s - 1]);
 
 // ما يُكتب في ترويسة الصفحة كمصحف المدينة المطبوع (قورنت ترويسات صفحاته الـ٦٠٤ كلها بصور مصحف
 // جامعة الملك سعود): تُذكر السورة أو الجزء في ترويسة الصفحة التي يبدأ فيها إن كان أوله (عنوان

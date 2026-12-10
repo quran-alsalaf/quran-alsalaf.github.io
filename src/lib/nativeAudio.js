@@ -15,13 +15,14 @@
 import { registerPlugin } from '@capacitor/core';
 import { isNative } from './native.js';
 import { basmalaFile } from './reciters.js';
-import { toArabicDigits } from '../data/quran.js';
+import { suraTitle, toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 
 // هل تُتلى الآيات بالمشغّل الأصلي؟ (داخل التطبيق وحده؛ والموقع بعنصر الصوت كما كان)
 export const useNativeAudio = () => isNative();
 
 // عنوان الآية v في الإشعار وشاشة القفل
-export const verseTitle = (q, v) => `سورة ${q.suras[q.verses[v].s - 1].name} — الآية ${toArabicDigits(q.verses[v].a)}`;
+export const verseTitle = (q, v) => t('{sura} — الآية {n}', { sura: suraTitle(q, q.verses[v].s), n: toArabicDigits(q.verses[v].a) });
 
 // مقاطع المقدار (unitsOf في src/lib/player.js) بالشكل الذي يرسَل إلى المشغّل:
 // f ملفات المقطع بالترتيب، b بسملته (أو null)، t عنوانه، v أول آياته، s ما يُظلَّل منها

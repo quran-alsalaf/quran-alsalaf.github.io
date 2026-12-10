@@ -17,6 +17,7 @@ import { dayKey, daysBetween, formatDates } from './khatma.js';
 import { RIWAYAT } from './riwayah.js';
 import { AMAL } from './amal.js';
 import { FIRST_PAGE, LAST_PAGE } from './position.js';
+import { getLang, num, t } from './i18n.js';
 
 export const BACKUP_APP = 'quran-alsalaf';
 export const BACKUP_VERSION = 1;
@@ -45,6 +46,7 @@ export const BACKUP_KEYS = {
   'hq.tafsir': isText, // التفسير المختار
   'hq.listen': isObject, // إعدادات الاستماع (القارئ لكل رواية، والتكرار)
   'hq.amal': Array.isArray, // سجل العمل بالآيات (src/lib/amal.js)
+  'hq.lang': isOneOf('ar', 'en'), // لغة التطبيق (src/lib/i18n.js)
 };
 
 function storage() {
@@ -109,17 +111,18 @@ export function parseBackup(text) {
   return { ok: true, backup: { app: BACKUP_APP, version: file.version, created: file.created, data } };
 }
 
+// تُترجم عند العرض (BackupRows.jsx) فتتبع لغة الواجهة
 export const BACKUP_ERRORS = {
   invalid: 'تعذّرت قراءة الملف: ليس نسخة احتياطية من «قرآن السلف»، أو أنه تالف. لم يتغيّر شيء من بياناتك.',
   newer: 'هذه النسخة من إصدار أحدث للتطبيق. حدّث التطبيق ثم أعد المحاولة. لم يتغيّر شيء من بياناتك.',
 };
 
-const NOTES = { one: 'ملاحظة واحدة', two: ['ملاحظتان', 'ملاحظتين'], plural: 'ملاحظات', acc: 'ملاحظة' };
-const BOOKMARKS = { one: 'علامة واحدة', two: ['علامتان', 'علامتين'], plural: 'علامات', acc: 'علامة' };
-const DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const arabic = (n) => String(n).replace(/\d/g, (d) => DIGITS[d]);
+const NOTES = { one: 'ملاحظة واحدة', two: ['ملاحظتان', 'ملاحظتين'], plural: 'ملاحظات', acc: 'ملاحظة', en: ['note', 'notes'] };
+const BOOKMARKS = { one: 'علامة واحدة', two: ['علامتان', 'علامتين'], plural: 'علامات', acc: 'علامة', en: ['bookmark', 'bookmarks'] };
+// الأرقام بلغة الواجهة: عربية بالعربية، ولاتينية بالإنجليزية
+const arabic = (n) => num(n);
 // «لا ملاحظات» للصفر، وإلا العدد والمعدود مرفوعًا («ملاحظتان»، «٣ علامات»)
-const amount = (n, forms) => (n === 0 ? `لا ${forms.plural}` : countText(n, forms, arabic, true));
+const amount = (n, forms) => (n === 0 ? (getLang() === 'ar' ? `لا ${forms.plural}` : `No ${forms.en[1]}`) : countText(n, forms, arabic, true));
 
 // ملخّص ما في النسخة قبل تأكيد الاستعادة
 export function summarizeBackup(backup) {
@@ -133,10 +136,10 @@ export function summarizeBackup(backup) {
   return {
     date: dates.gregorian,
     hijri: dates.hijri,
-    riwayah: riwayah ? riwayah.full : null,
+    riwayah: riwayah ? t(riwayah.full) : null,
     counts: { notes, bookmarks, khatmas },
     // سطر سجل العمل لمن سجّل فيه شيئًا وحده
-    lines: [amount(bookmarks, BOOKMARKS), amount(notes, NOTES), amount(khatmas, KHATMAS), ...(amal ? [`${amount(amal, AMAL)} في سجل العمل`] : [])],
+    lines: [amount(bookmarks, BOOKMARKS), amount(notes, NOTES), amount(khatmas, KHATMAS), ...(amal ? [t('{n} في سجل العمل', { n: amount(amal, AMAL) })] : [])],
   };
 }
 
@@ -171,9 +174,9 @@ export function markBackup(now = new Date()) {
 
 // «آخر نسخة: اليوم» · «أمس» · «قبل ٣ أيام» — أو «لم تحفظ نسخة بعد»
 export function lastBackupText(iso = readLastBackup(), now = new Date()) {
-  if (!iso) return 'لم تحفظ نسخة بعد';
+  if (!iso) return t('لم تحفظ نسخة بعد');
   const n = Math.max(0, daysBetween(dayKey(new Date(iso)), dayKey(now)));
-  if (n === 0) return 'آخر نسخة: اليوم';
-  if (n === 1) return 'آخر نسخة: أمس';
-  return `آخر نسخة: قبل ${countText(n, DAYS, arabic)}`;
+  if (n === 0) return t('آخر نسخة: اليوم');
+  if (n === 1) return t('آخر نسخة: أمس');
+  return t('آخر نسخة: قبل {days}', { days: countText(n, DAYS, arabic) });
 }

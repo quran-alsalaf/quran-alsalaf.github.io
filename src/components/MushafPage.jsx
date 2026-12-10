@@ -5,6 +5,8 @@ import { bookmarkShades } from '../lib/userdata.js';
 import { rubGlyphs } from '../lib/rubs.js';
 import { lineGlyphs } from '../lib/recite.js';
 import './MushafPage.css';
+import { suraTitle } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 
 // الفاتحة وأول البقرة (بلا زخرفة، بقرار صاحب المشروع): الأسطر السبعة (البسملة منها في
 // أول البقرة) متتابعة في وسط الصفحة، واسم السورة في السطر الذي قبلها مباشرة كبقية السور
@@ -112,7 +114,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
         style={{ ...place, fontSize: `${size}px` }}
         role="heading"
         aria-level={2}
-        aria-label={`سورة ${quran.suras[line.h - 1].name}`}
+        aria-label={suraTitle(quran, line.h)}
       >
         {String.fromCodePoint(quran.qcf.header[line.h])}
       </div>
@@ -122,7 +124,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
   // بسملة ورش (٢٠٢٦-١١-١٥): ليست في خطوط صفحاته، فتُكتب نصًّا بخط المجمع العام لورش
   if (line.b && quran.qcf.basmalaText) {
     return (
-      <div className="line line--basmala line--basmala-warsh" style={place} aria-label="بسم الله الرحمن الرحيم">
+      <div className="line line--basmala line--basmala-warsh" style={place} aria-label={t('بسم الله الرحمن الرحيم')}>
         {quran.qcf.basmalaText}
       </div>
     );
@@ -131,7 +133,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
   // البسملة بخط المجمع: سين «بسم» ونون «الرحمن» ممدودتان
   if (line.b) {
     return (
-      <div className="line line--basmala" style={place} aria-label="بسم الله الرحمن الرحيم">
+      <div className="line line--basmala" style={place} aria-label={t('بسم الله الرحمن الرحيم')}>
         {String.fromCodePoint(...quran.qcf.basmala)}
       </div>
     );

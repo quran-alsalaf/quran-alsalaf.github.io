@@ -27,7 +27,7 @@ async function longPressWarsh(page, v) {
 
 test.describe('اختيار الرواية عند أول فتح', () => {
   test('تظهر الشاشة بالروايتين، و«ورش» يفتح مصحف ورش، ولا تعود بعد إعادة الفتح', async ({ page }) => {
-    await prepare(page, { 'hq.riwayah': null, 'hq.page': '262' });
+    await prepare(page, { 'hq.riwayah': null, 'hq.lang': 'ar', 'hq.page': '262' });
     await page.goto('/');
     const chooser = page.getByRole('dialog', { name: 'رواية المصحف' });
     await expect(chooser).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('اختيار الرواية عند أول فتح', () => {
   });
 
   test('«حفص» يبقي مصحف حفص، ولا تعود الشاشة', async ({ page }) => {
-    await prepare(page, { 'hq.riwayah': null });
+    await prepare(page, { 'hq.riwayah': null, 'hq.lang': 'ar' });
     await page.goto('/');
     await page.getByRole('button', { name: /حفص عن عاصم/ }).click();
     await waitMushaf(page);

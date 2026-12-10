@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { toArabicDigits } from '../data/quran.js';
+import { suraTitle, toArabicDigits } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 import { AYAT, countNoun } from '../lib/count.js';
 import './RangePicker.css';
 import { useLayer } from '../lib/layers.js';
@@ -19,7 +20,7 @@ export default function RangePicker({ quran, mode, start, near, onPick, onClose,
   useLayer(onClose);
   const listRef = useRef(null);
   const firstSura = mode === 'end' ? quran.verses[start].s : 1;
-  const heading = title ?? (mode === 'end' ? 'اختر آية النهاية' : 'اختر آية البداية');
+  const heading = title ?? (mode === 'end' ? t('اختر آية النهاية') : t('اختر آية البداية'));
   const targetSura = quran.verses[mode === 'end' ? start : near].s;
 
   // الآيات مجموعة بالسور (مرة واحدة)
@@ -45,7 +46,7 @@ export default function RangePicker({ quran, mode, start, near, onPick, onClose,
     <div className="rpick" role="dialog" aria-label={heading}>
       <header className="rpick__head">
         <h2>{heading}</h2>
-        <button type="button" className="rpick__close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="rpick__close" onClick={onClose} aria-label={t('إغلاق')}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -60,7 +61,7 @@ export default function RangePicker({ quran, mode, start, near, onPick, onClose,
             <section key={s} className={`rpick__sura${expanded ? ' rpick__sura--open' : ''}`} data-sura={s}>
               <h3>
                 <button type="button" className="rpick__toggle" aria-expanded={expanded} onClick={() => toggle(s)}>
-                  <span className="rpick__name">سورة {quran.suras[s - 1].name}</span>
+                  <span className="rpick__name">{suraTitle(quran, s)}</span>
                   <span className="rpick__count">{toArabicDigits(quran.suras[s - 1].count)} {countNoun(quran.suras[s - 1].count, AYAT)}</span>
                   <svg className="rpick__chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -71,7 +72,7 @@ export default function RangePicker({ quran, mode, start, near, onPick, onClose,
                 Array.from({ length: count }, (_, i) => begin + i).map((v) => (
                   <button key={v} type="button" className="rpick__verse" onClick={() => onPick(v)}>
                     <span className="rpick__num">{toArabicDigits(quran.verses[v].a)}</span>
-                    <span className="rpick__text">{quran.verses[v].e.split(' ').slice(0, PREVIEW_WORDS).join(' ')}…</span>
+                    <span className="rpick__text" lang="ar" dir="rtl">{quran.verses[v].e.split(' ').slice(0, PREVIEW_WORDS).join(' ')}…</span>
                   </button>
                 ))}
             </section>

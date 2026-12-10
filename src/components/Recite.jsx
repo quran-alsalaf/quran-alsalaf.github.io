@@ -6,6 +6,7 @@ import { addMistake, inMistakes, revealedVerses } from '../lib/recite.js';
 import { useUserData } from '../lib/userdata.js';
 import { verseLabel } from '../lib/study.js';
 import './Recite.css';
+import { t } from '../lib/i18n.js';
 
 /*
   التسميع بالكشف (٢٠٢٦-١١-١٦، «القائمة الثالثة» البند ٣) — المنطق في src/lib/recite.js، والحال في App.jsx.
@@ -21,19 +22,18 @@ export function ReciteInfo({ onStart }) {
   return (
     <div className="readinfo">
       <p className="readinfo__lead">
-        تُخفى آيات الصفحة التي أنت فيها، وتبقى رؤوس الآيات في مواضعها، فتعرف أين تبدأ كل آية وأين تنتهي وكم طولها، ثم
-        تسمّع من حفظك وتكشف ما قرأت لتتأكد منه.
+        {t('تُخفى آيات الصفحة التي أنت فيها، وتبقى رؤوس الآيات في مواضعها، فتعرف أين تبدأ كل آية وأين تنتهي وكم طولها، ثم تسمّع من حفظك وتكشف ما قرأت لتتأكد منه.')}
       </p>
 
       <ul className="readinfo__list">
-        <li>«كشف كلمة» يكشف الكلمة التالية، و«كشف الآية» يكشف بقية الآية الجارية.</li>
-        <li>اضغط مطوّلًا على «كشف كلمة» فتنكشف الكلمات واحدة بعد واحدة حتى ترفع إصبعك أو تنتهي الصفحة.</li>
-        <li>إذا انتهت الصفحة فالضغط على زرّ الكشف يقلّبها إلى التالية.</li>
-        <li>قلّب الصفحات يمينًا ويسارًا كالعادة، وكل صفحة تقلب إليها تظهر مخفية، وما كشفته يبقى مكشوفًا إذا رجعت إليه.</li>
-        <li>إذا لمست كلمة مكشوفة أُخفيت هي وما بعدها في الصفحة، فتعيد التسميع منها.</li>
-        <li>«أخطائي» يعرض الآيات التي كشفتها، فتختار الآية التي أخطأت فيها فتُسجَّل في علامة «أخطائي»، وتجدها في القائمة اليمنى ← «العلامات».</li>
-        <li>يُوقَف الاستماع عند الدخول.</li>
-        <li>زرّ ✕ يخرج منه ويرجع المصحف كما كان.</li>
+        <li>{t('«كشف كلمة» يكشف الكلمة التالية، و«كشف الآية» يكشف بقية الآية الجارية.')}</li>
+        <li>{t('اضغط مطوّلًا على «كشف كلمة» فتنكشف الكلمات واحدة بعد واحدة حتى ترفع إصبعك أو تنتهي الصفحة.')}</li>
+        <li>{t('إذا انتهت الصفحة فالضغط على زرّ الكشف يقلّبها إلى التالية.')}</li>
+        <li>{t('قلّب الصفحات يمينًا ويسارًا كالعادة، وكل صفحة تقلب إليها تظهر مخفية، وما كشفته يبقى مكشوفًا إذا رجعت إليه.')}</li>
+        <li>{t('إذا لمست كلمة مكشوفة أُخفيت هي وما بعدها في الصفحة، فتعيد التسميع منها.')}</li>
+        <li>{t('«أخطائي» يعرض الآيات التي كشفتها، فتختار الآية التي أخطأت فيها فتُسجَّل في علامة «أخطائي»، وتجدها في القائمة اليمنى ← «العلامات».')}</li>
+        <li>{t('يُوقَف الاستماع عند الدخول.')}</li>
+        <li>{t('زرّ ✕ يخرج منه ويرجع المصحف كما كان.')}</li>
       </ul>
 
       <button type="button" className="readinfo__start" onClick={onStart}>
@@ -41,7 +41,7 @@ export function ReciteInfo({ onStart }) {
           <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
           <circle cx="12" cy="12" r="2.8" stroke="currentColor" strokeWidth="1.8" />
         </svg>
-        ابدأ وضع التسميع
+        {t('ابدأ وضع التسميع')}
       </button>
     </div>
   );
@@ -83,7 +83,7 @@ function WordButton({ onWord }) {
       // لوحة المفاتيح (Enter والمسافة) بلا مؤشر: كلمة واحدة
       onClick={(e) => e.detail === 0 && fn.current(false)}
     >
-      كشف كلمة
+      {t('كشف كلمة')}
     </button>
   );
 }
@@ -91,20 +91,20 @@ function WordButton({ onWord }) {
 // inline: داخل صفحة (ختمة الحفظ) لا عائمًا فوق المصحف، وبلا ✕ إن لم يُعطَ onExit
 export function ReciteBar({ onWord, onVerse, onMistakes, onExit, inline }) {
   return (
-    <div className={`recitebar${inline ? ' recitebar--inline' : ''}`} role="toolbar" aria-label="التحكم في وضع التسميع">
+    <div className={`recitebar${inline ? ' recitebar--inline' : ''}`} role="toolbar" aria-label={t('التحكم في وضع التسميع')}>
       <WordButton onWord={onWord} />
       <button type="button" className="recitebar__main" onClick={onVerse}>
-        كشف الآية
+        {t('كشف الآية')}
       </button>
       <button type="button" className="recitebar__btn recitebar__mistakes" onClick={onMistakes}>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M7 4.5h10v15l-5-3.6-5 3.6v-15Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
           <path d="M10 8.5l4 4M14 8.5l-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
-        <span>أخطائي</span>
+        <span>{t('أخطائي')}</span>
       </button>
       {onExit && (
-        <button type="button" className="recitebar__btn recitebar__exit" onClick={onExit} aria-label="الخروج من وضع التسميع">
+        <button type="button" className="recitebar__btn recitebar__exit" onClick={onExit} aria-label={t('الخروج من وضع التسميع')}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -128,7 +128,7 @@ export function MistakesPicker({ quran, pages, state, scope, onClose, onToast })
   const pick = (v) => {
     const r = addMistake(quran, v);
     onClose();
-    onToast(r === 'added' ? 'سُجّلت في أخطائي' : 'الآية في أخطائي من قبل');
+    onToast(r === 'added' ? t('سُجّلت في أخطائي') : t('الآية في أخطائي من قبل'));
   };
   return (
     <div className="mistakes" role="dialog" aria-modal="true" aria-labelledby="mistakes-title">
@@ -136,10 +136,10 @@ export function MistakesPicker({ quran, pages, state, scope, onClose, onToast })
       <section className="mistakes__box">
         <header className="mistakes__head">
           <div>
-            <h2 id="mistakes-title">أخطائي</h2>
-            <span>اختر الآية التي أخطأت فيها</span>
+            <h2 id="mistakes-title">{t('أخطائي')}</h2>
+            <span>{t('اختر الآية التي أخطأت فيها')}</span>
           </div>
-          <button type="button" className="mistakes__close" onClick={onClose} aria-label="إغلاق">
+          <button type="button" className="mistakes__close" onClick={onClose} aria-label={t('إغلاق')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -154,10 +154,10 @@ export function MistakesPicker({ quran, pages, state, scope, onClose, onToast })
                   <button type="button" className={`mistakes__row${done ? ' mistakes__row--done' : ''}`} onClick={() => pick(v)}>
                     <span className="mistakes__num">{toArabicDigits(quran.verses[v].a)}</span>
                     <span className="mistakes__body">
-                      <span className="mistakes__text">{verseStart(quran, v)}</span>
+                      <span className="mistakes__text" lang="ar" dir="rtl">{verseStart(quran, v)}</span>
                       <small>
                         {verseLabel(quran, [v])}
-                        {done ? ' · في أخطائي' : ''}
+                        {done ? t(' · في أخطائي') : ''}
                       </small>
                     </span>
                     {done && (
@@ -171,7 +171,7 @@ export function MistakesPicker({ quran, pages, state, scope, onClose, onToast })
             })}
           </ul>
         ) : (
-          <p className="mistakes__empty">لم تكشف شيئًا بعدُ في هذه الصفحة. اكشف ما قرأته ثم اختر منه الآية.</p>
+          <p className="mistakes__empty">{t('لم تكشف شيئًا بعدُ في هذه الصفحة. اكشف ما قرأته ثم اختر منه الآية.')}</p>
         )}
       </section>
     </div>

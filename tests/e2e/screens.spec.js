@@ -99,10 +99,59 @@ for (const [theme, bg] of THEMES) {
 
 // اختيار الرواية عند أول فتح (٢٠٢٦-١١-١٥)
 test('اختيار الرواية', async ({ page }) => {
-  await prepare(page, { 'hq.riwayah': null, 'hq.page': '3' });
+  // اختار العربية من شاشة اللغة («اللغات» ١أ) ولم يختر روايته بعد
+  await prepare(page, { 'hq.riwayah': null, 'hq.lang': 'ar', 'hq.page': '3' });
   await page.goto('/');
   await expect(page.getByRole('dialog', { name: 'رواية المصحف' })).toBeVisible();
   await expect(page.locator('.splash')).toHaveCount(0);
   await settle(page);
   await expect(page).toHaveScreenshot('riwayah.png');
+});
+
+// الواجهة الإنجليزية («اللغات» ١أ، ٢٠٢٦-١٢-١٠): من اليسار إلى اليمين، والمصحف عربي كما هو. على الخلفية الفاتحة وحدها
+test('اختيار اللغة', async ({ page }) => {
+  await prepare(page, { 'hq.riwayah': null, 'hq.page': '3' });
+  await page.goto('/');
+  await expect(page.getByRole('dialog', { name: 'اللغة · Language' })).toBeVisible();
+  await expect(page.locator('.splash')).toHaveCount(0);
+  await settle(page);
+  await expect(page).toHaveScreenshot('language.png');
+});
+
+test.describe('الإنجليزية', () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page, { 'hq.page': '3', 'hq.lang': 'en' });
+  });
+
+  test('المصحف بالإنجليزية', async ({ page }) => {
+    await settle(page);
+    await expect(page).toHaveScreenshot('en-mushaf.png');
+  });
+
+  test('القائمة الجانبية بالإنجليزية', async ({ page }) => {
+    await showChrome(page);
+    await page.locator('.topbar button').first().click();
+    await expect.poll(async () => Math.round((await page.locator('.sidemenu__card').boundingBox()).x)).toBe(0);
+    await settle(page);
+    await expect(page).toHaveScreenshot('en-sidemenu.png');
+  });
+
+  test('الإعدادات بالإنجليزية', async ({ page }) => {
+    await clickTopbar(page, 'Settings');
+    const width = page.viewportSize().width;
+    await expect.poll(async () => {
+      const b = await page.locator('.settings__card').boundingBox();
+      return Math.round(b.x + b.width);
+    }).toBe(width);
+    await settle(page);
+    await expect(page).toHaveScreenshot('en-settings.png');
+  });
+
+  test('التدبّر بالإنجليزية', async ({ page }) => {
+    await clickDock(page, 'Reflection');
+    await expect(page.locator('.study .study__item').first()).toBeVisible();
+    await page.locator('.dock').evaluate((el) => el.classList.remove('dock--open'));
+    await settle(page);
+    await expect(page).toHaveScreenshot('en-study.png');
+  });
 });

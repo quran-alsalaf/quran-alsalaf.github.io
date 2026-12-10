@@ -14,6 +14,7 @@ import { toArabicDigits } from '../data/quran.js';
 import { useLayer } from '../lib/layers.js';
 import { sizeText } from './ReciterPicker.jsx';
 import './TafsirPicker.css';
+import { t } from '../lib/i18n.js';
 
 /*
   اختيار التفسير (٢٠٢٦-١١-١٤، بدل زرّي «المختصر | الميسّر» المتجاورين): زرّ باسم التفسير الحالي
@@ -61,18 +62,18 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
     close();
   };
 
-  const busyToast = () => onToast?.(`يُحمَّل الآن تفسير ${tafsirInfo(downloads.active).name}؛ أوقفه أولًا ثم حمّل غيره`);
+  const busyToast = () => onToast?.(t('يُحمَّل الآن تفسير {name}؛ أوقفه أولًا ثم حمّل غيره', { name: t(tafsirInfo(downloads.active).name) }));
   const download = async (id) => {
     const result = await startTafsirDownload(id);
     if (result === 'busy') busyToast();
-    else if (result === 'unsupported') onToast?.('هذا المتصفح لا يتيح حفظ التفسير على الجهاز');
+    else if (result === 'unsupported') onToast?.(t('هذا المتصفح لا يتيح حفظ التفسير على الجهاز'));
   };
   // زرّ التحميل في سطر التفسير
   const onSaveButton = async (id) => {
     const it = downloads.items[id];
     if (it?.status === 'downloading') return pauseTafsirDownload();
     if (!canDownloadTafsir()) {
-      onToast?.('هذا المتصفح لا يتيح حفظ التفسير على الجهاز');
+      onToast?.(t('هذا المتصفح لا يتيح حفظ التفسير على الجهاز'));
       return undefined;
     }
     if (downloads.active && downloads.active !== id) return busyToast();
@@ -120,16 +121,16 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
         className="tpick__btn"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`مصدر التفسير: ${current.name}`}
+        aria-label={t('مصدر التفسير: {name}', { name: t(current.name) })}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <span>{current.name}</span>
+        <span>{t(current.name)}</span>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="tpick__chevron">
           <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
-        <ul ref={list} className="tpick__list" role="listbox" aria-label="مصدر التفسير" onKeyDown={onKey}>
+        <ul ref={list} className="tpick__list" role="listbox" aria-label={t('مصدر التفسير')} onKeyDown={onKey}>
           {TAFSIR_SOURCES.map((s) => {
             const ready = isTafsirReady(s.id);
             const it = downloads.items[s.id];
@@ -145,9 +146,9 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
                 className={`tpick__item${ready ? '' : ' tpick__item--locked'}`}
                 onClick={() => choose(s.id)}
               >
-                <span className="tpick__name">{s.name}</span>
-                <span className="tpick__title">{s.title}</span>
-                {!ready && (it ? <SaveStatus id={`tpick-lock-${s.id}`} item={it} /> : <span id={`tpick-lock-${s.id}`} className="tpick__sr">يحتاج تحميلًا</span>)}
+                <span className="tpick__name">{t(s.name)}</span>
+                <span className="tpick__title">{t(s.title)}</span>
+                {!ready && (it ? <SaveStatus id={`tpick-lock-${s.id}`} item={it} /> : <span id={`tpick-lock-${s.id}`} className="tpick__sr">{t('يحتاج تحميلًا')}</span>)}
                 {s.id === value && (
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="tpick__check">
                     <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -155,7 +156,7 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
                 )}
                 {!ready && isDownloadable(s.id) && (
                   <SaveButton
-                    name={s.name}
+                    name={t(s.name)}
                     item={it}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -191,14 +192,14 @@ const pctOf = (it) => (it.total ? Math.floor((it.count / it.total) * 100) : 0);
 
 function SaveStatus({ id, item }) {
   const pct = toArabicDigits(pctOf(item));
-  return <span id={id} className="tpick__status">{item.status === 'downloading' ? `يُحمَّل… ${pct}٪` : `متوقف عند ${pct}٪`}</span>;
+  return <span id={id} className="tpick__status">{item.status === 'downloading' ? t('يُحمَّل… {pct}٪', { pct }) : t('متوقف عند {pct}٪', { pct })}</span>;
 }
 
 // زرّ التحميل: سهم (لم يُحمَّل) · دائرة تقدّم بعلامة إيقاف (يُحمَّل) · دائرة تقدّم بسهم (متوقف)
 function SaveButton({ name, item, onClick }) {
   const status = item?.status;
   const label =
-    status === 'downloading' ? `إيقاف تحميل تفسير ${name} مؤقتًا` : status === 'paused' ? `استئناف تحميل تفسير ${name}` : `تحميل تفسير ${name}`;
+    status === 'downloading' ? t('إيقاف تحميل تفسير {name} مؤقتًا', { name }) : status === 'paused' ? t('استئناف تحميل تفسير {name}', { name }) : t('تحميل تفسير {name}', { name });
   const C = 2 * Math.PI * 10;
   return (
     <button type="button" className={`tpick__save${status ? ` tpick__save--${status}` : ''}`} aria-label={label} title={label} onClick={onClick}>
@@ -242,21 +243,21 @@ function Confirm({ ask, onClose, onConfirm }) {
         className="tpick__confirm"
         role="alertdialog"
         aria-modal="true"
-        aria-label={`تحميل تفسير ${info.name}`}
+        aria-label={t('تحميل تفسير {name}', { name: t(info.name) })}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3>تحميل تفسير {info.name}</h3>
+        <h3>{t('تحميل تفسير {name}', { name: t(info.name) })}</h3>
         <p>
-          لكامل القرآن، نحو <b>{sizeText(mb)}</b>. يُحفظ على الجهاز مرة واحدة، فيعمل بعدها بلا إنترنت.
+          {t('لكامل القرآن، نحو')} <b>{sizeText(mb)}</b>{t('. يُحفظ على الجهاز مرة واحدة، فيعمل بعدها بلا إنترنت.')}
         </p>
-        <p className="tpick__hint">أبقِ التطبيق مفتوحًا والإنترنت متصلًا حتى يكتمل التحميل؛ وإن انقطع أكمله زرّ الاستئناف.</p>
-        {tight && <p className="tpick__warn">المساحة المتاحة للتطبيق نحو {sizeText(ask.free)}، وقد لا تكفي.</p>}
+        <p className="tpick__hint">{t('أبقِ التطبيق مفتوحًا والإنترنت متصلًا حتى يكتمل التحميل؛ وإن انقطع أكمله زرّ الاستئناف.')}</p>
+        {tight && <p className="tpick__warn">{t('المساحة المتاحة للتطبيق نحو {size}، وقد لا تكفي.', { size: sizeText(ask.free) })}</p>}
         <div className="tpick__confirm-actions">
           <button type="button" className="tpick__cbtn tpick__cbtn--primary" onClick={onConfirm}>
-            تحميل
+            {t('تحميل')}
           </button>
           <button type="button" className="tpick__cbtn" onClick={onClose}>
-            إلغاء
+            {t('إلغاء')}
           </button>
         </div>
       </div>

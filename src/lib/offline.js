@@ -12,6 +12,7 @@ import { allFiles, reciterById, reciterTitle } from './reciters.js';
 import { createDownloader, freeSpaceMB as webFreeSpaceMB, notify, onDownloadNotice, supported as webSupported } from './downloader.js';
 import { isNative } from './native.js';
 import { createNativeDownloads, freeSpace } from './nativeFiles.js';
+import { t } from './i18n.js';
 
 const CACHE_PREFIX = 'reciter-audio-';
 
@@ -33,10 +34,10 @@ export const reciterUrls = (r) => allFiles(r);
 
 const nameOf = (id) => reciterTitle(reciterById(id));
 const messages = {
-  done: (id) => `اكتمل تحميل تلاوة ${nameOf(id)} — تعمل الآن بلا إنترنت`,
-  nospace: (id) => `توقّف تحميل ${nameOf(id)}: لا تكفي المساحة المتاحة على الجهاز`,
-  offline: (id) => `توقّف تحميل ${nameOf(id)} لانقطاع الاتصال، ويُستأنف وحده إذا رجع`,
-  failed: (id) => `توقّف تحميل ${nameOf(id)}: تعذّر الوصول إلى ملفات الصوت`,
+  done: (id) => t('اكتمل تحميل تلاوة {name} — تعمل الآن بلا إنترنت', { name: nameOf(id) }),
+  nospace: (id) => t('توقّف تحميل {name}: لا تكفي المساحة المتاحة على الجهاز', { name: nameOf(id) }),
+  offline: (id) => t('توقّف تحميل {name} لانقطاع الاتصال، ويُستأنف وحده إذا رجع', { name: nameOf(id) }),
+  failed: (id) => t('توقّف تحميل {name}: تعذّر الوصول إلى ملفات الصوت', { name: nameOf(id) }),
 };
 const urlsOf = (id) => reciterUrls(reciterById(id));
 const D = isNative()
@@ -47,8 +48,8 @@ const D = isNative()
       messages: {
         ...messages,
         // داخل التطبيق: لم يرجع الاتصال خلال نصف ساعة، أو بلغ حدّ أندرويد لمدة التحميل في الخلفية
-        offline: (id) => `توقّف تحميل ${nameOf(id)} لانقطاع الاتصال؛ أكمله بزرّ الاستئناف`,
-        timeout: (id) => `توقّف تحميل ${nameOf(id)}؛ أكمله بزرّ الاستئناف`,
+        offline: (id) => t('توقّف تحميل {name} لانقطاع الاتصال؛ أكمله بزرّ الاستئناف', { name: nameOf(id) }),
+        timeout: (id) => t('توقّف تحميل {name}؛ أكمله بزرّ الاستئناف', { name: nameOf(id) }),
       },
     })
   : createDownloader({ metaKey: 'hq.offline', cacheName, urlsOf, messages });
