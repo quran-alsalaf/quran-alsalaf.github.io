@@ -45,7 +45,9 @@ test('«الإعدادات التخصيصية»: الرواية ومفتاحا �
   await openApp(page);
   await openCustomSettings(page);
   const sub = shown(page);
-  await expect(sub.locator('.settings__sectionTitle')).toHaveText(['المصحف', 'القراءة']);
+  // وقسم «اللغة» في أولها منذ «اللغات» ١أ (٢٠٢٦-١٢-١٠)
+  await expect(sub.locator('.settings__sectionTitle')).toHaveText(['اللغة', 'المصحف', 'القراءة']);
+  await expect(sub.getByRole('radiogroup', { name: 'لغة التطبيق' })).toBeVisible();
   await expect(sub.getByRole('radiogroup', { name: 'الرواية' })).toBeVisible();
   await expect(sub.getByRole('switch', { name: 'تمييز مقررات الأسابيع' })).toBeVisible();
   await expect(sub.getByRole('switch', { name: 'التنبيه ببداية الربع' })).toBeVisible();
