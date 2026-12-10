@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { TYPE_HINTS, TYPE_NAMES, choices } from '../lib/khatmaTypes.js';
+import { t } from '../lib/i18n.js';
 
 /*
   شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩، بقرار صاحب المشروع): مستطيل لكل ختمة، فيه أيقونة واسم وسطر شرح، والضغط
@@ -20,11 +21,11 @@ export default function KhatmaChooser({ khatmas, onPick, onCancel }) {
   return (
     <div className="khatma">
       <section className="khatma__card chooser">
-        <h3 className="khatma__title">ختمة جديدة</h3>
+        <h3 className="khatma__title">{t('ختمة جديدة')}</h3>
         <h4 className="steps__question" tabIndex={-1} ref={ref}>
-          أي ختمة تبدأ؟
+          {t('أي ختمة تبدأ؟')}
         </h4>
-        <p className="steps__hint">اختر نوع الختمة، ثم حدد تفاصيلها.</p>
+        <p className="steps__hint">{t('اختر نوع الختمة، ثم حدد تفاصيلها.')}</p>
         <ul className="chooser__list">
           {choices(khatmas).map(({ type, ok, reason }) => (
             <li key={type}>
@@ -33,8 +34,8 @@ export default function KhatmaChooser({ khatmas, onPick, onCancel }) {
                   {ICONS[type]}
                 </span>
                 <span className="chooser__text">
-                  <strong className="chooser__name">{TYPE_NAMES[type]}</strong>
-                  <span className={ok ? 'chooser__hint' : 'chooser__hint chooser__hint--reason'}>{ok ? TYPE_HINTS[type] : reason}</span>
+                  <strong className="chooser__name">{t(TYPE_NAMES[type])}</strong>
+                  <span className={ok ? 'chooser__hint' : 'chooser__hint chooser__hint--reason'}>{ok ? t(TYPE_HINTS[type]) : reason}</span>
                 </span>
               </button>
             </li>
@@ -43,7 +44,7 @@ export default function KhatmaChooser({ khatmas, onPick, onCancel }) {
         {onCancel && (
           <div className="khatma__actions">
             <button type="button" className="khatma__btn" onClick={onCancel}>
-              رجوع
+              {t('رجوع')}
             </button>
           </div>
         )}

@@ -18,6 +18,7 @@ import { UNIT_NAMES, subtractRanges } from './review.js';
 import { cycleDays, planUnits, splitCycles, unitRanges } from './tadabbur.js';
 import { countText } from './count.js';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -34,7 +35,7 @@ export const BIG_UNITS = ['rub', 'hizb', 'juz', 'juz2', 'juz3'];
 export const BIG_NAMES = UNIT_NAMES;
 export const DEFAULT_BIG = 'juz';
 
-export const WEEKS = { one: 'أسبوع واحد', two: ['أسبوعان', 'أسبوعين'], plural: 'أسابيع', acc: 'أسبوعا' };
+export const WEEKS = { one: 'أسبوع واحد', two: ['أسبوعان', 'أسبوعين'], plural: 'أسابيع', acc: 'أسبوعا', en: ['week', 'weeks'] };
 export const weeksText = (c, nominative = true) => countText(c, WEEKS, n, nominative);
 
 // أيام الأسبوع بترتيبها، ولكلٍّ اسمه
@@ -319,6 +320,6 @@ export function previewEdit(quran, k, amount, startDay) {
 }
 
 // «الأسبوع ٣ من ٥٢»
-export const weekIndexText = (i, total) => `الأسبوع ${n(i)} من ${n(total)}`;
+export const weekIndexText = (i, total) => t('الأسبوع {i} من {total}', { i: n(i), total: n(total) });
 // «اليوم ١ من ٧»
-export const dayIndexText = (step, days) => `اليوم ${n(step + 1)} من ${n(days.length)}`;
+export const dayIndexText = (step, days) => t('اليوم {i} من {total}', { i: n(step + 1), total: n(days.length) });

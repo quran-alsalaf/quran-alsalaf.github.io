@@ -147,6 +147,16 @@ test.describe('الإنجليزية', () => {
     await expect(page).toHaveScreenshot('en-settings.png');
   });
 
+  // شاشة «New khatma» («اللغات» ١ب)
+  test('الختمة الجديدة بالإنجليزية', async ({ page }) => {
+    await clickTopbar(page, 'Menu');
+    await expect.poll(async () => Math.round((await page.locator('.sidemenu__card').boundingBox()).x)).toBe(0);
+    await page.locator('.sidemenu').getByRole('tab', { name: 'Khatma' }).click();
+    await expect(page.locator('.sidemenu .chooser__item')).toHaveCount(5);
+    await settle(page);
+    await expect(page).toHaveScreenshot('en-khatma-new.png');
+  });
+
   test('التدبّر بالإنجليزية', async ({ page }) => {
     await clickDock(page, 'Reflection');
     await expect(page.locator('.study .study__item').first()).toBeVisible();

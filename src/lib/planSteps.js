@@ -6,6 +6,7 @@
   • من الملخص: الخطوة تعود إليه، إلا خطوة غيّرت ما بعدها (reset) فبعدها تلك الخطوة ثم الملخص: «الاتجاه» يعيد
     البداية والنهاية، و«طريقة التحديد» تعيد العدد (في الورد) أو الحفظ اليومي (في الحفظ: بالأسطر أو بالمدة).
 */
+import { t } from './i18n.js';
 
 export const WIRD_STEPS = ['mode', 'count', 'reminder', 'summary'];
 // «طريقة التحديد» في الحفظ (٢٠٢٦-١٢-٠٩): مقدار كل يوم أو مدة، ثم «lines» الحفظ اليومي أو المدة
@@ -44,5 +45,5 @@ export function prevStep(steps, id) {
 
 // زرّ الخطوة: «التالي»، أو «العودة إلى الملخص» لمن جاء منه (إلا خطوة غيّرت ما بعدها)
 export function nextLabel(steps, id, opts = {}) {
-  return nextStep(steps, id, opts).step === 'summary' && opts.fromSummary ? 'العودة إلى الملخص' : 'التالي';
+  return nextStep(steps, id, opts).step === 'summary' && opts.fromSummary ? t('العودة إلى الملخص') : t('التالي');
 }

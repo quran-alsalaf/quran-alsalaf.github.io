@@ -5,6 +5,7 @@ import { amalKey, doneTodayFor, useAmal } from '../lib/amal.js';
 import { actionsInRange, memoIndex } from '../lib/study.js';
 import { ActionsTab, FawaidTab, MeaningsTab, TafsirTab } from './StudySheet.jsx';
 import { tadabburLabel } from './TadabburTab.jsx';
+import { t } from '../lib/i18n.js';
 import './StudySheet.css';
 import './Khatma.css';
 
@@ -34,7 +35,7 @@ export default function TadabburPage({ quran, kind, ranges, onClose, onComplete,
     [quran, ranges]
   );
   const pages = useMemo(() => [...new Set(verses.map((v) => quran.verses[v].p))], [quran, verses]);
-  const title = PAGE_TITLES[kind];
+  const title = t(PAGE_TITLES[kind]);
   // يوم العمل بالآيات (الجلسة ٤ب): تنبيه لطيف فوق «أتممت» ما لم يسجّل اليوم عملًا بأحد توجيهات المقدار
   const amal = useAmal();
   const keys = useMemo(() => {
@@ -47,8 +48,8 @@ export default function TadabburPage({ quran, kind, ranges, onClose, onComplete,
   return (
     <div className="kpage tpage" role="dialog" aria-modal="true" aria-label={title}>
       <header className="kpage__head">
-        <button type="button" className="kpage__back" onClick={onClose} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="kpage__back" onClick={onClose} aria-label={t('رجوع')}>
+          <svg className="flip-ltr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -65,9 +66,9 @@ export default function TadabburPage({ quran, kind, ranges, onClose, onComplete,
           {kind === 'fawaid' && <FawaidTab quran={quran} verses={verses} onToast={onToast} startsOnly />}
           {kind === 'actions' && <ActionsTab quran={quran} verses={verses} onToast={onToast} />}
           <div className="tpage__end">
-            {nudge && <p className="tpage__nudge">اختر توجيها واحدا على الأقل واعمل به، ثم اضغط «عملت به» تحته.</p>}
+            {nudge && <p className="tpage__nudge">{t('اختر توجيها واحدا على الأقل واعمل به، ثم اضغط «عملت به» تحته.')}</p>}
             <button type="button" className="khatma__btn khatma__btn--primary kpage__done" onClick={onComplete}>
-              {DONE_LABELS[kind]}
+              {t(DONE_LABELS[kind])}
             </button>
           </div>
         </div>

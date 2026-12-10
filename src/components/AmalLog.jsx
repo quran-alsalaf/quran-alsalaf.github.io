@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { AMAL, addAmal, amalLog, amalOf, readAmal, removeAmal, restoreAmal, updateAmal, useAmal, MAX_HOW } from '../lib/amal.js';
 import { countText } from '../lib/count.js';
 import { formatDates } from '../lib/khatma.js';
+import { num, t } from '../lib/i18n.js';
+import { suraTitle } from '../data/quran.js';
 import { useLayer } from '../lib/layers.js';
 import { verseLabel } from '../lib/study.js';
 import { QuotedText } from './QuotedText.jsx';
@@ -18,12 +20,9 @@ import './AmalLog.css';
   نصوصها بلا تشكيل كنصوص الختمة.
 */
 
-const DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const ar = (n) => String(n).replace(/\d/g, (d) => DIGITS[d]);
-
 const dateText = (at) => {
   const d = formatDates(at);
-  return `${d.gregorian}، ${d.hijri}`;
+  return t('{gregorian}، {hijri}', { gregorian: d.gregorian, hijri: d.hijri });
 };
 
 // خانة «كيف عملت به؟» و«حفظ» و«إلغاء»
@@ -42,15 +41,15 @@ function HowForm({ initial = '', label, onSave, onCancel }) {
       }}
     >
       <label className="amal__label">
-        <span>كيف عملت به؟ (اختياري)</span>
-        <textarea ref={ref} value={how} maxLength={MAX_HOW} rows={3} onChange={(e) => setHow(e.target.value)} placeholder="اكتب ما عملت به وكيف" />
+        <span>{t('كيف عملت به؟ (اختياري)')}</span>
+        <textarea ref={ref} value={how} maxLength={MAX_HOW} rows={3} onChange={(e) => setHow(e.target.value)} placeholder={t('اكتب ما عملت به وكيف')} />
       </label>
       <div className="amal__actions">
         <button type="submit" className="amal__btn amal__btn--primary">
           {label}
         </button>
         <button type="button" className="amal__btn" onClick={onCancel}>
-          إلغاء
+          {t('إلغاء')}
         </button>
       </div>
     </form>
@@ -67,10 +66,10 @@ export function AmalRecords({ source, onToast }) {
   const save = (how) => {
     if (editing === 'new') {
       addAmal(source, how);
-      onToast?.('أحسنت، تم تسجيل العمل');
+      onToast?.(t('أحسنت، تم تسجيل العمل'));
     } else {
       updateAmal(editing, how);
-      onToast?.('تم حفظ التعديل');
+      onToast?.(t('تم حفظ التعديل'));
     }
     setEditing(null);
   };
@@ -78,30 +77,31 @@ export function AmalRecords({ source, onToast }) {
   const remove = (id) => {
     const snap = readAmal();
     removeAmal(id);
-    onToast?.('حذف التسجيل', { label: 'تراجع', run: () => restoreAmal(snap) });
+    onToast?.(t('حذف التسجيل'), { label: t('تراجع'), run: () => restoreAmal(snap) });
   };
 
   return (
     <div className="amal">
       {records.length > 0 && (
-        <ul className="amal__list" aria-label="ما سجلته">
+        <ul className="amal__list" aria-label={t('ما سجلته')}>
           {records.map((r) =>
             editing === r.id ? (
               <li key={r.id} className="amal__item">
-                <HowForm initial={r.how} label="حفظ" onSave={save} onCancel={() => setEditing(null)} />
+                <HowForm initial={r.how} label={t('حفظ')} onSave={save} onCancel={() => setEditing(null)} />
               </li>
             ) : (
               <li key={r.id} className="amal__item">
                 <p className="amal__done">
-                  <span aria-hidden="true">✓ </span>عملت به <span className="amal__date">{dateText(r.at)}</span>
+                  <span aria-hidden="true">✓ </span>
+                  {t('عملت به')} <span className="amal__date">{dateText(r.at)}</span>
                 </p>
                 {r.how && <p className="amal__how">{r.how}</p>}
                 <div className="amal__actions">
                   <button type="button" className="amal__link" onClick={() => setEditing(r.id)}>
-                    تعديل
+                    {t('تعديل')}
                   </button>
                   <button type="button" className="amal__link" onClick={() => remove(r.id)}>
-                    حذف
+                    {t('حذف')}
                   </button>
                 </div>
               </li>
@@ -110,10 +110,10 @@ export function AmalRecords({ source, onToast }) {
         </ul>
       )}
       {editing === 'new' ? (
-        <HowForm label="حفظ" onSave={save} onCancel={() => setEditing(null)} />
+        <HowForm label={t('حفظ')} onSave={save} onCancel={() => setEditing(null)} />
       ) : (
         <button type="button" className="amal__btn amal__btn--do" onClick={() => setEditing('new')}>
-          {records.length ? 'عملت به مرة أخرى' : 'عملت به'}
+          {records.length ? t('عملت به مرة أخرى') : t('عملت به')}
         </button>
       )}
     </div>
@@ -126,31 +126,31 @@ export function AmalLog({ quran, onClose, onToast }) {
   const list = useAmal();
   const log = amalLog(quran, list);
   return createPortal(
-    <div className="kpage amallog" role="dialog" aria-modal="true" aria-label="سجل العمل">
+    <div className="kpage amallog" role="dialog" aria-modal="true" aria-label={t('سجل العمل')}>
       <header className="kpage__head">
-        <button type="button" className="kpage__back" onClick={onClose} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="kpage__back" onClick={onClose} aria-label={t('رجوع')}>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flip-ltr">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         <div className="kpage__title">
-          <h2>سجل العمل</h2>
-          <span>{list.length ? countText(list.length, AMAL, ar, true) : 'لا أعمال بعد'}</span>
+          <h2>{t('سجل العمل')}</h2>
+          <span>{list.length ? countText(list.length, AMAL, num, true) : t('لا أعمال بعد')}</span>
         </div>
       </header>
       <div className="amallog__body">
         <div className="amallog__content">
           {!log.length && (
             <p className="amallog__empty">
-              لم تسجل عملا بعد. افتح «العمل بالآيات» واضغط «عملت به» تحت ما عملت به من التوجيهات.
+              {t('لم تسجل عملا بعد. افتح «العمل بالآيات» واضغط «عملت به» تحت ما عملت به من التوجيهات.')}
             </p>
           )}
           {log.map(({ sura, items }) => (
             <section key={sura} className="amallog__sura">
-              <h3>سورة {quran.suras[sura - 1].name}</h3>
+              <h3>{suraTitle(quran, sura)}</h3>
               {items.map((item) => (
                 <div key={item.key} className="study__box study__box--action">
-                  <p>
+                  <p lang="ar" dir="rtl">
                     <QuotedText text={item.t} open="﴿" close="﴾" keepMarks />
                   </p>
                   <span className="study__ref">{verseLabel(quran, item.shown)}</span>
@@ -173,7 +173,7 @@ export function AmalLogButton({ quran, onToast, className = 'amal__logbtn' }) {
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}>
-        سجل العمل{list.length ? ` (${ar(list.length)})` : ''}
+        {list.length ? t('سجل العمل ({n})', { n: num(list.length) }) : t('سجل العمل')}
       </button>
       {open && <AmalLog quran={quran} onClose={() => setOpen(false)} onToast={onToast} />}
     </>

@@ -14,6 +14,7 @@ import { addDays, addMonths, announceTaskDone, dayKey, daysBetween, readKhatmas,
 import { toArabicDigits } from '../data/quran.js';
 import { rubName } from './rubs.js';
 import { countText } from './count.js';
+import { getLang, t as tr } from './i18n.js';
 
 const n = toArabicDigits;
 
@@ -28,12 +29,13 @@ export const DEFAULT_NEAR = 3;
 export const MAX_NEAR = 20;
 // المراجعة البعيدة: ربع حزب، حزب، جزء، جزءان
 export const FAR_UNITS = ['rub', 'hizb', 'juz', 'juz2'];
+// بالعربية لأنها تُقرأ مرة عند التحميل (ويستعملها review.js)، وتُترجم عند العرض: t(FAR_NAMES[u])
 export const FAR_NAMES = { rub: 'ربع حزب', hizb: 'حزب', juz: 'جزء', juz2: 'جزءان' };
 
-export const LINES = { one: 'سطر واحد', two: ['سطران', 'سطرين'], plural: 'أسطر', acc: 'سطرا' };
-export const WIRDS = { one: 'ورد واحد', two: ['وردان', 'وردين'], plural: 'أوراد', acc: 'وردا' };
-export const JUZS = { one: 'جزء واحد', two: ['جزءان', 'جزأين'], plural: 'أجزاء', acc: 'جزءا' };
-export const MONTHS = { one: 'شهر واحد', two: ['شهران', 'شهرين'], plural: 'أشهر', acc: 'شهرا' };
+export const LINES = { one: 'سطر واحد', two: ['سطران', 'سطرين'], plural: 'أسطر', acc: 'سطرا', en: ['line', 'lines'] };
+export const WIRDS = { one: 'ورد واحد', two: ['وردان', 'وردين'], plural: 'أوراد', acc: 'وردا', en: ['portion', 'portions'] };
+export const JUZS = { one: 'جزء واحد', two: ['جزءان', 'جزأين'], plural: 'أجزاء', acc: 'جزءا', en: ['juz', 'juz'] };
+export const MONTHS = { one: 'شهر واحد', two: ['شهران', 'شهرين'], plural: 'أشهر', acc: 'شهرا', en: ['month', 'months'] };
 
 // طريقة التحديد (٢٠٢٦-١٢-٠٩، بقرار صاحب المشروع): «مقدار كل يوم» بالأسطر، أو «أختم في مدة» بالأشهر
 // فيُحسب الحفظ اليومي منها. والمدة بالأشهر لا بالأيام: الحفظ يطول
@@ -43,23 +45,21 @@ export const MAX_MONTHS = 60; // «مدة أخرى»: إلى خمس سنوات
 
 // «٣ أسطر» · «نصف وجه» · «وجه» · «وجهان» · «٤٥ سطرا»
 export function linesText(lines) {
-  if (lines === 7.5) return 'نصف وجه';
-  if (lines === 15) return 'وجه';
-  if (lines === 30) return 'وجهان';
+  if (lines === 7.5) return tr('نصف وجه');
+  if (lines === 15) return tr('وجه');
+  if (lines === 30) return tr('وجهان');
   return countText(lines, LINES, n, true);
 }
 export const wirdsText = (c, nominative = true) => countText(c, WIRDS, n, nominative);
 // «٣ أشهر» · «سنة» · «سنتان» · «٣ سنوات» · «١٨ شهرا»
 export function monthsText(m) {
-  if (m === 12) return 'سنة';
-  if (m === 24) return 'سنتان';
-  if (m === 36) return '٣ سنوات';
-  if (m === 48) return '٤ سنوات';
-  if (m === 60) return '٥ سنوات';
+  if (m === 12) return tr('سنة');
+  if (m === 24) return tr('سنتان');
+  if (m === 36 || m === 48 || m === 60) return tr('{n} سنوات', { n: n(m / 12) });
   return countText(m, MONTHS, n, true);
 }
 // الحفظ اليومي المحسوب من المدة تقريبًا: «نحو ٨ أسطر» · «نحو وجه» · «أقل من سطر»
-export const approxLinesText = (lines) => (lines < 1 ? 'أقل من سطر' : `نحو ${linesText(Math.round(lines))}`);
+export const approxLinesText = (lines) => (lines < 1 ? tr('أقل من سطر') : tr('نحو {lines}', { lines: linesText(Math.round(lines)) }));
 
 // ---------- السور والأسطر ----------
 const cache = new WeakMap();
@@ -258,19 +258,20 @@ export function memorizedRanges(quran, k) {
 export const suggestFar = (quran, ranges) => (linesOfRanges(quran, ranges) * 2 >= totalLines(quran) ? 'juz' : 'hizb');
 
 // ---------- وحدات المراجعة البعيدة ----------
-// [أول آية، آخر آية، الاسم] بترتيب المصحف
+// [أول آية، آخر آية، الاسم] بترتيب المصحف. والأسماء بلغة الواجهة وأرقامها، فتُحفظ لكل لغة وحدها
 const unitsCache = new WeakMap();
 export function farUnits(quran, unit) {
   let byUnit = unitsCache.get(quran);
   if (!byUnit) unitsCache.set(quran, (byUnit = {}));
-  if (byUnit[unit]) return byUnit[unit];
+  const key = `${unit}:${getLang()}`;
+  if (byUnit[key]) return byUnit[key];
   const { count } = index(quran);
   let starts;
   let name;
   if (unit === 'rub' || unit === 'hizb') {
     const every = unit === 'rub' ? 1 : 4;
     starts = quran.rubs.filter((_, i) => i % every === 0);
-    name = (i) => (unit === 'rub' ? rubName(i) : `الحزب ${n(i + 1)}`);
+    name = (i) => (unit === 'rub' ? rubName(i) : tr('الحزب {n}', { n: n(i + 1) }));
   } else {
     const juz = [];
     quran.verses.forEach((v, i) => {
@@ -279,10 +280,14 @@ export function farUnits(quran, unit) {
     const every = unit === 'juz' ? 1 : unit === 'juz2' ? 2 : 3; // juz3: لختمة المراجعة (review.js)
     starts = juz.filter((_, i) => i % every === 0);
     name = (i) =>
-      unit === 'juz' ? `الجزء ${n(i + 1)}` : unit === 'juz2' ? `الجزءان ${n(i * 2 + 1)} و${n(i * 2 + 2)}` : `الأجزاء ${n(i * 3 + 1)}–${n(i * 3 + 3)}`;
+      unit === 'juz'
+        ? tr('الجزء {n}', { n: n(i + 1) })
+        : unit === 'juz2'
+          ? tr('الجزءان {a} و{b}', { a: n(i * 2 + 1), b: n(i * 2 + 2) })
+          : tr('الأجزاء {a}–{b}', { a: n(i * 3 + 1), b: n(i * 3 + 3) });
   }
   const out = starts.map((a, i) => [a, (starts[i + 1] ?? count) - 1, name(i)]);
-  byUnit[unit] = out;
+  byUnit[key] = out;
   return out;
 }
 
@@ -476,7 +481,7 @@ export function hifzState(quran, k, today = dayKey()) {
 // عرض المحفوظ تقريبًا بالأجزاء: «أقل من جزء» · «جزء واحد» · «١٢ جزءا» · «القرآن كله»
 export function memorizedText(quran, lines) {
   const total = totalLines(quran);
-  if (lines >= total - 1e-6) return 'القرآن كله';
+  if (lines >= total - 1e-6) return tr('القرآن كله');
   const juz = Math.floor((lines / total) * 30 + 1e-9);
-  return juz < 1 ? 'أقل من جزء' : countText(juz, JUZS, n, true);
+  return juz < 1 ? tr('أقل من جزء') : countText(juz, JUZS, n, true);
 }

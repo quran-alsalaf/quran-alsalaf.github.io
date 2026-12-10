@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
 import { restoreKhatmas, snapshotKhatmas } from '../lib/khatma.js';
+import { t } from '../lib/i18n.js';
 
 const n = toArabicDigits;
 
@@ -15,7 +16,7 @@ export function Task({ title, detail, sub, done, action, onCheck, note }) {
   return (
     <li className={`task${done ? ' task--done' : ''}`}>
       {onCheck && !done ? (
-        <button type="button" className="task__check" onClick={onCheck} aria-label={`سجّل أنك أتممت: ${title}`} />
+        <button type="button" className="task__check" onClick={onCheck} aria-label={t('سجّل أنك أتممت: {title}', { title })} />
       ) : (
         <span className={`task__check${onCheck || done ? '' : ' task__check--off'}`} aria-hidden="true">
           {done ? '✓' : ''}
@@ -24,7 +25,7 @@ export function Task({ title, detail, sub, done, action, onCheck, note }) {
       <div className="task__body">
         <span className="task__title">
           {title}
-          {done && <span className="task__sr">، أتممتها اليوم</span>}
+          {done && <span className="task__sr">{t('، أتممتها اليوم')}</span>}
         </span>
         {detail && <strong className="task__detail">{detail}</strong>}
         {sub && <span className="task__sub">{sub}</span>}
@@ -43,10 +44,10 @@ export function Task({ title, detail, sub, done, action, onCheck, note }) {
 export function withUndo(onToast, record) {
   const snap = snapshotKhatmas();
   const undo = {
-    label: 'تراجع',
+    label: t('تراجع'),
     run: () => {
       restoreKhatmas(snap);
-      onToast('تم التراجع');
+      onToast(t('تم التراجع'));
     },
   };
   record((text) => onToast(text, undo));
@@ -57,7 +58,7 @@ export function Details({ children }) {
   return (
     <div className="kdetails">
       <button type="button" className="kdetails__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span>{open ? 'إخفاء التفاصيل' : 'التفاصيل'}</span>
+        <span>{open ? t('إخفاء التفاصيل') : t('التفاصيل')}</span>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -67,6 +68,19 @@ export function Details({ children }) {
   );
 }
 
+// «الورد ٣ من ٣٠»: لكل اسم معروف جملته (ترتيب الكلمات يختلف في الإنجليزية)، ويُقبل الاسم بالعربية أو مترجمًا
+const INDEX_TEXTS = {
+  الورد: (v) => t('الورد {i} من {total}', v),
+  الأسبوع: (v) => t('الأسبوع {i} من {total}', v),
+  الدورة: (v) => t('الدورة {i} من {total}', v),
+  المراجعة: (v) => t('المراجعة {i} من {total}', v),
+};
+function indexText(noun, index, total) {
+  const v = { i: n(index), total: n(total) };
+  const ar = Object.keys(INDEX_TEXTS).find((k) => noun === k || noun === t(k));
+  return ar ? INDEX_TEXTS[ar](v) : t('{noun} {i} من {total}', { ...v, noun: t(noun) });
+}
+
 // رأس بطاقة الختمة: الاسم ورقم الورد، ثم شريط التقدّم وتحته النسبة والحالة
 // (noun: «الورد»، أو «المراجعة» في ختمة المراجعة)
 export function CardHead({ title, index, total, percent, label, status, extra, noun = 'الورد' }) {
@@ -74,16 +88,14 @@ export function CardHead({ title, index, total, percent, label, status, extra, n
     <>
       <header className="khatma__head">
         <h3 className="khatma__title">{title}</h3>
-        <span className="khatma__index">
-          {noun} {n(index)} من {n(total)}
-        </span>
+        <span className="khatma__index">{indexText(noun, index, total)}</span>
       </header>
       <div className="khatma__meter">
         <div className="khatma__bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
           <span style={{ width: `${percent}%` }} />
         </div>
         <p className="khatma__meta">
-          <strong>{n(percent)}٪</strong>
+          <strong>{t('{n}٪', { n: n(percent) })}</strong>
           {extra && <span>{extra}</span>}
           <span className={`khatma__status khatma__status--${status.kind}`}>{status.text}</span>
         </p>
@@ -100,19 +112,19 @@ export function DetailsFooter({ confirm, setConfirm, onEdit, onRemove, question 
         <>
           <span>{question}</span>
           <button type="button" className="khatma__link khatma__link--danger" onClick={onRemove}>
-            نعم، احذفها
+            {t('نعم، احذفها')}
           </button>
           <button type="button" className="khatma__link" onClick={() => setConfirm(false)}>
-            لا
+            {t('لا')}
           </button>
         </>
       ) : (
         <>
           <button type="button" className="khatma__link" onClick={onEdit}>
-            تعديل الخطة
+            {t('تعديل الخطة')}
           </button>
           <button type="button" className="khatma__link khatma__link--danger" onClick={() => setConfirm(true)}>
-            حذف الختمة
+            {t('حذف الختمة')}
           </button>
         </>
       )}

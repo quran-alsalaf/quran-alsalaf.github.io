@@ -7,6 +7,7 @@
   • «الحفظ والتدبر» تجتمع مع المراجعة: في مراجعتها الكبيرة ما حُفظ في الختمة، وما قبل بدايتها إن اختاره.
   وتظهر في الشاشة الختمات الجاهزة وحدها (READY)، وكل جلسة تضيف ختمتها لما تكتمل.
 */
+import { t as tr } from './i18n.js';
 
 export const KHATMA_TYPES = ['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review'];
 
@@ -21,6 +22,7 @@ export const TYPE_NAMES = {
   review: 'ختمة المراجعة',
 };
 
+// (أسماء ثابتة بالعربية تُترجم عند العرض: tr(TYPE_NAMES[type]))
 // سطر الشرح تحت اسم الختمة في شاشة الاختيار (بلا تشكيل، كنصوص الختمة كلها)
 export const TYPE_HINTS = {
   wird: 'تقرأ القرآن كله بورد كل يوم حتى تختمه.',
@@ -55,10 +57,10 @@ const REASONS = {
     ولا تمنع ما يتعارض معها: من ختم الحفظ يبدأ ختمة المراجعة.
 */
 export function availability(type, khatmas = []) {
-  if (khatmas.some((k) => k.type === type)) return { ok: false, reason: `عندك ${TYPE_NAMES[type]}، ومن كل ختمة واحدة` };
+  if (khatmas.some((k) => k.type === type)) return { ok: false, reason: tr('عندك {name}، ومن كل ختمة واحدة', { name: tr(TYPE_NAMES[type]) }) };
   const active = khatmas.filter((k) => !k.finished).map((k) => k.type);
   const blocker = conflictsWith(type).find((t) => active.includes(t));
-  return blocker ? { ok: false, reason: REASONS[`${type}:${blocker}`] } : { ok: true, reason: null };
+  return blocker ? { ok: false, reason: tr(REASONS[`${type}:${blocker}`]) } : { ok: true, reason: null };
 }
 
 // الختمات التي في الشاشة، ولكلٍّ حالتها
