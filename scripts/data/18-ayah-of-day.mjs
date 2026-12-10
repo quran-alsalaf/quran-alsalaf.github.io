@@ -8,7 +8,9 @@
 //
 // التحقق (وإلا توقف البناء): كل آية موجودة ولها مقابل متصل في ورش من السورة نفسها، وكل حرف في نصّيها في خطها.
 //
-// يعمل بعد الخطوتين ١٢ و١٣ (مصحف ورش وربطه بحفص):  node --no-warnings scripts/data/18-ayah-of-day.mjs
+// ومع كل آية ترجمة معانيها بالإنجليزية (en، «اللغات» ٢) يرسمها الويدجت تحتها في الإنجليزية.
+//
+// يعمل بعد الخطوات ١٢ و١٣ (مصحف ورش وربطه بحفص) و٢٢ (ترجمة المعاني):  node --no-warnings scripts/data/18-ayah-of-day.mjs
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import * as fontkit from 'fontkit';
@@ -31,7 +33,8 @@ const charsOf = (text) => [...new Set([...text.replace(/\s/g, '')])];
 async function main() {
   const hafs = await readJson('public/data/quran.json');
   const warsh = await readJson('public/data/warsh/quran.json');
-  const entries = ayahEntries(hafs, warsh);
+  const translation = await readJson('public/data/translation-en.json');
+  const entries = ayahEntries(hafs, warsh, undefined, translation);
 
   await mkdir(`${RES}/raw`, { recursive: true });
   await mkdir(`${RES}/font`, { recursive: true });

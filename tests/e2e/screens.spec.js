@@ -160,6 +160,8 @@ test.describe('الإنجليزية', () => {
   test('التدبّر بالإنجليزية', async ({ page }) => {
     await clickDock(page, 'Reflection');
     await expect(page.locator('.study .study__item').first()).toBeVisible();
+    // وترجمة المعاني تحت الآيات («اللغات» ٢): تُحمَّل بعد الآيات
+    await expect(page.locator('.study .study__item .trans').first()).toBeVisible();
     await page.locator('.dock').evaluate((el) => el.classList.remove('dock--open'));
     await settle(page);
     await expect(page).toHaveScreenshot('en-study.png');

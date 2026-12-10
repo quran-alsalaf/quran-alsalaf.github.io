@@ -9,6 +9,7 @@
 import { AYAH_EPOCH, AYAT_OF_DAY } from '../data/ayahOfDay.js';
 import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
 import { arDigits } from './i18n.js';
+import { plainTranslation } from './translation.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,10 +47,12 @@ export function warshVersesOf(warsh, h0, h1) {
 /*
   بيانات الويدجت: لكل آية من القائمة بترتيبها
     { h: [أول آية حفص، آخرها] (من ٠، لفتح صفحتها)، topic، e: نصها الإملائي (لقارئ الشاشة)،
-      hafs: { text, ref, refEn }، warsh: { text, ref, refEn } } — refEn سطر السورة بالإنجليزية («اللغات» ١ج)
+      hafs: { text, ref, refEn }، warsh: { text, ref, refEn }، en } — refEn سطر السورة بالإنجليزية («اللغات» ١ج)
   hafs وwarsh: بيانات المصحفين (public/data/quran.json وpublic/data/warsh/quran.json)
+  translation: ترجمة المعاني بالإنجليزية (public/data/translation-en.json، «اللغات» ٢): en نصها للآيات h0..h1 بلا
+  أرقام الحواشي، يرسمه الويدجت تحت الآية في الإنجليزية وحدها (وهو نفسه في ورش: الآيات كاملة نفسها)
 */
-export function ayahEntries(hafs, warsh, list = AYAT_OF_DAY) {
+export function ayahEntries(hafs, warsh, list = AYAT_OF_DAY, translation = null) {
   const at = new Map(hafs.verses.map((v, i) => [`${v.s}:${v.a}`, i]));
   return list.map(([s, a, b, topic]) => {
     const h0 = at.get(`${s}:${a}`);
@@ -73,6 +76,12 @@ export function ayahEntries(hafs, warsh, list = AYAT_OF_DAY) {
         ref: ayahRef(warsh.suras[s - 1].name, w0.a, w1.a),
         refEn: ayahRef(SURA_NAMES_EN[s - 1], w0.a, w1.a, true),
       },
+      ...(translation && {
+        en: translation.verses
+          .slice(h0, h1 + 1)
+          .map(plainTranslation)
+          .join(' '),
+      }),
     };
   });
 }

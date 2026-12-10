@@ -1,0 +1,64 @@
+/* ترجمة معاني الآية (src/components/Translation.jsx) */
+.trans {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--ink);
+  text-align: start;
+}
+
+.trans__text {
+  margin: 0;
+}
+
+/* رقم الحاشية: صغير مرفوع، يُضغط */
+.trans__mark {
+  vertical-align: super;
+  font-size: 0.7em;
+  line-height: 1;
+  min-width: 1.6em;
+  padding: 2px 3px;
+  margin: 0 1px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trans__mark[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.trans__notes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.88em;
+  color: var(--ink-muted);
+}
+
+.trans__note + .trans__note {
+  margin-top: 6px;
+}
+
+.trans__noteNum {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+/* في مربع الآية: تحت رأسه */
+.trans--box {
+  padding: 12px 14px 0;
+}
+
+/* في تبويب Tafsir: بين الآية وتفسيرها */
+.trans--study {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
