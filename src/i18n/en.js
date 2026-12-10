@@ -911,6 +911,7 @@ export default {
   "تطبيق قرآن السلف يعين على تلقّي القرآن على نهج الصحابة رضي الله عنهم؛ فقد كانوا يتعلمون العشر آيات، فلا يتجاوزونها حتى يتعلموا ما فيها من العلم والعمل.": "Quran AlSalaf helps you receive the Quran the way the Companions (may Allah be pleased with them) did: they would learn ten verses and not move past them until they had learned the knowledge and practice they contain.",
   "يقدّم التطبيق المصحف كاملًا للقراءة والاستماع، مع ما يعين على تدبّر القرآن من مواد علمية.": "The app offers the complete Mushaf for reading and listening, along with scholarly material that helps you reflect on the Quran.",
   "نص المصحف وخط الرسم العثماني (رواية حفص عن عاصم) من مجمع الملك فهد لطباعة المصحف الشريف، ومعاني الكلمات في بعض السور من «الميسّر في غريب القرآن الكريم» من المجمع نفسه.": "The Mushaf text and the Uthmani script (the riwayah of Hafs from Asim) are from the King Fahd Glorious Quran Printing Complex, and the word meanings in some surahs are from “Al-Muyassar fi Gharib al-Quran al-Karim” by the same Complex.",
+  "ترجمة معاني القرآن الكريم بالإنجليزية من مركز رواد للترجمة، من «موسوعة القرآن الكريم» (QuranEnc.com)، النسخة {v}.": "The English translation of the meanings of the Quran is by Rowwad Translation Center, from the Noble Quran Encyclopedia (QuranEnc.com), version {v}.",
   "دليل التطبيق": "App guide",
   "الأسئلة الشائعة": "Frequently asked questions",
   "لم تجد جوابك؟ راسلنا": "Didn't find your answer? Message us",

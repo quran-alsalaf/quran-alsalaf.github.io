@@ -48,6 +48,7 @@ import java.util.TimeZone;
  *   • الألوان والرواية من التطبيق (QuranWidgetsPlugin.setAyah ← syncAyahWidget في src/lib/widgets.js)، وقبل أول
  *     فتح: المظهر الافتراضي وحفص.
  *   • الضغط يفتح التطبيق على صفحة الآية ويميّزها (ReminderAlarms.EXTRA_OPEN = «ayah:رقم آية حفص» ← حدث «open»).
+ *   • في الإنجليزية («اللغات» ٢، ٢٠٢٦-١٢-١٠): ترجمة معانيها (مركز رواد) تحتها في الصورة نفسها، كاملة بلا حواشٍ.
  *   • مقاسه ٤×٢ ويُغيَّر، وفي المقاس الصغير يختفي العنوان كـ «ختمتي اليوم».
  */
 public class AyahWidget extends AppWidgetProvider {
@@ -63,6 +64,9 @@ public class AyahWidget extends AppWidgetProvider {
     private static final float MAX_SP = 24f;
     private static final float MIN_SP = 8f;
     private static final float STEP_SP = 0.5f;
+    // ترجمة المعاني تحت الآية («اللغات» ٢): حجمها من حجم الآية، والمسافة بينهما
+    private static final float TRANSLATION_RATIO = 0.6f;
+    private static final float GAP_RATIO = 0.35f;
     // حدّ حجم الصورة (بايت) على الجوالات كثيفة الشاشة
     private static final int MAX_BITMAP_BYTES = 3 * 1024 * 1024;
 
@@ -99,7 +103,7 @@ public class AyahWidget extends AppWidgetProvider {
         }
     }
 
-    /** القائمة المبنية مع التطبيق: { epoch, entries: [{ h, e, hafs: { text, ref }, warsh: { text, ref } }] } */
+    /** القائمة المبنية مع التطبيق: { epoch, entries: [{ h, e, hafs: { text, ref, refEn }, warsh: { text, ref, refEn }, en }] } */
     private static synchronized JSONObject entries(Context c) {
         if (entries != null) return entries;
         try (InputStream in = c.getResources().openRawResource(R.raw.ayah_of_day)) {
@@ -219,7 +223,9 @@ public class AyahWidget extends AppWidgetProvider {
         float availW = w - 32;
         float availH = h - 24 - (small ? 0 : 22) - (footerSp + 8);
         Typeface tf = ResourcesCompat.getFont(c, warsh ? R.font.ayah_warsh : R.font.ayah_hafs);
-        Bitmap verse = drawVerse(c, shown.optString("text"), tf, ink, Math.max(availW, 60), Math.max(availH, 24));
+        // ترجمة المعاني تحت الآية في الإنجليزية وحدها («اللغات» ٢، بقرار صاحب المشروع): en مبني مع التطبيق بلا حواشٍ
+        String translation = en ? entry.optString("en", "") : "";
+        Bitmap verse = drawVerse(c, shown.optString("text"), tf, ink, translation, muted, Math.max(availW, 60), Math.max(availH, 24));
         if (verse != null) v.setImageViewBitmap(R.id.ayah_text, verse);
         v.setContentDescription(R.id.ayah_text, entry.optString("e"));
 
@@ -236,8 +242,10 @@ public class AyahWidget extends AppWidgetProvider {
     /**
      * الآية صورةً بخطها: أسطر بمحاذاة الوسط من اليمين، بأكبر حجم تسع به المساحة (wDp×hDp) ولا تنقسم كلمة على
      * سطرين؛ وإن لم تسع بأصغر حجم رُسمت به وصغّرها الويدجت كلها (ImageView: fitCenter).
+     * ومعها في الإنجليزية ترجمتها (translation، «اللغات» ٢) تحتها بخط النظام من اليسار، بحجم TRANSLATION_RATIO من
+     * حجم الآية، فيصغران معًا حتى تسعهما المساحة، وتظهر الترجمة كاملة دائمًا.
      */
-    private static Bitmap drawVerse(Context c, String text, Typeface tf, int color, float wDp, float hDp) {
+    private static Bitmap drawVerse(Context c, String text, Typeface tf, int color, String translation, int transColor, float wDp, float hDp) {
         if (text == null || text.isEmpty()) return null;
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         float density = dm.density;
@@ -252,25 +260,46 @@ public class AyahWidget extends AppWidgetProvider {
         if (tf != null) p.setTypeface(tf);
         p.setColor(color);
         final String[] words = text.split(" ");
+        final boolean withTrans = translation != null && !translation.isEmpty();
+        final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        tp.setColor(transColor);
 
         float size = AyahDays.fitSize(MAX_SP, MIN_SP, STEP_SP, (sp) -> {
             p.setTextSize(sp * spPx);
             for (String word : words) {
                 if (p.measureText(word) > width) return false;
             }
-            return layout(text, p, width).getHeight() <= height;
+            float total = layout(text, p, width, true).getHeight();
+            if (withTrans) {
+                tp.setTextSize(sp * TRANSLATION_RATIO * spPx);
+                total += sp * GAP_RATIO * spPx + layout(translation, tp, width, false).getHeight();
+            }
+            return total <= height;
         });
         p.setTextSize(size * spPx);
-        StaticLayout l = layout(text, p, width);
-        Bitmap b = Bitmap.createBitmap(width, Math.max(1, l.getHeight()), Bitmap.Config.ARGB_8888);
-        l.draw(new Canvas(b));
+        StaticLayout l = layout(text, p, width, true);
+        StaticLayout tl = null;
+        float gap = 0;
+        if (withTrans) {
+            tp.setTextSize(size * TRANSLATION_RATIO * spPx);
+            tl = layout(translation, tp, width, false);
+            gap = size * GAP_RATIO * spPx;
+        }
+        int total = l.getHeight() + (tl == null ? 0 : Math.round(gap) + tl.getHeight());
+        Bitmap b = Bitmap.createBitmap(width, Math.max(1, total), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        l.draw(canvas);
+        if (tl != null) {
+            canvas.translate(0, l.getHeight() + Math.round(gap));
+            tl.draw(canvas);
+        }
         return b;
     }
 
-    private static StaticLayout layout(String text, TextPaint p, int width) {
+    private static StaticLayout layout(String text, TextPaint p, int width, boolean rtl) {
         return StaticLayout.Builder.obtain(text, 0, text.length(), p, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)
             .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             .setIncludePad(true)

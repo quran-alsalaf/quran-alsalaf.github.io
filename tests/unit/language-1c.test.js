@@ -40,7 +40,8 @@ describe('كل نص في هذه الشاشات له ترجمة', () => {
     for (const f of files) for (const s of literals(f)) if (ARABIC.test(s)) expect(en[s], `${f}: ${s}`).toBeTruthy();
     const about = readFileSync('src/components/AboutPage.jsx', 'utf8');
     const consts = [...about.matchAll(/export const ABOUT_\w+ =\s*'([^']+)'/g)].map((m) => m[1]);
-    expect(consts).toHaveLength(3);
+    // ومعها منذ «اللغات» ٢ مصدر ترجمة المعاني (ABOUT_TRANSLATION)
+    expect(consts).toHaveLength(4);
     for (const s of [...consts, F.CONTACT_NOTE, F.SHARE_TEXT]) expect(en[s], s).toBeTruthy();
   });
 

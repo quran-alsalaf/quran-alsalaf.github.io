@@ -33,6 +33,8 @@ import BookmarkForm, { bookmarkMeta, typeName } from './BookmarkForm.jsx';
 import { CopyIcon, FaidaBody, NO_ACTIONS, ShareIcon, NO_MEANINGS, QuotedText, TafsirBody, UNAVAILABLE, useFawaid } from './StudySheet.jsx';
 import { NO_FAWAID_VERSE, faidaPlain, fawaidIn } from '../lib/fawaid.js';
 import TafsirPicker from './TafsirPicker.jsx';
+import Translation from './Translation.jsx';
+import { useTranslation } from '../lib/translation.js';
 import ShareImages from './ShareImages.jsx';
 import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
 import { actionUnits, cardSpec, fawaidUnits, meaningUnits, tafsirUnits } from '../lib/shareContent.js';
@@ -107,6 +109,7 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
     onToast((await copyText(copyVerse(quran, v))) ? tr('نُسخت الآية') : tr('تعذّر النسخ'));
   };
 
+  const translation = useTranslation();
   const boxed = view === 'menu' || view === 'play' || view === 'bookmark';
   const sub = view === 'play' ? tr('تشغيل الآية') : view === 'bookmark' ? tr('علامة') : null;
 
@@ -116,7 +119,11 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
       {boxed && (
         <VerseBox quran={quran} v={v} sub={sub} onBack={() => setView('menu')} onClose={onClose}>
           {view === 'menu' ? (
-            <Tiles onChoose={choose} noPlay={noPlay} />
+            <>
+              {/* ترجمة معاني الآية في الإنجليزية وحدها («اللغات» الجلسة ٢) */}
+              <Translation data={translation} quran={quran} v={v} className="trans--box" />
+              <Tiles onChoose={choose} noPlay={noPlay} />
+            </>
           ) : view === 'bookmark' ? (
             <BookmarkChoices quran={quran} v={v} onToast={onToast} onDone={onClose} />
           ) : (

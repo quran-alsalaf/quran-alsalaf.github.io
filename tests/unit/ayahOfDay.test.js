@@ -9,7 +9,9 @@ import * as W from '../../src/lib/widgets.js';
 const load = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const HAFS = load('public/data/quran.json');
 const WARSH = load('public/data/warsh/quran.json');
-const entries = A.ayahEntries(HAFS, WARSH);
+// والبيانات المبنية فيها ترجمة المعاني بالإنجليزية لكل آية («اللغات» ٢؛ تفصيلها في translation.test.js)
+const TRANSLATION = load('public/data/translation-en.json');
+const entries = A.ayahEntries(HAFS, WARSH, undefined, TRANSLATION);
 const at = (s, a) => HAFS.verses.findIndex((v) => v.s === s && v.a === a);
 const find = (s, a) => entries[AYAT_OF_DAY.findIndex(([x, y]) => x === s && y === a)];
 

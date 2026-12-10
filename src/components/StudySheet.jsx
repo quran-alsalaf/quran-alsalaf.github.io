@@ -32,6 +32,8 @@ import { isRtl, t as tr } from '../lib/i18n.js';
 export { QuotedText };
 import { amalSource } from '../lib/amal.js';
 import './StudySheet.css';
+import Translation, { translationCredit } from './Translation.jsx';
+import { useTranslation } from '../lib/translation.js';
 
 /*
   صفحات المحتوى (الفصل ٥، وبهذا الاسم منذ ٢٠٢٦-١١-١٠): تفسير · معاني الكلمات · العمل بالآيات.
@@ -200,6 +202,7 @@ export default StudySheet;
 // والتبويبات الأربعة تُعرض أيضًا في صفحة يوم ختمة التدبر (TadabburPage.jsx، ٢٠٢٦-١٢-٠٩)
 export function TafsirTab({ quran, verses, pages, onToast }) {
   const [source, setSource] = useTafsirSource();
+  const translation = useTranslation();
   const [data, setData] = useState({});
   const [failed, setFailed] = useState(false);
 
@@ -259,6 +262,8 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
                 </div>
               )}
               <VerseCard quran={quran} v={v} />
+              {/* ترجمة معاني الآية في الإنجليزية وحدها («اللغات» الجلسة ٢) */}
+              <Translation data={translation} quran={quran} v={v} className="trans--study" />
               <div className="study__box study__box--explain" lang="ar">
                 <TafsirBody text={shownTafsirText(source, t, quran, v)} source={source} />
               </div>
@@ -279,6 +284,7 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
 
       {/* رابط يوتيوب قسم التفسير في المذكرات — مع المختصر وحده (الميسّر بلا روابط) */}
       {t && mukhtasar && <Links quran={quran} kind="t" verses={verses} />}
+      {translation && t && verses.length > 0 && <p className="study__credit">{translationCredit(translation)}</p>}
       <p className="study__credit">{tr(tafsirInfo(source).title)}</p>
     </>
   );
