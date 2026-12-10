@@ -42,6 +42,8 @@ function seed() {
   localStorage.setItem('hq.listen', JSON.stringify({ reciter: 'husary', warshReciter: 'w-husary', verseRepeat: 3, rangeRepeat: 1 }));
   // سجل العمل بالآيات (الجلسة ٤ب)
   localStorage.setItem('hq.amal', JSON.stringify([{ id: 'a1', key: 'k1', at: '2026-11-16', how: 'حمدت الله', t: 'داوم على حمد الله', v: [1, 2, 3] }]));
+  // لغة الواجهة («اللغات» ١أ)
+  localStorage.setItem('hq.lang', 'ar');
   // ما لا يدخل النسخة
   localStorage.setItem('hq.searchHistory', JSON.stringify(['الرحمن']));
   localStorage.setItem('hq.offline', JSON.stringify({ husary: { status: 'done', count: 1, total: 1 } }));

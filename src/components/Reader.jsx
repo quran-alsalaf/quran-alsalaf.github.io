@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 import MushafPage from './MushafPage.jsx';
 import { pageInfo, toArabicDigits } from '../data/quran.js';
 import { SURA_NAMES_VOWELED } from '../data/suraNamesVoweled.js';
+import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
+import { arDigits, getLang, t } from '../lib/i18n.js';
 import { SPREAD_GUTTER, isScrollMode, isSpreadMode, pageLayout, spreadArea, spreadStart } from '../lib/layout.js';
 import { hasOpenLayer, isTopLayer } from '../lib/layers.js';
 import { prefetchPageFonts, usePageFont } from '../lib/qcfFonts.js';
@@ -37,11 +39,13 @@ const EDGE_RESISTANCE = 0.25; // عند أول المصحف وآخره تتحر�
 // ليملأ المصحف الشاشة (بطلب صاحب المشروع)
 const META_H = 30;
 // اسم الجزء في الترويسة برقمه لا بلفظه (بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٤)
-const juzLabel = (j) => `الجزء ${toArabicDigits(j)}`;
+// (وفي غير العربية «Juz 2» وأسماء السور بالنقل الحرفي، ورقم الصفحة عربي كالمطبوع في كل لغة)
+const juzLabel = (j) => t('الجزء {n}', { n: toArabicDigits(j) });
 // الترويسة بلا تشكيل (بطلب صاحب المشروع)
 const stripTashkeel = (s) => s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/ٱ/g, 'ا');
 // السور التي تذكرها ترويسة الصفحة (اثنتان أو ثلاث في قصار السور آخر المصحف، كالمطبوع)
-const suraLabel = (suras) => suras.map((s) => stripTashkeel(SURA_NAMES_VOWELED[s.n - 1])).join(' · ');
+const suraLabel = (suras) =>
+  suras.map((s) => (getLang() === 'ar' ? stripTashkeel(SURA_NAMES_VOWELED[s.n - 1]) : SURA_NAMES_EN[s.n - 1])).join(' · ');
 const PAD_X = 3;
 
 // لمسة خفيفة (بلا سحب) تُظهر الخانتين السفليتين أو تخفيهما: أقصر من هذه المدّة
@@ -380,6 +384,8 @@ export default function Reader({ quran, onTap, onWordTap, onColumn, onPage, onSp
   return (
     <div
       ref={viewRef}
+      // المصحف من اليمين إلى اليسار في كل لغة (الفردية يمنى، والتالية يسارًا)
+      dir="rtl"
       className={`reader${scroll ? ' reader--scroll' : ''}`}
       style={{ '--meta-h': `${META_H}px`, '--pad-x': `${PAD_X}px` }}
       onPointerDown={onPointerDown}
@@ -427,7 +433,7 @@ function ArrowButton({ side, at, shown, disabled, onClick }) {
       type="button"
       className={`reader__arrow reader__arrow--${side}${shown && !disabled ? ' reader__arrow--shown' : ''}`}
       style={{ [side]: `${at}px` }}
-      aria-label={next ? 'الصفحة التالية' : 'الصفحة السابقة'}
+      aria-label={next ? t('الصفحة التالية') : t('الصفحة السابقة')}
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
       disabled={disabled}
@@ -470,13 +476,13 @@ function Sheet({ quran, page, layout, scroll, shift, current, marks, half, font:
       className={`sheet${scroll ? ' sheet--scroll' : ''}${half ? ' sheet--half' : ''}${current ? ' sheet--current' : ''}${outside ? ' sheet--outside' : ''}`}
       style={half ? { width: `${layout.width}px` } : { transform: `translate3d(${shift * 100}%, 0, 0)` }}
       aria-hidden={half ? undefined : !current}
-      aria-label={`الصفحة ${toArabicDigits(page)}`}
+      aria-label={t('الصفحة {n}', { n: toArabicDigits(page) })}
     >
       {/* بعرض عمود الأسطر نفسه: الجزء عند حافة الآيات اليمنى، والسورة عند حافتها اليسرى */}
       <header className="sheet__meta" style={{ width: `${layout.width}px` }}>
         <span className="sheet__juz">{juzLabel(juz)}</span>
         <span className="sheet__num">
-          <span>{toArabicDigits(page)}</span>
+          <span>{arDigits(page)}</span>
           {/* أيقونة اليمنى/اليسرى في نسخة الجوال وحدها؛ في نسخة اللابتوب الصفحتان ظاهرتان فلا حاجة لها */}
           {!half && <PageSideIcon right={page % 2 === 1} />}
         </span>
@@ -495,7 +501,7 @@ function Sheet({ quran, page, layout, scroll, shift, current, marks, half, font:
         />
       ) : (
         <div className="mushaf-page mushaf-page--pending" style={{ width: `${layout.width}px` }}>
-          {font === 'failed' && 'تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.'}
+          {font === 'failed' && t('تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.')}
         </div>
       )}
     </section>
@@ -517,7 +523,7 @@ function PageSideIcon({ right }) {
       className="page-side"
       viewBox="0 1.6 32 16.2"
       role="img"
-      aria-label={right ? 'الصفحة اليمنى' : 'الصفحة اليسرى'}
+      aria-label={right ? t('الصفحة اليمنى') : t('الصفحة اليسرى')}
     >
       <g className={side(!right)}>
         <path className="page-side__sheet" d={PAGE_LEFT} />

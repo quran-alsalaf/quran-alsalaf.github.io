@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { toArabicDigits } from '../data/quran.js';
+import { suraName, toArabicDigits } from '../data/quran.js';
+import { t as tr } from '../lib/i18n.js';
 import { FOREVER } from '../lib/player.js';
 import {
   copyVerse,
@@ -14,6 +15,7 @@ import {
   verseText,
 } from '../lib/study.js';
 import {
+  bookmarkName,
   bookmarksAt,
   copyText,
   createBookmark,
@@ -83,7 +85,7 @@ const ACTIONS = [
 
 // عدد مرات قراءة «الآية وحدها» (بطلب صاحب المشروع)
 export const ALONE_REPEATS = [1, 5, 10, 20, 50, FOREVER];
-const repeatName = (n) => (n === 1 ? 'مرة' : n === FOREVER ? 'بلا نهاية ∞' : toArabicDigits(n));
+const repeatName = (n) => (n === 1 ? tr('مرة') : n === FOREVER ? tr('بلا نهاية ∞') : toArabicDigits(n));
 
 // noPlay: بلا مربع «تشغيل» (في صفحة ورد الختمة: الاستماع من المصحف نفسه)
 export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, onPlayAlone, noPlay }) {
@@ -102,11 +104,11 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
   const choose = async (id) => {
     if (id !== 'copy') return setView(id);
     onClose();
-    onToast((await copyText(copyVerse(quran, v))) ? 'نُسخت الآية' : 'تعذّر النسخ');
+    onToast((await copyText(copyVerse(quran, v))) ? tr('نُسخت الآية') : tr('تعذّر النسخ'));
   };
 
   const boxed = view === 'menu' || view === 'play' || view === 'bookmark';
-  const sub = view === 'play' ? 'تشغيل الآية' : view === 'bookmark' ? 'علامة' : null;
+  const sub = view === 'play' ? tr('تشغيل الآية') : view === 'bookmark' ? tr('علامة') : null;
 
   return (
     <div className="vmenu">
@@ -141,8 +143,8 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
   );
 }
 
-const Icon = ({ d }) => (
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+const Icon = ({ d, className }) => (
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
     <path d={d} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -151,20 +153,20 @@ const Icon = ({ d }) => (
 // وزرّ رجوع إلى المربعات
 function VerseBox({ quran, v, sub, onBack, onClose, children }) {
   const verse = quran.verses[v];
-  const name = `${quran.suras[verse.s - 1].name}: ${toArabicDigits(verse.a)}`;
+  const name = `${suraName(quran, verse.s)}: ${toArabicDigits(verse.a)}`;
   return (
     <section className="vbox" role="dialog" aria-label={sub ? `${sub.split(' ')[0]} ${name}` : name}>
       <header className="vbox__head">
         {sub && (
-          <button type="button" className="vcard__btn" onClick={onBack} aria-label="رجوع">
-            <Icon d="M9 6l6 6-6 6" />
+          <button type="button" className="vcard__btn" onClick={onBack} aria-label={tr('رجوع')}>
+            <Icon d="M9 6l6 6-6 6" className="flip-ltr" />
           </button>
         )}
         <div className="vbox__title">
           <h2>{sub ?? name}</h2>
           {sub && <span>{name}</span>}
         </div>
-        <button type="button" className="vcard__btn" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="vcard__btn" onClick={onClose} aria-label={tr('إغلاق')}>
           <Icon d="M6 6l12 12M18 6 6 18" />
         </button>
       </header>
@@ -186,7 +188,7 @@ function Tiles({ onChoose, noPlay }) {
           className="vmenu__action"
         >
           <Icon d={a.icon} />
-          <span className="vmenu__label">{a.name}</span>
+          <span className="vmenu__label">{tr(a.name)}</span>
         </button>
       ))}
     </div>
@@ -206,7 +208,7 @@ function BookmarkChoices({ quran, v, onToast, onDone }) {
 
   const place = (b) => {
     const result = placeBookmark(b.id, hafsKey(quran, v));
-    onToast(result === 'moved' ? `نُقلت علامة «${b.name}» إلى هذه الآية` : `وُضعت علامة «${b.name}»`);
+    onToast(result === 'moved' ? tr('نُقلت علامة «{name}» إلى هذه الآية', { name: bookmarkName(b) }) : tr('وُضعت علامة «{name}»', { name: bookmarkName(b) }));
     onDone();
   };
 
@@ -215,11 +217,11 @@ function BookmarkChoices({ quran, v, onToast, onDone }) {
       <div className="vmark">
         <BookmarkForm
           initial={{ name: defaultBookmarkName(bookmarks), color: defaultBookmarkColor(bookmarks), multi: false }}
-          submitLabel="إنشاء ووضعها على الآية"
+          submitLabel={tr('إنشاء ووضعها على الآية')}
           onCancel={() => setCreating(false)}
           onSubmit={(values) => {
             createBookmark(values, hafsKey(quran, v));
-            onToast(`وُضعت علامة «${values.name}»`);
+            onToast(tr('وُضعت علامة «{name}»', { name: values.name }));
             onDone();
           }}
         />
@@ -231,39 +233,39 @@ function BookmarkChoices({ quran, v, onToast, onDone }) {
     <div className="vmark">
       <button type="button" className="vmark__new" onClick={() => setCreating(true)}>
         <Icon d="M12 5v14M5 12h14" />
-        علامة جديدة
+        {tr('علامة جديدة')}
       </button>
 
       {here.length > 0 && (
-        <section className="vmark__group" aria-label="على هذه الآية">
-          <h3>على هذه الآية</h3>
+        <section className="vmark__group" aria-label={tr('على هذه الآية')}>
+          <h3>{tr('على هذه الآية')}</h3>
           <ul>
             {here.map((b) => (
               <li key={b.id} className={`vmark__row${unplacing === b.id ? ' vmark__row--ask' : ''}`}>
                 <span className="vmark__dot" style={{ background: b.color }} />
                 <span className="vmark__name">
-                  {b.name}
+                  {bookmarkName(b)}
                   <small>{typeName(b.multi)}</small>
                 </span>
-                <button type="button" className="vmark__remove" aria-label={`إزالة «${b.name}» عن الآية`} onClick={() => setUnplacing(b.id)}>
+                <button type="button" className="vmark__remove" aria-label={tr('إزالة «{name}» عن الآية', { name: bookmarkName(b) })} onClick={() => setUnplacing(b.id)}>
                   <Icon d="M6 6l12 12M18 6 6 18" />
                 </button>
                 {unplacing === b.id && (
                   <div className="vmark__ask" role="alert">
-                    <span>إزالة «{b.name}» عن الآية؟</span>
+                    <span>{tr('إزالة «{name}» عن الآية؟', { name: bookmarkName(b) })}</span>
                     <button
                       type="button"
                       className="vmark__yes"
                       onClick={() => {
                         for (const h of hafsOf(quran, v)) unplaceBookmark(b.id, h);
                         setUnplacing(null);
-                        onToast(`أُزيلت علامة «${b.name}» عن الآية`);
+                        onToast(tr('أُزيلت علامة «{name}» عن الآية', { name: bookmarkName(b) }));
                       }}
                     >
-                      نعم، أزلها
+                      {tr('نعم، أزلها')}
                     </button>
                     <button type="button" className="vmark__no" onClick={() => setUnplacing(null)}>
-                      لا
+                      {tr('لا')}
                     </button>
                   </div>
                 )}
@@ -274,15 +276,15 @@ function BookmarkChoices({ quran, v, onToast, onDone }) {
       )}
 
       {others.length > 0 && (
-        <section className="vmark__group" aria-label="علاماتك">
-          <h3>{here.length ? 'علاماتك الأخرى' : 'علاماتك'}</h3>
+        <section className="vmark__group" aria-label={tr('علاماتك')}>
+          <h3>{here.length ? tr('علاماتك الأخرى') : tr('علاماتك')}</h3>
           <ul>
             {others.map((b) => (
               <li key={b.id}>
                 <button type="button" className="vmark__row vmark__pick" onClick={() => place(b)}>
                   <span className="vmark__dot" style={{ background: b.color }} />
                   <span className="vmark__name">
-                    {b.name}
+                    {bookmarkName(b)}
                     <small>{bookmarkMeta(quran, b)}</small>
                   </span>
                 </button>
@@ -303,12 +305,12 @@ function PlayChoices({ onAlone, onFrom }) {
       <button type="button" className="vplay__opt" aria-expanded={alone} onClick={() => setAlone((x) => !x)}>
         <Icon d="M8 5.5v13l10.5-6.5L8 5.5Z" />
         <span>
-          تشغيل الآية وحدها
-          <small>اختر عدد المرات</small>
+          {tr('تشغيل الآية وحدها')}
+          <small>{tr('اختر عدد المرات')}</small>
         </span>
       </button>
       {alone && (
-        <div className="vplay__repeats" role="group" aria-label="عدد المرات">
+        <div className="vplay__repeats" role="group" aria-label={tr('عدد المرات')}>
           {ALONE_REPEATS.map((n) => (
             <button key={n} type="button" className="vplay__repeat" onClick={() => onAlone(n)}>
               {repeatName(n)}
@@ -319,8 +321,8 @@ function PlayChoices({ onAlone, onFrom }) {
       <button type="button" className="vplay__opt" onClick={onFrom}>
         <Icon d="M5 5.5v13M9.5 5.5v13l9.5-6.5-9.5-6.5Z" />
         <span>
-          بدء التشغيل من هذه الآية
-          <small>متتابعًا إلى آخر المصحف</small>
+          {tr('بدء التشغيل من هذه الآية')}
+          <small>{tr('متتابعًا إلى آخر المصحف')}</small>
         </span>
       </button>
     </div>
@@ -334,19 +336,19 @@ function CardHead({ quran, v, title, children, onClose, onBack }) {
   return (
     <header className="vcard__head">
       {onBack && (
-        <button type="button" className="vcard__btn" onClick={onBack} aria-label="رجوع">
-          <Icon d="M9 6l6 6-6 6" />
+        <button type="button" className="vcard__btn" onClick={onBack} aria-label={tr('رجوع')}>
+          <Icon d="M9 6l6 6-6 6" className="flip-ltr" />
         </button>
       )}
       <div className="vcard__title">
         <h2>{title}</h2>
         <span>
-          {quran.suras[verse.s - 1].name}: {toArabicDigits(verse.a)}
+          {suraName(quran, verse.s)}: {toArabicDigits(verse.a)}
         </span>
       </div>
       <div className="vcard__buttons">
         {children}
-        <button type="button" className="vcard__btn" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="vcard__btn" onClick={onClose} aria-label={tr('إغلاق')}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -358,7 +360,7 @@ function CardHead({ quran, v, title, children, onClose, onBack }) {
 
 function CopyButton({ onCopy }) {
   return (
-    <button type="button" className="vcard__btn" onClick={onCopy} aria-label="نسخ">
+    <button type="button" className="vcard__btn" onClick={onCopy} aria-label={tr('نسخ')}>
       <CopyIcon />
     </button>
   );
@@ -367,7 +369,7 @@ function CopyButton({ onCopy }) {
 // «مشاركة» (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): صور فيها الآية ومحتوى البطاقة، بمعاينة قبل المشاركة
 function ShareButton({ onShare }) {
   return (
-    <button type="button" className="vcard__btn" onClick={onShare} aria-label="مشاركة">
+    <button type="button" className="vcard__btn" onClick={onShare} aria-label={tr('مشاركة')}>
       <ShareIcon />
     </button>
   );
@@ -409,7 +411,7 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
   const [reciting, setReciting] = useState(false);
 
   if (kind === 'tafsir') {
-    title = 'التفسير';
+    title = tr('التفسير');
     const t = tafsirs[source];
     const text = t ? shownTafsirText(source, t, quran, v) : '';
     const name = tafsirInfo(source).title;
@@ -418,8 +420,8 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
     plain = text ? paragraphs(text).join('\n') : '';
     if (text) share = { units: tafsirUnits(text), credit: name };
     let content;
-    if (failed) content = <p className="study__note">تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.</p>;
-    else if (!t) content = <p className="study__note">جارٍ تحميل التفسير…</p>;
+    if (failed) content = <p className="study__note">{tr('تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.')}</p>;
+    else if (!t) content = <p className="study__note">{tr('جارٍ تحميل التفسير…')}</p>;
     // فقرات بخط فاصل والآيات المقتبسة بلون التطبيق كصفحات المحتوى (٢٠٢٦-١١-١٦، بطلب صاحب المشروع)
     else content = <TafsirBody text={text} source={source} />;
     body = (
@@ -428,22 +430,22 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
           <TafsirPicker value={source} onChange={setSource} align="start" onToast={onToast} />
         </div>
         <div className="vcard__tafsir">{content}</div>
-        <p className="vcard__credit">{name}</p>
+        <p className="vcard__credit">{tr(name)}</p>
       </>
     );
   } else if (kind === 'meanings') {
-    title = 'معاني الكلمات';
+    title = tr('معاني الكلمات');
     const words = idx.meaningsOf.get(v) ?? [];
-    if (!idx.meaningsCovered[v]) body = <p className="vcard__empty">{UNAVAILABLE}</p>;
-    else if (!words.length) body = <p className="vcard__empty">{NO_MEANINGS}</p>;
+    if (!idx.meaningsCovered[v]) body = <p className="vcard__empty">{tr(UNAVAILABLE)}</p>;
+    else if (!words.length) body = <p className="vcard__empty">{tr(NO_MEANINGS)}</p>;
     else {
       body = (
         <>
           <button type="button" className="vcard__recite" onClick={() => setReciting(true)}>
             <ReciteIcon />
-            تسميع المعاني
+            {tr('تسميع المعاني')}
           </button>
-          <table className="study__words">
+          <table className="study__words" lang="ar">
             <tbody>
               {words.map((w, i) => (
                 <tr key={i}>
@@ -460,15 +462,15 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
     }
   } else if (kind === 'fawaid') {
     // فوائد الآية وحدها بلا نص الآية، ونسخها كلها بزرّ النسخ في رأس البطاقة
-    title = 'الفوائد';
+    title = tr('الفوائد');
     // ما يخصّ الآية وحده، بلا الفوائد العامة عن السورة (بطلب صاحب المشروع ٢٠٢٦-١١-٢٢)
     const list = fawaid ? fawaidIn(quran, fawaid, [v], { own: true }) : [];
-    if (fawaidFailed) body = <p className="vcard__empty">تعذّر تحميل الفوائد.</p>;
-    else if (!fawaid) body = <p className="study__note">جارٍ تحميل الفوائد…</p>;
-    else if (!list.length) body = <p className="vcard__empty">{NO_FAWAID_VERSE}</p>;
+    if (fawaidFailed) body = <p className="vcard__empty">{tr('تعذّر تحميل الفوائد.')}</p>;
+    else if (!fawaid) body = <p className="study__note">{tr('جارٍ تحميل الفوائد…')}</p>;
+    else if (!list.length) body = <p className="vcard__empty">{tr(NO_FAWAID_VERSE)}</p>;
     else {
       body = (
-        <div className="vcard__fawaid">
+        <div className="vcard__fawaid" lang="ar">
           {list.map((f) => (
             <FaidaBody key={f.id} f={f} />
           ))}
@@ -478,13 +480,13 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
       share = { units: fawaidUnits(list) };
     }
   } else {
-    title = 'العمل بالآيات';
+    title = tr('العمل بالآيات');
     const list = idx.actionsOf.get(v) ?? [];
-    if (idx.sectionOf.a[v] < 0) body = <p className="vcard__empty">{UNAVAILABLE}</p>;
-    else if (!list.length) body = <p className="vcard__empty">{NO_ACTIONS}</p>;
+    if (idx.sectionOf.a[v] < 0) body = <p className="vcard__empty">{tr(UNAVAILABLE)}</p>;
+    else if (!list.length) body = <p className="vcard__empty">{tr(NO_ACTIONS)}</p>;
     else {
       body = list.map((i) => (
-        <div key={i} className="vcard__action">
+        <div key={i} className="vcard__action" lang="ar">
           <p>
             <QuotedText text={idx.actions[i].t} open="﴿" close="﴾" keepMarks />
           </p>
@@ -497,7 +499,7 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
   }
 
   // المعاني والعمل: المحتوى وحده بلا الآية (٢٠٢٦-١١-١٤)، وللآية مربع «نسخ» خاص بها
-  const copy = async () => onToast((await copyText(plain)) ? 'نُسخ النص' : 'تعذّر النسخ');
+  const copy = async () => onToast((await copyText(plain)) ? tr('نُسخ النص') : tr('تعذّر النسخ'));
 
   return (
     <>
@@ -554,25 +556,25 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
   if (saveRef) saveRef.current = save;
   const remove = () => {
     setNote(key, '');
-    onToast('حُذفت الملاحظة');
+    onToast(tr('حُذفت الملاحظة'));
     onClose();
   };
   const share = async () => {
     keep();
     const result = await shareText(noteShareText(quran, v, { text, verse: withVerse }));
-    if (result === 'copied') onToast('نُسخت الملاحظة');
-    else if (result === 'failed') onToast('تعذّرت المشاركة');
+    if (result === 'copied') onToast(tr('نُسخت الملاحظة'));
+    else if (result === 'failed') onToast(tr('تعذّرت المشاركة'));
   };
   const toggleVerse = (on) => {
     setWithVerse(on);
     area.current?.focus();
   };
   return (
-    <section className="vcard vcard--note" role="dialog" aria-label="ملاحظة">
+    <section className="vcard vcard--note" role="dialog" aria-label={tr('ملاحظة')}>
       <CardHead
         quran={quran}
         v={v}
-        title="ملاحظة"
+        title={tr('ملاحظة')}
         onClose={save}
         onBack={() => {
           keep();
@@ -580,12 +582,12 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
         }}
       >
         {(withVerse || text.trim()) && (
-          <button type="button" className="vcard__btn" onClick={share} aria-label="مشاركة">
+          <button type="button" className="vcard__btn" onClick={share} aria-label={tr('مشاركة')}>
             <ShareIcon />
           </button>
         )}
         {existed.current && (
-          <button type="button" className="vcard__btn" onClick={remove} aria-label="حذف الملاحظة">
+          <button type="button" className="vcard__btn" onClick={remove} aria-label={tr('حذف الملاحظة')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -594,16 +596,16 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
       </CardHead>
       <div className="vnote">
         {withVerse ? (
-          <div className="vnote__verse" role="group" aria-label="الآية المُدرجة">
+          <div className="vnote__verse" role="group" aria-label={tr('الآية المُدرجة')}>
             <p>{verseText(quran, v)}</p>
-            <button type="button" className="vnote__unverse" onClick={() => toggleVerse(false)} aria-label="إزالة الآية من الملاحظة">
+            <button type="button" className="vnote__unverse" onClick={() => toggleVerse(false)} aria-label={tr('إزالة الآية من الملاحظة')}>
               <Icon d="M6 6l12 12M18 6 6 18" />
             </button>
           </div>
         ) : (
           <button type="button" className="vnote__insert" onClick={() => toggleVerse(true)}>
             <Icon d="M12 5v14M5 12h14" />
-            إدراج الآية
+            {tr('إدراج الآية')}
           </button>
         )}
         <textarea
@@ -611,19 +613,19 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
           className="vcard__textarea"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={withVerse ? 'اكتب تعليقك على الآية…' : 'اكتب ملاحظتك على هذه الآية…'}
-          aria-label="نص الملاحظة"
+          placeholder={withVerse ? tr('اكتب تعليقك على الآية…') : tr('اكتب ملاحظتك على هذه الآية…')}
+          aria-label={tr('نص الملاحظة')}
           autoFocus
         />
         {others.map(({ h, note }) => (
           <div key={h} className="vnote__other">
-            <span>ملاحظة أخرى على هذه الآية</span>
-            {note.text.trim() ? <p>{note.text}</p> : <p className="vnote__otherVerse">الآية مُدرجة</p>}
+            <span>{tr('ملاحظة أخرى على هذه الآية')}</span>
+            {note.text.trim() ? <p>{note.text}</p> : <p className="vnote__otherVerse">{tr('الآية مُدرجة')}</p>}
           </div>
         ))}
       </div>
       <button type="button" className="vcard__save" onClick={save}>
-        حفظ
+        {tr('حفظ')}
       </button>
     </section>
   );

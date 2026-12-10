@@ -8,6 +8,7 @@
 import { createDownloader, supported } from './downloader.js';
 import { isDownloadable, tafsirInfo } from '../data/tafsirs.js';
 import { isNative, SITE_URL } from './native.js';
+import { t } from './i18n.js';
 
 const SURAS = 114;
 // (import.meta.env غائب خارج Vite)
@@ -22,16 +23,16 @@ export function tafsirUrls(id) {
   return Array.from({ length: SURAS }, (_, i) => new URL(`${BASE}data/tafsir/${id}/${i + 1}.json`, root).href);
 }
 
-const nameOf = (id) => `تفسير ${tafsirInfo(id).name}`;
+const nameOf = (id) => t('تفسير {name}', { name: t(tafsirInfo(id).name) });
 const D = createDownloader({
   metaKey: 'hq.tafsirDownloads',
   cacheName: tafsirCacheName,
   urlsOf: tafsirUrls,
   messages: {
-    done: (id) => `اكتمل تحميل ${nameOf(id)} — يعمل الآن بلا إنترنت`,
-    nospace: (id) => `توقّف تحميل ${nameOf(id)}: لا تكفي المساحة المتاحة على الجهاز`,
-    offline: (id) => `توقّف تحميل ${nameOf(id)} لانقطاع الاتصال، ويُستأنف وحده إذا رجع`,
-    failed: (id) => `توقّف تحميل ${nameOf(id)}: تعذّر الوصول إلى ملفاته`,
+    done: (id) => t('اكتمل تحميل {name} — يعمل الآن بلا إنترنت', { name: nameOf(id) }),
+    nospace: (id) => t('توقّف تحميل {name}: لا تكفي المساحة المتاحة على الجهاز', { name: nameOf(id) }),
+    offline: (id) => t('توقّف تحميل {name} لانقطاع الاتصال، ويُستأنف وحده إذا رجع', { name: nameOf(id) }),
+    failed: (id) => t('توقّف تحميل {name}: تعذّر الوصول إلى ملفاته', { name: nameOf(id) }),
   },
 });
 

@@ -18,7 +18,7 @@ export const AMAL_KEY = 'hq.amal';
 const EVENT = 'hq-amal';
 export const MAX_HOW = 2000;
 
-export const AMAL = { one: 'عمل واحد', two: ['عملان', 'عملين'], plural: 'أعمال', acc: 'عملا' };
+export const AMAL = { one: 'عمل واحد', two: ['عملان', 'عملين'], plural: 'أعمال', acc: 'عملا', en: ['action', 'actions'] };
 
 // ---------- هوية التوجيه ----------
 // النص بلا تشكيل ولا تطويل ولا علامات ولا مسافات، ثم بصمة FNV-1a بطوله: فلا يفرّق بين التوجيه ونفسه تصحيحُ

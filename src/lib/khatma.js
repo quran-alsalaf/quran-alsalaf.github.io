@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import { FIRST_PAGE, LAST_PAGE } from './position.js';
 import { countText, DAYS, PAGES } from './count.js';
+import { getLang } from './i18n.js';
 
 const KEY = 'hq.khatmas';
 const DONE_KEY = 'hq.khatmasDone'; // عدد الختمات المتمة لكل نوع: { wird: n, hifz: n }
@@ -50,8 +51,12 @@ export const daysBetween = (a, b) => {
 // التاريخ بالميلادي والهجري معا (الهجري بتقويم أم القرى المدمج في المتصفح، بلا إنترنت)
 const gregorian = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-arab', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' });
+// بالإنجليزية (٢٠٢٦-١٢-١٠): «Thursday, 10 December 2026» و«19 Jumada II 1448 AH»
+const gregorianEn = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const hijriEn = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
 export function formatDates(key) {
   const d = parseDay(key);
+  if (getLang() !== 'ar') return { gregorian: gregorianEn.format(d), hijri: hijriEn.format(d) };
   return {
     gregorian: `${gregorian.format(d).replace('، ', ' ')}م`,
     hijri: hijri.format(d).replace(/\s*هـ$/, 'هـ'),

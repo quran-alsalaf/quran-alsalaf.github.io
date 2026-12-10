@@ -2,6 +2,7 @@
 // بلا حسابات ولا خادم. وكل تغيير يُعلَن بحدث واحد، فيتحدّث كل ما يعرضها (useUserData).
 import { useEffect, useState } from 'react';
 import { isNative, shareText as nativeShareText } from './native.js';
+import { num, t } from './i18n.js';
 
 const NOTES_KEY = 'hq.notes';
 const BOOKMARKS_KEY = 'hq.bookmarks';
@@ -73,7 +74,12 @@ export const BOOKMARK_HUES = [
 const SHADE_NAMES = ['فاتح', 'متوسط', '', 'غامق'];
 export const BASE_SHADE = 2;
 // اسم اللون للقارئ الصوتي: «أحمر فاتح»، «أحمر»، «أحمر غامق»
-export const colorName = (hue, shade) => `${BOOKMARK_HUES[hue].name}${SHADE_NAMES[shade] ? ` ${SHADE_NAMES[shade]}` : ''}`;
+// (وفي الإنجليزية «light red»: src/lib/i18n.js)
+// اسم العلامة للعرض: علامة «أخطائي» (src/lib/recite.js) تُحفظ بالعربية وتُعرض بلغة الواجهة
+export const bookmarkName = (b) => (b.name === 'أخطائي' ? t('أخطائي') : b.name);
+
+export const colorName = (hue, shade) =>
+  SHADE_NAMES[shade] ? t('{hue} {shade}', { hue: t(BOOKMARK_HUES[hue].name), shade: t(SHADE_NAMES[shade]) }) : t(BOOKMARK_HUES[hue].name);
 
 // ألوان العلامات القديمة (حتى ٢٠٢٦-١١-١٤) برقمها، لتحويلها إلى الشكل الجديد
 const OLD_COLORS = ['#c0392b', '#d4a017', '#3f8f3f', '#2e7bc4', '#8e44ad', '#e67e22', '#16a085', '#d35486', '#6d4c41', '#607d8b'];
@@ -98,14 +104,14 @@ export const readBookmarks = () => {
 const nextAt = (list) => Math.max(0, ...list.flatMap((b) => b.verses.map((x) => x.at))) + 1;
 const nextId = (list) => Math.max(Date.now(), ...list.map((b) => b.id + 1));
 
-const toArabic = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-
 // الاسم الافتراضي للعلامة الجديدة: «علامة ٣» (رقم لم يُستعمل)
 export function defaultBookmarkName(list = readBookmarks()) {
   const names = new Set(list.map((b) => b.name));
   let n = list.length + 1;
-  while (names.has(`علامة ${toArabic(n)}`)) n++;
-  return `علامة ${toArabic(n)}`;
+  // (بلغة الواجهة: «Bookmark 1» في الإنجليزية)
+  const label = (k) => t('علامة {n}', { n: num(k) });
+  while (names.has(label(n))) n++;
+  return label(n);
 }
 
 // اللون الافتراضي: أول لون أساسي لم تأخذه علامة، ثم تُعاد الألوان الأساسية بالترتيب

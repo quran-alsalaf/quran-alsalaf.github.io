@@ -10,17 +10,18 @@
 // بلون التطبيق (MushafPage). ولا ترويسة للحزب ولا للربع (بقرار صاحب المشروع).
 import { useEffect, useRef, useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
+import { t } from './i18n.js';
 import { readRubAlert } from './settings.js';
 
 // نص التنبيه بحسب موضع الربع في حزبه (بطلب صاحب المشروع: هذه الأربع وحدها، بلا رقم الحزب)
 export const RUB_MESSAGES = ['بداية الحزب', 'بداية ربع الحزب', 'بداية نصف الحزب', 'بداية ثلاثة أرباع الحزب'];
-export const rubMessage = (i) => RUB_MESSAGES[i % 4];
+export const rubMessage = (i) => t(RUB_MESSAGES[i % 4]);
 
 export const hizbOf = (i) => Math.floor(i / 4) + 1;
 
 // اسم الربع في فهرس الأرباع: «الحزب ٣» لأوله، ثم «ربع الحزب ٣» و«نصف …» و«ثلاثة أرباع …»
 const PARTS = ['الحزب', 'ربع الحزب', 'نصف الحزب', 'ثلاثة أرباع الحزب'];
-export const rubName = (i) => `${PARTS[i % 4]} ${toArabicDigits(hizbOf(i))}`;
+export const rubName = (i) => t(`${PARTS[i % 4]} {n}`, { n: toArabicDigits(hizbOf(i)) });
 
 // ---------- أقسام المصحف: أثمان ورش، أو أرباع حفص ----------
 export const RUB = '۞';
@@ -31,10 +32,10 @@ export const perHizb = (quran) => (isAthman(quran) ? 8 : 4);
 
 // الثمن في حزبه: الحزب، ثم أسماء الكسور بلا تكرار (في هامش المطبوع «ثمن» للأثمان الأربعة بين الأرباع)
 const THUMN_PARTS = ['الحزب', 'ثمن الحزب', 'ربع الحزب', 'ثلاثة أثمان الحزب', 'نصف الحزب', 'خمسة أثمان الحزب', 'ثلاثة أرباع الحزب', 'سبعة أثمان الحزب'];
-export const thumnName = (i) => `${THUMN_PARTS[i % 8]} ${toArabicDigits(Math.floor(i / 8) + 1)}`;
+export const thumnName = (i) => t(`${THUMN_PARTS[i % 8]} {n}`, { n: toArabicDigits(Math.floor(i / 8) + 1) });
 // نص التنبيه: رسائل الأرباع نفسها، و«بداية ثمن الحزب» للأثمان بينها (بلا رقم الحزب كالأرباع)
 export const THUMN_MESSAGE = 'بداية ثمن الحزب';
-export const thumnMessage = (i) => (i % 2 ? THUMN_MESSAGE : RUB_MESSAGES[(i % 8) / 2]);
+export const thumnMessage = (i) => t(i % 2 ? THUMN_MESSAGE : RUB_MESSAGES[(i % 8) / 2]);
 
 export const divisionName = (quran, i) => (isAthman(quran) ? thumnName(i) : rubName(i));
 export const divisionMessage = (quran, i) => (isAthman(quran) ? thumnMessage(i) : rubMessage(i));

@@ -17,6 +17,8 @@ async function openFresh(page, storage = {}) {
   });
   await page.goto('/');
   await expect(page.locator('.splash')).toHaveCount(0);
+  // أول شاشة للمستخدم الجديد: اختيار اللغة («اللغات» ١أ)، ثم الدليل بالعربية
+  await page.getByRole('dialog', { name: 'اللغة · Language' }).getByRole('button', { name: /العربية/ }).click();
 }
 
 // الإعدادات ← «عن التطبيق» ← زرّ «دليل التطبيق»

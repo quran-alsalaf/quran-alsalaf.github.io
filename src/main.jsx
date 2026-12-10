@@ -21,8 +21,10 @@ import './styles/tokens.css';
 import './styles/global.css';
 import App from './App.jsx';
 import { applyWeeksTint } from './lib/settings.js';
+import { applyLang } from './lib/i18n.js';
 
 // المظهر (الخلفية واللون) طُبِّق قبل الرسم في سكربت index.html — src/lib/appearance.js
+applyLang(); // اتجاه الصفحة ولغتها (بدأها سكربت index.html قبل الرسم) — src/lib/i18n.js
 applyWeeksTint(); // تمييز مقررات الأسابيع كما اختاره المستخدم في الإعدادات (ملغى افتراضيًّا)
 
 createRoot(document.getElementById('root')).render(

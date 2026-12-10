@@ -1,4 +1,5 @@
 import './SplashScreen.css';
+import { t } from '../lib/i18n.js';
 
 /*
   شاشة الافتتاح الوحيدة التي يراها المستخدم هي التي يرسمها نظام الهاتف من أيقونة
@@ -12,7 +13,7 @@ export default function SplashScreen({ leaving }) {
       role="status"
       aria-live="polite"
     >
-      <span className="splash__sr">جارٍ التحميل</span>
+      <span className="splash__sr">{t('جارٍ التحميل')}</span>
     </div>
   );
 }

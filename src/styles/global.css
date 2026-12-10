@@ -101,3 +101,61 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* الأيقونات ذات الاتجاه (سهم الرجوع ونحوه) تنعكس في الواجهة من اليسار إلى اليمين (٢٠٢٦-١٢-١٠، src/lib/i18n.js) */
+html[dir='ltr'] .flip-ltr {
+  transform: scaleX(-1);
+}
+
+/* الواجهة الإنجليزية من اليسار إلى اليمين (٢٠٢٦-١٢-١٠): القائمة الجانبية تنزلق من اليسار والإعدادات من اليمين
+   (عكس العربية)، والأسهم ومفاتيح التشغيل وحركة التبويبات معكوسة. والمحتوى العربي (lang="ar") يبقى من اليمين */
+html[dir='ltr'] .sidemenu__card {
+  right: auto;
+  left: 0;
+  box-shadow: 8px 0 28px rgb(0 0 0 / 0.18);
+  transform: translateX(-100%);
+}
+html[dir='ltr'] .sidemenu--open .sidemenu__card {
+  transform: none;
+}
+html[dir='ltr'] .settings__card {
+  left: auto;
+  right: 0;
+  box-shadow: -8px 0 28px rgb(0 0 0 / 0.18);
+  transform: translateX(100%);
+}
+html[dir='ltr'] .settings--open .settings__card {
+  transform: none;
+}
+html[dir='ltr'] .settings__page--behind {
+  transform: translateX(-18%);
+}
+html[dir='ltr'] .settings__page--sub {
+  transform: translateX(100%);
+}
+html[dir='ltr'] .settings__page--in {
+  transform: none;
+}
+html[dir='ltr'] .settings__page--in.settings__page--behind {
+  transform: translateX(-18%);
+}
+html[dir='ltr'] .settings__switch span {
+  right: auto;
+  left: 3px;
+}
+html[dir='ltr'] .settings__switch[aria-checked='true'] span {
+  transform: translateX(20px);
+}
+html[dir='ltr'] .listen__chevron,
+html[dir='ltr'] .settings__chevron {
+  transform: none;
+}
+html[dir='ltr'] .study__content--next {
+  animation-name: study-from-right;
+}
+html[dir='ltr'] .study__content--prev {
+  animation-name: study-from-left;
+}
+html[dir='ltr'] body [lang='ar'] {
+  direction: rtl;
+}

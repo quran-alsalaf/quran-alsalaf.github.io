@@ -11,6 +11,7 @@ import { ReciteInfo } from './Recite.jsx';
 import './SettingsSheet.css';
 import { useLayer } from '../lib/layers.js';
 import { RIWAYAT, setRiwayah, useRiwayah } from '../lib/riwayah.js';
+import { LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
 
 /*
   الإعدادات (٢٠٢٦-١١-١١): لوحة جانبية تنزلق من الحافة اليسرى فوق المصحف، مقابل القائمة الجانبية
@@ -51,6 +52,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   const sub = page !== 'main';
   // الرواية (٢٠٢٦-١١-١٥): يتبدّل المصحف كله فورًا على الصفحة نفسها (App.jsx)
   const riwayah = useRiwayah() ?? 'hafs';
+  const lang = useLang();
 
   // Esc في الصفحة الفرعية يرجع إلى الإعدادات، وفي الإعدادات يغلق اللوحة
   useLayer(() => (sub ? onPage(settingsParent(page)) : onClose()), open);
@@ -75,8 +77,8 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   // شارك التطبيق: قائمة المشاركة، وحيث لا قائمة يُنسخ النص
   const share = async () => {
     const result = await shareText(shareMessage());
-    if (result === 'copied') onToast?.('نُسخ رابط التطبيق');
-    else if (result === 'failed') onToast?.('تعذّرت المشاركة');
+    if (result === 'copied') onToast?.(t('نُسخ رابط التطبيق'));
+    else if (result === 'failed') onToast?.(t('تعذّرت المشاركة'));
   };
 
   const card = useDragToClose(onClose, open);
@@ -88,77 +90,80 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
       inert={open ? undefined : ''}
     >
       <div className="settings__backdrop" onClick={onClose} />
-      <section ref={card} className="settings__card" role="dialog" aria-modal="true" aria-label="الإعدادات">
+      <section ref={card} className="settings__card" role="dialog" aria-modal="true" aria-label={t('الإعدادات')}>
         <div className={`settings__page${sub ? ' settings__page--behind' : ''}`} inert={sub ? '' : undefined}>
           <header className="settings__head">
-            <h2>الإعدادات</h2>
+            <h2>{t('الإعدادات')}</h2>
             <CloseButton onClick={onClose} />
           </header>
 
           <div className="settings__body settings__body--main">
-            <Section title="المظهر">
+            <Section title={t('المظهر')}>
               <SwatchRow
-                label="خلفية القراءة"
+                label={t('خلفية القراءة')}
                 value={look.bg}
-                options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.name, color: b.bg, mark: b.ink }))}
+                options={BACKGROUNDS.map((b) => ({ value: b.id, label: t(b.name), color: b.bg, mark: b.ink }))}
                 onChange={chooseBackground}
               />
               <SwatchRow
-                label="لون التطبيق"
+                label={t('لون التطبيق')}
                 value={look.accent}
                 options={ACCENTS.map((a) =>
                   // «بلا لون»: دائرة نصفها فاتح ونصفها غامق تميّزه عن الألوان، والصح فوقها بلون يعاكس ما تحته
                   a.ink
-                    ? { value: a.id, label: a.name, color: 'linear-gradient(135deg, #fff 50%, #2b2b2e 50%)', split: true }
-                    : { value: a.id, label: a.name, color: darkBg ? a.dark : a.light }
+                    ? { value: a.id, label: t(a.name), color: 'linear-gradient(135deg, #fff 50%, #2b2b2e 50%)', split: true }
+                    : { value: a.id, label: t(a.name), color: darkBg ? a.dark : a.light }
                 )}
                 onChange={chooseAccent}
               />
             </Section>
 
-            <Section title="القراءة">
-              <LinkRow label="وضع القراءة" onClick={() => onPage('reading')} />
-              <LinkRow label="وضع التسميع" onClick={() => onPage('recite')} />
+            <Section title={t('القراءة')}>
+              <LinkRow label={t('وضع القراءة')} onClick={() => onPage('reading')} />
+              <LinkRow label={t('وضع التسميع')} onClick={() => onPage('recite')} />
             </Section>
 
             <Section>
-              <LinkRow label="الإعدادات التخصيصية" onClick={() => onPage('custom')} />
+              <LinkRow label={t('الإعدادات التخصيصية')} onClick={() => onPage('custom')} />
             </Section>
 
             <Section foot>
-              <LinkRow label="عن التطبيق" onClick={() => onPage('about')} />
-              <LinkRow label="المساعدة والتواصل" onClick={() => onPage('contact')} />
-              {ratingAvailable() && <ActionRow label="قيّم التطبيق" icon={<StarIcon />} onClick={openStore} />}
-              <ActionRow label="شارك التطبيق" icon={<ShareIcon />} onClick={share} />
+              <LinkRow label={t('عن التطبيق')} onClick={() => onPage('about')} />
+              <LinkRow label={t('المساعدة والتواصل')} onClick={() => onPage('contact')} />
+              {ratingAvailable() && <ActionRow label={t('قيّم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
+              <ActionRow label={t('شارك التطبيق')} icon={<ShareIcon />} onClick={share} />
             </Section>
           </div>
         </div>
 
-        <SubPage title="الإعدادات التخصيصية" shown={page === 'custom' || page === 'backup'} behind={page === 'backup'} onBack={back} onClose={onClose}>
-          <Section title="المصحف">
-            <SegmentRow label="الرواية" value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: r.name }))} onChange={setRiwayah} />
+        <SubPage title={t('الإعدادات التخصيصية')} shown={page === 'custom' || page === 'backup'} behind={page === 'backup'} onBack={back} onClose={onClose}>
+          <Section title={t('اللغة')}>
+            <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
           </Section>
-          <Section title="القراءة">
-            <SwitchRow label="تمييز مقررات الأسابيع" checked={weeks} onChange={toggleWeeks} />
-            <SwitchRow label="التنبيه ببداية الربع" checked={rubAlert} onChange={toggleRubAlert} />
+          <Section title={t('المصحف')}>
+            <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
+          </Section>
+          <Section title={t('القراءة')}>
+            <SwitchRow label={t('تمييز مقررات الأسابيع')} checked={weeks} onChange={toggleWeeks} />
+            <SwitchRow label={t('التنبيه ببداية الربع')} checked={rubAlert} onChange={toggleRubAlert} />
           </Section>
           <Section>
-            <LinkRow label="النسخ الاحتياطي" onClick={() => onPage('backup')} />
+            <LinkRow label={t('النسخ الاحتياطي')} onClick={() => onPage('backup')} />
           </Section>
         </SubPage>
-        <SubPage title="وضع القراءة" shown={page === 'reading'} onBack={back} onClose={onClose}>
+        <SubPage title={t('وضع القراءة')} shown={page === 'reading'} onBack={back} onClose={onClose}>
           <ReadingInfo onStart={onStartReading} />
         </SubPage>
-        <SubPage title="وضع التسميع" shown={page === 'recite'} onBack={back} onClose={onClose}>
+        <SubPage title={t('وضع التسميع')} shown={page === 'recite'} onBack={back} onClose={onClose}>
           <ReciteInfo onStart={onStartRecite} />
         </SubPage>
-        <SubPage title="النسخ الاحتياطي" shown={page === 'backup'} onBack={back} onClose={onClose}>
+        <SubPage title={t('النسخ الاحتياطي')} shown={page === 'backup'} onBack={back} onClose={onClose}>
           <BackupRows />
         </SubPage>
-        <SubPage title="عن التطبيق" shown={page === 'about'} onBack={back} onClose={onClose}>
+        <SubPage title={t('عن التطبيق')} shown={page === 'about'} onBack={back} onClose={onClose}>
           <AboutContent onGuide={onGuide} />
         </SubPage>
-        <SubPage title="المساعدة والتواصل" shown={page === 'contact'} onBack={back} onClose={onClose}>
+        <SubPage title={t('المساعدة والتواصل')} shown={page === 'contact'} onBack={back} onClose={onClose}>
           <ContactPage riwayah={riwayah} />
         </SubPage>
       </section>
@@ -175,8 +180,8 @@ function SubPage({ title, shown, behind = false, onBack, onClose, children }) {
       inert={shown && !behind ? undefined : ''}
     >
       <header className="settings__head">
-        <button className="settings__back" type="button" onClick={onBack} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button className="settings__back" type="button" onClick={onBack} aria-label={t('رجوع')}>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flip-ltr">
             <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -308,7 +313,7 @@ function ShareIcon() {
 
 function CloseButton({ onClick }) {
   return (
-    <button className="settings__close" type="button" onClick={onClick} aria-label="إغلاق">
+    <button className="settings__close" type="button" onClick={onClick} aria-label={t('إغلاق')}>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
@@ -330,6 +335,7 @@ function useDragToClose(onClose, open) {
     let dragging = false;
     let dx = 0;
     let suppressClick = false;
+    let sign = -1; // جهة الإغلاق: اللوحة في اليسار بالعربية فتُسحب يسارًا، وفي اليمين بالإنجليزية فتُسحب يمينًا
 
     const reset = () => {
       el.style.transform = '';
@@ -342,6 +348,7 @@ function useDragToClose(onClose, open) {
       if (e.button !== 0 || start) return;
       if (e.target.closest?.('input, textarea, select')) return;
       start = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+      sign = isRtl() ? -1 : 1;
       suppressClick = false;
     };
     const onMove = (e) => {
@@ -351,7 +358,7 @@ function useDragToClose(onClose, open) {
       if (!dragging) {
         if (Math.abs(mx) < DRAG_START && Math.abs(my) < DRAG_START) return;
         // رأسي أو نحو اليمين: ليس سحب إغلاق
-        if (Math.abs(my) > Math.abs(mx) || mx > 0) {
+        if (Math.abs(my) > Math.abs(mx) || mx * sign < 0) {
           start = null;
           return;
         }
@@ -363,7 +370,7 @@ function useDragToClose(onClose, open) {
           // بلا التقاط: يكفي تتبع الحركة فوق اللوحة
         }
       }
-      dx = Math.min(0, mx);
+      dx = sign < 0 ? Math.min(0, mx) : Math.max(0, mx);
       el.style.transform = `translateX(${dx}px)`;
       e.preventDefault();
     };
@@ -373,8 +380,8 @@ function useDragToClose(onClose, open) {
         start = null;
         return;
       }
-      const speed = -dx / Math.max(1, performance.now() - start.t);
-      const close = -dx > el.offsetWidth * CLOSE_RATIO || speed > FLING_SPEED;
+      const speed = Math.abs(dx) / Math.max(1, performance.now() - start.t);
+      const close = Math.abs(dx) > el.offsetWidth * CLOSE_RATIO || speed > FLING_SPEED;
       suppressClick = true;
       el.classList.remove('settings__card--drag');
       if (close) {

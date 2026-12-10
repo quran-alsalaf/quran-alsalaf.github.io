@@ -37,6 +37,7 @@
 import data from '../data/reciters.json';
 import warshAudio from '../data/warsh-audio.json';
 import { hafsOf } from './verseMap.js';
+import { t } from './i18n.js';
 
 const ALL = data.reciters;
 // قرّاء حفص (بترتيبهم في الملف) — RECITERS كما كان قبل إضافة ورش
@@ -54,7 +55,9 @@ const groupOf = (r) => GROUPS.find((g) => g.id === r.group) ?? GROUPS.at(-1);
 export const groupReciters = (list) =>
   GROUPS.map((g) => ({ ...g, reciters: list.filter((r) => groupOf(r) === g) })).filter((g) => g.reciters.length);
 // الاسم مع إلحاق المجموعة إن كان لها إلحاق، لتمييز تسجيلات القارئ الواحد خارج صفحة الاختيار
-export const reciterTitle = (r) => (groupOf(r).suffix ? `${r.name} (${groupOf(r).suffix})` : r.name);
+// (بلغة الواجهة: اسم القارئ ووصف مجموعته من src/i18n/)
+export const reciterName = (r) => t(r.name);
+export const reciterTitle = (r) => (groupOf(r).suffix ? `${t(r.name)} (${t(groupOf(r).suffix)})` : t(r.name));
 
 const byId = new Map([...RECITERS, ...WARSH_RECITERS].map((r) => [r.id, r]));
 export const reciterById = (id) => byId.get(id) ?? RECITERS[0];

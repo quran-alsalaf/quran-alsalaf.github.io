@@ -35,6 +35,8 @@ import { onOfflineNotice, verifyDownloads } from './lib/offline.js';
 import { verifyTafsirDownloads } from './lib/tafsirDownload.js';
 import { readRiwayah, setRiwayah, useRiwayah } from './lib/riwayah.js';
 import RiwayahChooser from './components/RiwayahChooser.jsx';
+import LanguageChooser from './components/LanguageChooser.jsx';
+import { readLang, t, useLang } from './lib/i18n.js';
 import Welcome from './components/Welcome.jsx';
 import { markWelcomeSeen, shouldShowWelcome } from './lib/welcome.js';
 import { MistakesPicker, ReciteBar } from './components/Recite.jsx';
@@ -70,6 +72,10 @@ export default function App() {
   const [hafs, setHafs] = useState(null);
   const [warshData, setWarshData] = useState(null);
   const riwayah = useRiwayah();
+  // لغة الواجهة (src/lib/i18n.js): يُعاد رسم التطبيق كله بتغييرها. وشاشة اختيارها عند أول فتح، لمن لم يختر لغة
+  // ولا رواية (فالمستخدم القديم يبقى على العربية بلا سؤال)
+  const lang = useLang();
+  const [langPending, setLangPending] = useState(() => readLang() === null && readRiwayah() === null);
   const warsh = riwayah === 'warsh' && !!warshData;
   const quran = warsh ? warshData : hafs;
   const [failed, setFailed] = useState(false);
@@ -77,6 +83,8 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   // الشاشة الترحيبية «دليل التطبيق» (src/lib/welcome.js): تلقائيًّا للمستخدم الجديد، ومن الإعدادات متى شاء
   const [guideOpen, setGuideOpen] = useState(shouldShowWelcome);
+  // فُتح الدليل من «عن التطبيق» (لا تلقائيًّا عند أول فتح)
+  const [guideManual, setGuideManual] = useState(false);
   // الأزرار العائمة (الشريط العلوي والخانتان السفليتان) مخفية أصلًا، فيملأ المصحف الشاشة؛
   // وتظهر معًا بلمسة على الصفحة وتختفي بأخرى (بطلب صاحب المشروع)
   const [chromeOpen, setChromeOpen] = useState(false);
@@ -185,10 +193,10 @@ export default function App() {
     (selection
       ? verseLabel(quran, selection)
       : listenStart != null
-        ? `من ${verseLabel(quran, [listenStart])} إلى آخر المصحف`
+        ? t('من {v} إلى آخر المصحف', { v: verseLabel(quran, [listenStart]) })
         : spread
-        ? `من الصفحتين ${toArabicDigits(shownPages[0])}–${toArabicDigits(shownPages[1])} متتابعًا`
-        : `من الصفحة ${toArabicDigits(page)} متتابعًا`);
+        ? t('من الصفحتين {a}–{b} متتابعًا', { a: toArabicDigits(shownPages[0]), b: toArabicDigits(shownPages[1]) })
+        : t('من الصفحة {n} متتابعًا', { n: toArabicDigits(page) }));
   // ما يُشغَّل: المقدار المحدد؛ وإلا من آية البداية إن حُددت وحدها، أو من أول الآيات الظاهرة، إلى آخر المصحف
   const playFrom = listenStart ?? shownVerses[0];
   const playVerses = () =>
@@ -210,7 +218,7 @@ export default function App() {
     // الظاهر فلا انتقال
     if (listenRange?.length) showVerse(listenRange[0]);
     // play() ترجع 'unsupported' أو 'playing' (src/lib/player.js)، ونافذة الاستماع تبقى مفتوحة كما كانت
-    if (play(quran, playVerses(), !selection) === 'unsupported') showToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (play(quran, playVerses(), !selection) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
     // أخطاء التشغيل نفسه تظهر من التأثير أدناه (player.error)
   };
   // زرّ «تشغيل» في بطاقة الضغط المطوّل (٢٠٢٦-١١-١٢): قراءة عادية من هذه الآية بالقارئ المحدد، بلا
@@ -224,7 +232,7 @@ export default function App() {
     playedSel.current = [v];
     showVerse(v);
     const verses = Array.from({ length: quran.verses.length - v }, (_, i) => v + i);
-    if (play(quran, verses, true) === 'unsupported') showToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (play(quran, verses, true) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
   // «تشغيل الآية وحدها» من مربع الضغط المطوّل (٢٠٢٦-١١-١٢): مقدار الاستماع يصير هذه الآية بدايةً ونهاية،
   // وتُقرأ times مرة: بتكرار الآية (فالبسملة قبلها مرة واحدة إن كانت أول سورتها)، و«بلا نهاية» بتكرار
@@ -234,7 +242,7 @@ export default function App() {
     setListenSettings(times === FOREVER ? { verseRepeat: 1, rangeRepeat: FOREVER } : { verseRepeat: times, rangeRepeat: 1 });
     playedSel.current = [v, v];
     showVerse(v);
-    if (play(quran, [v]) === 'unsupported') showToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (play(quran, [v]) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
   // إغلاق نافذة الاستماع أثناء التشغيل بعد تعديل المقدار: الآية الجارية خارج المقدار الجديد ⇐ يبدأ من
   // أوله بعدّاد تكرار جديد؛ وداخله ⇐ يكمل من حيث هو وينتهي عند النهاية الجديدة (retarget)
@@ -242,7 +250,7 @@ export default function App() {
     setListenOpen(false);
     if (player.status === 'idle' || sameSel(user.range, playedSel.current)) return;
     playedSel.current = user.range;
-    if (retarget(quran, playVerses(), !selection) === 'unsupported') showToast('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.');
+    if (retarget(quran, playVerses(), !selection) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
   useEffect(() => {
     if (player.error) showToast(player.error.text);
@@ -336,7 +344,7 @@ export default function App() {
       return true;
     }
     if (hold) return false;
-    if (shownPages.at(-1) >= 604) showToast('بلغت آخر المصحف');
+    if (shownPages.at(-1) >= 604) showToast(t('بلغت آخر المصحف'));
     else setGotoPage({ turn: 1, n: Date.now() });
     return false;
   };
@@ -478,8 +486,8 @@ export default function App() {
   }, [afterKhatma]);
   const finishWird = () => {
     const result = completeWird();
-    if (result === 'next') showToast('أحسنت، تم تسجيل الورد');
-    else if (result === 'finished') showToast('أتممت الختمة، تقبل الله منك');
+    if (result === 'next') showToast(t('أحسنت، تم تسجيل الورد'));
+    else if (result === 'finished') showToast(t('أتممت الختمة، تقبل الله منك'));
     closeKhatma();
   };
 
@@ -747,7 +755,7 @@ export default function App() {
         setChromeOpen(false);
         return true;
       },
-      hint: () => showToast('اضغط مرة أخرى للخروج'),
+      hint: () => showToast(t('اضغط مرة أخرى للخروج')),
       exit: () => exitApp().catch(() => {}),
     });
     const unlisten = listenBackButton(onBack);
@@ -814,7 +822,7 @@ export default function App() {
       () => {
         if (!alive) return;
         setRiwayah('hafs');
-        showToast('تعذّر تحميل مصحف ورش؛ تحقّق من الاتصال ثم أعد المحاولة');
+        showToast(t('تعذّر تحميل مصحف ورش؛ تحقّق من الاتصال ثم أعد المحاولة'));
       }
     );
     return () => {
@@ -898,31 +906,35 @@ export default function App() {
 
   // ما دامت فوق المصحف صفحة أو قائمة أو بطاقة، فهو خارج التركيز ولوحة المفاتيح (inert)
   // الشاشة الترحيبية بعد الافتتاح، ثم اختيار الرواية عند أول فتح (وما لم تُختر رواية)
-  const guiding = splashDone && !!hafs && guideOpen;
+  const pickingLang = splashDone && !!hafs && langPending;
+  // الدليل التلقائي لأول فتح بالعربية وحدها حتى تُترجم شرائحه ولقطاته (الجلسة ٥ من «اللغات»)؛
+  // ويبقى «hq.welcome» على حاله فيظهر إن صارت الواجهة عربية
+  const guiding = splashDone && !!hafs && guideOpen && !pickingLang && (guideManual || lang === 'ar');
   const finishGuide = useCallback(() => {
     markWelcomeSeen();
     setGuideOpen(false);
   }, []);
   const openGuide = useCallback(() => {
     closeSettings();
+    setGuideManual(true);
     setGuideOpen(true);
   }, [closeSettings]);
-  const choosing = splashDone && !!hafs && riwayah === null && !guiding;
+  const choosing = splashDone && !!hafs && riwayah === null && !guiding && !pickingLang;
   // نافذة تقييم جوجل بلاي التلقائية (التطبيق الأصلي وحده): مرة واحدة، بعد إتمام مهمة ختمة أو بعد ٧ أيام من أول
   // استعمال؛ لا أثناء التلاوة ولا وضع القراءة أو التسميع — src/lib/feedback.js
   useRatePrompt({
-    ready: splashDone && !!quran && !choosing && !guiding,
+    ready: splashDone && !!quran && !choosing && !guiding && !pickingLang,
     busy: player.status === 'playing' || player.status === 'loading' || reading || reciting,
   });
   // تنبيه التحديث (src/lib/appUpdate.js): نافذة جوجل إن نُشرت نسخة أحدث، ثم شريط «التحديث جاهز»
   const update = useAppUpdate({
-    ready: splashDone && !!quran && !choosing && !guiding,
+    ready: splashDone && !!quran && !choosing && !guiding && !pickingLang,
     busy: player.status === 'playing' || player.status === 'loading' || reading || reciting,
   });
   // تحديث المحتوى من الموقع (src/lib/contentUpdate.js): صامت، ويُعرض الجديد في الفتح التالي
   useContentUpdates(splashDone && !!quran);
   const covered =
-    studyOpen || settingsOpen || sideMenuOpen || searchOpen || !!pressed || !!picking || listenOpen || khatmaOpen || !!hifzOpen || !!tadabburOpen || choosing || guiding || mistakesOpen;
+    studyOpen || settingsOpen || sideMenuOpen || searchOpen || !!pressed || !!picking || listenOpen || khatmaOpen || !!hifzOpen || !!tadabburOpen || choosing || guiding || pickingLang || mistakesOpen;
   const chromeShown = chromeOpen && !covered;
 
   return (
@@ -942,7 +954,7 @@ export default function App() {
           inert={chromeShown ? undefined : ''}
         >
           {/* أيقونة القائمة الجانبية أعلى اليمين (الفصل ٧): فهرس السور، الملاحظات، العلامات */}
-          <button className="topbar__icon" type="button" onClick={openSideMenu} disabled={!quran} aria-label="القائمة">
+          <button className="topbar__icon" type="button" onClick={openSideMenu} disabled={!quran} aria-label={t('القائمة')}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
@@ -954,11 +966,11 @@ export default function App() {
               <circle cx="11" cy="11" r="6.4" stroke="currentColor" strokeWidth="1.7" />
               <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
-            <span>ابحث في المصحف بالكلمات والأرقام</span>
+            <span>{t('ابحث في المصحف بالكلمات والأرقام')}</span>
           </button>
 
           {/* الإعدادات أعلى اليسار مقابل القائمة: لوحة جانبية من اليسار، وفيها تبديل الوضع الفاتح والداكن */}
-          <button className="topbar__icon" type="button" onClick={openSettings} aria-label="الإعدادات">
+          <button className="topbar__icon" type="button" onClick={openSettings} aria-label={t('الإعدادات')}>
             <SettingsIcon />
           </button>
         </header>
@@ -1020,10 +1032,11 @@ export default function App() {
                 {player.download?.active ? (
                   <span className="dock__label dock__label--row">
                     <span className="dock__spin" />
-                    جارٍ تنزيل الصوت{player.download.pct != null ? ` — ${toArabicDigits(player.download.pct)}٪` : ''}
+                    {t('جارٍ تنزيل الصوت')}
+                    {player.download.pct != null ? ` — ${toArabicDigits(player.download.pct)}${t('٪')}` : ''}
                   </span>
                 ) : (
-                  <span className="dock__label">الاستماع للآيات</span>
+                  <span className="dock__label">{t('الاستماع للآيات')}</span>
                 )}
               </button>
             ) : (
@@ -1032,12 +1045,12 @@ export default function App() {
                   type="button"
                   className="dock__ctl dock__ctl--main"
                   onClick={player.status === 'paused' ? resume : pause}
-                  aria-label={player.status === 'paused' ? 'استئناف' : 'إيقاف مؤقت'}
+                  aria-label={player.status === 'paused' ? t('استئناف') : t('إيقاف مؤقت')}
                 >
                   {player.status === 'paused' ? <PlayIcon /> : player.status === 'loading' ? <span className="dock__spin" /> : <PauseIcon />}
                 </button>
                 <ListenSettingsButton onClick={() => setListenOpen(true)} />
-                <button type="button" className="dock__ctl" onClick={stop} aria-label="إيقاف">
+                <button type="button" className="dock__ctl" onClick={stop} aria-label={t('إيقاف')}>
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
@@ -1049,10 +1062,10 @@ export default function App() {
                 مساحة فتحها، ويُفسح له الزرّ مكانه فيبقى اسمه في وسط ما بقي */}
             <div className={`dock__study${user.contentRange?.length ? ' dock__study--range' : ''}`}>
               <button className="dock__slot" type="button" disabled={!quran} onClick={openStudy}>
-                <span className="dock__label">التدبّر</span>
+                <span className="dock__label">{t('التدبّر')}</span>
               </button>
               {quran && user.contentRange?.length > 0 && (
-                <button type="button" className="dock__clear" onClick={() => saveContentRange(null)} aria-label="إلغاء مقدار المحتوى" title="إلغاء المقدار">
+                <button type="button" className="dock__clear" onClick={() => saveContentRange(null)} aria-label={t('إلغاء مقدار المحتوى')} title={t('إلغاء المقدار')}>
                   <span>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -1076,6 +1089,7 @@ export default function App() {
         onToast={showToast}
         onGuide={openGuide}
       />
+      {pickingLang && <LanguageChooser onDone={() => setLangPending(false)} />}
       {choosing && <RiwayahChooser />}
       {guiding && <Welcome laptop={spread} onDone={finishGuide} />}
       {quran && (
@@ -1186,11 +1200,11 @@ export default function App() {
       )}
       {update.ready && (
         <div className="toast toast--action update-bar" role="status">
-          <span>التحديث جاهز</span>
+          <span>{t('التحديث جاهز')}</span>
           <button type="button" className="toast__action" onClick={update.install}>
-            تحديث الآن
+            {t('تحديث الآن')}
           </button>
-          <button type="button" className="update-bar__close" aria-label="إغلاق" onClick={update.dismiss}>
+          <button type="button" className="update-bar__close" aria-label={t('إغلاق')} onClick={update.dismiss}>
             ✕
           </button>
         </div>
@@ -1220,12 +1234,12 @@ export default function App() {
 function LoadError() {
   return (
     <div className="load-error" role="alert">
-      <p className="load-error__title">تعذّر تحميل المصحف</p>
+      <p className="load-error__title">{t('تعذّر تحميل المصحف')}</p>
       <p className="load-error__hint">
-        يُحمَّل المصحف مرة واحدة عند أول فتح، ثم يعمل بلا إنترنت. تحقّق من الاتصال ثم أعد المحاولة.
+        {t('يُحمَّل المصحف مرة واحدة عند أول فتح، ثم يعمل بلا إنترنت. تحقّق من الاتصال ثم أعد المحاولة.')}
       </p>
       <button className="load-error__retry" type="button" onClick={() => window.location.reload()}>
-        إعادة المحاولة
+        {t('إعادة المحاولة')}
       </button>
     </div>
   );
@@ -1246,14 +1260,17 @@ function ListenSettingsButton({ onClick }) {
   const left = useTimerTick();
   if (left == null) {
     return (
-      <button type="button" className="dock__ctl" onClick={onClick} aria-label="إعدادات الاستماع">
+      <button type="button" className="dock__ctl" onClick={onClick} aria-label={t('إعدادات الاستماع')}>
         <SettingsIcon />
       </button>
     );
   }
-  const spoken = left > 0 ? `يتبقى ${countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true)}` : 'تقف التلاوة بعد الآية الجارية';
+  const spoken =
+    left > 0
+      ? t('يتبقى {time}', { time: countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true) })
+      : t('تقف التلاوة بعد الآية الجارية');
   return (
-    <button type="button" className="dock__ctl dock__ctl--timer" onClick={onClick} aria-label={`إعدادات الاستماع، مؤقّت التلاوة: ${spoken}`}>
+    <button type="button" className="dock__ctl dock__ctl--timer" onClick={onClick} aria-label={t('إعدادات الاستماع، مؤقّت التلاوة: {s}', { s: spoken })}>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="13" r="7.5" stroke="currentColor" strokeWidth="1.7" />
         <path d="M12 9.5V13l2.3 1.6M10 3h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

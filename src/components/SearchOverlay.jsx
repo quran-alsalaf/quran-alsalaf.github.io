@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
-import { juzName, toArabicDigits } from '../data/quran.js';
+import { juzName, suraName, suraTitle, toArabicDigits } from '../data/quran.js';
+import { t } from '../lib/i18n.js';
 import { AYAT, countNoun } from '../lib/count.js';
 import { buildSearchIndex, search } from '../lib/search.js';
 import { addSearchHistory, readSearchHistory, removeSearchHistory } from '../lib/searchHistory.js';
@@ -35,10 +36,10 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
   };
 
   return (
-    <div className="searchov" role="dialog" aria-label="بحث في المصحف">
+    <div className="searchov" role="dialog" aria-label={t('بحث في المصحف')}>
       <header className="searchov__head">
-        <button type="button" className="searchov__back" onClick={onClose} aria-label="رجوع">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <button type="button" className="searchov__back" onClick={onClose} aria-label={t('رجوع')}>
+          <svg className="flip-ltr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -51,12 +52,12 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="ابحث في المصحف بالكلمات والأرقام"
+            placeholder={t('ابحث في المصحف بالكلمات والأرقام')}
             inputMode="search"
             enterKeyHint="search"
           />
           {q && (
-            <button type="button" className="searchov__clear" onClick={() => setQ('')} aria-label="مسح">
+            <button type="button" className="searchov__clear" onClick={() => setQ('')} aria-label={t('مسح')}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
@@ -75,7 +76,7 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
                     <HistoryIcon />
                     <span>{text}</span>
                   </button>
-                  <button type="button" className="searchov__histRemove" onClick={() => removeHistory(text)} aria-label={`حذف «${text}» من السجل`}>
+                  <button type="button" className="searchov__histRemove" onClick={() => removeHistory(text)} aria-label={t('حذف «{q}» من السجل', { q: text })}>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                     </svg>
@@ -90,7 +91,7 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
               {result.numbers.map((r) => (
                 <button key={r.kind} type="button" className="searchov__sura searchov__numHit" data-kind={r.kind} onClick={() => goto(r.page)}>
                   <span className="searchov__num">{toArabicDigits(r.n)}</span>
-                  {r.kind === 'page' ? 'الصفحة' : r.kind === 'sura' ? `سورة ${quran.suras[r.n - 1].name}` : juzName(r.n)}
+                  {r.kind === 'page' ? t('الصفحة') : r.kind === 'sura' ? suraTitle(quran, r.n) : juzName(r.n)}
                 </button>
               ))}
             </section>
@@ -99,7 +100,7 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
           <>
             {refHits.length > 0 && (
               <section className="searchov__group">
-                <h3>{refHits.length > 1 ? 'الآيات' : 'الآية'}</h3>
+                <h3>{refHits.length > 1 ? t('الآيات') : t('الآية')}</h3>
                 {refHits.map((r) => (
                   <VerseHit key={r.i} quran={quran} i={r.i} className="searchov__refHit" onClick={() => goto(quran.verses[r.i].p, r.i)} />
                 ))}
@@ -107,15 +108,15 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
             )}
             {result.suras.length > 0 && (
               <section className="searchov__group">
-                <h3>السور</h3>
+                <h3>{t('السور')}</h3>
                 {result.suras.map((n) => (
                   <Fragment key={n}>
                     <button type="button" className="searchov__sura" onClick={() => goto(quran.suras[n - 1].page)}>
                       <span className="searchov__num">{toArabicDigits(n)}</span>
-                      سورة {quran.suras[n - 1].name}
+                      {suraTitle(quran, n)}
                     </button>
                     {/* رقم آية أكبر من آيات السورة: تُذكر عدّتها تحتها */}
-                    {outOfRange.has(n) && <p className="searchov__suraNote">{suraCount(quran.suras[n - 1])}</p>}
+                    {outOfRange.has(n) && <p className="searchov__suraNote">{suraCount(quran, quran.suras[n - 1])}</p>}
                   </Fragment>
                 ))}
               </section>
@@ -123,8 +124,10 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
             {result.verses.length > 0 && (
               <section className="searchov__group">
                 <h3>
-                  الآيات
-                  {result.total > result.verses.length && <span> (أول {toArabicDigits(result.verses.length)} من {toArabicDigits(result.total)})</span>}
+                  {t('الآيات')}
+                  {result.total > result.verses.length && (
+                    <span> {t('(أول {a} من {b})', { a: toArabicDigits(result.verses.length), b: toArabicDigits(result.total) })}</span>
+                  )}
                 </h3>
                 {result.verses.map((i) => (
                   <VerseHit key={i} quran={quran} i={i} onClick={() => goto(quran.verses[i].p, i)} />
@@ -139,8 +142,8 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
 }
 
 // «سورة البقرة ٢٨٦ آية» · «سورة العصر ٣ آيات» (src/lib/count.js)
-function suraCount(sura) {
-  return `سورة ${sura.name} ${toArabicDigits(sura.count)} ${countNoun(sura.count, AYAT)}`;
+function suraCount(quran, sura) {
+  return `${suraTitle(quran, sura.n)} ${toArabicDigits(sura.count)} ${countNoun(sura.count, AYAT)}`;
 }
 
 // نتيجة آية: اسم السورة ورقم الآية، ثم نصّها
@@ -149,9 +152,9 @@ function VerseHit({ quran, i, className, onClick }) {
   return (
     <button type="button" className={`searchov__verse${className ? ` ${className}` : ''}`} onClick={onClick}>
       <span className="searchov__verseRef">
-        {quran.suras[v.s - 1].name} {toArabicDigits(v.a)}
+        {suraName(quran, v.s)} {toArabicDigits(v.a)}
       </span>
-      <span className="searchov__verseText">{v.e}</span>
+      <span className="searchov__verseText" lang="ar" dir="rtl">{v.e}</span>
     </button>
   );
 }
