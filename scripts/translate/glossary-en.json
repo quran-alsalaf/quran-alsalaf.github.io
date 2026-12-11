@@ -8,7 +8,8 @@
     "Transliteration style as Rowwad: macrons for long vowels (Ramadān, Iblīs, Tāghūt), ‘ for ‘ayn, ’ for hamza, the Qur’an with a curly apostrophe.",
     "Honorifics are written exactly as Rowwad writes them: (ﷺ) after the Prophet Muhammad; (عليه السلام) after other prophets and angels; (رضي الله عنه)، (رضي الله عنها)، (رضي الله عنهما)، (رضي الله عنهم) after Companions — in Arabic script.",
     "Prophets and well-known figures by their English names as in Rowwad (Moses, Abraham, Jesus son of Mary, Noah, Joseph, Gabriel).",
-    "Numbered points (1 - …) and paragraph breaks are kept exactly as in the Arabic."
+    "Numbered points (1 - …) and paragraph breaks are kept exactly as in the Arabic.",
+    "American spelling, as Rowwad writes it (honor, favor, realize, fulfill, behavior)."
   ],
   "terms": [
     { "ar": "الله", "en": "Allah", "note": "never “God” for Allah" },
