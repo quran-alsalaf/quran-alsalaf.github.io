@@ -148,7 +148,7 @@ describe('صيغ النسخ', () => {
   });
 
   it('التفاسير بترتيب القائمة، ولكلٍّ اسم واسم كتاب', () => {
-    expect(TAFSIR_SOURCES.map((s) => s.id)).toEqual(['muyassar', 'mukhtasar', 'saadi', 'baghawy', 'katheer', 'tabary']);
+    expect(TAFSIR_SOURCES.map((s) => s.id)).toEqual(['mukhtasar-en', 'muyassar', 'mukhtasar', 'saadi', 'baghawy', 'katheer', 'tabary']);
     expect(tafsirInfo('saadi').name).toBe('السعدي');
     expect(tafsirInfo('baghawy').name).toBe('البغوي');
     expect(tafsirInfo('katheer').name).toBe('ابن كثير');

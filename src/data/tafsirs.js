@@ -4,7 +4,18 @@
 //     (src/lib/tafsirDownload.js). ملفاته: public/data/tafsir/{id}/{السورة}.json، وbytes مجموع أحجامها
 //     (يكتبه سكربت التفسير في scripts/data، ويطابقه tests/unit/tafsir-download.test.js).
 // shared: نص يظهر عند آية لم يُفرد لها المفسّر كلامًا (يفسّر الآيات مجموعاتٍ).
+// lang (٢٠٢٦-١٢-١١، «اللغات» الجلسة ٣أ): تفسير مترجم يظهر في تلك اللغة وحدها، وهو فيها التفسير الافتراضي وأول القائمة؛
+//   والتفاسير العربية (بلا lang) متاحة في كل لغة. mt: ترجمة آلية (بالـAPI، scripts/translate)، فيُوسم بذلك تحت التفسير.
+//   base: التفسير العربي المترجَم عنه (يأخذ صفاته: المختصر له مقاصد وفوائد وروابط).
 export const TAFSIR_SOURCES = [
+  {
+    id: 'mukhtasar-en',
+    name: 'المختصر (بالإنجليزية)',
+    title: 'المختصر في تفسير القرآن الكريم — ترجمة آلية إلى الإنجليزية',
+    lang: 'en',
+    mt: true,
+    base: 'mukhtasar',
+  },
   { id: 'muyassar', name: 'الميسّر', title: 'التفسير الميسّر' },
   { id: 'mukhtasar', name: 'المختصر', title: 'المختصر في تفسير القرآن الكريم' },
   {
@@ -38,5 +49,16 @@ export const TAFSIR_SOURCES = [
 ];
 
 export const tafsirInfo = (id) => TAFSIR_SOURCES.find((s) => s.id === id);
+// التفاسير المتاحة في اللغة lang بترتيب قائمتها: المترجم إليها أولًا، ثم العربية
+export const tafsirSourcesFor = (lang) => [
+  ...TAFSIR_SOURCES.filter((s) => s.lang && s.lang === lang),
+  ...TAFSIR_SOURCES.filter((s) => !s.lang),
+];
+export const availableIn = (id, lang) => {
+  const s = tafsirInfo(id);
+  return !!s && (!s.lang || s.lang === lang);
+};
+// التفسير العربي الذي تُبنى عليه صفات المصدر (المختصر الإنجليزي ⇐ المختصر)
+export const baseOf = (id) => tafsirInfo(id)?.base ?? id;
 // هل يُحمَّل بزرّ؟
 export const isDownloadable = (id) => !!tafsirInfo(id)?.bytes;

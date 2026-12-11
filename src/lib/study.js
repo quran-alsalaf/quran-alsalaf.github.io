@@ -3,56 +3,69 @@
 // التفاسير المبنية مع التطبيق تُحمَّل عند أول فتح لها لا عند فتح التطبيق، وعامل الخدمة يحفظها مسبقًا،
 // فتعمل بلا إنترنت. والتفاسير الكبيرة تُحمَّل بزرّ ثم تُقرأ من ذاكرتها (src/lib/tafsirDownload.js).
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { tafsirInfo } from '../data/tafsirs.js';
+import { availableIn, baseOf, tafsirInfo } from '../data/tafsirs.js';
 import { isTafsirReady, readDownloadedTafsir, subscribeTafsirDownloads, tafsirDownloads } from './tafsirDownload.js';
 import { hafsOf } from './verseMap.js';
 import { suraName } from '../data/quran.js';
-import { num } from './i18n.js';
+import { getLang, num, useLang } from './i18n.js';
 
 // (import.meta.env غائب خارج Vite، كاختبارات المتصفح التي تستورد paragraphs)
 const BASE = import.meta.env?.BASE_URL ?? '/';
-const TAFSIR_KEY = 'hq.tafsir';
-// مصادر التفسير (المبنية مع التطبيق، وما يُحمَّل بزرّ) في src/data/tafsirs.js
-export { TAFSIR_SOURCES, tafsirInfo } from '../data/tafsirs.js';
-const DEFAULT_TAFSIR = 'muyassar';
+// مصادر التفسير (المبنية مع التطبيق، وما يُحمَّل بزرّ، والمترجمة) في src/data/tafsirs.js
+export { TAFSIR_SOURCES, tafsirInfo, tafsirSourcesFor } from '../data/tafsirs.js';
 
-// الاختيار في الجلسة إن تعذّر التخزين، ومن يتابعه (صفحات المحتوى وبطاقة الآية معًا)
-let sessionChoice = null;
+// الاختيار محفوظ لكل لغة (٢٠٢٦-١٢-١١، «اللغات» الجلسة ٣أ): في العربية الافتراضي الميسّر (٢٠٢٦-١١-١٤، كان المختصر)،
+// وفي الإنجليزية المختصر الإنجليزي (بقرار صاحب المشروع)؛ فلا يرث مستخدم الإنجليزية اختيارًا عربيًّا ولا العكس.
+export const TAFSIR_KEYS = { ar: 'hq.tafsir', en: 'hq.tafsir.en' };
+export const DEFAULT_TAFSIRS = { ar: 'muyassar', en: 'mukhtasar-en' };
+const keyOf = (lang) => TAFSIR_KEYS[lang] ?? TAFSIR_KEYS.ar;
+const defaultOf = (lang) => DEFAULT_TAFSIRS[lang] ?? DEFAULT_TAFSIRS.ar;
+
+// الاختيار في الجلسة إن تعذّر التخزين (لكل لغة)، ومن يتابعه (صفحات المحتوى وبطاقة الآية معًا)
+const sessionChoice = {};
 const listeners = new Set();
 
-// مصدر التفسير المختار: يُحفظ ويبقى في كل فتح لاحق، والافتراضي الميسّر (٢٠٢٦-١١-١٤، كان المختصر).
-// وتفسير يُحمَّل بزرّ ولم يكتمل تحميله (أو مسح المتصفح ملفاته) يُعرض مكانه الميسّر
-export function readTafsirSource() {
-  let id = sessionChoice;
+// مصدر يصلح في اللغة: متاح فيها، ومكتمل التحميل إن كان يُحمَّل بزرّ؛ وإلا الافتراضي
+const usable = (id, lang) => (availableIn(id, lang) && isTafsirReady(id) ? id : defaultOf(lang));
+
+// مصدر التفسير المختار في لغة الواجهة: يُحفظ ويبقى في كل فتح لاحق.
+// وتفسير يُحمَّل بزرّ ولم يكتمل تحميله (أو مسح المتصفح ملفاته) يُعرض مكانه الافتراضي
+export function readTafsirSource(lang = getLang()) {
+  let id = sessionChoice[lang] ?? null;
   try {
-    id = localStorage.getItem(TAFSIR_KEY) ?? id;
+    id = localStorage.getItem(keyOf(lang)) ?? id;
   } catch {
     // التخزين غير متاح
   }
-  return isTafsirReady(id) ? id : DEFAULT_TAFSIR;
+  return usable(id, lang);
 }
 
-export function saveTafsirSource(id) {
-  sessionChoice = id;
+export function saveTafsirSource(id, lang = getLang()) {
+  sessionChoice[lang] = id;
   try {
-    localStorage.setItem(TAFSIR_KEY, id);
+    localStorage.setItem(keyOf(lang), id);
   } catch {
     // التخزين غير متاح: يسري في هذه الجلسة وحدها
   }
-  for (const f of listeners) f(id);
+  for (const f of listeners) f();
 }
 
-// [المصدر المختار، تغييره]: اختيار واحد في صفحات المحتوى وبطاقة الآية، يتبعه كلاهما فورًا
+// [المصدر المختار، تغييره]: اختيار واحد في صفحات المحتوى وبطاقة الآية، يتبعه كلاهما فورًا، ويتبع لغة الواجهة
 export function useTafsirSource() {
-  const [source, setSource] = useState(readTafsirSource);
+  const lang = useLang();
+  const [, bump] = useState(0);
   useEffect(() => {
-    listeners.add(setSource);
-    return () => listeners.delete(setSource);
+    const f = () => bump((n) => n + 1);
+    listeners.add(f);
+    return () => listeners.delete(f);
   }, []);
   // يُعاد الحساب إذا تغيّرت حالة التحميل
   useSyncExternalStore(subscribeTafsirDownloads, tafsirDownloads);
-  return [isTafsirReady(source) ? source : DEFAULT_TAFSIR, saveTafsirSource];
+  return [readTafsirSource(lang), (id) => saveTafsirSource(id, lang)];
 }
+
+// هل المصدر مختصرٌ (عربي أو مترجم)؟ له «من مقاصد السورة» و«من فوائد الآيات» وروابط المذكرات
+export const isMukhtasar = (id) => baseOf(id) === 'mukhtasar';
 
 // آيات لم يُفرد لها المفسّر كلامًا (السعدي والبغوي وابن كثير والطبري يفسّرون الآيات مجموعاتٍ، فتأتي آية منها أحيانًا بلا
 // كلام خاص بها): نص التنبيه بحسب التفسير
@@ -120,7 +133,7 @@ export function paragraphs(text, target = 260) {
 // نص تفسير الآية v من المصدر id (البيانات t)، نصًّا عاديًّا؛ '' إن لم يكن لها كلام خاص بها
 export function tafsirText(id, t, v) {
   const raw = t.verses[v] ?? '';
-  return id === 'muyassar' ? muyassarPlain(raw, t.quote) : raw;
+  return baseOf(id) === 'muyassar' ? muyassarPlain(raw, t.quote) : raw;
 }
 
 // تفسير آية المصحف المعروض v (٢٠٢٦-١١-١٥): التفاسير بترقيم حفص، فآية ورش تأخذ تفسير ما يقابلها من حفص —

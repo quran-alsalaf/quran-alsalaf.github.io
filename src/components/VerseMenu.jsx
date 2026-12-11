@@ -425,7 +425,8 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
     // نسخ التفسير وحده بفقراته، بلا الآية ولا اسم كتابه (٢٠٢٦-١١-١٤، بطلب صاحب المشروع: للآية مربع
     // «نسخ» خاص بها، والمشاركة مؤجلة إلى الملاحظات) — بزرّ النسخ في رأس البطاقة كالمعاني والعمل
     plain = text ? paragraphs(text).join('\n') : '';
-    if (text) share = { units: tafsirUnits(text), credit: name };
+    // صور المشاركة عربية، فلا تُتاح للتفسير المترجم (المختصر الإنجليزي) بعدُ
+    if (text && !tafsirInfo(source).lang) share = { units: tafsirUnits(text), credit: name };
     let content;
     if (failed) content = <p className="study__note">{tr('تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.')}</p>;
     else if (!t) content = <p className="study__note">{tr('جارٍ تحميل التفسير…')}</p>;
@@ -436,7 +437,9 @@ function DetailCard({ quran, v, kind, onClose, onBack, onToast }) {
         <div className="vcard__source">
           <TafsirPicker value={source} onChange={setSource} align="start" onToast={onToast} />
         </div>
-        <div className="vcard__tafsir">{content}</div>
+        {/* التفسير المترجم آليًّا يُوسم بذلك («اللغات» الجلسة ٣أ) */}
+        {tafsirInfo(source).mt && <p className="study__mt">{tr('ترجمة آلية')}</p>}
+        <div className="vcard__tafsir" lang={tafsirInfo(source).lang ?? 'ar'}>{content}</div>
         <p className="vcard__credit">{tr(name)}</p>
       </>
     );

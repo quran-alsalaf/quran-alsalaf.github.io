@@ -1,0 +1,52 @@
+{
+ "job": "mukhtasar-en-test",
+ "units": {},
+ "batches": [
+  {
+   "id": "msgbatch_012ZEbBZobUuzVAK6W6USFHF",
+   "kind": "translate",
+   "retry": false,
+   "effort": "medium",
+   "status": "in_progress",
+   "requests": {
+    "t0-0": [
+     "v0",
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "v5",
+     "v6",
+     "v43",
+     "v121",
+     "v130",
+     "v189",
+     "v261",
+     "v281",
+     "v299",
+     "v503",
+     "v732",
+     "v1007",
+     "v1345"
+    ],
+    "t0-1": [
+     "v2352",
+     "v4044",
+     "v6221",
+     "v6222",
+     "v6223",
+     "v6224",
+     "m1",
+     "m2",
+     "f1.0",
+     "f2.0",
+     "f2.1",
+     "f42.0"
+    ]
+   },
+   "created": "2026-12-11T13:11:45.165Z"
+  }
+ ],
+ "usage": {},
+ "effort": "medium"
+}

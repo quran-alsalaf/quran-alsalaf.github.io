@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   sharedNote,
+  isMukhtasar,
   actionsInRange,
   loadTafsir,
   memoIndex,
@@ -220,17 +221,22 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
   }, [source, data]);
 
   const t = data[source];
-  const mukhtasar = source === 'mukhtasar';
+  const info = tafsirInfo(source);
+  // لغة نص التفسير: العربية، أو لغة التفسير المترجم (المختصر الإنجليزي، «اللغات» الجلسة ٣أ)
+  const textLang = info.lang ?? 'ar';
+  // المختصر عربيًّا أو مترجمًا: له مقاصد السورة وفوائد الآيات
+  const mukhtasar = isMukhtasar(source);
   const shown = t ? verses : [];
   const fawaid = mukhtasar && t ? pages.flatMap((p) => t.fawaid[p] ?? []) : [];
   // تفسير آيات النطاق متتاليًا (والمختصر يجمع أحيانًا آيتين بتفسير واحد، فلا يُكرَّر؛
   // وآية السعدي التي لا كلام خاصًّا بها لا يُنسخ لها شيء)
   // اسم التفسير، ثم كل آية وتفسيرها بفقراته (والمختصر يجمع أحيانًا آيتين بتفسير واحد فتُكتبان معًا ثم
   // تفسيرهما؛ وآية السعدي التي لا كلام خاصًّا بها تُكتب مع الآيات التي قبلها)
+  // (اسم الكتاب بلغة التفسير: الإنجليزي للمختصر الإنجليزي)
   const copyTafsir = () =>
     copyContent(
       quran,
-      tafsirInfo(source).title,
+      info.lang ? tr(info.title) : info.title,
       tafsirBlocks(verses, (v) => shownTafsirText(source, t, quran, v)).map((b) => ({ ...b, text: paragraphs(b.text).join('\n') }))
     );
 
@@ -242,10 +248,13 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
   return (
     <>
       {/* صفّ واحد: نسخ المحتوى يمينًا، واختيار التفسير في الوسط، والمشاركة يسارًا */}
-      <CopyBar getText={t ? copyTafsir : null} getSpec={t && verses.length ? shareTafsir : null} quran={quran} kind="tafsir" verses={verses} onToast={onToast}>
+      {/* صور المشاركة عربية من اليمين (src/lib/shareImage.js)، فلا تُتاح للتفسير المترجم بعدُ؛ ويبقى نسخه */}
+      <CopyBar getText={t ? copyTafsir : null} getSpec={t && verses.length && !info.lang ? shareTafsir : null} quran={quran} kind="tafsir" verses={verses} onToast={onToast}>
         <TafsirPicker value={source} onChange={setSource} onToast={onToast} />
       </CopyBar>
 
+      {/* التفسير المترجم آليًّا يُوسم بذلك (بقرار صاحب المشروع ٢٠٢٦-١٢-٠٨) */}
+      {info.mt && <p className="study__mt">{tr('ترجمة آلية')}</p>}
       {!t && !failed && <p className="study__note">{tr('جارٍ تحميل التفسير…')}</p>}
       {failed && <p className="study__note">{tr('تعذّر تحميل التفسير. يُحمَّل مرة واحدة، ويحتاج لذلك اتصالًا بالإنترنت.')}</p>}
 
@@ -256,15 +265,15 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
             <div key={v} className="study__item">
               {verse.a === 1 && <SuraTitle quran={quran} sura={verse.s} />}
               {mukhtasar && verse.a === 1 && t.maqasid[verse.s] && (
-                <div className="study__box study__box--note" lang="ar">
-                  <h3>من مقاصد السورة</h3>
+                <div className="study__box study__box--note" lang={textLang}>
+                  <h3>{info.lang ? tr('من مقاصد السورة') : 'من مقاصد السورة'}</h3>
                   <p>{t.maqasid[verse.s]}</p>
                 </div>
               )}
               <VerseCard quran={quran} v={v} />
               {/* ترجمة معاني الآية في الإنجليزية وحدها («اللغات» الجلسة ٢) */}
               <Translation data={translation} quran={quran} v={v} className="trans--study" />
-              <div className="study__box study__box--explain" lang="ar">
+              <div className="study__box study__box--explain" lang={textLang}>
                 <TafsirBody text={shownTafsirText(source, t, quran, v)} source={source} />
               </div>
             </div>
@@ -272,8 +281,8 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
         })}
 
       {fawaid.length > 0 && (
-        <div className="study__box study__box--note" lang="ar">
-          <h3>من فوائد الآيات</h3>
+        <div className="study__box study__box--note" lang={textLang}>
+          <h3>{info.lang ? tr('من فوائد الآيات') : 'من فوائد الآيات'}</h3>
           <ul>
             {fawaid.map((f, i) => (
               <li key={i}>{f}</li>
@@ -282,8 +291,8 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
         </div>
       )}
 
-      {/* رابط يوتيوب قسم التفسير في المذكرات — مع المختصر وحده (الميسّر بلا روابط) */}
-      {t && mukhtasar && <Links quran={quran} kind="t" verses={verses} />}
+      {/* رابط يوتيوب قسم التفسير في المذكرات — مع المختصر العربي وحده (الميسّر بلا روابط، والدروس بالعربية) */}
+      {t && source === 'mukhtasar' && <Links quran={quran} kind="t" verses={verses} />}
       {translation && t && verses.length > 0 && <p className="study__credit">{translationCredit(translation)}</p>}
       <p className="study__credit">{tr(tafsirInfo(source).title)}</p>
     </>
@@ -295,8 +304,9 @@ export function TafsirTab({ quran, verses, pages, onToast }) {
 // والآيات المقتبسة ﴿…﴾ بلون التطبيق، وبين الفقرات خط فاصل (٢٠٢٦-١١-١٦، كتطبيق «آية»)
 export function TafsirBody({ text, source }) {
   if (!text) return <p className="study__shared" lang="ar">{sharedNote(source)}</p>;
+  const lang = tafsirInfo(source)?.lang ?? 'ar';
   return paragraphs(text).map((p, i) => (
-    <p key={i} lang="ar">
+    <p key={i} lang={lang}>
       <QuotedText text={p} open="﴿" close="﴾" keepMarks className="study__ayah" />
     </p>
   ));
