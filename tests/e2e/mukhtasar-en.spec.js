@@ -23,10 +23,14 @@ test('التدبّر بالإنجليزية: المختصر الإنجليزي �
   expect(await explain.evaluate((el) => [el.lang, getComputedStyle(el).direction])).toEqual(['en', 'ltr']);
   await expect(study(page).locator('.study__box--explain[lang="ar"]')).toHaveCount(0);
 
-  const aims = study(page).locator('.study__box--note').filter({ hasText: 'Aims of the Surah' });
-  await expect(aims).toContainText(EN_DATA.maqasid['2']);
-  const benefits = study(page).locator('.study__box--note').filter({ hasText: 'Benefits of the Verses' });
-  await expect(benefits.locator('li').first()).toHaveText(EN_DATA.fawaid['2'][0]);
+  // قد تظهر في الورقة مقاصد أكثر من سورة (الفاتحة والبقرة في الحاسوب)، فيُعيَّن صندوق البقرة بنصه
+  const aims = study(page).locator('.study__box--note').filter({ hasText: EN_DATA.maqasid['2'] });
+  await expect(aims).toHaveCount(1);
+  await expect(aims).toContainText('Aims of the Surah');
+  const benefits = study(page).locator('.study__box--note').filter({ hasText: 'Benefits of the Verses' }).filter({ hasText: EN_DATA.fawaid['2'][0] });
+  await expect(benefits).toHaveCount(1);
+  // في الحاسوب تُعرض الصفحتان ١ و٢ معًا، فقد تسبقها فوائد الفاتحة
+  await expect(benefits.locator('li').filter({ hasText: EN_DATA.fawaid['2'][0] })).toHaveText([EN_DATA.fawaid['2'][0]]);
   await expect(study(page).locator('.study__credit').last()).toHaveText('Al-Mukhtasar fi Tafsir Al-Quran Al-Karim — English machine translation');
   // النسخ متاح، والمشاركة بالصور (عربية من اليمين) غير متاحة للتفسير المترجم بعدُ
   await expect(study(page).locator('.study__copy').getByRole('button', { name: 'Copy content' })).toBeEnabled();
