@@ -202,6 +202,10 @@ test.describe('الواجهة الإنجليزية', () => {
   });
 
   test('مربع الآية: المربعات والعلامة والتشغيل والملاحظة بلا نص عربي، والتفسير عربي من اليمين', async ({ page }) => {
+    // تفسير عربي (الميسّر) مختار في الإنجليزية؛ والافتراضي فيها المختصر الإنجليزي منذ «اللغات» ٣أ (يختبره mukhtasar-en.spec.js)
+    await page.evaluate(() => localStorage.setItem('hq.tafsir.en', 'muyassar'));
+    await page.reload();
+    await waitMushaf(page);
     await longPress(page, 12);
     const menu = page.locator('.vmenu');
     await expect(menu.getByRole('menuitem', { name: 'Tafsir' })).toBeVisible();
