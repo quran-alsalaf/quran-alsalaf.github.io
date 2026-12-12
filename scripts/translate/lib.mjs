@@ -226,8 +226,8 @@ export function checkTranslation(ar, en) {
   if (qa !== qe) issues.push(`Qur’an quotations ﴿﴾: Arabic has ${qa}, English has ${qe}`);
   const ratio = en.length / ar.length;
   if (ar.length > 80 && (ratio < 0.8 || ratio > 2.8)) issues.push(`length looks wrong (English/Arabic = ${ratio.toFixed(2)}): possible omission or addition`);
-  // «God» لا تُكتب اسمًا لله؛ تُقبل حيث في العربي «إله» (كما في رواد: «your God and the God of your fathers»)
-  if (/\bGod\b/.test(en) && !/إله|إلٰه|الإله/.test(ar)) issues.push('uses “God” where the glossary requires “Allah”');
+  // «God» لا تُكتب اسمًا لله؛ تُقبل حيث في العربي «إله» أو «معبود» (كما في رواد: «your god is one God»)
+  if (/\bGod\b/.test(en) && !/إله|إلٰه|معبود/.test(ar)) issues.push('uses “God” where the glossary requires “Allah”');
   return issues;
 }
 

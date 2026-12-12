@@ -10,6 +10,7 @@
 //   node scripts/translate/run.mjs poll <العمل>                                   يتابع الدفعات ويقرأ نتائجها
 //   node scripts/translate/run.mjs retry <العمل>                                  يعيد ترجمة ما فشل في الفحص أو المراجعة
 //   node scripts/translate/run.mjs review <العمل> [--frac=0.1]                    مراجعة آلية لعيّنة
+//   node scripts/translate/run.mjs recheck <العمل>                                يعيد الفحص الآلي للترجمات المحفوظة
 //   node scripts/translate/run.mjs report <العمل>                                 الإحصاء والتكلفة
 //   node scripts/translate/run.mjs build                                         يكتب public/data/tafsir-mukhtasar-en.json
 import Anthropic from '@anthropic-ai/sdk';
@@ -209,6 +210,15 @@ async function cmdReport(given) {
   for (const b of store.batches) if (b.failed?.length) console.log(`طلبات لم تكتمل في ${b.id}:`, b.failed);
 }
 
+// إعادة الفحص الآلي (بعد تعديل checkTranslation) بلا اتصال بالـAPI
+async function cmdRecheck() {
+  const { units } = await loadAll();
+  const store = await loadStore(job);
+  for (const u of units) if (store.units[u.id]?.en) store.units[u.id].issues = checkTranslation(u.ar, store.units[u.id].en);
+  await saveStore(store);
+  await cmdReport(store);
+}
+
 async function cmdBuild() {
   const data = await readJson('public/data/tafsir-mukhtasar.json');
   const store = await loadStore('mukhtasar-en');
@@ -222,9 +232,9 @@ async function cmdBuild() {
   console.log(`✓ ${OUT}`);
 }
 
-const cmds = { submit: cmdSubmit, retry: cmdRetry, review: cmdReview, poll: cmdPoll, report: () => cmdReport(), build: cmdBuild };
+const cmds = { submit: cmdSubmit, retry: cmdRetry, review: cmdReview, poll: cmdPoll, recheck: cmdRecheck, report: () => cmdReport(), build: cmdBuild };
 if (!cmds[cmd]) {
-  console.log('الأوامر: submit | poll | retry | review | report | build');
+  console.log('الأوامر: submit | poll | retry | review | recheck | report | build');
   process.exit(1);
 }
 await cmds[cmd]();

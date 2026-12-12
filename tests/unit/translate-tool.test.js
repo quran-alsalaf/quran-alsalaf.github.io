@@ -114,7 +114,14 @@ describe('الفحص الآلي لكل ترجمة', () => {
     expect(L.checkTranslation(ar, good.replace('2 - ', '')).join()).toMatch(/numbered points/);
     expect(L.checkTranslation(`${ar} ﴿الحمد لله﴾`, good).join()).toMatch(/quotations/);
     expect(L.checkTranslation(ar, 'In the name of Allah.').join()).toMatch(/length/);
-    expect(L.checkTranslation(ar, good.replace('Names of Allah', 'Names of God')).join()).toMatch(/God/);
+    const ar2 = 'خلق الله السماوات والأرض في ستة أيام، ثم استوى على العرش استواءً يليق بجلاله سبحانه.';
+    expect(L.checkTranslation(ar2, 'Allah created the heavens and the earth in six days, then rose over the Throne in a manner befitting His Majesty.')).toEqual([]);
+    expect(L.checkTranslation(ar2, 'God created the heavens and the earth in six days, then rose over the Throne in a manner befitting His Majesty.').join()).toMatch(/God/);
+  });
+
+  it('«God» مقبولة حيث في العربي «إله» أو «معبود» (كرواد: «your god is one God»)', () => {
+    expect(L.checkTranslation('فمعبودكم بحق معبود واحد لا شريك له، فله وحده انقادوا بالإذعان والطاعة.', 'So the One you truly worship is one God who has no partner, so submit to Him alone with obedience.')).toEqual([]);
+    expect(L.checkTranslation('لا إله إلا هو، له الأسماء الحسنى سبحانه وتعالى عما يشركون.', 'There is no God but He; to Him belong the Most Beautiful Names.')).toEqual([]);
   });
 });
 
