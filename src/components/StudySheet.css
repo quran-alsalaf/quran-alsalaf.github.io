@@ -523,3 +523,19 @@
 .vcard__content .faida .faida__tip {
   margin-top: 0.6em;
 }
+
+/* ---------- التفسير المترجم (المختصر الإنجليزي، «اللغات» الجلسة ٣أ) ----------
+   نص إنجليزي بخط الواجهة لا بخط المحتوى العربي، وأسطره أقرب كترجمة المعاني فوقه.
+   ووسم «Machine translation» تحت اختيار التفسير وفي بطاقة الآية */
+.study__box[lang='en'],
+.vcard__tafsir[lang='en'] {
+  font-family: var(--font-ui);
+  line-height: 1.7;
+}
+
+.study__mt {
+  margin: 4px 0 12px;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}

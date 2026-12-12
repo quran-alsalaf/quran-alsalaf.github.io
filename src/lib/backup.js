@@ -44,6 +44,7 @@ export const BACKUP_KEYS = {
   'hq.rubAlert': isOneOf('on', 'off'), // التنبيه ببداية الربع
   'hq.readSpeed': (x) => typeof x === 'number' && Number.isFinite(x), // سرعة وضع القراءة
   'hq.tafsir': isText, // التفسير المختار
+  'hq.tafsir.en': isText, // التفسير المختار في الإنجليزية («اللغات» الجلسة ٣أ)
   'hq.listen': isObject, // إعدادات الاستماع (القارئ لكل رواية، والتكرار)
   'hq.amal': Array.isArray, // سجل العمل بالآيات (src/lib/amal.js)
   'hq.lang': isOneOf('ar', 'en'), // لغة التطبيق (src/lib/i18n.js)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TAFSIR_SOURCES, tafsirInfo } from '../lib/study.js';
+import { tafsirInfo, tafsirSourcesFor } from '../lib/study.js';
 import { isDownloadable } from '../data/tafsirs.js';
 import {
   canDownloadTafsir,
@@ -14,7 +14,7 @@ import { toArabicDigits } from '../data/quran.js';
 import { useLayer } from '../lib/layers.js';
 import { sizeText } from './ReciterPicker.jsx';
 import './TafsirPicker.css';
-import { t } from '../lib/i18n.js';
+import { t, useLang } from '../lib/i18n.js';
 
 /*
   اختيار التفسير (٢٠٢٦-١١-١٤، بدل زرّي «المختصر | الميسّر» المتجاورين): زرّ باسم التفسير الحالي
@@ -30,6 +30,8 @@ import { t } from '../lib/i18n.js';
 // align: 'center' (تحت الزر في وسطه) أو 'start' (من طرف الزر الأيمن، لزرٍّ على حافة ضيقة كبطاقة الآية)
 export default function TafsirPicker({ value, onChange, align = 'center', onToast }) {
   const [open, setOpen] = useState(false);
+  // التفاسير المتاحة في لغة الواجهة: في الإنجليزية المختصر الإنجليزي أولها (src/data/tafsirs.js)
+  const lang = useLang();
   const downloads = useTafsirDownloads();
   // تأكيد التحميل المفتوح: { id, free }
   const [ask, setAsk] = useState(null);
@@ -131,7 +133,7 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
       </button>
       {open && (
         <ul ref={list} className="tpick__list" role="listbox" aria-label={t('مصدر التفسير')} onKeyDown={onKey}>
-          {TAFSIR_SOURCES.map((s) => {
+          {tafsirSourcesFor(lang).map((s) => {
             const ready = isTafsirReady(s.id);
             const it = downloads.items[s.id];
             return (

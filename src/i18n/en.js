@@ -396,6 +396,12 @@ export default {
   "الطبري": "At-Tabari",
   "التفسير الميسّر": "At-Tafsir Al-Muyassar (Arabic)",
   "المختصر في تفسير القرآن الكريم": "Al-Mukhtasar fi Tafsir Al-Quran Al-Karim (Arabic)",
+  // المختصر الإنجليزي («اللغات» الجلسة ٣أ، ٢٠٢٦-١٢-١١): ترجمة آلية، ويُوسم بذلك
+  "المختصر (بالإنجليزية)": "Al-Mukhtasar (English)",
+  "المختصر في تفسير القرآن الكريم — ترجمة آلية إلى الإنجليزية": "Al-Mukhtasar fi Tafsir Al-Quran Al-Karim — English machine translation",
+  "ترجمة آلية": "Machine translation",
+  "من مقاصد السورة": "Aims of the Surah",
+  "من فوائد الآيات": "Benefits of the Verses",
   "تيسير الكريم الرحمن في تفسير كلام المنان (تفسير السعدي)": "Taysir Al-Karim Ar-Rahman — Tafsir As-Sa'di (Arabic)",
   "معالم التنزيل في تفسير القرآن (تفسير البغوي)": "Ma'alim At-Tanzil — Tafsir Al-Baghawi (Arabic)",
   "تفسير القرآن العظيم (تفسير ابن كثير)": "Tafsir Al-Quran Al-'Azim — Tafsir Ibn Kathir (Arabic)",
