@@ -9,7 +9,8 @@
 // يستعمل هذا الملفَّ التطبيقُ، وvite.config.js (التخزين المسبق وسكربت index.html)، وscripts/native-web.mjs.
 export const ENGLISH_ON = false;
 
-export const LANG_PREVIEW_KEY = 'hq.langPreview';
+// (لا يبدأ بـ«hq.»: لا يُعدّ من بيانات المستخدم، فلا يمنع ظهور الدليل للمستخدم الجديد — src/lib/welcome.js)
+export const LANG_PREVIEW_KEY = 'qs.langPreview';
 
 // ملفات المحتوى الإنجليزي (نسبةً إلى مجلد البناء): لا تُخزَّن مسبقًا ولا تدخل في أندرويد ما دامت مخفية
 export const ENGLISH_DATA = ['data/translation-en.json', 'data/tafsir-mukhtasar-en.json'];

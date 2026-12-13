@@ -8,7 +8,7 @@ import { keepInNative } from '../../scripts/native-web.mjs';
 describe('إخفاء الإنجليزية', () => {
   it('مخفية الآن، ومفتاح المعاينة للاختبارات وحدها', () => {
     expect(ENGLISH_ON).toBe(false);
-    expect(LANG_PREVIEW_KEY).toBe('hq.langPreview');
+    expect(LANG_PREVIEW_KEY).toBe('qs.langPreview');
   });
 
   it('متاحة: بالتشغيل، أو في اختبارات الوحدات، أو بمفتاح المعاينة؛ وإلا فلا', () => {
@@ -43,6 +43,6 @@ describe('إخفاء الإنجليزية', () => {
     expect(sw).toMatch(/data\/quran\.json/);
     const html = readFileSync('dist/index.html', 'utf8');
     expect(html).not.toContain('__ENGLISH_ON__');
-    expect(html).toContain(`var on = ${ENGLISH_ON} || localStorage.getItem('hq.langPreview') === '1';`);
+    expect(html).toContain(`var on = ${ENGLISH_ON} || localStorage.getItem('qs.langPreview') === '1';`);
   });
 });

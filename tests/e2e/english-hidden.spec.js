@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { clickDock, longPress, openApp, openCustomSettings, prepare, waitMushaf } from './helpers.js';
 
-const HIDDEN = { 'hq.langPreview': null };
+const HIDDEN = { 'qs.langPreview': null };
 
 test('مستخدم جديد: لا شاشة لغة، والدليل العربي أولًا كما كان قبل الإنجليزية', async ({ page }) => {
   await prepare(page, HIDDEN);

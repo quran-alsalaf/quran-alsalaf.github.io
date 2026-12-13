@@ -38,7 +38,7 @@ const appearanceData = {
       const data = JSON.parse(readFileSync(new URL('./src/data/appearance.json', import.meta.url), 'utf8'));
       return html
         .replace('var DATA = __APPEARANCE_DATA__;', `var DATA = ${JSON.stringify(data)};`)
-        .replace("var on = __ENGLISH_ON__ || localStorage.getItem('hq.langPreview')", `var on = ${ENGLISH_ON} || localStorage.getItem('${LANG_PREVIEW_KEY}')`);
+        .replace("var on = __ENGLISH_ON__ || localStorage.getItem('qs.langPreview')", `var on = ${ENGLISH_ON} || localStorage.getItem('${LANG_PREVIEW_KEY}')`);
     },
   },
 };
@@ -131,6 +131,17 @@ export default defineConfig({
         // لا يُعاد التطبيق بدل صفحة المعاينة إذا كُتب مسارها مباشرة (بشرطة أخيرة أو بدونها)
         navigateFallbackDenylist: [/\/preview(\/|\/index\.html)?$/],
         runtimeCaching: [
+          // وملفا المحتوى الإنجليزي وهي مخفية (خارج التخزين المسبق أعلاه): يُحفظان عند أول طلب لهما، فتعمل
+          // الإنجليزية بلا إنترنت في اختبارات المعاينة كما تعمل إذا أُعيدت
+          ...(ENGLISH_ON
+            ? []
+            : [
+                {
+                  urlPattern: /\/data\/(translation-en|tafsir-mukhtasar-en)\.json$/,
+                  handler: 'CacheFirst',
+                  options: { cacheName: 'english-data', cacheableResponse: { statuses: [0, 200] } },
+                },
+              ]),
           // لقطات «دليل التطبيق» (الشاشة الترحيبية، ٢٠٢٦-١١-٢٣): لا تُخزَّن مسبقًا (webp خارج globPatterns)،
           // وتُحفظ عند أول عرض لها فيُفتح الدليل بعدها بلا إنترنت
           {

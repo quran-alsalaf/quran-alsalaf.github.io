@@ -13,8 +13,7 @@ async function openFresh(page, storage = {}) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('__fresh')) return;
     sessionStorage.setItem('__fresh', '1');
-    // ويبقى مفتاح معاينة الإنجليزية المخفية (prepare() في helpers.js)
-    for (const k of Object.keys(localStorage)) if (k.startsWith('hq.') && k !== 'hq.langPreview') localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k.startsWith('hq.')) localStorage.removeItem(k);
   });
   await page.goto('/');
   await expect(page.locator('.splash')).toHaveCount(0);
