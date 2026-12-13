@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contentManifest } from './scripts/content-manifest.mjs';
+import { ENGLISH_DATA, ENGLISH_ON, LANG_PREVIEW_KEY } from './src/data/languages.js';
 
 // كل مسارات البناء نسبية («./») لا مطلقة: فلا يُكتب في البناء عنوان الموقع ولا مساره، ويعمل
 // التطبيق كما هو من الجذر (GitHub Pages ونسخ معاينة Netlify) ومن أي مجلد فرعي لو تغيّر العنوان.
@@ -35,7 +36,9 @@ const appearanceData = {
     order: 'pre',
     handler(html) {
       const data = JSON.parse(readFileSync(new URL('./src/data/appearance.json', import.meta.url), 'utf8'));
-      return html.replace('var DATA = __APPEARANCE_DATA__;', `var DATA = ${JSON.stringify(data)};`);
+      return html
+        .replace('var DATA = __APPEARANCE_DATA__;', `var DATA = ${JSON.stringify(data)};`)
+        .replace("var on = __ENGLISH_ON__ || localStorage.getItem('hq.langPreview')", `var on = ${ENGLISH_ON} || localStorage.getItem('${LANG_PREVIEW_KEY}')`);
     },
   },
 };
@@ -117,7 +120,8 @@ export default defineConfig({
         // التفاسير إلى ذاكرة مستقلة (src/lib/tafsirDownload.js)
         // ومصحف ورش (٢٠٢٦-١١-١٥): بياناته وخطوط صفحاته لا تُخزَّن مسبقًا، فلا ينزّلها من يقرأ بحفص؛ وتُحفظ عند
         // أول فتح لها (أدناه)، فتعمل بعدها بلا إنترنت. (وخط بسملته صغير، فيُخزَّن مع غيره)
-        globIgnores: ['fonts/qcf4/**', 'fonts/qcf4-warsh/**', 'data/warsh/**', 'preview/**', 'data/tafsir/**'],
+        // وملفا المحتوى الإنجليزي (نحو ٣ ميغا) لا يُخزَّنان مسبقًا ما دامت الإنجليزية مخفية (src/data/languages.js)
+        globIgnores: ['fonts/qcf4/**', 'fonts/qcf4-warsh/**', 'data/warsh/**', 'preview/**', 'data/tafsir/**', ...(ENGLISH_ON ? [] : ENGLISH_DATA)],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         // نسبي إلى موضع عامل الخدمة (مجلد التطبيق)
         navigateFallback: 'index.html',

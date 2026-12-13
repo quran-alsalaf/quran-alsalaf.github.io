@@ -77,7 +77,9 @@ export async function prepare(page, storage = {}) {
     localStorage.clear();
     // والقيمة null: لا يُكتب المفتاح (كأول فتح لم يُختر فيه شيء)
     for (const [k, v] of Object.entries(data)) if (v !== null) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-  }, { 'hq.bg': 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs', ...storage });
+    // والإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فتعمل في الاختبارات بمفتاح المعاينة لئلا تتعطل؛
+    // واختبار إخفائها (english-hidden.spec.js) يمرّر 'hq.langPreview': null
+  }, { 'hq.bg': 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs', 'hq.langPreview': '1', ...storage });
 }
 
 // يفتح التطبيق وينتظر ظهور المصحف بخطه (صفحة أو صفحتين)

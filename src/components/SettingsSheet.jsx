@@ -11,7 +11,7 @@ import { ReciteInfo } from './Recite.jsx';
 import './SettingsSheet.css';
 import { useLayer } from '../lib/layers.js';
 import { RIWAYAT, setRiwayah, useRiwayah } from '../lib/riwayah.js';
-import { LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
+import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
 
 /*
   الإعدادات (٢٠٢٦-١١-١١): لوحة جانبية تنزلق من الحافة اليسرى فوق المصحف، مقابل القائمة الجانبية
@@ -137,9 +137,12 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
         </div>
 
         <SubPage title={t('الإعدادات التخصيصية')} shown={page === 'custom' || page === 'backup'} behind={page === 'backup'} onBack={back} onClose={onClose}>
-          <Section title={t('اللغة')}>
-            <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
-          </Section>
+          {/* الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فلا سطر للغة */}
+          {CHOOSE_LANG && (
+            <Section title={t('اللغة')}>
+              <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
+            </Section>
+          )}
           <Section title={t('المصحف')}>
             <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
           </Section>

@@ -34,10 +34,13 @@
       /*
         لغة الواجهة (٢٠٢٦-١٢-١٠، src/lib/i18n.js): اتجاه الصفحة ولغتها قبل رسمها، لئلا تومض بالاتجاه الآخر.
         (العربية ما لم يختر المستخدم غيرها؛ والقائمة نفسها في LANGS هناك)
+        والإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js): يحقن vite.config.js قيمة ENGLISH_ON في أول
+        السطر الآتي وقت البناء، وتعمل وهي مخفية بمفتاح المعاينة في اختبارات المتصفح وحدها.
       */
       (function () {
         try {
-          if (localStorage.getItem('hq.lang') === 'en') {
+          var on = __ENGLISH_ON__ || localStorage.getItem('hq.langPreview') === '1';
+          if (on && localStorage.getItem('hq.lang') === 'en') {
             document.documentElement.lang = 'en';
             document.documentElement.dir = 'ltr';
           }
