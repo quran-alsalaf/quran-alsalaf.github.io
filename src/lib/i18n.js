@@ -10,14 +10,33 @@
 //   ويضبط سكربت index.html الاتجاه قبل رسم الصفحة لئلا تومض بالاتجاه الآخر.
 import { useSyncExternalStore } from 'react';
 import en from '../i18n/en.js';
+import { ENGLISH_ON, LANG_PREVIEW_KEY } from '../data/languages.js';
 
 export const LANG_KEY = 'hq.lang';
 const EVENT = 'hq-lang';
 
-export const LANGS = [
+// هل الإنجليزية متاحة؟ مخفية حتى ما بعد النشر (src/data/languages.js)، إلا في الاختبارات: اختبارات الوحدات
+// دائمًا، واختبارات المتصفح بمفتاح المعاينة
+export function englishAvailable({ on = ENGLISH_ON, test = import.meta.env?.MODE === 'test', preview } = {}) {
+  if (on || test) return true;
+  if (preview !== undefined) return preview;
+  try {
+    return localStorage.getItem(LANG_PREVIEW_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+const ALL_LANGS = [
   { id: 'ar', name: 'العربية', dir: 'rtl' },
   { id: 'en', name: 'English', dir: 'ltr' },
 ];
+
+// اللغات المتاحة للاختيار؛ والعربية وحدها والإنجليزية مخفية (فمن كان اختارها يرى العربية، واختياره محفوظ)
+export const LANGS = englishAvailable() ? ALL_LANGS : ALL_LANGS.filter((l) => l.id === 'ar');
+
+// هل يُختار بين لغات؟ (شاشة اللغة عند أول فتح، وسطر «لغة التطبيق» في الإعدادات)
+export const CHOOSE_LANG = LANGS.length > 1;
 const DICTS = { en };
 
 const valid = (l) => LANGS.some((x) => x.id === l);

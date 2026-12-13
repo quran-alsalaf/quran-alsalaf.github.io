@@ -8,12 +8,15 @@
 //   • التفاسير التي تُحمَّل بزرّ (data/tafsir، نحو ٥٦ ميغا): تبقى بالتحميل كما في الموقع، ويُحمِّلها التطبيق من
 //     الموقع المنشور (src/lib/tafsirDownload.js ← SITE_URL)، فلا يكبر حجم التطبيق بها
 //   • صفحة المعاينة الداخلية (preview): أداة لصاحب المشروع لا جزء من التطبيق
+//   • ملفا المحتوى الإنجليزي ما دامت الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)
 import { cp, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { ENGLISH_DATA, ENGLISH_ON } from '../src/data/languages.js';
 
 // هل يُنسخ هذا المسار (نسبيًّا إلى dist، بشرطة مائلة أمامية)؟
-export function keepInNative(rel) {
+export function keepInNative(rel, englishOn = ENGLISH_ON) {
   const p = rel.replace(/\\/g, '/');
+  if (!englishOn && ENGLISH_DATA.includes(p)) return false;
   if (p === 'sw.js' || p === 'registerSW.js' || p === 'sw-recover.js' || p === 'manifest.webmanifest') return false;
   if (/^workbox-[^/]*\.js$/.test(p)) return false;
   if (p === 'preview' || p.startsWith('preview/')) return false;

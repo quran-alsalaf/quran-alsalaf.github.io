@@ -36,7 +36,7 @@ import { verifyTafsirDownloads } from './lib/tafsirDownload.js';
 import { readRiwayah, setRiwayah, useRiwayah } from './lib/riwayah.js';
 import RiwayahChooser from './components/RiwayahChooser.jsx';
 import LanguageChooser from './components/LanguageChooser.jsx';
-import { readLang, t, useLang } from './lib/i18n.js';
+import { CHOOSE_LANG, readLang, t, useLang } from './lib/i18n.js';
 import Welcome from './components/Welcome.jsx';
 import { markWelcomeSeen, shouldShowWelcome } from './lib/welcome.js';
 import { MistakesPicker, ReciteBar } from './components/Recite.jsx';
@@ -75,7 +75,7 @@ export default function App() {
   // لغة الواجهة (src/lib/i18n.js): يُعاد رسم التطبيق كله بتغييرها. وشاشة اختيارها عند أول فتح، لمن لم يختر لغة
   // ولا رواية (فالمستخدم القديم يبقى على العربية بلا سؤال)
   const lang = useLang();
-  const [langPending, setLangPending] = useState(() => readLang() === null && readRiwayah() === null);
+  const [langPending, setLangPending] = useState(() => CHOOSE_LANG && readLang() === null && readRiwayah() === null);
   const warsh = riwayah === 'warsh' && !!warshData;
   const quran = warsh ? warshData : hafs;
   const [failed, setFailed] = useState(false);
