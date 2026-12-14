@@ -1,0 +1,153 @@
+# نسخة النشر لأندرويد (٢٠٢٦-١٢-١٤): ملف AAB موقّع بمفتاح الرفع، لجوجل بلاي.
+#   • العلامة v1.2.3 على main ← تتأكد أنها على main وتطابق "version" في package.json، وتشغّل الاختبارات، وتبني
+#     الملف وتتحقق من توقيعه، وتنشئ صفحة إصدار باسم العلامة والملف مرفق بها، وترفعه إلى الاختبار المغلق في جوجل
+#     بلاي إن وُجد مفتاح جوجل (PLAY_SERVICE_ACCOUNT_JSON). النشر العام يبقى بيد صاحب المشروع في Play Console.
+#   • تشغيل يدوي (Run workflow) أو Pull Request يمسّ النشر ← تجربة: يبني الملف الموقّع ويتحقق منه في «Artifacts»
+#     فقط، بلا صفحة إصدار ولا رفع. وبلا مفتاح الرفع يوقّع بمفتاح التجربة ليُختبر سير العمل نفسه.
+# الإعدادات المشفّرة (Settings ← Secrets and variables ← Actions):
+#   ANDROID_UPLOAD_KEYSTORE_BASE64 · ANDROID_UPLOAD_PASSWORD   مفتاح الرفع (لا يدخل المستودع)
+#   PLAY_SERVICE_ACCOUNT_JSON                                    مفتاح جوجل للرفع التلقائي (اختياري، بعد الرفع الأول باليد)
+# وبصمة مفتاح الرفع العامة في store/upload-key-sha256.txt: نسخة العلامة لا تُقبل إلا موقّعة به.
+name: نسخة النشر (أندرويد)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - android/app/build.gradle
+      - scripts/release/**
+      - store/upload-key-sha256.txt
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  aab:
+    name: بناء ملف AAB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: فحص العلامة
+        if: env.IS_TAG == 'true'
+        run: |
+          node scripts/release/version.mjs check "${GITHUB_REF_NAME}"
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::العلامة ${GITHUB_REF_NAME} ليست على main: لا يُنشر إلا ما دُمج في main"
+            exit 1
+          fi
+
+      - run: npm ci
+      - name: اختبارات الوحدات
+        run: npm run test:unit
+      - name: البناء ونسخ الملفات إلى مشروع أندرويد
+        run: npm run android
+
+      - name: رقم النسخة في أندرويد يطابق package.json
+        working-directory: android
+        run: |
+          want="VERSION $(node ../scripts/release/version.mjs) $(node ../scripts/release/version.mjs code)"
+          got=$(./gradlew -q printVersion --no-daemon | grep '^VERSION')
+          echo "package.json: $want"; echo "أندرويد: $got"
+          [ "$want" = "$got" ] || { echo "::error::رقم النسخة في أندرويد لا يطابق package.json"; exit 1; }
+
+      - name: اختبارات أندرويد
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: تجهيز مفتاح التوقيع
+        run: |
+          dir="$RUNNER_TEMP/signing"; mkdir -p "$dir"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$dir/upload.jks"
+            echo "ANDROID_UPLOAD_KEYSTORE=$dir/upload.jks" >> "$GITHUB_ENV"
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            echo "ANDROID_UPLOAD_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "EXPECT_FP=$(cat store/upload-key-sha256.txt)" >> "$GITHUB_ENV"
+            echo "التوقيع بمفتاح الرفع"
+          elif [ "$IS_TAG" = "true" ]; then
+            echo "::error::مفتاح الرفع غير موجود في إعدادات GitHub (ANDROID_UPLOAD_KEYSTORE_BASE64 وANDROID_UPLOAD_PASSWORD)"
+            exit 1
+          else
+            echo "ANDROID_UPLOAD_KEYSTORE=$GITHUB_WORKSPACE/android/app/test-signing.keystore" >> "$GITHUB_ENV"
+            echo "ANDROID_UPLOAD_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "ANDROID_UPLOAD_ALIAS=test" >> "$GITHUB_ENV"
+            echo "::warning::مفتاح الرفع غير موجود: تجربة بمفتاح التجربة، والملف لا يصلح لجوجل بلاي"
+          fi
+
+      - name: بناء ملف AAB
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: التحقق من التوقيع
+        run: |
+          VERSION=$(node scripts/release/version.mjs)
+          out="quran-alsalaf-${VERSION}.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$out"
+          jarsigner -verify "$out" | tee verify.txt
+          grep -q "jar verified" verify.txt || { echo "::error::الملف غير موقّع"; exit 1; }
+          fp=$(keytool -printcert -jarfile "$out" | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "بصمة التوقيع: $fp"
+          if [ -n "$EXPECT_FP" ] && [ "$fp" != "$EXPECT_FP" ]; then
+            echo "::error::الملف موقّع بمفتاح غير مفتاح الرفع (store/upload-key-sha256.txt)"; exit 1
+          fi
+          echo "AAB=$out" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-alsalaf-aab
+          path: ${{ env.AAB }}
+          retention-days: 30
+
+      - name: صفحة الإصدار
+        if: env.IS_TAG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="«قرآن السلف» ${VERSION} — ملف النشر لجوجل بلاي (AAB)، موقّع بمفتاح الرفع، من الالتزام ${GITHUB_SHA:0:7} على main.
+          ما تغيّر في هذه النسخة: store/RELEASES.md"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$AAB" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$AAB" --title "قرآن السلف ${VERSION}" --notes "$NOTES" --verify-tag
+          fi
+
+      - name: الرفع إلى الاختبار المغلق في جوجل بلاي
+        if: env.IS_TAG == 'true' && env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.quranalsalaf.app
+          releaseFiles: ${{ env.AAB }}
+          releaseName: ${{ env.VERSION }}
+          track: alpha
+          status: completed
+
+      - name: ملاحظة الرفع
+        if: env.IS_TAG == 'true' && env.PLAY_JSON == ''
+        run: echo "::notice::لا مفتاح جوجل (PLAY_SERVICE_ACCOUNT_JSON) بعد، فلم يُرفع الملف تلقائيًا. حمّله من صفحة الإصدار ${GITHUB_REF_NAME} وارفعه في Play Console."
