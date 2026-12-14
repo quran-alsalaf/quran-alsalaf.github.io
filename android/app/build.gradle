@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// رقم النسخة من مكانه الوحيد: "version" في package.json (scripts/release/version.mjs). والرقم الداخلي بالمعادلة نفسها
+// هناك: 1.0.0 ← 10000، 1.2.3 ← 10203؛ وrelease.yml يتأكد أنهما متطابقتان (المهمة printVersion أسفل الملف)
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def appVersionParts = appVersion.tokenize('.')*.toInteger()
+def appVersionCode = appVersionParts[0] * 10000 + appVersionParts[1] * 100 + appVersionParts[2]
+
+// مفتاح الرفع إلى جوجل بلاي (٢٠٢٦-١٢-١٤): لا يدخل المستودع؛ يضعه سير العمل release.yml من إعدادات GitHub المشفّرة
+// (Secrets) في ملف مؤقت ويمرّر مكانه وكلمة سرّه بهذه المتغيرات. وبدونها تُبنى نسخة release بلا توقيع
+def uploadKeystore = System.getenv('ANDROID_UPLOAD_KEYSTORE')
+def uploadPassword = System.getenv('ANDROID_UPLOAD_PASSWORD')
+def uploadAlias = System.getenv('ANDROID_UPLOAD_ALIAS') ?: 'upload'
+
 android {
     namespace = "com.quranalsalaf.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,9 +19,9 @@ android {
         applicationId "com.quranalsalaf.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // رقم الإصدار: يُرفع versionCode (عدد صحيح) مع كل نسخة تُرفع إلى جوجل بلاي، وversionName هو ما يراه المستخدم
-        versionCode 1
-        versionName "1.0"
+        // رقم الإصدار من package.json (أعلى الملف): versionCode يكبر مع كل نسخة تُرفع إلى جوجل بلاي، وversionName هو ما يراه المستخدم
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -19,7 +31,7 @@ android {
     }
     // توقيع نسخ التجربة (debug): مفتاح ثابت في المستودع (test-signing.keystore)، لا مفتاح عشوائي لكل جهاز
     // بناء، فتُثبَّت كل نسخة جديدة فوق السابقة وتبقى بيانات المستخدم. ليس مفتاح النشر في جوجل بلاي:
-    // ذاك يُنشأ في جلسة النشر ولا يُرفع إلى المستودع
+    // ذاك «upload» أدناه، ولا يُرفع إلى المستودع
     signingConfigs {
         test {
             storeFile file('test-signing.keystore')
@@ -27,12 +39,21 @@ android {
             keyAlias 'test'
             keyPassword 'android'
         }
+        if (uploadKeystore && uploadPassword) {
+            upload {
+                storeFile file(uploadKeystore)
+                storePassword uploadPassword
+                keyAlias uploadAlias
+                keyPassword uploadPassword
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.test
         }
         release {
+            if (uploadKeystore && uploadPassword) signingConfig signingConfigs.upload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -77,4 +98,9 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// يطبع رقم النسخة ورقمها الداخلي كما يراهما أندرويد، ليقارنهما release.yml بـscripts/release/version.mjs
+tasks.register('printVersion') {
+    doLast { println "VERSION ${appVersion} ${appVersionCode}" }
 }
