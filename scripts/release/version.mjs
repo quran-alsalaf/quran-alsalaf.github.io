@@ -4,6 +4,11 @@
 //   node scripts/release/version.mjs code         ← يطبع الرقم الداخلي لأندرويد (10000)
 //   node scripts/release/version.mjs check v1.0.0 ← يتوقف بخطأ إن لم تطابق العلامةُ الرقم
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// package.json في جذر المستودع، أيًّا كان مجلد التشغيل (سير العمل يشغّله من android/)
+const PACKAGE_JSON = resolve(dirname(fileURLToPath(import.meta.url)), '../../package.json');
 
 const PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 
@@ -35,7 +40,7 @@ export function checkTag(tag, version) {
   }
 }
 
-export const readVersion = (file = 'package.json') => JSON.parse(readFileSync(file, 'utf8')).version;
+export const readVersion = (file = PACKAGE_JSON) => JSON.parse(readFileSync(file, 'utf8')).version;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, arg] = process.argv.slice(2);

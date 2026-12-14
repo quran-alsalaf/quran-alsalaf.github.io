@@ -92,3 +92,12 @@ describe('سير عمل النشر', () => {
     expect(read('store/RELEASES.md')).toContain(`| ${readVersion()} | \`${tagFor(readVersion())}\``);
   });
 });
+
+describe('أداة رقم النسخة من أي مجلد', () => {
+  it('تقرأ package.json من جذر المستودع ولو شُغّلت من android/ (كما في سير العمل)', () => {
+    const run = (args) => execSync(`node ../scripts/release/version.mjs ${args}`, { cwd: 'android', encoding: 'utf8' }).trim();
+    expect(run('')).toBe(readVersion());
+    expect(run('code')).toBe(String(versionCode(readVersion())));
+    expect(run(`check v${readVersion()}`)).toContain('تطابق');
+  });
+});
