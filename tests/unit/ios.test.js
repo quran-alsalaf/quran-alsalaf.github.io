@@ -189,9 +189,10 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(pbx.match(/CURRENT_PROJECT_VERSION = ([^;]+);/g)).toEqual(Array(2).fill(`CURRENT_PROJECT_VERSION = ${versionCode(v)};`));
   });
 
-  it('رابط جولة اللقطات لا يدخل نسخة النشر (يُضاف في فحص GitHub وحده)', () => {
+  it('جولة اللقطات لا تدخل نسخة النشر: لا رابط للتطبيق، ولا يُبنى ملفها إلا بـ IOS_SHOTS', () => {
     expect(plist).not.toContain('CFBundleURLTypes');
-    expect(read('.github/workflows/ios.yml')).toContain('CFBundleURLSchemes:0 string quranalsalaf');
+    expect(read('vite.config.js')).toContain("__IOS_SHOTS__: JSON.stringify(process.env.IOS_SHOTS === '1')");
+    expect(read('.github/workflows/ios.yml')).toMatch(/IOS_SHOTS: '1'\s+run: npm run ios/);
   });
 
   it('الأيقونة ١٠٢٤ بلا شفافية (شرط آب ستور)', () => {

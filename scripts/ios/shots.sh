@@ -2,8 +2,9 @@
 # لقطات تطبيق الآيفون على المحاكي (الآيفون ١، ٢٠٢٦-١٢-١٦): يشغّله فحص «تطبيق الآيفون» (.github/workflows/ios.yml)
 # بعد بناء نسخة المحاكي (فيها جولة src/lib/iosShots.js). صاحب المشروع لا يملك آيفون، فيرى التطبيق من هذه اللقطات.
 #   bash scripts/ios/shots.sh <ملف App.app> <مجلد اللقطات>
-# لكل جهاز (آيفون وآيباد): محاكٍ جديد بالعربية، يُثبَّت فيه التطبيق ويُفتح، ثم تُطلب كل شاشة برابط
-# quranalsalaf://shot/<الخطوة> وتُصوَّر. وفي الآيفون فيديو لسحب الرجوع. والآيباد بالطول ثم بالعرض.
+# لكل جهاز (آيفون وآيباد): محاكٍ جديد بالعربية، يُثبَّت فيه التطبيق ويُفتح، ثم تُطلب كل شاشة بكتابة اسمها في
+# Documents/shot-cmd.txt داخل مجلد التطبيق، فينفّذها ويكتب shot-done.txt، فتُصوَّر. وفي الآيفون فيديو لسحب الرجوع.
+# والآيباد بالطول ثم بالعرض.
 set -uo pipefail
 
 APP="$1"
@@ -15,12 +16,25 @@ mkdir -p "$OUT"
 RUNTIMES=$(xcrun simctl list runtimes -j)
 RT=$(jq -c '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last' <<<"$RUNTIMES")
 RUNTIME=$(jq -r '.identifier' <<<"$RT")
-devtype() { jq -r --arg p "$1" '[.supportedDeviceTypes[] | select(.name | test($p))] | last | .identifier // empty' <<<"$RT"; }
+# أحدثها: بأكبر رقم في اسمه (iPhone 17 بعد iPhone 9، وiPad Air 13-inch (M3) بعد (M2))
+devtype() { jq -r --arg p "$1" '[.supportedDeviceTypes[] | select(.name | test($p))] | sort_by(.name | [scan("[0-9]+") | tonumber]) | last | .identifier // empty' <<<"$RT"; }
 echo "النظام: $RUNTIME"
 [ -n "$RUNTIME" ] && [ "$RUNTIME" != null ] || { echo "لا نظام iOS في المحاكي"; exit 1; }
 
 shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && echo "  ✓ $1"; }
-go() { xcrun simctl openurl "$UDID" "quranalsalaf://shot/$1"; sleep "${2:-3}"; }
+# لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٩٠ درجة مع عقارب الساعة)
+wide() { shot "$1" && sips -r 90 "$OUT/$1.png" >/dev/null; }
+docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
+# يطلب خطوة ولا ينتظرها
+send() { local d; d=$(docs); mkdir -p "$d"; rm -f "$d/shot-done.txt"; printf '%s' "$1" > "$d/shot-cmd.txt"; }
+# يطلب خطوة وينتظر تمامها (حتى ٣٠ ثانية)، ثم مهلة ليستقر ما على الشاشة
+go() {
+  send "$1"
+  local d; d=$(docs)
+  for _ in $(seq 1 60); do [ -e "$d/shot-done.txt" ] && break; sleep 0.5; done
+  [ -e "$d/shot-done.txt" ] || echo "  (لم تتم الخطوة $1)"
+  sleep "${2:-2}"
+}
 
 # يُدير المحاكي (قائمة Device في تطبيق Simulator). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
 rotate() {
@@ -47,14 +61,16 @@ boot() {
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
-  # أول فتح: شاشة الإقلاع ثم التطبيق
-  sleep 4
+  # أول فتح: شاشة الإقلاع (الكتاب على الكحلي)، ثم خلفية الصفحة الكحلية حتى تُرسم، ثم التطبيق
+  sleep 0.8
   shot "$3-launch"
+  sleep 3
+  shot "$3-loading"
   sleep 8
 }
 
 # ---------- الآيفون ----------
-boot "iPhone" "$(devtype '^iPhone [0-9]+$')" iphone
+boot "iPhone" "$(devtype '^iPhone [0-9]+( Pro)?$')" iphone
 [ -s "$OUT/iphone-launch.png" ] || { echo "لم تُلتقط صورة من الآيفون"; exit 1; }
 go "reset?bg=beige" 9
 shot iphone-mushaf-light
@@ -69,8 +85,8 @@ go sharesheet 4; shot iphone-sharesheet
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back.mp4" &
 REC=$!
 sleep 2
-xcrun simctl openurl "$UDID" "quranalsalaf://shot/swipe"
-sleep 2.4; shot iphone-swipe-arrow
+send swipe
+sleep 2.9; shot iphone-swipe-arrow
 sleep 3; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
 go "reset?bg=gray" 9
@@ -79,22 +95,23 @@ go chrome 2; shot iphone-chrome-dark
 go settings; shot iphone-settings-dark
 go home 1
 if rotate "Rotate Left"; then
-  shot iphone-landscape
-  go chrome 2; shot iphone-landscape-chrome
+  wide iphone-landscape
+  go chrome 2; wide iphone-landscape-chrome
   rotate "Rotate Right" >/dev/null
 fi
 xcrun simctl shutdown "$UDID"
 
 # ---------- الآيباد ----------
-boot "iPad" "$(devtype '^iPad Air')" ipad
+IPAD=$(devtype '^iPad Air 11-inch'); [ -n "$IPAD" ] || IPAD=$(devtype '^iPad Air')
+boot "iPad" "$IPAD" ipad
 go "reset?bg=beige" 9
 shot ipad-portrait
 go settings; shot ipad-settings
 go home 1
 if rotate "Rotate Left"; then
-  shot ipad-landscape
-  go chrome 2; shot ipad-landscape-chrome
-  go "reset?bg=gray" 9; shot ipad-landscape-dark
+  wide ipad-landscape
+  go chrome 2; wide ipad-landscape-chrome
+  go "reset?bg=gray" 9; wide ipad-landscape-dark
 fi
 xcrun simctl shutdown "$UDID"
 

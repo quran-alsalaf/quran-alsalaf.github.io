@@ -2,8 +2,8 @@
 # main، ويُفتح على محاكيي آيفون وآيباد، فتُصوَّر شاشاته (scripts/ios/shots.sh) — صاحب المشروع لا يملك آيفون ولا يحتاج Xcode.
 #   • اللقطات والفيديو في «Summary» صفحة الفحص نفسها (معروضة)، وفي «Artifacts» ملفًّا مضغوطًا، وفي صفحة الإصدار
 #     «ios-shots» (آخر بناء دائمًا)
-#   • ما يُبنى هنا نسخة المحاكي (بلا توقيع)، وفيها جولة اللقطات (IOS_SHOTS=1، src/lib/iosShots.js) ورابطها
-#     quranalsalaf:// يُضافان هنا وحده. ونسخة النشر في TestFlight وآب ستور تُبنى في جلسة «آيفون ٥»
+#   • ما يُبنى هنا نسخة المحاكي (بلا توقيع)، وفيها جولة اللقطات (IOS_SHOTS=1، src/lib/iosShots.js) وحدها.
+#     ونسخة النشر في TestFlight وآب ستور تُبنى في جلسة «آيفون ٥»
 #   • لا تدخل هذه اللقطات في مقارنة لقطات الموقع (tests/e2e/__screenshots__)
 name: تطبيق الآيفون
 
@@ -44,13 +44,6 @@ jobs:
         env:
           IOS_SHOTS: '1'
         run: npm run ios
-      - name: رابط جولة اللقطات (لنسخة المحاكي وحدها)
-        run: |
-          P=ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$P"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$P"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$P"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string quranalsalaf" "$P"
       - name: بناء التطبيق للمحاكي
         working-directory: ios/App
         run: |

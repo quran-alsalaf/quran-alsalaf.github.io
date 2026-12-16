@@ -1,9 +1,12 @@
 // جولة لقطات الآيفون في GitHub (الآيفون ١، ٢٠٢٦-١٢-١٦): صاحب المشروع لا يملك آيفون، فيبني فحص «تطبيق
 // الآيفون» (.github/workflows/ios.yml) نسخة خاصة بالمحاكي فيها هذا الملف وحده (IOS_SHOTS=1 ← __IOS_SHOTS__ في
-// vite.config.js)، ثم يفتح فيها الشاشات واحدة واحدة برابط quranalsalaf://shot/<الخطوة> ويصوّرها. ولا يدخل هذا
-// الملف ولا رابطه في نسخة النشر.
+// vite.config.js)، ثم يفتح فيها الشاشات واحدة واحدة ويصوّرها (scripts/ios/shots.sh). ولا يدخل في نسخة النشر.
 //
-// الخطوات (scripts/ios/shots.sh يطلبها بالترتيب):
+// الصلة بالمحاكي ملفان في مجلد مستندات التطبيق (Documents): يكتب السكربت اسم الخطوة في shot-cmd.txt، فيقرؤه
+// التطبيق ويحذفه وينفّذ الخطوة ثم يكتب shot-done.txt، فيصوّر السكربت. (كان برابط quranalsalaf://، فصار iOS 26 يسأل
+// «فتح في قرآن السلف؟» قبل كل رابط)
+//
+// الخطوات بالترتيب الذي يطلبه السكربت:
 //   reset?bg=beige|gray      بيانات أول فتح بلا الدليل الترحيبي: الصفحة ٣، والخلفية، ولون أزرق، ثم إعادة الفتح
 //   home                     يغلق كل ما فوق المصحف
 //   chrome                   يُظهر الأزرار العائمة (كلمسة على المصحف)
@@ -132,12 +135,31 @@ const STEPS = {
   },
 };
 
+const CMD = 'shot-cmd.txt';
+const DONE = 'shot-done.txt';
+
 export function start() {
-  import('@capacitor/app').then(({ App }) => {
-    App.addListener('appUrlOpen', ({ url }) => {
-      const u = new URL(url.replace(/^quranalsalaf:\/\//, 'http://x/'));
-      const step = u.pathname.replace(/^\/shot\//, '');
-      STEPS[step]?.(u.searchParams).catch(() => {});
-    });
+  import('@capacitor/filesystem').then(({ Filesystem, Directory, Encoding }) => {
+    const at = { directory: Directory.Documents };
+    const done = (step) => Filesystem.writeFile({ path: DONE, data: step, encoding: Encoding.UTF8, ...at }).catch(() => {});
+    let busy = false;
+    setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const { data } = await Filesystem.readFile({ path: CMD, encoding: Encoding.UTF8, ...at });
+        await Filesystem.deleteFile({ path: CMD, ...at });
+        const u = new URL(`http://x/${String(data).trim()}`);
+        const step = u.pathname.slice(1);
+        // reset يعيد فتح الصفحة: يُكتب «تم» قبله
+        if (step === 'reset') await done(step);
+        await STEPS[step]?.(u.searchParams);
+        if (step !== 'reset') await done(step);
+      } catch {
+        // لا خطوة مطلوبة
+      } finally {
+        busy = false;
+      }
+    }, 300);
   });
 }
