@@ -27,13 +27,20 @@ wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
 docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
 # يطلب خطوة ولا ينتظرها
 send() { local d; d=$(docs); mkdir -p "$d"; rm -f "$d/shot-done.txt"; printf '%s' "$1" > "$d/shot-cmd.txt"; }
-# يطلب خطوة وينتظر تمامها (حتى ٣٠ ثانية)، ثم مهلة ليستقر ما على الشاشة
-go() {
-  send "$1"
+# ينتظر تمام الخطوة المطلوبة (حتى ٩٠ ثانية: جهاز ماك السحابي بطيء)
+done_wait() {
   local d; d=$(docs)
-  for _ in $(seq 1 60); do [ -e "$d/shot-done.txt" ] && break; sleep 0.5; done
-  [ -e "$d/shot-done.txt" ] || echo "  (لم تتم الخطوة $1)"
-  sleep "${2:-2}"
+  for _ in $(seq 1 180); do [ -e "$d/shot-done.txt" ] && return 0; sleep 0.5; done
+  echo "  (لم تتم الخطوة $1)"
+}
+# يطلب خطوة وينتظر تمامها، ثم مهلة ليستقر ما على الشاشة
+go() { send "$1"; done_wait "$1"; sleep "${2:-3}"; }
+# يعيد فتح التطبيق (لتُطبَّق الخلفية، أو لإغلاق نافذة من النظام)، وينتظر أن تعمل الجولة فيه
+relaunch() {
+  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+  xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
+  sleep 5
+  go home 4
 }
 
 # يُدير المحاكي (قائمة Device في تطبيق Simulator). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
@@ -61,17 +68,18 @@ boot() {
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
-  # أول فتح: شاشة الإقلاع (الكتاب على الكحلي)، ثم خلفية الصفحة الكحلية حتى تُرسم، ثم التطبيق
+  # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
   shot "$3-launch"
   sleep 2.5
   shot "$3-loading"
-  sleep 8
+  # يكتب التطبيق حال البداية في أول فتح (src/main.jsx)، فيُعاد فتحه لتُطبَّق كلها
+  go home 2
+  relaunch
 }
 
 # ---------- الآيفون ----------
 boot "iPhone" "$(devtype '^iPhone [0-9]+( Pro)?$')" iphone
 [ -s "$OUT/iphone-launch.png" ] || { echo "لم تُلتقط صورة من الآيفون"; exit 1; }
-go "reset?bg=beige" 9
 shot iphone-mushaf-light
 go chrome 2; shot iphone-chrome-light
 go settings; shot iphone-settings-light
@@ -79,26 +87,25 @@ go contact; shot iphone-contact-light
 go study 4; shot iphone-study-light
 go verse; shot iphone-verse-light
 go share 5; shot iphone-share-light
-go sharesheet 4; shot iphone-sharesheet
+go sharesheet 6; shot iphone-sharesheet
 # قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
-xcrun simctl terminate "$UDID" "$BUNDLE" || true
-xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
-sleep 8
-# سحب الرجوع: فيديو، ولقطة في منتصفه (السهم ظاهر) وبعده (أُغلقت الإعدادات)
+relaunch
+# سحب الرجوع: فيديو، ولقطة والإصبع على الشاشة (السهم ظاهر) وبعد رفعه (أُغلقت الإعدادات)
+go settings 3
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back.mp4" &
 REC=$!
 sleep 2
 send swipe
-sleep 2.9; shot iphone-swipe-arrow
-sleep 3; shot iphone-swipe-done
+sleep 2; shot iphone-swipe-arrow
+done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
-go "reset?bg=gray" 9
+go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark
 go settings; shot iphone-settings-dark
 go home 1
 if rotate "Rotate Left"; then
-  wide iphone-landscape
+  go home 4; wide iphone-landscape
   go chrome 2; wide iphone-landscape-chrome
   rotate "Rotate Right" >/dev/null
 fi
@@ -107,14 +114,13 @@ xcrun simctl shutdown "$UDID"
 # ---------- الآيباد ----------
 IPAD=$(devtype '^iPad Air 11-inch'); [ -n "$IPAD" ] || IPAD=$(devtype '^iPad Air')
 boot "iPad" "$IPAD" ipad
-go "reset?bg=beige" 9
 shot ipad-portrait
 go settings; shot ipad-settings
 go home 1
 if rotate "Rotate Left"; then
-  wide ipad-landscape
+  go home 4; wide ipad-landscape
   go chrome 2; wide ipad-landscape-chrome
-  go "reset?bg=gray" 9; wide ipad-landscape-dark
+  go "bg?v=gray" 1; relaunch; wide ipad-landscape-dark
 fi
 xcrun simctl shutdown "$UDID"
 

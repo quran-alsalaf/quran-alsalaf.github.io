@@ -31,8 +31,17 @@ applyWeeksTint(); // تمييز مقررات الأسابيع كما اختار�
 // تصير المنصة نفسها («ios» في الآيفون والآيباد) — والأنماط تعامل المنصتين معاملة واحدة (حواف الشاشة)
 if (isNative()) document.documentElement.dataset.native = platform();
 // جولة لقطات الآيفون في فحص GitHub وحده (src/lib/iosShots.js، vite.config.js ← __IOS_SHOTS__)
+// وتبدأ من حال ثابتة في أول فتح (قبل رسم التطبيق: بلا الدليل الترحيبي، الصفحة ٣، لون أزرق)، ويطبّق سكربت
+// index.html خلفيتها ولونها من الفتح الثاني (يعيد فتحه scripts/ios/shots.sh)
 // eslint-disable-next-line no-undef
-if (__IOS_SHOTS__) import('./lib/iosShots.js').then((m) => m.start());
+if (__IOS_SHOTS__) {
+  if (!localStorage.getItem('qs.shots')) {
+    localStorage.clear();
+    const seed = { 'qs.shots': '1', 'hq.page': '3', 'hq.bg': 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs', 'hq.welcome': 'seen' };
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+  }
+  import('./lib/iosShots.js').then((m) => m.start());
+}
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

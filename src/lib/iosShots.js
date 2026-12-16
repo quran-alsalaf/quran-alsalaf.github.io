@@ -7,7 +7,8 @@
 // «فتح في قرآن السلف؟» قبل كل رابط)
 //
 // الخطوات بالترتيب الذي يطلبه السكربت:
-//   reset?bg=beige|gray      بيانات أول فتح بلا الدليل الترحيبي: الصفحة ٣، والخلفية، ولون أزرق، ثم إعادة الفتح
+//   (حال البداية يكتبها src/main.jsx قبل الرسم: بلا الدليل الترحيبي، الصفحة ٣، لون أزرق)
+//   bg?v=gray|beige          خلفية القراءة، ثم يعيد السكربت فتح التطبيق فتُطبَّق
 //   home                     يغلق كل ما فوق المصحف
 //   chrome                   يُظهر الأزرار العائمة (كلمسة على المصحف)
 //   settings · contact       الإعدادات، و«المساعدة والتواصل» فيها (الواتساب، وما يُخفى في الآيفون)
@@ -15,7 +16,7 @@
 //   verse                    ضغط مطوّل على أول آية في الصفحة (مربع الآية)
 //   share                    معاينة مشاركة صورة تفسير الآية (زرّ «حفظ في الصور» مخفي في الآيفون)
 //   sharesheet               قائمة المشاركة في الآيفون نفسه (بعد share)
-//   swipe                    يفتح الإعدادات ثم يسحب «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) فتُغلق
+//   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٤ ثوانٍ ليُصوَّر السهم، ثم يُرفع فتُغلق
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,16 +82,13 @@ async function edgeSwipe() {
     pointer('pointermove', target, x, y + i * 0.3, 9);
     await wait(30);
   }
-  await wait(500);
+  await wait(4000);
   pointer('pointerup', target, x, y, 9);
 }
 
 const STEPS = {
-  async reset(q) {
-    localStorage.clear();
-    const set = { 'hq.page': '3', 'hq.bg': q.get('bg') || 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs', 'hq.welcome': 'seen' };
-    for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v);
-    location.reload();
+  async bg(q) {
+    localStorage.setItem('hq.bg', q.get('v') || 'beige');
   },
   async home() {
     await closeAll();
@@ -133,8 +131,6 @@ const STEPS = {
     document.querySelector('.shareimg__btn--main')?.click();
   },
   async swipe() {
-    await openSettings();
-    await wait(1200);
     await edgeSwipe();
   },
 };
@@ -155,10 +151,8 @@ export function start() {
         await Filesystem.deleteFile({ path: CMD, ...at });
         const u = new URL(`http://x/${String(data).trim()}`);
         const step = u.pathname.slice(1);
-        // reset يعيد فتح الصفحة: يُكتب «تم» قبله
-        if (step === 'reset') await done(step);
         await STEPS[step]?.(u.searchParams);
-        if (step !== 'reset') await done(step);
+        await done(step);
       } catch {
         // لا خطوة مطلوبة
       } finally {
