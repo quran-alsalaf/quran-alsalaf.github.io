@@ -43,6 +43,7 @@ import { MistakesPicker, ReciteBar } from './components/Recite.jsx';
 import { hideFrom, reveal } from './lib/recite.js';
 import { closeTopLayer, hasMouse, hasOpenLayer } from './lib/layers.js';
 import { createBackHandler, exitApp, followSystemBars, leaveBackMode, listenBackButton } from './lib/native.js';
+import { installEdgeBack } from './lib/edgeBack.js';
 import { listenReminderOpen, openTarget, remindersAvailable, syncReminders } from './lib/reminders.js';
 import { syncAyahWidget, syncWidgets } from './lib/widgets.js';
 import { parseAyahOpen } from './lib/ayahOfDay.js';
@@ -760,9 +761,13 @@ export default function App() {
       exit: () => exitApp().catch(() => {}),
     });
     const unlisten = listenBackButton(onBack);
+    // والآيفون بلا زرّ رجوع: السحب من الحافة اليمنى يغلق الطبقة المفتوحة (src/lib/edgeBack.js). ويعمل في متصفح
+    // الاختبار بمفتاح qs.edgeBack (tests/e2e/edge-back.spec.js)
+    const unedge = installEdgeBack({ force: localStorage.getItem('qs.edgeBack') === '1' });
     const unbars = followSystemBars();
     return () => {
       unlisten();
+      unedge();
       unbars();
     };
   }, [showToast]);

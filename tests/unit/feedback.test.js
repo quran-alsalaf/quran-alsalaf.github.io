@@ -22,7 +22,7 @@ vi.mock('@capacitor/core', async (orig) => {
     },
     deviceInfo: () => Promise.resolve({ version: '1.0', manufacturer: 'samsung', model: 'SM-A546E', android: '14' }),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native, getPlatform: () => (fake.native ? 'android' : 'web') }, registerPlugin: () => plugin };
 });
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

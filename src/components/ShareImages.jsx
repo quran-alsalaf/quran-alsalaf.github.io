@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
 import { useLayer } from '../lib/layers.js';
 import { MAX_IMAGES, shareCaption } from '../lib/shareLayout.js';
-import { imageNames, saveImages, shareImages } from '../lib/shareFiles.js';
+import { imageNames, saveAvailable, saveImages, shareImages } from '../lib/shareFiles.js';
 import { shareLink } from '../lib/feedback.js';
 import './ShareImages.css';
 import { t } from '../lib/i18n.js';
@@ -120,9 +120,11 @@ export default function ShareImages({ build, name, onClose, onToast }) {
               <button type="button" className="shareimg__btn shareimg__btn--main" onClick={share} disabled={busy}>
                 {t('مشاركة')}
               </button>
-              <button type="button" className="shareimg__btn" onClick={save} disabled={busy}>
-                {t('حفظ في الصور')}
-              </button>
+              {saveAvailable() && (
+                <button type="button" className="shareimg__btn" onClick={save} disabled={busy}>
+                  {t('حفظ في الصور')}
+                </button>
+              )}
             </div>
           </>
         )}

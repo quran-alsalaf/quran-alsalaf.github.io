@@ -22,10 +22,17 @@ import './styles/global.css';
 import App from './App.jsx';
 import { applyWeeksTint } from './lib/settings.js';
 import { applyLang } from './lib/i18n.js';
+import { isNative, platform } from './lib/native.js';
 
 // المظهر (الخلفية واللون) طُبِّق قبل الرسم في سكربت index.html — src/lib/appearance.js
 applyLang(); // اتجاه الصفحة ولغتها (بدأها سكربت index.html قبل الرسم) — src/lib/i18n.js
 applyWeeksTint(); // تمييز مقررات الأسابيع كما اختاره المستخدم في الإعدادات (ملغى افتراضيًّا)
+// التطبيق الأصلي: data-native على <html> كتبها scripts/native-web.mjs بـ«android» (للأنماط قبل أول رسم)، وهنا
+// تصير المنصة نفسها («ios» في الآيفون والآيباد) — والأنماط تعامل المنصتين معاملة واحدة (حواف الشاشة)
+if (isNative()) document.documentElement.dataset.native = platform();
+// جولة لقطات الآيفون في فحص GitHub وحده (src/lib/iosShots.js، vite.config.js ← __IOS_SHOTS__)
+// eslint-disable-next-line no-undef
+if (__IOS_SHOTS__) import('./lib/iosShots.js').then((m) => m.start());
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

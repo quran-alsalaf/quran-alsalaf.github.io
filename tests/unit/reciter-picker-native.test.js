@@ -24,7 +24,7 @@ vi.mock('@capacitor/core', async (orig) => {
     },
     freeSpace: () => Promise.resolve({ mb: 50 }),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
 });
 vi.mock('@capacitor/app', () => ({ App: { addListener: () => Promise.resolve({ remove() {} }) } }));
 

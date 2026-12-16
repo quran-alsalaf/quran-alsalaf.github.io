@@ -1,0 +1,102 @@
+# تطبيق الآيفون والآيباد (Capacitor، الآيفون ١، ٢٠٢٦-١٢-١٦): يُبنى على جهاز ماك سحابي مع كل Pull Request وكل رفع إلى
+# main، ويُفتح على محاكيي آيفون وآيباد، فتُصوَّر شاشاته (scripts/ios/shots.sh) — صاحب المشروع لا يملك آيفون ولا يحتاج Xcode.
+#   • اللقطات والفيديو في «Summary» صفحة الفحص نفسها (معروضة)، وفي «Artifacts» ملفًّا مضغوطًا، وفي صفحة الإصدار
+#     «ios-shots» (آخر بناء دائمًا)
+#   • ما يُبنى هنا نسخة المحاكي (بلا توقيع)، وفيها جولة اللقطات (IOS_SHOTS=1، src/lib/iosShots.js) ورابطها
+#     quranalsalaf:// يُضافان هنا وحده. ونسخة النشر في TestFlight وآب ستور تُبنى في جلسة «آيفون ٥»
+#   • لا تدخل هذه اللقطات في مقارنة لقطات الموقع (tests/e2e/__screenshots__)
+name: تطبيق الآيفون
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  simulator:
+    name: البناء والتجربة على المحاكي
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # أحدث Xcode على الجهاز السحابي
+      - name: اختيار Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+      - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
+        env:
+          IOS_SHOTS: '1'
+        run: npm run ios
+      - name: رابط جولة اللقطات (لنسخة المحاكي وحدها)
+        run: |
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string quranalsalaf" "$P"
+      - name: بناء التطبيق للمحاكي
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: اللقطات على محاكيي الآيفون والآيباد
+        run: bash scripts/ios/shots.sh ios/App/build/Build/Products/Debug-iphonesimulator/App.app ios-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-shots
+          path: ios-shots
+          retention-days: 30
+      - name: رفعها إلى صفحة الإصدار «ios-shots» وعرضها في الملخص
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FROM: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ls ios-shots/* >/dev/null 2>&1 || exit 0
+          NOTES="لقطات «قرآن السلف» على محاكيي الآيفون والآيباد — آخر بناء: الفرع ${FROM}، الالتزام ${SHA:0:7}، $(date -u '+%Y-%m-%d %H:%M') UTC"
+          if ! gh release view ios-shots >/dev/null 2>&1; then
+            gh release create ios-shots --prerelease --title "لقطات الآيفون (المحاكي)" --notes "$NOTES" --target main
+          else
+            gh release edit ios-shots --notes "$NOTES"
+          fi
+          # لقطات البناء السابق تُحذف (آخر بناء وحده)، وأسماء الجديدة تحمل الالتزام فلا يُعرض من الذاكرة لقطة قديمة
+          gh release view ios-shots --json assets --jq '.assets[].name' | while read -r a; do gh release delete-asset ios-shots "$a" -y; done
+          mkdir -p up
+          for f in ios-shots/*; do cp "$f" "up/${SHA:0:7}-$(basename "$f")"; done
+          gh release upload ios-shots up/* --clobber
+          BASE="https://github.com/${{ github.repository }}/releases/download/ios-shots"
+          {
+            echo "## لقطات الآيفون والآيباد (المحاكي)"
+            echo "الفرع \`${FROM}\` — الالتزام \`${SHA:0:7}\`"
+            echo
+            for f in up/*.png; do
+              n=$(basename "$f")
+              echo "### ${n#*-}"
+              echo "<img src=\"$BASE/$n\" width=\"320\">"
+              echo
+            done
+            for f in up/*.mp4; do
+              [ -e "$f" ] || continue
+              echo "### فيديو: $(basename "$f" | cut -d- -f2-)"
+              echo "[تنزيل الفيديو]($BASE/$(basename "$f"))"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

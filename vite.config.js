@@ -59,6 +59,11 @@ const contentManifestFile = {
 
 export default defineConfig({
   base,
+  // جولة لقطات الآيفون في GitHub (src/lib/iosShots.js): في النسخة الخاصة بالمحاكي وحدها (IOS_SHOTS=1)، وفي غيرها
+  // false فيُحذف استيرادها من البناء كله
+  define: {
+    __IOS_SHOTS__: JSON.stringify(process.env.IOS_SHOTS === '1'),
+  },
   build: {
     rollupOptions: {
       // صفحة المعاينة الداخلية (preview/index.html) تُبنى مستقلة بجانب التطبيق، بلا رابط إليها منه

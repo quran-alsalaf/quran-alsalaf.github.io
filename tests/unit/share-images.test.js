@@ -8,7 +8,7 @@ vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
   return {
     ...real,
-    Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on },
+    Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on, getPlatform: () => (native.on ? 'android' : 'web') },
     registerPlugin: (name) =>
       name === 'QuranGallery'
         ? {

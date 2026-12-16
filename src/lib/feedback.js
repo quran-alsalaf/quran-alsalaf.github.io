@@ -14,7 +14,7 @@ import { useEffect, useRef } from 'react';
 import { registerPlugin } from '@capacitor/core';
 import { TASK_DONE } from './khatma.js';
 import { hasOpenLayer } from './layers.js';
-import { SITE_URL, isNative } from './native.js';
+import { SITE_URL, hasNative, isNative, platform } from './native.js';
 import { t } from './i18n.js';
 
 let plugin = null;
@@ -25,9 +25,10 @@ export const STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID
 
 // ---------- المشاركة ----------
 export const SHARE_TEXT = 'قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.';
-export const shareLink = (native = isNative()) => (native ? STORE_URL : SITE_URL);
+// store: رابط جوجل بلاي (في أندرويد). والآيفون برابط الموقع حتى يُنشر في آب ستور (آيفون ٥)
+export const shareLink = (store = platform() === 'android') => (store ? STORE_URL : SITE_URL);
 // بلغة الواجهة («اللغات» ١ج)
-export const shareMessage = (native = isNative()) => `${t(SHARE_TEXT)}\n${shareLink(native)}`;
+export const shareMessage = (store = platform() === 'android') => `${t(SHARE_TEXT)}\n${shareLink(store)}`;
 
 // ---------- التواصل ----------
 export const WHATSAPP = '966548470724'; // بالصيغة الدولية لرابط واتساب
@@ -37,10 +38,13 @@ export const CONTACT_NOTE =
 
 // سطر المعلومات في آخر الرسالة: «قرآن السلف ١.٠ (أندرويد ١٤ · Samsung SM-S918B) · رواية حفص»،
 // وبالإنجليزية «Quran AlSalaf 1.0 (Android 14 · Samsung SM-S918B) · Riwayah: Hafs» («اللغات» ١ج)
-export function contactInfo({ native, version, manufacturer, model, android, riwayah }) {
-  const where = native
-    ? [t('أندرويد') + (android ? ` ${android}` : ''), [manufacturer, model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
-    : t('الموقع');
+// والآيفون والآيباد: «قرآن السلف 1.0.0 (آيفون 18.2)» (platform: 'ios'، وios رقم نسخة النظام)
+export function contactInfo({ native, platform: p, version, manufacturer, model, android, ios, ipad, riwayah }) {
+  const where = !native
+    ? t('الموقع')
+    : p === 'ios'
+      ? t(ipad ? 'آيباد' : 'آيفون') + (ios ? ` ${ios}` : '')
+      : [t('أندرويد') + (android ? ` ${android}` : ''), [manufacturer, model].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   const app = native && version ? `${t('قرآن السلف')} ${version}` : t('قرآن السلف');
   return `${app} (${where}) · ${t('رواية {name}', { name: t(riwayah === 'warsh' ? 'ورش' : 'حفص') })}`;
 }
@@ -53,6 +57,7 @@ export const whatsappUrl = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURI
 // معلومات الجهاز داخل التطبيق (بلا شيء في الموقع)
 export async function deviceInfo() {
   if (!isNative()) return { native: false };
+  if (platform() === 'ios') return iosInfo();
   try {
     return { native: true, ...(await P().deviceInfo()) };
   } catch {
@@ -60,9 +65,28 @@ export async function deviceInfo() {
   }
 }
 
+// الآيفون والآيباد (قبل إضافة QuranFeedback للآيفون، آيفون ٣): نسخة التطبيق من Capacitor، ونسخة النظام ونوع
+// الجهاز من وصف المتصفح («CPU iPhone OS 18_2»؛ والآيباد قد يصف نفسه كماك بلا رقم النظام، فيُعرف بشاشة اللمس)
+export function iosFromAgent(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0) {
+  const m = / OS (\d+)_(\d+)(?:_(\d+))? like Mac OS X/.exec(ua);
+  const ios = m ? [m[1], m[2], m[3]].filter(Boolean).join('.') : undefined;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
+  return { ios, ipad };
+}
+async function iosInfo() {
+  const info = { native: true, platform: 'ios', ...iosFromAgent() };
+  try {
+    const { App } = await import('@capacitor/app');
+    info.version = (await App.getInfo()).version;
+  } catch {
+    // بلا رقم النسخة
+  }
+  return info;
+}
+
 // يفتح رابطًا خارج التطبيق: داخل التطبيق بأندرويد نفسه (واتساب أو المتصفح)، وفي الموقع بنافذة جديدة
 export async function openExternal(url) {
-  if (isNative()) {
+  if (hasNative('feedback')) {
     try {
       await P().openUrl({ url });
       return;
@@ -74,7 +98,7 @@ export async function openExternal(url) {
 }
 
 // ---------- التقييم ----------
-export const ratingAvailable = () => isNative();
+export const ratingAvailable = () => hasNative('rating');
 
 export async function openStore() {
   try {

@@ -21,7 +21,7 @@ import { reviewState } from './review.js';
 import { DAY_NAMES, dayIndexText, tadabburState } from './tadabbur.js';
 import { DAY_NAMES as HT_DAYS, hifzTadabburState } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
-import { isNative } from './native.js';
+import { hasNative } from './native.js';
 import { getLang, t } from './i18n.js';
 
 const n = toArabicDigits;
@@ -136,7 +136,7 @@ export function widgetTheme(root = document.documentElement) {
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranWidgets'));
 
-export const widgetsAvailable = () => isNative();
+export const widgetsAvailable = () => hasNative('widgets');
 
 // آخر ما أُرسل في هذه الجلسة، فلا يُعاد إرسال الحال نفسها
 let sent = null;

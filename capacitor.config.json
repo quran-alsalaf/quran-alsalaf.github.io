@@ -10,5 +10,9 @@
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover"
     }
+  },
+  "ios": {
+    "backgroundColor": "#1A0165",
+    "contentInset": "never"
   }
 }

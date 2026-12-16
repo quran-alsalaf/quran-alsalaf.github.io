@@ -10,7 +10,7 @@
 // الحالة المحفوظة (localStorage «hq.offline»): { [id]: { status: 'paused' | 'done', count, total } }
 import { allFiles, reciterById, reciterTitle } from './reciters.js';
 import { createDownloader, freeSpaceMB as webFreeSpaceMB, notify, onDownloadNotice, supported as webSupported } from './downloader.js';
-import { isNative } from './native.js';
+import { hasNative } from './native.js';
 import { createNativeDownloads, freeSpace } from './nativeFiles.js';
 import { t } from './i18n.js';
 
@@ -23,7 +23,7 @@ export const cacheName = (id) => CACHE_PREFIX + id;
 
 // داخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠): يحمّل أندرويد نفسه إلى ملفات الجهاز (src/lib/nativeFiles.js)، فيقرؤها
 // مشغّل التلاوة الأصلي بلا إنترنت، ويستمر التحميل والشاشة مقفلة والتطبيق مغلق؛ وما يُطلب أثناءه ينتظر دوره
-export const nativeSaving = () => isNative();
+export const nativeSaving = () => hasNative('downloads');
 export const supported = () => nativeSaving() || webSupported();
 // المساحة المتاحة بالميغابايت: في التطبيق الفارغ على الجهاز، وفي الموقع ما يتيحه المتصفح
 export const freeSpaceMB = () => (nativeSaving() ? freeSpace() : webFreeSpaceMB());
@@ -40,7 +40,7 @@ const messages = {
   failed: (id) => t('توقّف تحميل {name}: تعذّر الوصول إلى ملفات الصوت', { name: nameOf(id) }),
 };
 const urlsOf = (id) => reciterUrls(reciterById(id));
-const D = isNative()
+const D = nativeSaving()
   ? createNativeDownloads({
       urlsOf,
       nameOf,
