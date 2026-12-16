@@ -11,10 +11,13 @@ OUT="$2"
 BUNDLE=com.quranalsalaf.app
 mkdir -p "$OUT"
 
-# أحدث نظام iOS في المحاكي، وأول جهاز متاح من النوع المطلوب
-RUNTIME=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-devtype() { xcrun simctl list devicetypes -j | jq -r --arg p "$1" '[.devicetypes[] | select(.name | test($p))] | last | .identifier'; }
+# أحدث نظام iOS في المحاكي، وأحدث جهاز من النوع المطلوب يدعمه هذا النظام (supportedDeviceTypes بترتيبها)
+RUNTIMES=$(xcrun simctl list runtimes -j)
+RT=$(jq -c '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last' <<<"$RUNTIMES")
+RUNTIME=$(jq -r '.identifier' <<<"$RT")
+devtype() { jq -r --arg p "$1" '[.supportedDeviceTypes[] | select(.name | test($p))] | last | .identifier // empty' <<<"$RT"; }
 echo "النظام: $RUNTIME"
+[ -n "$RUNTIME" ] && [ "$RUNTIME" != null ] || { echo "لا نظام iOS في المحاكي"; exit 1; }
 
 shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && echo "  ✓ $1"; }
 go() { xcrun simctl openurl "$UDID" "quranalsalaf://shot/$1"; sleep "${2:-3}"; }
@@ -30,7 +33,9 @@ rotate() {
 
 boot() {
   local name="$1" type="$2"
-  UDID=$(xcrun simctl create "$name" "$type" "$RUNTIME")
+  [ -n "$type" ] || { echo "لا جهاز $name يدعمه $RUNTIME"; exit 1; }
+  echo "الجهاز: $type"
+  UDID=$(xcrun simctl create "$name" "$type" "$RUNTIME") || exit 1
   # العربية لغة الجهاز (قائمة المشاركة ونوافذ النظام بالعربية)
   xcrun simctl boot "$UDID"
   xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ar
@@ -50,6 +55,7 @@ boot() {
 
 # ---------- الآيفون ----------
 boot "iPhone" "$(devtype '^iPhone [0-9]+$')" iphone
+[ -s "$OUT/iphone-launch.png" ] || { echo "لم تُلتقط صورة من الآيفون"; exit 1; }
 go "reset?bg=beige" 9
 shot iphone-mushaf-light
 go chrome 2; shot iphone-chrome-light
@@ -93,3 +99,7 @@ fi
 xcrun simctl shutdown "$UDID"
 
 ls -1 "$OUT"
+# لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعدّ ناجحًا بلا صور)
+for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait; do
+  [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
+done
