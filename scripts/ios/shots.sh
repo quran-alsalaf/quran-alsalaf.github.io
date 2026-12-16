@@ -21,7 +21,11 @@ devtype() { jq -r --arg p "$1" '[.supportedDeviceTypes[] | select(.name | test($
 echo "النظام: $RUNTIME"
 [ -n "$RUNTIME" ] && [ "$RUNTIME" != null ] || { echo "لا نظام iOS في المحاكي"; exit 1; }
 
-shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && echo "  ✓ $1"; }
+# وقت كل خطوة في سجل الفحص (لمعرفة ما أبطأ إن طال)
+log() { echo "$(date -u +%H:%M:%S) $*"; }
+# يفتح التطبيق بالعربية (لغته وقائمة المشاركة فيه) دون تغيير لغة الجهاز كله، فلا يُعاد تشغيل الجهاز لها
+launch() { xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
+shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
 # لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٢٧٠ درجة مع عقارب الساعة، أي ٩٠ عكسها، لأن الجهاز أُدير لليسار)
 wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
 docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
@@ -34,11 +38,11 @@ done_wait() {
   echo "  (لم تتم الخطوة $1)"
 }
 # يطلب خطوة وينتظر تمامها، ثم مهلة ليستقر ما على الشاشة
-go() { send "$1"; done_wait "$1"; sleep "${2:-3}"; }
+go() { log "← $1"; send "$1"; done_wait "$1"; sleep "${2:-3}"; }
 # يعيد فتح التطبيق (لتُطبَّق الخلفية، أو لإغلاق نافذة من النظام)، وينتظر أن تعمل الجولة فيه
 relaunch() {
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
-  xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
+  launch
   sleep 5
   go home 4
 }
@@ -57,17 +61,13 @@ boot() {
   [ -n "$type" ] || { echo "لا جهاز $name يدعمه $RUNTIME"; exit 1; }
   echo "الجهاز: $type"
   UDID=$(xcrun simctl create "$name" "$type" "$RUNTIME") || exit 1
-  # العربية لغة الجهاز (قائمة المشاركة ونوافذ النظام بالعربية)
-  xcrun simctl boot "$UDID"
-  xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ar
-  xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ar_SA
-  xcrun simctl shutdown "$UDID"
   xcrun simctl boot "$UDID"
   xcrun simctl bootstatus "$UDID" -b >/dev/null
+  log "اشتغل الجهاز"
   open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$UDID" "$APP"
-  xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
+  launch
   # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
   shot "$3-launch"
   sleep 2.5
