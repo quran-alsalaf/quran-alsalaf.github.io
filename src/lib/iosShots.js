@@ -20,8 +20,12 @@ import { closeTopLayer, hasOpenLayer } from './layers.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function closeAll() {
-  for (let i = 0; i < 10 && hasOpenLayer(); i++) closeTopLayer();
+// كل طبقة تخرج من الكومة بعد أن يرسم React، فيُنتظر بين إغلاق وآخر (وإلا أُغلقت العليا مرارًا وبقي ما تحتها)
+async function closeAll() {
+  for (let i = 0; i < 10 && hasOpenLayer(); i++) {
+    closeTopLayer();
+    await wait(400);
+  }
 }
 
 // زرّ بنصّه أو بوصفه داخل حاوية
@@ -48,7 +52,7 @@ function showChrome() {
 }
 
 async function openSettings() {
-  closeAll();
+  await closeAll();
   await wait(300);
   button('.topbar', 'الإعدادات')?.click();
   await wait(700);
@@ -84,15 +88,15 @@ async function edgeSwipe() {
 const STEPS = {
   async reset(q) {
     localStorage.clear();
-    const set = { 'hq.page': '3', 'hq.bg': q.get('bg') || 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs' };
+    const set = { 'hq.page': '3', 'hq.bg': q.get('bg') || 'beige', 'hq.accent': 'blue', 'hq.riwayah': 'hafs', 'hq.welcome': 'seen' };
     for (const [k, v] of Object.entries(set)) localStorage.setItem(k, v);
     location.reload();
   },
   async home() {
-    closeAll();
+    await closeAll();
   },
   async chrome() {
-    closeAll();
+    await closeAll();
     await wait(200);
     showChrome();
   },
@@ -104,18 +108,18 @@ const STEPS = {
     button('.settings', 'المساعدة والتواصل')?.click();
   },
   async study() {
-    closeAll();
+    await closeAll();
     showChrome();
     await wait(500);
     button('.dock', 'التدبّر')?.click();
   },
   async verse() {
-    closeAll();
+    await closeAll();
     await wait(300);
     await longPressFirstVerse();
   },
   async share() {
-    closeAll();
+    await closeAll();
     await wait(300);
     await longPressFirstVerse();
     await wait(700);

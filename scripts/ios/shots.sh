@@ -22,8 +22,8 @@ echo "النظام: $RUNTIME"
 [ -n "$RUNTIME" ] && [ "$RUNTIME" != null ] || { echo "لا نظام iOS في المحاكي"; exit 1; }
 
 shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && echo "  ✓ $1"; }
-# لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٩٠ درجة مع عقارب الساعة)
-wide() { shot "$1" && sips -r 90 "$OUT/$1.png" >/dev/null; }
+# لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٢٧٠ درجة مع عقارب الساعة، أي ٩٠ عكسها، لأن الجهاز أُدير لليسار)
+wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
 docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
 # يطلب خطوة ولا ينتظرها
 send() { local d; d=$(docs); mkdir -p "$d"; rm -f "$d/shot-done.txt"; printf '%s' "$1" > "$d/shot-cmd.txt"; }
@@ -40,7 +40,7 @@ go() {
 rotate() {
   osascript -e 'tell application "Simulator" to activate' \
     -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$1\" of menu \"Device\" of menu bar 1" >/dev/null 2>&1 \
-    && sleep 3 && return 0
+    && sleep 6 && return 0
   echo "  (تعذّر تدوير المحاكي)"
   return 1
 }
@@ -62,9 +62,8 @@ boot() {
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
   # أول فتح: شاشة الإقلاع (الكتاب على الكحلي)، ثم خلفية الصفحة الكحلية حتى تُرسم، ثم التطبيق
-  sleep 0.8
   shot "$3-launch"
-  sleep 3
+  sleep 2.5
   shot "$3-loading"
   sleep 8
 }
@@ -81,6 +80,10 @@ go study 4; shot iphone-study-light
 go verse; shot iphone-verse-light
 go share 5; shot iphone-share-light
 go sharesheet 4; shot iphone-sharesheet
+# قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
+xcrun simctl terminate "$UDID" "$BUNDLE" || true
+xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
+sleep 8
 # سحب الرجوع: فيديو، ولقطة في منتصفه (السهم ظاهر) وبعده (أُغلقت الإعدادات)
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back.mp4" &
 REC=$!
