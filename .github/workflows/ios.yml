@@ -23,7 +23,9 @@ permissions:
 jobs:
   simulator:
     name: البناء والتجربة على المحاكي
-    runs-on: macos-15
+    # ماك بمعالج إنتل: أجهزة ماك بمعالجات آبل (arm64) في GitHub شحيحة هذه الأيام، فبقي الفحص عليها ينتظر ثم أُلغي
+    # مرارًا (٢٠٢٦-١٢-١٦). والمحاكي يعمل على الاثنين
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
