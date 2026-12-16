@@ -106,7 +106,8 @@ go chrome 2; shot iphone-chrome-dark
 go settings; shot iphone-settings-dark
 go home 1
 if rotate "Rotate Left"; then
-  go home 4; wide iphone-landscape
+  # بعد التدوير يُعاد فتح التطبيق: لقطة ما قبل استقرار التدوير قد تخرج مائلة (٢٠٢٦-١٢-١٦)
+  relaunch; wide iphone-landscape
   go chrome 2; wide iphone-landscape-chrome
   rotate "Rotate Right" >/dev/null
 fi
@@ -119,7 +120,7 @@ shot ipad-portrait
 go settings; shot ipad-settings
 go home 1
 if rotate "Rotate Left"; then
-  go home 4; wide ipad-landscape
+  relaunch; wide ipad-landscape
   go chrome 2; wide ipad-landscape-chrome
   go "bg?v=gray" 1; relaunch; wide ipad-landscape-dark
 fi
