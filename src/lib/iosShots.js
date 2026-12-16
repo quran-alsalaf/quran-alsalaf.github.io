@@ -16,7 +16,7 @@
 //   verse                    ضغط مطوّل على أول آية في الصفحة (مربع الآية)
 //   share                    معاينة مشاركة صورة تفسير الآية (زرّ «حفظ في الصور» مخفي في الآيفون)
 //   sharesheet               قائمة المشاركة في الآيفون نفسه (بعد share)
-//   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٤ ثوانٍ ليُصوَّر السهم، ثم يُرفع فتُغلق
+//   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٨ ثوانٍ ليُصوَّر السهم (لقطة المحاكي بطيئة)، ثم يُرفع فتُغلق
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,7 +82,7 @@ async function edgeSwipe() {
     pointer('pointermove', target, x, y + i * 0.3, 9);
     await wait(30);
   }
-  await wait(4000);
+  await wait(8000);
   pointer('pointerup', target, x, y, 9);
 }
 

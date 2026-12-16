@@ -87,7 +87,8 @@ go contact; shot iphone-contact-light
 go study 4; shot iphone-study-light
 go verse; shot iphone-verse-light
 go share 5; shot iphone-share-light
-go sharesheet 6; shot iphone-sharesheet
+# قائمة النظام تظهر بعد أن تُكتب الصورة ملفًا (بطيء في المحاكي)
+go sharesheet 15; shot iphone-sharesheet
 # قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
 relaunch
 # سحب الرجوع: فيديو، ولقطة والإصبع على الشاشة (السهم ظاهر) وبعد رفعه (أُغلقت الإعدادات)
@@ -96,7 +97,7 @@ xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back
 REC=$!
 sleep 2
 send swipe
-sleep 2; shot iphone-swipe-arrow
+sleep 1.5; shot iphone-swipe-arrow
 done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
 go "bg?v=gray" 1; relaunch
