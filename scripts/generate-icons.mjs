@@ -9,7 +9,7 @@
 // بصفحتين رفيعتين، فيُقرأ من بعيد كعلامة أو سهم لا ككتاب. والتثخين
 // يردّ نسبته إلى ٢٫٧:١ تقريبًا فتظهر الصفحتان منفصلتين ويعمق الانفراج.
 import pkg from 'jimp';
-import { access, mkdir } from 'node:fs/promises';
+import { access, mkdir, writeFile } from 'node:fs/promises';
 
 const Jimp = pkg.default ?? pkg;
 const PARTS = 'public/icons/parts';
@@ -137,4 +137,35 @@ if (hasAndroid) {
     await front.writeAsync(`${dir}/ic_launcher_foreground.png`);
     console.log(`  ✓ أندرويد ${d}: ${legacy}×${legacy} · الأمامية ${fg}×${fg}`);
   }
+}
+
+// ===== أيقونة تطبيق الآيفون والآيباد وشاشة إقلاعه (الآيفون ١، ٢٠٢٦-١٢-١٦) — إن وُجد مشروعه (ios/) =====
+//   • الأيقونة: مقاس واحد ١٠٢٤ يصغّره النظام لكل مكان، بالتصميم نفسه (الكتاب ٠٫٨٢ من العرض كأيقونة الموقع على
+//     الآيفون)، وبلا شفافية (rgba(false)): آب ستور يرفض أيقونة فيها قناة شفافية. والنظام يستدير زواياها بنفسه
+//   • شاشة الإقلاع (ios/App/App/Base.lproj/LaunchScreen.storyboard): خلفية كحلية وفي وسطها الكتاب بعرض ثابت
+//     SPLASH_BOOK_PT نقطة على كل جهاز، كشاشة إقلاع أندرويد. هنا صوره الثلاث (١× و٢× و٣×) شفافة الخلفية
+const IOS = 'ios/App/App/Assets.xcassets';
+export const SPLASH_BOOK_PT = 140;
+const hasIOS = await access(IOS).then(() => true, () => false);
+if (hasIOS) {
+  const icon = `${IOS}/AppIcon.appiconset/AppIcon-512@2x.png`;
+  const v = VARIANTS[ACTIVE];
+  const canvas = new Jimp(1024, 1024, Jimp.rgbaToInt(v.bg[0], v.bg[1], v.bg[2], 255));
+  const w = Math.round(1024 * 0.82);
+  const h = Math.round((w * book.bitmap.height) / book.bitmap.width);
+  canvas.composite(book.clone().resize(w, h, Jimp.RESIZE_BICUBIC), Math.round((1024 - w) / 2), Math.round((1024 - h) / 2));
+  // بلا قناة الشفافية: pngjs نفسه (الذي يكتب به jimp) بنوع ألوان RGB
+  const { PNG } = await import('pngjs');
+  const png = new PNG({ width: 1024, height: 1024 });
+  canvas.bitmap.data.copy(png.data);
+  await writeFile(icon, PNG.sync.write(png, { colorType: 2, inputColorType: 6, inputHasAlpha: true }));
+  console.log('  ✓ الآيفون: الأيقونة 1024×1024 بلا شفافية');
+  const dir = `${IOS}/SplashBook.imageset`;
+  await mkdir(dir, { recursive: true });
+  for (const k of [1, 2, 3]) {
+    const bw = SPLASH_BOOK_PT * k;
+    const bh = Math.round((bw * book.bitmap.height) / book.bitmap.width);
+    await book.clone().resize(bw, bh, Jimp.RESIZE_BICUBIC).writeAsync(`${dir}/splash-book@${k}x.png`);
+  }
+  console.log(`  ✓ الآيفون: كتاب شاشة الإقلاع بعرض ${SPLASH_BOOK_PT} نقطة (١× و٢× و٣×)`);
 }

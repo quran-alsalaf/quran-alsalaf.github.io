@@ -11,7 +11,7 @@ import { keepInNative } from '../../scripts/native-web.mjs';
 const fake = vi.hoisted(() => ({ native: true }));
 vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native } };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native, getPlatform: () => (fake.native ? 'android' : 'web') } };
 });
 vi.mock('@capacitor/app', () => ({ App: { addListener: () => Promise.resolve({ remove() {} }) } }));
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const native = vi.hoisted(() => ({ on: false, shared: [], files: [], cancel: false }));
 vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on } };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on, getPlatform: () => (native.on ? 'android' : 'web') } };
 });
 vi.mock('@capacitor/share', () => ({
   Share: {

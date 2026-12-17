@@ -1,0 +1,218 @@
+// تطبيق الآيفون والآيباد (الآيفون ١، ٢٠٢٦-١٢-١٦): الميزات الأصلية لكل منصة (ما لم يُبنَ بعد للآيفون يعمل بنسخة
+// الموقع أو يُخفى، وأندرويد كما هو)، ومعلومات الجهاز في رسالة الواتساب، وحساب سحب الرجوع، وملفات مشروع ios/
+import { readFileSync, existsSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// المنصة يُتحكَّم فيها من الاختبار: 'web' أو 'android' أو 'ios'
+const fake = vi.hoisted(() => ({ platform: 'web' }));
+vi.mock('@capacitor/core', async (orig) => {
+  const real = await orig();
+  return {
+    ...real,
+    Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.platform !== 'web', getPlatform: () => fake.platform },
+    registerPlugin: () => new Proxy({}, { get: () => () => Promise.reject(new Error('لا إضافة')) }),
+  };
+});
+vi.mock('@capacitor/app', () => ({ App: { getInfo: async () => ({ version: '1.0.0' }) } }));
+
+const N = await import('../../src/lib/native.js');
+const F = await import('../../src/lib/feedback.js');
+const { remindersAvailable } = await import('../../src/lib/reminders.js');
+const { widgetsAvailable } = await import('../../src/lib/widgets.js');
+const { useNativeAudio } = await import('../../src/lib/nativeAudio.js');
+const { nativeSaving } = await import('../../src/lib/offline.js');
+const { saveAvailable } = await import('../../src/lib/shareFiles.js');
+const { faqFor } = await import('../../src/lib/faq.js');
+const E = await import('../../src/lib/edgeBack.js');
+const { readVersion, versionCode } = await import('../../scripts/release/version.mjs');
+
+// المسارات من جذر المستودع (مجلد تشغيل الاختبارات)
+const read = (p) => readFileSync(p, 'utf8');
+
+beforeEach(() => {
+  fake.platform = 'web';
+});
+
+describe('الميزات الأصلية لكل منصة', () => {
+  const each = () => ({
+    audio: useNativeAudio(),
+    downloads: nativeSaving(),
+    reminders: remindersAvailable(),
+    widgets: widgetsAvailable(),
+    rating: F.ratingAvailable(),
+    save: saveAvailable(),
+  });
+
+  it('المنصة: الموقع وأندرويد والآيفون', () => {
+    expect(N.platform()).toBe('web');
+    fake.platform = 'ios';
+    expect(N.platform()).toBe('ios');
+    expect(N.isIOS()).toBe(true);
+    expect(N.isNative()).toBe(true);
+  });
+
+  it('أندرويد: كل الميزات بإضافاته كما كانت', () => {
+    fake.platform = 'android';
+    expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
+  });
+
+  it('الآيفون الآن: التلاوة والتحميل بنسخة الموقع، والتذكير والويدجت والتقييم والحفظ في الصور مخفية', () => {
+    fake.platform = 'ios';
+    expect(each()).toEqual({ audio: false, downloads: false, reminders: false, widgets: false, rating: false, save: false });
+    expect(N.NATIVE_FEATURES.ios).toEqual([]);
+  });
+
+  it('الموقع: لا ميزة أصلية، و«حفظ في الصور» تنزيلًا', () => {
+    expect(each()).toEqual({ audio: false, downloads: false, reminders: false, widgets: false, rating: false, save: true });
+  });
+
+  it('hasNative بمنصة صريحة', () => {
+    expect(N.hasNative('audio', 'android')).toBe(true);
+    expect(N.hasNative('audio', 'ios')).toBe(false);
+    expect(N.hasNative('audio', 'web')).toBe(false);
+    expect(N.hasNative('شيء', 'android')).toBe(false);
+  });
+
+  it('الأسئلة الشائعة: أسئلة التلاوة والشاشة مقفلة والتذكير والويدجت لا تظهر في الآيفون قبل بناء ميزاتها', () => {
+    const qs = (has) => faqFor(has).flatMap((s) => s.items.map((i) => i.q));
+    fake.platform = 'ios';
+    const ios = qs(N.hasNative);
+    fake.platform = 'android';
+    const android = qs(N.hasNative);
+    expect(ios).toEqual(qs(false));
+    expect(android).toEqual(qs(true));
+    expect(android.length - ios.length).toBe(3);
+    expect(ios).not.toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
+  });
+});
+
+describe('المشاركة والتواصل في الآيفون', () => {
+  it('رابط المشاركة: الموقع في الآيفون حتى يُنشر في آب ستور، والمتجر في أندرويد', () => {
+    fake.platform = 'ios';
+    expect(F.shareLink()).toBe(N.SITE_URL);
+    fake.platform = 'android';
+    expect(F.shareLink()).toBe(F.STORE_URL);
+    fake.platform = 'web';
+    expect(F.shareLink()).toBe(N.SITE_URL);
+  });
+
+  it('سطر الجهاز في رسالة الواتساب: آيفون أو آيباد ونسخة النظام', () => {
+    expect(F.contactInfo({ native: true, platform: 'ios', version: '1.0.0', ios: '18.2', riwayah: 'hafs' })).toBe('قرآن السلف 1.0.0 (آيفون 18.2) · رواية حفص');
+    expect(F.contactInfo({ native: true, platform: 'ios', ipad: true, riwayah: 'warsh' })).toBe('قرآن السلف (آيباد) · رواية ورش');
+  });
+
+  it('نسخة النظام ونوع الجهاز من وصف المتصفح', () => {
+    const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+    expect(F.iosFromAgent(phone, 5)).toEqual({ ios: '18.2', ipad: false });
+    expect(F.iosFromAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5_1 like Mac OS X)', 5)).toEqual({ ios: '17.5.1', ipad: false });
+    expect(F.iosFromAgent('Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X)', 5)).toEqual({ ios: '17.5', ipad: true });
+    // الآيباد يصف نفسه كماك بلا رقم النظام
+    expect(F.iosFromAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 5)).toEqual({ ios: undefined, ipad: true });
+  });
+
+  it('معلومات الجهاز في الآيفون بلا إضافة أصلية: نسخة التطبيق من Capacitor', async () => {
+    fake.platform = 'ios';
+    const d = await F.deviceInfo();
+    expect(d).toMatchObject({ native: true, platform: 'ios', version: '1.0.0' });
+  });
+
+  it('واتساب في الآيفون يُفتح بالرابط (لا بإضافة أندرويد)', async () => {
+    fake.platform = 'ios';
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    await F.openExternal('https://wa.me/966548470724');
+    expect(open).toHaveBeenCalledWith('https://wa.me/966548470724', '_blank', 'noopener');
+    open.mockRestore();
+  });
+});
+
+describe('سحب الرجوع (src/lib/edgeBack.js)', () => {
+  it('يبدأ من شريط الحافة اليمنى وحده (واليسرى بالإنجليزية)', () => {
+    expect(E.atEdge(389, 390)).toBe(true);
+    expect(E.atEdge(390 - E.EDGE_PX, 390)).toBe(true);
+    expect(E.atEdge(390 - E.EDGE_PX - 1, 390)).toBe(false);
+    expect(E.atEdge(5, 390)).toBe(false);
+    expect(E.atEdge(5, 390, false)).toBe(true);
+    expect(E.atEdge(385, 390, false)).toBe(false);
+  });
+
+  it('الاتجاه: أفقي نحو الداخل رجوع، والرأسي والخارج ليس رجوعًا', () => {
+    expect(E.swipeState(3, 2)).toBe('wait');
+    expect(E.swipeState(30, 5)).toBe('track');
+    expect(E.swipeState(20, 40)).toBe('abort');
+    expect(E.swipeState(-15, 0)).toBe('abort');
+  });
+
+  it('يرجع إذا اكتمل السحب أو كان سريعًا، ولا يرجع لسحبة قصيرة بطيئة', () => {
+    expect(E.shouldGoBack(E.TRIGGER_PX)).toBe(true);
+    expect(E.shouldGoBack(E.TRIGGER_PX - 1, 0.1)).toBe(false);
+    expect(E.shouldGoBack(E.FLICK_PX, E.FLICK_SPEED)).toBe(true);
+    expect(E.shouldGoBack(E.FLICK_PX - 1, 2)).toBe(false);
+    expect(E.progress(0)).toBe(0);
+    expect(E.progress(E.TRIGGER_PX * 2)).toBe(1);
+  });
+
+  it('لا يُربط في الموقع وأندرويد', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    fake.platform = 'android';
+    E.installEdgeBack()();
+    fake.platform = 'web';
+    E.installEdgeBack()();
+    expect(add.mock.calls.filter(([t]) => t === 'pointerdown')).toHaveLength(0);
+    fake.platform = 'ios';
+    const off = E.installEdgeBack();
+    expect(add.mock.calls.filter(([t]) => t === 'pointerdown')).toHaveLength(1);
+    off();
+    add.mockRestore();
+  });
+});
+
+describe('مشروع الآيفون (ios/)', () => {
+  const plist = read('ios/App/App/Info.plist');
+  const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+
+  it('المعرّف واسم التطبيق والعربية', () => {
+    expect(pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)).toEqual(Array(2).fill('PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app;'));
+    expect(JSON.parse(read('capacitor.config.json')).appId).toBe('com.quranalsalaf.app');
+    expect(plist).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>قرآن السلف<\/string>/);
+    expect(plist).toMatch(/<key>CFBundleDevelopmentRegion<\/key>\s*<string>ar<\/string>/);
+  });
+
+  it('الآيفون والآيباد معًا، بالطول والعرض', () => {
+    expect(pbx.match(/TARGETED_DEVICE_FAMILY = "1,2";/g)).toHaveLength(2);
+    for (const o of ['Portrait', 'LandscapeLeft', 'LandscapeRight']) expect(plist).toContain(`UIInterfaceOrientation${o}`);
+    expect(plist).not.toContain('armv7');
+  });
+
+  it('رقم النسخة من package.json كأندرويد (1.0.0، والرقم الداخلي 10000)', () => {
+    const v = readVersion();
+    expect(pbx.match(/MARKETING_VERSION = ([^;]+);/g)).toEqual(Array(2).fill(`MARKETING_VERSION = ${v};`));
+    expect(pbx.match(/CURRENT_PROJECT_VERSION = ([^;]+);/g)).toEqual(Array(2).fill(`CURRENT_PROJECT_VERSION = ${versionCode(v)};`));
+  });
+
+  it('جولة اللقطات لا تدخل نسخة النشر: لا رابط للتطبيق، ولا يُبنى ملفها إلا بـ IOS_SHOTS', () => {
+    expect(plist).not.toContain('CFBundleURLTypes');
+    expect(read('vite.config.js')).toContain("__IOS_SHOTS__: JSON.stringify(process.env.IOS_SHOTS === '1')");
+    expect(read('.github/workflows/ios.yml')).toMatch(/IOS_SHOTS: '1'\s+run: npm run ios/);
+  });
+
+  it('الأيقونة ١٠٢٤ بلا شفافية (شرط آب ستور)', () => {
+    const png = readFileSync('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
+    expect(png.readUInt32BE(16)).toBe(1024);
+    expect(png.readUInt32BE(20)).toBe(1024);
+    expect(png[25]).toBe(2); // نوع الألوان RGB بلا قناة شفافية
+  });
+
+  it('شاشة الإقلاع: خلفية كحلية وكتاب الأيقونة في الوسط، وخلفية الصفحة قبل رسمها كحلية', () => {
+    const sb = read('ios/App/App/Base.lproj/LaunchScreen.storyboard');
+    expect(sb).toContain('image="SplashBook"');
+    expect(sb).toContain('red="0.10196078431372549" green="0.0039215686274509803" blue="0.396078431372549"');
+    for (const k of [1, 2, 3]) expect(existsSync(`ios/App/App/Assets.xcassets/SplashBook.imageset/splash-book@${k}x.png`)).toBe(true);
+    expect(existsSync('ios/App/App/Assets.xcassets/Splash.imageset')).toBe(false);
+    expect(JSON.parse(read('capacitor.config.json')).ios.backgroundColor).toBe('#1A0165');
+  });
+
+  it('الإضافات المشتركة في مشروع الآيفون (Swift Package Manager)', () => {
+    const pkg = read('ios/App/CapApp-SPM/Package.swift');
+    for (const p of ['CapacitorApp', 'CapacitorFilesystem', 'CapacitorShare']) expect(pkg).toContain(p);
+  });
+});

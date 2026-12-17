@@ -25,7 +25,7 @@ vi.mock('@capacitor/core', async (orig) => {
     },
     addListener: () => Promise.resolve({ remove() {} }),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
 });
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

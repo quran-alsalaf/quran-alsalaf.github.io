@@ -5,10 +5,14 @@
 //   • الحفظ: داخل التطبيق في معرض الجوال (مجلد «قرآن السلف» في الصور) بإضافة QuranGallery
 //     (android/app/src/main/java/com/quranalsalaf/app/gallery/QuranGalleryPlugin.java)، وفي الموقع تنزيلًا.
 import { registerPlugin } from '@capacitor/core';
-import { isCancel, isNative } from './native.js';
+import { hasNative, isCancel, isNative } from './native.js';
 
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranGallery'));
+
+// هل يظهر زرّ «حفظ في الصور»؟ في الموقع (تنزيلًا) وفي أندرويد؛ ويُخفى في الآيفون حتى تُبنى إضافة الحفظ له
+// (آيفون ٣)، وقائمة المشاركة فيه فيها «حفظ الصورة»
+export const saveAvailable = () => !isNative() || hasNative('gallery');
 
 // أسماء الملفات: quran-alsalaf-الآية-١.png …
 export const imageNames = (base, n) => Array.from({ length: n }, (_, i) => `${base}${n > 1 ? `-${i + 1}` : ''}.png`);
@@ -78,7 +82,7 @@ export async function shareImages(blobs, names, text) {
 
 // الحفظ ⇐ 'saved' (في معرض الجوال) · 'downloaded' (الموقع) · 'denied' (رُفض إذن الحفظ) · 'failed'
 export async function saveImages(blobs, names) {
-  if (isNative()) {
+  if (hasNative('gallery')) {
     try {
       const images = [];
       for (let i = 0; i < blobs.length; i++) images.push({ name: names[i], data: await blobBase64(blobs[i]) });

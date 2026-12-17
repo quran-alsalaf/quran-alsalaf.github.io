@@ -49,7 +49,7 @@ vi.mock('@capacitor/core', async (orig) => {
     // مشغّل التلاوة (QuranAudio): لا يُختبر هنا
     loadRange: () => Promise.resolve(),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
 });
 vi.mock('@capacitor/app', () => ({ App: { addListener: () => Promise.resolve({ remove() {} }) } }));
 

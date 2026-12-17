@@ -32,7 +32,7 @@ vi.mock('@capacitor/core', async (orig) => {
       return Promise.resolve({ remove: () => delete fake.listeners[name] });
     },
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native, getPlatform: () => (fake.native ? 'android' : 'web') }, registerPlugin: () => plugin };
 });
 vi.mock('@capacitor/app', () => ({
   App: {

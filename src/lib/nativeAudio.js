@@ -13,13 +13,13 @@
 //   getState() ← { status, cmd, segment, pos, v, shown, basmala, timerLeft, counting, reason }
 //   ولكل أمر رقم cmd متزايد يُعاد في الحالة، فتُهمل الصفحة حالة سبقت آخر أوامرها
 import { registerPlugin } from '@capacitor/core';
-import { isNative } from './native.js';
+import { hasNative } from './native.js';
 import { basmalaFile } from './reciters.js';
 import { suraTitle, toArabicDigits } from '../data/quran.js';
 import { t } from './i18n.js';
 
 // هل تُتلى الآيات بالمشغّل الأصلي؟ (داخل التطبيق وحده؛ والموقع بعنصر الصوت كما كان)
-export const useNativeAudio = () => isNative();
+export const useNativeAudio = () => hasNative('audio');
 
 // عنوان الآية v في الإشعار وشاشة القفل
 export const verseTitle = (q, v) => t('{sura} — الآية {n}', { sura: suraTitle(q, q.verses[v].s), n: toArabicDigits(q.verses[v].a) });

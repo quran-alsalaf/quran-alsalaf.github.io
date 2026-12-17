@@ -925,6 +925,8 @@ export default {
   "مراسلة على واتساب": "Message us on WhatsApp",
   "السلام عليكم،": "Assalamu alaikum,",
   "أندرويد": "Android",
+  "آيفون": "iPhone",
+  "آيباد": "iPad",
   "الموقع": "Website",
   "قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.": "Quran AlSalaf — the Mushaf, following the way of the Salaf in receiving the Quran.",
   "ختمتي اليوم": "My khatma today",

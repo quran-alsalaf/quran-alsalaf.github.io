@@ -5,6 +5,25 @@ import { Capacitor } from '@capacitor/core';
 // هل الصفحة تعمل داخل التطبيق الأصلي؟
 export const isNative = () => Capacitor.isNativePlatform();
 
+// المنصة: 'web' (الموقع) · 'android' · 'ios' (الآيفون والآيباد)
+export const platform = () => (isNative() ? Capacitor.getPlatform() : 'web');
+export const isIOS = () => platform() === 'ios';
+
+/*
+  الميزات الأصلية المبنية لكل منصة (الآيفون ١، ٢٠٢٦-١٢-١٦، بقرار صاحب المشروع): كل ميزة تحتاج إضافة أصلية
+  كتبناها بأنفسنا (android/… أو ios/…) تُسأل عنها هنا باسمها، لا بـ isNative() وحده. وما لم يُبنَ بعد للآيفون:
+    • يعمل بنسخة الموقع: التلاوة (عنصر الصوت؛ وتقف إذا قُفلت الشاشة حتى «آيفون ٢ أ»)، والتحميل (Cache Storage
+      إن أتاحه الجهاز، src/lib/downloader.js)، وفتح الروابط الخارجية (واتساب)
+    • ويُخفى ما لا نسخة له في الموقع: التذكير، والويدجت، والتقييم، وتنبيه التحديث، والحفظ في الصور
+  وكل جلسة آيفون تضيف ميزتها إلى قائمة ios حين تُبنى إضافتها:
+    audio (آيفون ٢ أ) · downloads (آيفون ٢ ب) · reminders, gallery, rating, update (آيفون ٣) · widgets (آيفون ٤)
+*/
+export const NATIVE_FEATURES = {
+  android: ['audio', 'downloads', 'reminders', 'widgets', 'gallery', 'rating', 'update', 'feedback'],
+  ios: [],
+};
+export const hasNative = (feature, p = platform()) => (NATIVE_FEATURES[p] ?? []).includes(feature);
+
 // عنوان الموقع المنشور: يُحمَّل منه داخل التطبيق ما لا يُحزم معه (التفاسير الكبيرة، scripts/native-web.mjs)
 export const SITE_URL = 'https://quran-alsalaf.github.io/';
 

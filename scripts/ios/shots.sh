@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# لقطات تطبيق الآيفون على المحاكي (الآيفون ١، ٢٠٢٦-١٢-١٦): يشغّله فحص «تطبيق الآيفون» (.github/workflows/ios.yml)
+# بعد بناء نسخة المحاكي (فيها جولة src/lib/iosShots.js). صاحب المشروع لا يملك آيفون، فيرى التطبيق من هذه اللقطات.
+#   bash scripts/ios/shots.sh <ملف App.app> <مجلد اللقطات>
+# لكل جهاز (آيفون وآيباد): محاكٍ جديد بالعربية، يُثبَّت فيه التطبيق ويُفتح، ثم تُطلب كل شاشة بكتابة اسمها في
+# Documents/shot-cmd.txt داخل مجلد التطبيق، فينفّذها ويكتب shot-done.txt، فتُصوَّر. وفي الآيفون فيديو لسحب الرجوع.
+# والآيباد بالطول ثم بالعرض.
+set -uo pipefail
+
+APP="$1"
+OUT="$2"
+BUNDLE=com.quranalsalaf.app
+mkdir -p "$OUT"
+
+# أحدث نظام iOS في المحاكي، وأحدث جهاز من النوع المطلوب يدعمه هذا النظام (supportedDeviceTypes بترتيبها)
+RUNTIMES=$(xcrun simctl list runtimes -j)
+RT=$(jq -c '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last' <<<"$RUNTIMES")
+RUNTIME=$(jq -r '.identifier' <<<"$RT")
+# أحدثها: بأكبر رقم في اسمه (iPhone 17 بعد iPhone 9، وiPad Air 13-inch (M3) بعد (M2))
+devtype() { jq -r --arg p "$1" '[.supportedDeviceTypes[] | select(.name | test($p))] | sort_by(.name | [scan("[0-9]+") | tonumber]) | last | .identifier // empty' <<<"$RT"; }
+echo "النظام: $RUNTIME"
+[ -n "$RUNTIME" ] && [ "$RUNTIME" != null ] || { echo "لا نظام iOS في المحاكي"; exit 1; }
+
+# وقت كل خطوة في سجل الفحص (لمعرفة ما أبطأ إن طال)
+log() { echo "$(date -u +%H:%M:%S) $*"; }
+# يفتح التطبيق بالعربية (لغته وقائمة المشاركة فيه) دون تغيير لغة الجهاز كله، فلا يُعاد تشغيل الجهاز لها
+launch() { xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
+shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
+# لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٢٧٠ درجة مع عقارب الساعة، أي ٩٠ عكسها، لأن الجهاز أُدير لليسار)
+wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
+docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
+# يطلب خطوة ولا ينتظرها
+send() { local d; d=$(docs); mkdir -p "$d"; rm -f "$d/shot-done.txt"; printf '%s' "$1" > "$d/shot-cmd.txt"; }
+# ينتظر تمام الخطوة المطلوبة (حتى ٩٠ ثانية: جهاز ماك السحابي بطيء)
+done_wait() {
+  local d; d=$(docs)
+  for _ in $(seq 1 180); do [ -e "$d/shot-done.txt" ] && return 0; sleep 0.5; done
+  echo "  (لم تتم الخطوة $1)"
+}
+# يطلب خطوة وينتظر تمامها، ثم مهلة ليستقر ما على الشاشة
+go() { log "← $1"; send "$1"; done_wait "$1"; sleep "${2:-3}"; }
+# يعيد فتح التطبيق (لتُطبَّق الخلفية، أو لإغلاق نافذة من النظام)، وينتظر أن تعمل الجولة فيه
+relaunch() {
+  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+  launch
+  sleep 5
+  go home 4
+}
+
+# يُدير المحاكي (قائمة Device في تطبيق Simulator). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
+rotate() {
+  osascript -e 'tell application "Simulator" to activate' \
+    -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$1\" of menu \"Device\" of menu bar 1" >/dev/null 2>&1 \
+    && sleep 6 && return 0
+  echo "  (تعذّر تدوير المحاكي)"
+  return 1
+}
+
+boot() {
+  local name="$1" type="$2"
+  [ -n "$type" ] || { echo "لا جهاز $name يدعمه $RUNTIME"; exit 1; }
+  echo "الجهاز: $type"
+  UDID=$(xcrun simctl create "$name" "$type" "$RUNTIME") || exit 1
+  xcrun simctl boot "$UDID"
+  xcrun simctl bootstatus "$UDID" -b >/dev/null
+  log "اشتغل الجهاز"
+  open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+  xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+  xcrun simctl install "$UDID" "$APP"
+  launch
+  # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
+  shot "$3-launch"
+  sleep 2.5
+  shot "$3-loading"
+  # يكتب التطبيق حال البداية في أول فتح (src/main.jsx)، فيُعاد فتحه لتُطبَّق كلها
+  go home 2
+  relaunch
+}
+
+# ---------- الآيفون ----------
+boot "iPhone" "$(devtype '^iPhone [0-9]+( Pro)?$')" iphone
+[ -s "$OUT/iphone-launch.png" ] || { echo "لم تُلتقط صورة من الآيفون"; exit 1; }
+shot iphone-mushaf-light
+go chrome 2; shot iphone-chrome-light
+go settings; shot iphone-settings-light
+go contact; shot iphone-contact-light
+go study 4; shot iphone-study-light
+go verse; shot iphone-verse-light
+go share 5; shot iphone-share-light
+# قائمة النظام تظهر بعد أن تُكتب الصورة ملفًا (بطيء في المحاكي)
+go sharesheet 15; shot iphone-sharesheet
+# قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
+relaunch
+# سحب الرجوع: فيديو، ولقطة والإصبع على الشاشة (السهم ظاهر) وبعد رفعه (أُغلقت الإعدادات)
+go settings 3
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back.mp4" &
+REC=$!
+sleep 2
+send swipe
+sleep 1.5; shot iphone-swipe-arrow
+done_wait swipe; sleep 2; shot iphone-swipe-done
+kill -INT "$REC"; wait "$REC" 2>/dev/null
+go "bg?v=gray" 1; relaunch
+shot iphone-mushaf-dark
+go chrome 2; shot iphone-chrome-dark
+go settings; shot iphone-settings-dark
+go home 1
+if rotate "Rotate Left"; then
+  # بعد التدوير يُعاد فتح التطبيق: لقطة ما قبل استقرار التدوير قد تخرج مائلة (٢٠٢٦-١٢-١٦)
+  relaunch; wide iphone-landscape
+  go chrome 2; wide iphone-landscape-chrome
+  rotate "Rotate Right" >/dev/null
+fi
+xcrun simctl shutdown "$UDID"
+
+# ---------- الآيباد ----------
+IPAD=$(devtype '^iPad Air 11-inch'); [ -n "$IPAD" ] || IPAD=$(devtype '^iPad Air')
+boot "iPad" "$IPAD" ipad
+shot ipad-portrait
+go settings; shot ipad-settings
+go home 1
+if rotate "Rotate Left"; then
+  relaunch; wide ipad-landscape
+  go chrome 2; wide ipad-landscape-chrome
+  go "bg?v=gray" 1; relaunch; wide ipad-landscape-dark
+fi
+xcrun simctl shutdown "$UDID"
+
+ls -1 "$OUT"
+# لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعدّ ناجحًا بلا صور)
+for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait; do
+  [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
+done

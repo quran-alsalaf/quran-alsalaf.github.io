@@ -159,3 +159,39 @@ html[dir='ltr'] .study__content--prev {
 html[dir='ltr'] body [lang='ar'] {
   direction: rtl;
 }
+
+/* سهم سحب الرجوع في الآيفون (src/lib/edgeBack.js): يخرج من الحافة اليمنى ويتبع الإصبع، ويمتلئ بلون التطبيق
+   إذا اكتمل السحب (فرفع الإصبع يرجع). وبالإنجليزية من الحافة اليسرى */
+.edge-back {
+  position: fixed;
+  right: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 64px;
+  border-radius: 32px 0 0 32px;
+  background: var(--surface, var(--bg));
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translate(100%, -50%) scale(0.7);
+  pointer-events: none;
+  transition: background-color 0.12s, color 0.12s;
+}
+.edge-back svg {
+  width: 26px;
+  height: 26px;
+}
+.edge-back--ready {
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+}
+.edge-back--ltr {
+  right: auto;
+  left: 0;
+  border-radius: 0 32px 32px 0;
+}
+.edge-back--ltr svg {
+  transform: scaleX(-1);
+}

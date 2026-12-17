@@ -17,7 +17,7 @@ import { reviewState } from './review.js';
 import { DAY_NAMES, STUDY_PARTS, cycleIndexText, dayIndexText, tadabburState } from './tadabbur.js';
 import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
-import { isNative } from './native.js';
+import { hasNative } from './native.js';
 import { getLang, t } from './i18n.js';
 
 const n = toArabicDigits;
@@ -221,7 +221,7 @@ let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranReminders'));
 
 // هل التذكير متاح؟ (داخل التطبيق وحده)
-export const remindersAvailable = () => isNative();
+export const remindersAvailable = () => hasNative('reminders');
 
 export async function notificationsAllowed() {
   try {

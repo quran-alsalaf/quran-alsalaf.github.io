@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerPlugin } from '@capacitor/core';
 import { hasOpenLayer } from './layers.js';
-import { isNative } from './native.js';
+import { hasNative } from './native.js';
 
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranUpdate'));
@@ -84,7 +84,7 @@ export async function completeUpdate() {
   يرجع { ready: التحديث منزَّل وجاهز (يظهر الشريط)، install، dismiss }
 */
 export function useAppUpdate({ ready, busy }) {
-  const available = isNative();
+  const available = hasNative('update');
   const [downloaded, setDownloaded] = useState(false);
   const [hidden, setHidden] = useState(false);
   const state = useRef({ ready, busy, asked: false });

@@ -22,7 +22,7 @@ vi.mock('@capacitor/core', async (orig) => {
       },
     }
   );
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
 });
 vi.mock('@capacitor/app', () => ({
   App: {

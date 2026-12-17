@@ -143,7 +143,7 @@ describe('الإرسال إلى أندرويد', () => {
     vi.doMock('@capacitor/core', async (orig) => {
       const real = await orig();
       const plugin = { setKhatma: (args) => (calls.push(args), Promise.resolve()) };
-      return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true }, registerPlugin: () => plugin };
+      return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
     });
     const N = await import('../../src/lib/widgets.js');
     const K2 = await import('../../src/lib/khatma.js');

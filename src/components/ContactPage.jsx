@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CONTACT_NOTE, WHATSAPP_SHOWN, contactMessage, deviceInfo, openExternal, whatsappUrl } from '../lib/feedback.js';
 import { faqFor } from '../lib/faq.js';
-import { isNative } from '../lib/native.js';
+import { hasNative, isNative } from '../lib/native.js';
 import { t } from '../lib/i18n.js';
 import './ContactPage.css';
 
@@ -24,16 +24,17 @@ export default function ContactPage({ riwayah }) {
   }, []);
   const url = whatsappUrl(contactMessage({ ...device, riwayah }));
 
-  // داخل التطبيق يُفتح واتساب بأندرويد نفسه، وفي الموقع بالرابط
+  // في أندرويد يُفتح واتساب بأندرويد نفسه، وفي الموقع والآيفون بالرابط (والآيفون يفتح ما خرج عن التطبيق في
+  // واتساب أو سفاري)
   const onClick = (e) => {
-    if (!isNative()) return;
+    if (!hasNative('feedback')) return;
     e.preventDefault();
     openExternal(url);
   };
 
   return (
     <div className="contact">
-      <Faq native={device.native} />
+      <Faq has={device.native && hasNative} />
       <h3 className="contact__title">{t('لم تجد جوابك؟ راسلنا')}</h3>
       <p className="contact__note">{t(CONTACT_NOTE)}</p>
       <div className="contact__number">
@@ -48,11 +49,11 @@ export default function ContactPage({ riwayah }) {
 }
 
 // الأسئلة الشائعة: أقسام بعناوين، وتحت كل قسم أسئلته مطويّة
-function Faq({ native }) {
+function Faq({ has }) {
   return (
     <div className="faq">
       <h3 className="contact__title">{t('الأسئلة الشائعة')}</h3>
-      {faqFor(native).map((s) => (
+      {faqFor(has).map((s) => (
         <section className="faq__section" key={s.title}>
           <h4 className="faq__sectionTitle">{t(s.title)}</h4>
           <div className="faq__group">
