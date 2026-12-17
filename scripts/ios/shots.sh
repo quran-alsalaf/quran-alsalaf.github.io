@@ -112,9 +112,15 @@ done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
 # التلاوة بمشغّل الآيفون (آيفون ٢ أ): تبدأ، ثم تنتقل من آية إلى آية والتظليل معها. ولا يوقف الفحصَ ما لا يُرى
 # على المحاكي (لا سمّاعة في الجهاز السحابي، والبثّ من الإنترنت): يُكتب في السجل وحده
+# «تنزيل» المقدار أولًا (آيفون ٢ ب): يحفظه الآيفون على الجهاز، فتكون التلاوة بعده من ملف الجهاز (file://) لا من الإنترنت
+go dlrange 2; shot iphone-download-range
+go dlwait 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/download-range.json"; log "  تنزيل المقدار: $(cat "$OUT/download-range.json" 2>/dev/null)"
+shot iphone-download-range-done
+if grep -q '"downloaded":true' "$OUT/download-range.json" 2>/dev/null; then log "  ✓ نُزّل المقدار على الجهاز"; else log "  ✗ لم يظهر «تم تنزيله»"; fi
 go listen 3; shot iphone-listen-sheet
 go home 8; shot iphone-listen-playing
 state listen-1
+if grep -q '"url":"file://' "$OUT/listen-1.json" 2>/dev/null; then log "  ✓ التلاوة من ملف الجهاز"; else log "  ✗ التلاوة ليست من ملف الجهاز"; fi
 sleep 25
 state listen-2; shot iphone-listen-later
 # سجل النظام للتطبيق في هذه المدة (المشغّل وجلسة الصوت والشبكة)، للتشخيص
@@ -132,6 +138,25 @@ if menu "Lock"; then
   menu "Home" || true; sleep 3
 fi
 go pause 1; state listen-paused
+# تحميل قارئ لكامل القرآن في الخلفية (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ثم يُغلق التطبيق
+# ويُفتح فيكمل من حيث وقف (جلسة الآيفون في الخلفية)، ويزيد عدد ملفاته، ثم يُوقف مؤقتًا
+dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
+go reciter 4; shot iphone-reciter-start
+dl reciter-1
+sleep 20
+dl reciter-2
+relaunch
+sleep 15
+dl reciter-3
+go picker 3; shot iphone-reciter-progress
+C1=$(field reciter-1 count); C3=$(field reciter-3 count)
+if [ "${C3:-0}" -gt "${C1:-0}" ] 2>/dev/null && grep -q '"status":"downloading"' "$OUT/reciter-3.json" 2>/dev/null; then
+  log "  ✓ تحميل القارئ يتقدّم ويكمل بعد إعادة فتح التطبيق ($C1 ← $C3)"
+else
+  log "  ✗ تحميل القارئ لم يتقدّم: $C1 ← $C3"
+fi
+go dlpause 3; dl reciter-paused; shot iphone-reciter-paused
+if grep -q '"active":null' "$OUT/reciter-paused.json" 2>/dev/null; then log "  ✓ أُوقف التحميل مؤقتًا"; else log "  ✗ لم يُوقف التحميل"; fi
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark

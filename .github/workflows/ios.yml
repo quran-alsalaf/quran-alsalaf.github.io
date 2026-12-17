@@ -46,6 +46,11 @@ jobs:
         run: |
           swiftc ios/App/App/Audio/Sequencer.swift ios/tests/sequencer/main.swift -o seqtest
           ./seqtest tests/fixtures/sequence.json
+      # حفظ الصوت على الجهاز (آيفون ٢ ب): مسارات الملفات وسجلّ تحميل القرّاء، كاختبارَي أندرويد
+      - name: اختبار حفظ الصوت على الجهاز (Swift)
+        run: |
+          swiftc ios/App/App/Audio/AudioFiles.swift ios/App/App/Audio/DownloadBook.swift ios/tests/downloads/main.swift -o dltest
+          ./dltest
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'

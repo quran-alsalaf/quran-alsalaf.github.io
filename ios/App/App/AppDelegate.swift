@@ -33,6 +33,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
 
+    /// أيقظ النظامُ التطبيق (أو فتحه في الخلفية) لأحداث جلسة تحميل القرّاء («آيفون ٢ ب»): تُنشأ الجلسة نفسها
+    /// فتصلها الأحداث، فيحفظ الملفات ويُسلِّم التالية، ثم يُنادى completionHandler (QuranDownloads).
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier == QuranDownloads.sessionId else {
+            completionHandler()
+            return
+        }
+        QuranDownloads.shared.backgroundCompletion = completionHandler
+    }
+
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {

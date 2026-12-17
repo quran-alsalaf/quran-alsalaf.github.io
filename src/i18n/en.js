@@ -172,6 +172,7 @@ export default {
   "لكامل القرآن، نحو {size}. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.": "For the whole Quran, about {size}. It's saved on the device, so listening to this reciter works offline.",
   "لكامل القرآن. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.": "For the whole Quran. It's saved on the device, so listening to this reciter works offline.",
   "يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدّمه في الإشعارات.": "Wi‑Fi is recommended. The download continues even if the screen locks or the app is closed, and its progress shows in notifications.",
+  "يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر، ويظهر تقدّمه هنا. وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقّف، ثم يكمل عند فتحه.": "Wi‑Fi is recommended. The download continues even if the screen locks or you switch to another app, and its progress shows here. If you swipe the app away, it stops and then continues when you open it again.",
   "يُفضَّل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زرّ الاستئناف.": "Wi‑Fi is recommended; keep the app open until it finishes. If it's closed, the resume button finishes it.",
   "المساحة المتاحة على الجهاز نحو {size}، وقد لا تكفي.": "Free space on the device is about {size}, which may not be enough.",
   "المساحة المتاحة للتطبيق نحو {size}، وقد لا تكفي.": "Space available to the app is about {size}, which may not be enough.",

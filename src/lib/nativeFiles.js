@@ -10,6 +10,7 @@
 // والموقع كما كان (src/lib/downloader.js).
 import { useSyncExternalStore } from 'react';
 import { registerPlugin } from '@capacitor/core';
+import { getLang } from './i18n.js';
 
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranDownloads'));
@@ -66,7 +67,8 @@ export function createNativeDownloads({ urlsOf, nameOf, messages, notify }) {
   async function start(id) {
     connect();
     try {
-      const { result } = await P().start({ id, name: nameOf(id), urls: urlsOf(id) });
+      // lang: لغة التطبيق لنص إشعار النهاية في الآيفون (أندرويد يأخذها من AppLang)
+      const { result } = await P().start({ id, name: nameOf(id), urls: urlsOf(id), lang: getLang() });
       await refresh();
       return result;
     } catch {
