@@ -19,7 +19,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { basmalaFile, covers, DEFAULT_RECITER, reciterById, reciterFor, reciterTitle, riwayahOf, verseFiles } from './reciters.js';
 import { isWarsh } from './riwayah.js';
-import { hasOfflineFiles, isOfflineComplete, localAudioUrl } from './offline.js';
+import { hasOfflineFiles, isOfflineComplete, localAudioUrl, nativeSaving } from './offline.js';
 import { toArabicDigits } from '../data/quran.js';
 import { t } from './i18n.js';
 import { adoptCmd, latestCmd, listenNative, nativeItems, send, useNativeAudio, verseTitle } from './nativeAudio.js';
@@ -173,6 +173,10 @@ async function fetchBlob(url, onProgress) {
   return new Blob(chunks, { type: 'audio/mpeg' });
 }
 
+// هل يُعرض «تنزيل للاستماع بلا إنترنت»؟ في الموقع وأندرويد نعم. وفي الآيفون لا حتى «آيفون ٢ ب»
+// (آيفون ٢ أ، ٢٠٢٦-١٢-١٧): مشغّله الأصلي لا يقرأ ما ينزّله الموقع
+export const rangeDownloadAvailable = () => !useNativeAudio() || nativeSaving();
+
 // ينزّل صوت verses بالقارئ الحالي، ليُشغَّل لاحقًا بلا إنترنت. النتيجة:
 // 'unsupported' (القارئ لا يشمل هذا الموضع) · 'failed' (تعذّر التنزيل) · 'cancelled' · 'ok'
 // وداخل التطبيق أيضًا 'nospace' (لا تكفي المساحة على الجهاز)
@@ -180,10 +184,11 @@ export async function downloadRange(q, verses) {
   quran = q;
   const r = reciter();
   if (!covers(r, suraList(verses))) return 'unsupported';
+  if (!rangeDownloadAvailable()) return 'failed';
   const myToken = ++dlToken;
   const files = resourcesFor(verses);
   set({ download: { active: true, done: false, fileIndex: 0, fileCount: files.length, pct: null } });
-  if (useNativeAudio()) return downloadNative(files, myToken);
+  if (nativeSaving()) return downloadNative(files, myToken);
   for (let i = 0; i < files.length; i++) {
     if (myToken !== dlToken) return 'cancelled';
     const url = files[i];
@@ -224,7 +229,7 @@ async function downloadNative(files, myToken) {
 export function cancelDownload() {
   dlToken++;
   set({ download: null });
-  if (useNativeAudio()) cancelFiles();
+  if (nativeSaving()) cancelFiles();
 }
 
 // هل مقدار verses منزَّل كاملًا بالقارئ الحالي؟ (لعرض «تم التنزيل» بدل زرّه)
@@ -235,7 +240,8 @@ export function isDownloaded(q, verses) {
   if (!covers(r, suraList(verses))) return false;
   // القارئ محمَّل كاملًا على الجهاز: كل مقدار يعمل بلا إنترنت
   if (isOfflineComplete(r.id)) return true;
-  if (useNativeAudio()) return missingFiles(resourcesFor(verses)).then((n) => n === 0);
+  if (nativeSaving()) return missingFiles(resourcesFor(verses)).then((n) => n === 0);
+  if (!rangeDownloadAvailable()) return false;
   return resourcesFor(verses).every((f) => blobUrls.has(f));
 }
 

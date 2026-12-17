@@ -7,6 +7,7 @@
   والشاشة مقفلة والويدجت والعلامات والعمل بلا إنترنت وتحديث المحتوى ومشاركة التطبيق)؛ والمسارات فيها بأسماء الأماكن في التطبيق حرفًا بحرف (يفحصها tests/unit/faq.test.js).
   feature: سؤال لا يظهر إلا حيث ميزته الأصلية مبنية (src/lib/native.js ← hasNative): التلاوة والشاشة مقفلة
   (audio)، والتذكير (reminders)، والويدجت (widgets). فلا تظهر في الموقع، ولا في الآيفون قبل بناء ميزتها.
+  offline: سؤال لا يظهر إلا حيث يُتاح تنزيل الصوت (آيفون ٢ أ، ٢٠٢٦-١٢-١٧: مخفيّ في الآيفون حتى «آيفون ٢ ب»).
 */
 
 export const FAQ = [
@@ -57,6 +58,7 @@ export const FAQ = [
       {
         q: 'هل أستطيع الاستماع بلا إنترنت؟',
         a: 'نعم. في نافذة الاستماع زرّ «تنزيل للاستماع بلا إنترنت» للمقدار الذي اخترته، وفي قائمة القرّاء زرّ تحميل بجانب كل قارئ ينزّل القرآن كاملًا بصوته.',
+        offline: true,
       },
       {
         q: 'كيف أوقف التلاوة تلقائيًّا بعد مدة؟',
@@ -133,8 +135,8 @@ export const FAQ = [
 ];
 
 // الأقسام بأسئلتها الظاهرة على هذه المنصة. has: دالة تُسأل عن الميزة (hasNative)، أو true لكل الميزات
-// (أندرويد)، أو false للموقع
-export function faqFor(has) {
-  const shown = (i) => !i.feature || (typeof has === 'function' ? has(i.feature) : !!has);
+// (أندرويد)، أو false للموقع. offline: هل يُتاح تنزيل الصوت هنا (src/lib/offline.js ← supported)
+export function faqFor(has, { offline = true } = {}) {
+  const shown = (i) => (!i.offline || offline) && (!i.feature || (typeof has === 'function' ? has(i.feature) : !!has));
   return FAQ.map((s) => ({ ...s, items: s.items.filter(shown) })).filter((s) => s.items.length);
 }

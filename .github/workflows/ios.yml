@@ -40,6 +40,12 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
       - run: npm ci
+      # ترتيب التلاوة في مشغّل الآيفون (آيفون ٢ أ): نقلٌ حرفيّ لـ Sequencer.java، ويُختبر على الحالات نفسها التي يُختبر
+      # عليها أندرويد والموقع (tests/fixtures/sequence.json)
+      - name: اختبار ترتيب التلاوة (Swift)
+        run: |
+          swiftc ios/App/App/Audio/Sequencer.swift ios/tests/sequencer/main.swift -o seqtest
+          ./seqtest tests/fixtures/sequence.json
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'

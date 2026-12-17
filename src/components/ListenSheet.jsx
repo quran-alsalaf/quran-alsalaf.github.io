@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
 import { countNoun, countText, MINUTES } from '../lib/count.js';
 import { covers, reciterTitle } from '../lib/reciters.js';
-import { FOREVER, REPEATS, TIMER_OPTIONS, cancelDownload, chosenReciter, downloadRange, isDownloaded, parseMinutes, reciterKey, setSettings, setTimer, timerShort, usePlayer, useTimerTick } from '../lib/player.js';
+import { FOREVER, REPEATS, TIMER_OPTIONS, cancelDownload, chosenReciter, downloadRange, isDownloaded, parseMinutes, rangeDownloadAvailable, reciterKey, setSettings, setTimer, timerShort, usePlayer, useTimerTick } from '../lib/player.js';
 import ReciterPicker from './ReciterPicker.jsx';
 import RangeBar from './RangeBar.jsx';
 import './ListenSheet.css';
@@ -132,8 +132,8 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
           </button>
         )}
 
-        {/* تنزيل منفصل واختياري: يُحمَّل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت */}
-        {download?.active ? (
+        {/* تنزيل منفصل واختياري: يُحمَّل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت (لا يُعرض في الآيفون حتى «آيفون ٢ ب») */}
+        {!rangeDownloadAvailable() ? null : download?.active ? (
           <button type="button" className="listen__download listen__download--active" onClick={cancelDownload}>
             <span className="listen__spin" />
             {download.fileCount > 1 ? t('جارٍ تنزيل الملف {a} من {b}', { a: toArabicDigits(download.fileIndex), b: toArabicDigits(download.fileCount) }) : t('جارٍ تنزيل الصوت')}
