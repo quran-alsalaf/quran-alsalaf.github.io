@@ -145,9 +145,10 @@ fi
 # شاشة القفل والتلاوة جارية (بطاقة «يُشغَّل الآن») إن أتاحها المحاكي، ثم رجوع إلى التطبيق
 if menu "Lock"; then
   sleep 4; shot iphone-lockscreen; state listen-locked
-  menu "Home" || true; sleep 3
 fi
 go pause 1; state listen-paused
+# «Home» لا يفتح قفل المحاكي (iOS 26)، فيبقى مقفلًا وما بعده خلف القفل (٢٠٢٦-١٢-١٧): إعادة فتح التطبيق تُظهره
+relaunch
 # تحميل قارئ لكامل القرآن في الخلفية (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ثم يُغلق التطبيق
 # ويُفتح فيكمل من حيث وقف (جلسة الآيفون في الخلفية)، ويزيد عدد ملفاته، ثم يُوقف مؤقتًا
 dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }

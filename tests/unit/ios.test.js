@@ -276,6 +276,9 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(ios).toEqual(android);
     for (const ev of ['"state"', '"notice"', '"files"']) expect(swift).toContain(`notifyListeners(${ev}`);
     expect(swift).toContain('requestAuthorization');
+    // لا ينتظر التحميل جواب السؤال (قد لا يظهر السؤال أبدًا والشاشة مقفلة): يبدأ قبله، والجواب لا يفعل شيئًا
+    expect(swift).toContain('requestAuthorization(options: [.alert, .sound]) { _, _ in }');
+    expect(swift.indexOf('QuranDownloads.shared.start(')).toBeLessThan(swift.indexOf('requestAuthorization('));
   });
 
   it('اختبارات Swift لحفظ الصوت تعمل في فحص GitHub', () => {

@@ -48,7 +48,7 @@ public class QuranDownloadsPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { call.resolve(QuranDownloads.shared.state()) }
     }
 
-    /// يبدأ تحميل قارئ أو يضعه في الانتظار. ويُطلب إذن الإشعارات مرة واحدة عند أول تحميل، ويُحمَّل ولو رُفض.
+    /// يبدأ تحميل قارئ أو يضعه في الانتظار. ويُطلب إذن الإشعارات مرة واحدة عند أول تحميل، معه لا قبله، ويُحمَّل ولو رُفض.
     @objc func start(_ call: CAPPluginCall) {
         guard let id = call.options["id"] as? String, !id.isEmpty else {
             call.reject("no id")
@@ -60,18 +60,15 @@ public class QuranDownloadsPlugin: CAPPlugin, CAPBridgedPlugin {
         if let lang = call.options["lang"] as? String, lang == "ar" || lang == "en" {
             UserDefaults.standard.set(lang, forKey: QuranDownloads.langKey)
         }
-        let go = {
-            DispatchQueue.main.async {
-                call.resolve(["result": QuranDownloads.shared.start(id, name: name, urls: list)])
+        DispatchQueue.main.async {
+            call.resolve(["result": QuranDownloads.shared.start(id, name: name, urls: list)])
+            // يبدأ التحميل دون انتظار الجواب: سؤال لا يظهر (الشاشة مقفلة) لا يؤخّره (٢٠٢٦-١٢-١٧، لقطات المحاكي)
+            let defaults = UserDefaults.standard
+            if !defaults.bool(forKey: QuranDownloadsPlugin.askedKey) {
+                defaults.set(true, forKey: QuranDownloadsPlugin.askedKey)
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
             }
         }
-        let defaults = UserDefaults.standard
-        if defaults.bool(forKey: QuranDownloadsPlugin.askedKey) {
-            go()
-            return
-        }
-        defaults.set(true, forKey: QuranDownloadsPlugin.askedKey)
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in go() }
     }
 
     @objc func pause(_ call: CAPPluginCall) {
