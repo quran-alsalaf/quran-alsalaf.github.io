@@ -102,7 +102,9 @@ public class QuranAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getState(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            call.resolve(AudioEngine.shared.state(nil))
+            var o = AudioEngine.shared.state(nil)
+            o["detail"] = AudioEngine.shared.detail()
+            call.resolve(o)
         }
     }
 }

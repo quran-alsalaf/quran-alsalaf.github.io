@@ -117,6 +117,9 @@ go home 8; shot iphone-listen-playing
 state listen-1
 sleep 25
 state listen-2; shot iphone-listen-later
+# سجل النظام للتطبيق في هذه المدة (المشغّل وجلسة الصوت والشبكة)، للتشخيص
+xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWITH "com.apple.avfaudio" OR subsystem BEGINSWITH "com.apple.network" OR eventMessage CONTAINS "QuranAudio")' 2>/dev/null | tail -60 > "$OUT/listen-syslog.txt" || true
+log "  سجل النظام للتلاوة: $(wc -l < "$OUT/listen-syslog.txt" 2>/dev/null) سطرًا"; tail -60 "$OUT/listen-syslog.txt" 2>/dev/null
 S1=$(field listen-1 status); N1=$(field listen-1 n); S2=$(field listen-2 status); N2=$(field listen-2 n)
 if [ "$S2" = '"playing"' ] && [ "${N2:-0}" -gt "${N1:-0}" ] 2>/dev/null; then
   log "  ✓ التلاوة بمشغّل الآيفون تعمل وتنتقل بين الآيات ($N1 ← $N2)"

@@ -20,6 +20,7 @@
 //   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغّل الآيفون الأصلي (ios/App/App/Audio/)
 //   state                    يكتب حال المشغّل (playerState في src/lib/player.js) في shot-state.txt، فيطبعها السكربت في السجل
 //   pause                    يوقف التلاوة
+import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
 
@@ -147,7 +148,9 @@ const STEPS = {
   },
   async state() {
     const { status, v, vs, n, error } = playerState();
-    return JSON.stringify({ status, v, vs, n, error, page: document.querySelector('.sheet--current [data-page]')?.dataset.page ?? null });
+    // ومعها حال المشغّل الأصلي نفسه وتفاصيله (لتشخيص ما يعطّل التلاوة على المحاكي)
+    const native = await registerPlugin('QuranAudio').getState().catch((e) => ({ failed: String(e) }));
+    return JSON.stringify({ status, v, vs, n, error, page: document.querySelector('.sheet--current [data-page]')?.dataset.page ?? null, native });
   },
   async pause() {
     pause();

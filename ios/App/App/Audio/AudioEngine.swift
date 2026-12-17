@@ -477,6 +477,24 @@ final class AudioEngine: NSObject {
         return o
     }
 
+    /// تفاصيل المشغّل لتشخيص ما يعطّل التلاوة (getState وحده؛ تطبعها جولة لقطات المحاكي في سجل الفحص).
+    func detail() -> [String: Any] {
+        var o: [String: Any] = ["timeControl": player.timeControlStatus.rawValue, "items": player.items().count]
+        if let r = player.reasonForWaitingToPlay { o["waiting"] = r.rawValue }
+        if let item = player.currentItem {
+            o["itemStatus"] = item.status.rawValue
+            if let e = item.error { o["itemError"] = String(describing: e) }
+            if let u = (item.asset as? AVURLAsset)?.url { o["url"] = u.absoluteString }
+            o["likelyToKeepUp"] = item.isPlaybackLikelyToKeepUp
+            o["bufferEmpty"] = item.isPlaybackBufferEmpty
+            if let ev = item.errorLog()?.events.last { o["errorLog"] = "\(ev.errorStatusCode) \(ev.errorComment ?? "")" }
+        }
+        let session = AVAudioSession.sharedInstance()
+        o["category"] = session.category.rawValue
+        o["outputs"] = session.currentRoute.outputs.map { $0.portType.rawValue }
+        return o
+    }
+
     private func emit(_ reason: String?) {
         updateNowPlaying()
         listener?(state(reason))
