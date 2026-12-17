@@ -47,6 +47,16 @@ relaunch() {
   go home 4
 }
 
+# حال مشغّل التلاوة في السجل (آيفون ٢ أ): الحالة والآية الجارية وعدد الانتقالات
+state() { go state 1; local f; f="$(docs)/shot-state.txt"; cat "$f" 2>/dev/null > "$OUT/$1.json"; log "  حال المشغّل ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
+field() { sed -n "s/.*\"$2\":\([^,}]*\).*/\1/p" "$OUT/$1.json" 2>/dev/null; }
+
+# أمر من قائمة Device في تطبيق Simulator (كالقفل والشاشة الرئيسية). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
+menu() {
+  osascript -e 'tell application "Simulator" to activate' \
+    -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$1\" of menu \"Device\" of menu bar 1" >/dev/null 2>&1
+}
+
 # يُدير المحاكي (قائمة Device في تطبيق Simulator). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
 rotate() {
   osascript -e 'tell application "Simulator" to activate' \
@@ -100,6 +110,28 @@ send swipe
 sleep 1.5; shot iphone-swipe-arrow
 done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
+# التلاوة بمشغّل الآيفون (آيفون ٢ أ): تبدأ، ثم تنتقل من آية إلى آية والتظليل معها. ولا يوقف الفحصَ ما لا يُرى
+# على المحاكي (لا سمّاعة في الجهاز السحابي، والبثّ من الإنترنت): يُكتب في السجل وحده
+go listen 3; shot iphone-listen-sheet
+go home 8; shot iphone-listen-playing
+state listen-1
+sleep 25
+state listen-2; shot iphone-listen-later
+# سجل النظام للتطبيق في هذه المدة (المشغّل وجلسة الصوت والشبكة)، للتشخيص
+xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWITH "com.apple.avfaudio" OR subsystem BEGINSWITH "com.apple.network" OR eventMessage CONTAINS "QuranAudio")' 2>/dev/null | tail -60 > "$OUT/listen-syslog.txt" || true
+log "  سجل النظام للتلاوة: $(wc -l < "$OUT/listen-syslog.txt" 2>/dev/null) سطرًا"; tail -60 "$OUT/listen-syslog.txt" 2>/dev/null
+S1=$(field listen-1 status); N1=$(field listen-1 n); S2=$(field listen-2 status); N2=$(field listen-2 n)
+if [ "$S2" = '"playing"' ] && [ "${N2:-0}" -gt "${N1:-0}" ] 2>/dev/null; then
+  log "  ✓ التلاوة بمشغّل الآيفون تعمل وتنتقل بين الآيات ($N1 ← $N2)"
+else
+  log "  ✗ التلاوة لم تنتقل بين الآيات على المحاكي: $S1/$N1 ← $S2/$N2"
+fi
+# شاشة القفل والتلاوة جارية (بطاقة «يُشغَّل الآن») إن أتاحها المحاكي، ثم رجوع إلى التطبيق
+if menu "Lock"; then
+  sleep 4; shot iphone-lockscreen; state listen-locked
+  menu "Home" || true; sleep 3
+fi
+go pause 1; state listen-paused
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark

@@ -24,7 +24,9 @@ export const cacheName = (id) => CACHE_PREFIX + id;
 // داخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠): يحمّل أندرويد نفسه إلى ملفات الجهاز (src/lib/nativeFiles.js)، فيقرؤها
 // مشغّل التلاوة الأصلي بلا إنترنت، ويستمر التحميل والشاشة مقفلة والتطبيق مغلق؛ وما يُطلب أثناءه ينتظر دوره
 export const nativeSaving = () => hasNative('downloads');
-export const supported = () => nativeSaving() || webSupported();
+// وفي الآيفون (آيفون ٢ أ، ٢٠٢٦-١٢-١٧): التلاوة بمشغّل الآيفون الأصلي، ولا يقرأ ما ينزّله الموقع (Cache Storage)،
+// فلا تحميل حتى يُبنى التحميل الأصلي («آيفون ٢ ب»)
+export const supported = () => nativeSaving() || (!hasNative('audio') && webSupported());
 // المساحة المتاحة بالميغابايت: في التطبيق الفارغ على الجهاز، وفي الموقع ما يتيحه المتصفح
 export const freeSpaceMB = () => (nativeSaving() ? freeSpace() : webFreeSpaceMB());
 

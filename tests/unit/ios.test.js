@@ -20,7 +20,8 @@ const F = await import('../../src/lib/feedback.js');
 const { remindersAvailable } = await import('../../src/lib/reminders.js');
 const { widgetsAvailable } = await import('../../src/lib/widgets.js');
 const { useNativeAudio } = await import('../../src/lib/nativeAudio.js');
-const { nativeSaving } = await import('../../src/lib/offline.js');
+const { nativeSaving, supported: offlineSupported } = await import('../../src/lib/offline.js');
+const { rangeDownloadAvailable } = await import('../../src/lib/player.js');
 const { saveAvailable } = await import('../../src/lib/shareFiles.js');
 const { faqFor } = await import('../../src/lib/faq.js');
 const E = await import('../../src/lib/edgeBack.js');
@@ -56,10 +57,20 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
   });
 
-  it('الآيفون الآن: التلاوة والتحميل بنسخة الموقع، والتذكير والويدجت والتقييم والحفظ في الصور مخفية', () => {
+  it('الآيفون الآن: التلاوة بمشغّل الآيفون (آيفون ٢ أ)، والتحميل والتذكير والويدجت والتقييم والحفظ في الصور مخفية', () => {
     fake.platform = 'ios';
-    expect(each()).toEqual({ audio: false, downloads: false, reminders: false, widgets: false, rating: false, save: false });
-    expect(N.NATIVE_FEATURES.ios).toEqual([]);
+    expect(each()).toEqual({ audio: true, downloads: false, reminders: false, widgets: false, rating: false, save: false });
+    expect(N.NATIVE_FEATURES.ios).toEqual(['audio']);
+  });
+
+  it('تنزيل الصوت: في الموقع وأندرويد، ومخفيّ في الآيفون حتى «آيفون ٢ ب» (مشغّله لا يقرأ ما ينزّله الموقع)', () => {
+    const can = () => ({ range: rangeDownloadAvailable(), reciter: offlineSupported() });
+    fake.platform = 'android';
+    expect(can()).toEqual({ range: true, reciter: true });
+    fake.platform = 'ios';
+    expect(can()).toEqual({ range: false, reciter: false });
+    fake.platform = 'web';
+    expect(can().range).toBe(true);
   });
 
   it('الموقع: لا ميزة أصلية، و«حفظ في الصور» تنزيلًا', () => {
@@ -68,21 +79,24 @@ describe('الميزات الأصلية لكل منصة', () => {
 
   it('hasNative بمنصة صريحة', () => {
     expect(N.hasNative('audio', 'android')).toBe(true);
-    expect(N.hasNative('audio', 'ios')).toBe(false);
+    expect(N.hasNative('audio', 'ios')).toBe(true);
+    expect(N.hasNative('downloads', 'ios')).toBe(false);
     expect(N.hasNative('audio', 'web')).toBe(false);
     expect(N.hasNative('شيء', 'android')).toBe(false);
   });
 
-  it('الأسئلة الشائعة: أسئلة التلاوة والشاشة مقفلة والتذكير والويدجت لا تظهر في الآيفون قبل بناء ميزاتها', () => {
-    const qs = (has) => faqFor(has).flatMap((s) => s.items.map((i) => i.q));
+  it('الأسئلة الشائعة: في الآيفون سؤال التلاوة والشاشة مقفلة، ولا يظهر سؤال الاستماع بلا إنترنت ولا التذكير والويدجت قبل بنائها', () => {
+    const qs = (has) => faqFor(has, { offline: offlineSupported() }).flatMap((s) => s.items.map((i) => i.q));
     fake.platform = 'ios';
     const ios = qs(N.hasNative);
     fake.platform = 'android';
     const android = qs(N.hasNative);
-    expect(ios).toEqual(qs(false));
     expect(android).toEqual(qs(true));
     expect(android.length - ios.length).toBe(3);
-    expect(ios).not.toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
+    expect(ios).toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
+    expect(ios).not.toContain('هل أستطيع الاستماع بلا إنترنت؟');
+    expect(android).toContain('هل أستطيع الاستماع بلا إنترنت؟');
+    for (const q of ['كيف أضبط تذكيرًا يوميًّا بالورد؟']) expect(ios).not.toContain(q);
   });
 });
 
@@ -209,6 +223,50 @@ describe('مشروع الآيفون (ios/)', () => {
     for (const k of [1, 2, 3]) expect(existsSync(`ios/App/App/Assets.xcassets/SplashBook.imageset/splash-book@${k}x.png`)).toBe(true);
     expect(existsSync('ios/App/App/Assets.xcassets/Splash.imageset')).toBe(false);
     expect(JSON.parse(read('capacitor.config.json')).ios.backgroundColor).toBe('#1A0165');
+  });
+
+  it('مشغّل التلاوة: إذن التشغيل في الخلفية، وملفات Swift في المشروع، والإضافة مسجّلة في الصفحة', () => {
+    expect(plist).toMatch(/<key>UIBackgroundModes<\/key>\s*<array>\s*<string>audio<\/string>\s*<\/array>/);
+    for (const f of ['MainViewController.swift', 'Sequencer.swift', 'AudioEngine.swift', 'QuranAudioPlugin.swift']) {
+      // مرجع الملف، وبناؤه ضمن مصادر التطبيق
+      expect(pbx).toContain(`path = ${f};`);
+      expect(pbx).toMatch(new RegExp(`/\\* ${f.replace('.', '\\.')} in Sources \\*/,`));
+    }
+    expect(read('ios/App/App/Base.lproj/Main.storyboard')).toContain('customClass="MainViewController" customModule="App"');
+    // الواجهة تُنشأ في SceneDelegate لا من Main.storyboard: فيها يجب أن تكون MainViewController وإلا لم تُسجَّل الإضافة
+    const scene = read('ios/App/App/SceneDelegate.swift');
+    expect(scene).toContain('rootViewController = MainViewController()');
+    expect(scene).not.toContain('CAPBridgeViewController()');
+    expect(read('ios/App/App/MainViewController.swift')).toContain('registerPluginInstance(QuranAudioPlugin())');
+  });
+
+  it('إضافة QuranAudio في الآيفون: الاسم والأوامر نفسها التي تستدعيها الصفحة وأندرويد', () => {
+    const swift = read('ios/App/App/Audio/QuranAudioPlugin.swift');
+    const java = read('android/app/src/main/java/com/quranalsalaf/app/audio/QuranAudioPlugin.java');
+    expect(swift).toContain('jsName = "QuranAudio"');
+    expect(read('src/lib/nativeAudio.js')).toContain("registerPlugin('QuranAudio')");
+    const methods = (src, re) => [...src.matchAll(re)].map((m) => m[1]).sort();
+    const ios = methods(swift, /CAPPluginMethod\(name: "(\w+)"/g);
+    const android = methods(java, /@PluginMethod[^\n]*\n\s*public void (\w+)\(/g);
+    expect(ios).toEqual(['getState', 'loadRange', 'pause', 'resume', 'setOptions', 'setTimer', 'skip', 'stop']);
+    expect(ios).toEqual(android);
+    // حدث الحالة نفسه
+    expect(swift).toContain('notifyListeners("state"');
+  });
+
+  it('ترتيب التلاوة في الآيفون يُختبر على الحالات نفسها في فحص GitHub', () => {
+    expect(existsSync('ios/App/App/Audio/Sequencer.swift')).toBe(true);
+    expect(read('ios/tests/sequencer/main.swift')).toContain('sequence.json');
+    expect(read('.github/workflows/ios.yml')).toContain('swiftc ios/App/App/Audio/Sequencer.swift ios/tests/sequencer/main.swift');
+  });
+
+  it('شاشة القفل: السابق والتالي والتشغيل، ولا تقديم داخل الآية', () => {
+    const e = read('ios/App/App/Audio/AudioEngine.swift');
+    for (const c of ['playCommand', 'pauseCommand', 'togglePlayPauseCommand', 'nextTrackCommand', 'previousTrackCommand']) expect(e).toContain(c);
+    expect(e).toMatch(/changePlaybackPositionCommand[\s\S]*isEnabled = false/);
+    expect(e).toContain('.spokenAudio');
+    expect(e).toContain('interruptionNotification');
+    expect(e).toContain('oldDeviceUnavailable');
   });
 
   it('الإضافات المشتركة في مشروع الآيفون (Swift Package Manager)', () => {

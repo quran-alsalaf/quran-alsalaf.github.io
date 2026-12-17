@@ -8,7 +8,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        // واجهة التطبيق: صفحة Capacitor ومعها إضافات التطبيق المكتوبة له (MainViewController ← مشغّل التلاوة QuranAudio).
+        // لا تُقرأ Main.storyboard هنا، فيُنشأ الصنف نفسه (كان CAPBridgeViewController فلم تُسجَّل الإضافة، آيفون ٢ أ)
+        window?.rootViewController = MainViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

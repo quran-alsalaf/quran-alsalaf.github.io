@@ -17,7 +17,12 @@
 //   share                    معاينة مشاركة صورة تفسير الآية (زرّ «حفظ في الصور» مخفي في الآيفون)
 //   sharesheet               قائمة المشاركة في الآيفون نفسه (بعد share)
 //   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٨ ثوانٍ ليُصوَّر السهم (لقطة المحاكي بطيئة)، ثم يُرفع فتُغلق
+//   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغّل الآيفون الأصلي (ios/App/App/Audio/)
+//   state                    يكتب حال المشغّل (playerState في src/lib/player.js) في shot-state.txt، فيطبعها السكربت في السجل
+//   pause                    يوقف التلاوة
+import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
+import { pause, playerState } from './player.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -133,10 +138,28 @@ const STEPS = {
   async swipe() {
     await edgeSwipe();
   },
+  async listen() {
+    await closeAll();
+    showChrome();
+    await wait(500);
+    button('.dock', 'الاستماع للآيات')?.click();
+    await wait(1200);
+    document.querySelector('.listen__play')?.click();
+  },
+  async state() {
+    const { status, v, vs, n, error } = playerState();
+    // ومعها حال المشغّل الأصلي نفسه وتفاصيله (لتشخيص ما يعطّل التلاوة على المحاكي)
+    const native = await registerPlugin('QuranAudio').getState().catch((e) => ({ failed: String(e) }));
+    return JSON.stringify({ status, v, vs, n, error, page: document.querySelector('.sheet--current [data-page]')?.dataset.page ?? null, native });
+  },
+  async pause() {
+    pause();
+  },
 };
 
 const CMD = 'shot-cmd.txt';
 const DONE = 'shot-done.txt';
+const STATE = 'shot-state.txt';
 
 export function start() {
   import('@capacitor/filesystem').then(({ Filesystem, Directory, Encoding }) => {
@@ -151,7 +174,8 @@ export function start() {
         await Filesystem.deleteFile({ path: CMD, ...at });
         const u = new URL(`http://x/${String(data).trim()}`);
         const step = u.pathname.slice(1);
-        await STEPS[step]?.(u.searchParams);
+        const out = await STEPS[step]?.(u.searchParams);
+        if (typeof out === 'string') await Filesystem.writeFile({ path: STATE, data: out, encoding: Encoding.UTF8, ...at }).catch(() => {});
         await done(step);
       } catch {
         // لا خطوة مطلوبة
