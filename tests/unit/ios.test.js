@@ -233,6 +233,10 @@ describe('مشروع الآيفون (ios/)', () => {
       expect(pbx).toMatch(new RegExp(`/\\* ${f.replace('.', '\\.')} in Sources \\*/,`));
     }
     expect(read('ios/App/App/Base.lproj/Main.storyboard')).toContain('customClass="MainViewController" customModule="App"');
+    // الواجهة تُنشأ في SceneDelegate لا من Main.storyboard: فيها يجب أن تكون MainViewController وإلا لم تُسجَّل الإضافة
+    const scene = read('ios/App/App/SceneDelegate.swift');
+    expect(scene).toContain('rootViewController = MainViewController()');
+    expect(scene).not.toContain('CAPBridgeViewController()');
     expect(read('ios/App/App/MainViewController.swift')).toContain('registerPluginInstance(QuranAudioPlugin())');
   });
 
