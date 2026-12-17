@@ -23,9 +23,19 @@ echo "النظام: $RUNTIME"
 
 # وقت كل خطوة في سجل الفحص (لمعرفة ما أبطأ إن طال)
 log() { echo "$(date -u +%H:%M:%S) $*"; }
+# يشغّل أمرًا ويقطعه بعد s ثانية: قد يعلق أمر للمحاكي على الجهاز السحابي البطيء فيستنفد وقت الفحص كله (٢٠٢٦-١٢-١٧:
+# علق إغلاق التطبيق ٣٥ دقيقة). ولا يوقف ما بعده
+limit() {
+  local s="$1"; shift
+  "$@" & local p=$!
+  ( sleep "$s"; kill -9 "$p" 2>/dev/null && echo "  (قُطع بعد ${s} ثانية: $*)" ) & local w=$!
+  wait "$p"; local r=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return $r
+}
 # يفتح التطبيق بالعربية (لغته وقائمة المشاركة فيه) دون تغيير لغة الجهاز كله، فلا يُعاد تشغيل الجهاز لها
-launch() { xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
-shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
+launch() { limit 120 xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
+shot() { limit 60 xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
 # لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٢٧٠ درجة مع عقارب الساعة، أي ٩٠ عكسها، لأن الجهاز أُدير لليسار)
 wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
 docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
@@ -41,7 +51,7 @@ done_wait() {
 go() { log "← $1"; send "$1"; done_wait "$1"; sleep "${2:-3}"; }
 # يعيد فتح التطبيق (لتُطبَّق الخلفية، أو لإغلاق نافذة من النظام)، وينتظر أن تعمل الجولة فيه
 relaunch() {
-  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+  limit 60 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
   launch
   sleep 5
   go home 4
