@@ -119,7 +119,7 @@ go contact; shot iphone-contact-light
 go study 4; shot iphone-study-light
 go verse; shot iphone-verse-light
 go share 5; shot iphone-share-light
-# الحفظ في الصور (آيفون ٣ ب): رسالة «حُفظت الصورة في الصور» (تبقى ثانيتين ونصفًا)، ثم الصورة في تطبيق «الصور» بعد قليل
+# الحفظ في الصور (آيفون ٣ ب): رسالة «حُفظت الصورة في الصور» (تبقى ثانيتين ونصفًا)، وهي لا تظهر إلا بعد نجاح الحفظ في الآيفون
 go save 0.3; shot iphone-save-done
 cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/save.json"; log "  الحفظ في الصور: $(cat "$OUT/save.json" 2>/dev/null)"
 if grep -q 'حُفظت الصورة في الصور' "$OUT/save.json" 2>/dev/null; then log "  ✓ حُفظت الصورة في الصور"; else log "  ✗ لم تُحفظ الصورة في الصور"; fi
@@ -127,9 +127,8 @@ if grep -q 'حُفظت الصورة في الصور' "$OUT/save.json" 2>/dev/nul
 go sharesheet 15; shot iphone-sharesheet
 # قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
 relaunch
-# الصورة المحفوظة في تطبيق «الصور»، ثم نافذة نجوم آبل (آيفون ٣ ب: تظهر دائمًا في نسخة التطوير، وفي TestFlight لا)
-if limit 60 xcrun simctl launch "$UDID" com.apple.mobileslideshow >/dev/null 2>&1; then sleep 8; shot iphone-photos; fi
-relaunch
+# نافذة نجوم آبل (آيفون ٣ ب: تظهر دائمًا في نسخة التطوير، وفي TestFlight لا). (ولقطة تطبيق «الصور» نفسه لا تفيد:
+# أول فتح له في المحاكي شاشة «ما الجديد» من آبل، ٢٠٢٦-١٢-١٨؛ والحفظ يثبته جواب الإضافة في السجل)
 go rate 5; shot iphone-rate-prompt
 relaunch
 # تنبيه التحديث (آيفون ٣ ب): جواب آب ستور عن آخر نسخة. قبل النشر لا تطبيق فيه، فيرجع النسخة المثبتة وحدها
