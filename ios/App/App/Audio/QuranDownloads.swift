@@ -80,6 +80,8 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
     private var reconciling = true
     private var lastEmit: TimeInterval = 0
     private var lastSave: TimeInterval = 0
+    /// تفاصيل للتشخيص (getState وحده؛ تطبعها جولة لقطات المحاكي في سجل الفحص): آخر نهاية وآخر خطأ.
+    private var diag: [String: Any] = [:]
 
     private override init() {
         book = DownloadBook.restore(try? Data(contentsOf: QuranDownloads.dataDir.appendingPathComponent("book.json")))
@@ -115,7 +117,16 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
         }
     }
 
-    func state() -> [String: Any] { book.json() }
+    func state() -> [String: Any] {
+        var o = book.json()
+        var d = diag
+        d["outstanding"] = outstanding.count
+        d["remaining"] = remaining.count
+        d["reconciling"] = reconciling
+        if let free = QuranDownloads.freeMB() { d["freeMB"] = Int(free) }
+        o["detail"] = d
+        return o
+    }
 
     // ---------- أوامر التطبيق ----------
     /// يطلب تحميل القارئ id. النتيجة: started · queued · done.
@@ -148,6 +159,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
     private func run(_ id: String) {
         let list = book.urlsOf(id)
         if list.isEmpty { // لا روابط (فُقد ملفها): يتوقف ويُستأنف بزرّه
+            diag["run"] = "no urls"
             finish(id, "paused")
             return
         }
@@ -193,6 +205,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
 
     /// انتهى تحميل الجاري بالنتيجة result: done · failed · nospace · paused.
     private func finish(_ id: String, _ result: String) {
+        diag["finish"] = "\(id) \(result) saved=\(saved)/\(total)"
         let name = book.nameOf(id)
         if book.active == id { stopActive(id) }
         book.finish(id, done: result == "done")
@@ -210,8 +223,11 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         // يُنقل الملف قبل الرجوع من هنا (يحذفه النظام بعده)
         guard let p = QuranDownloads.parse(downloadTask.taskDescription) else { return }
-        if let h = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(h.statusCode) { return }
-        if AudioFiles.store(QuranDownloads.root, p.url, from: location) { stored.insert(p.url) }
+        if let h = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(h.statusCode) {
+            diag["http"] = "\(h.statusCode) \(p.url)"
+            return
+        }
+        if AudioFiles.store(QuranDownloads.root, p.url, from: location) { stored.insert(p.url) } else { diag["store"] = "failed \(p.url)" }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
@@ -235,6 +251,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
                 return
             }
         } else {
+            if let ns { diag["error"] = "\(ns.domain) \(ns.code) \(ns.localizedDescription) \(url)" }
             let n = forceQuit ? 0 : (failures[url] ?? 0) + 1
             failures[url] = n
             if n <= QuranDownloads.retries {

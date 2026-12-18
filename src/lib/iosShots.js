@@ -194,7 +194,7 @@ const STEPS = {
     await wait(3000);
     out.toast = document.querySelector('.toast')?.textContent ?? null;
     out.native = await downloads().getState().catch((e) => ({ failed: String(e) }));
-    out.native = { active: out.native.active ?? null, queue: out.native.queue, failed: out.native.failed, ids: Object.keys(out.native.items ?? {}) };
+    out.native = { active: out.native.active ?? null, queue: out.native.queue, failed: out.native.failed, ids: Object.keys(out.native.items ?? {}), detail: out.native.detail ?? null };
     return JSON.stringify(out);
   },
   async picker() {
@@ -204,7 +204,8 @@ const STEPS = {
     const st = await downloads().getState().catch((e) => ({ failed: String(e) }));
     const active = st.active ?? null;
     const it = active ? st.items?.[active] : null;
-    return JSON.stringify({ active, status: it?.status ?? null, count: it?.count ?? 0, total: it?.total ?? 0, queue: st.queue ?? [] });
+    const items = Object.fromEntries(Object.entries(st.items ?? {}).map(([k, v]) => [k, `${v.status} ${v.count}/${v.total}`]));
+    return JSON.stringify({ active, status: it?.status ?? null, count: it?.count ?? 0, total: it?.total ?? 0, queue: st.queue ?? [], items, detail: st.detail ?? null });
   },
   async dlpause() {
     const b = document.querySelector('.rcpick__save--downloading');
