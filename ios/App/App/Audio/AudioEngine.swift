@@ -254,7 +254,8 @@ final class AudioEngine: NSObject {
     }
 
     /// رابط الملف للمشغّل. ما في التطبيق نفسه (مقاطع ورش المقطوعة، public/audio/warsh) رابطه في الصفحة على
-    /// capacitor://localhost (خادم Capacitor الداخلي)، والمشغّل يقرؤه من ملفات التطبيق مباشرة؛ وغيره يُبثّ من رابطه.
+    /// capacitor://localhost (خادم Capacitor الداخلي)، والمشغّل يقرؤه من ملفات التطبيق مباشرة؛ وما حُفظ على الجهاز
+    /// (تحميل القارئ أو «تنزيل» مقدار، AudioFiles — «آيفون ٢ ب») يُقرأ منه ولو كان التحميل ناقصًا؛ وغيره يُبثّ من رابطه.
     static func url(_ s: String) -> URL? {
         guard let u = URL(string: s) else { return nil }
         if u.host == "localhost" {
@@ -262,6 +263,7 @@ final class AudioEngine: NSObject {
             let local = base.appendingPathComponent("public").appendingPathComponent(u.path)
             return FileManager.default.fileExists(atPath: local.path) ? local : nil
         }
+        if let saved = AudioFiles.saved(QuranDownloads.root, s) { return saved }
         return u
     }
 

@@ -20,6 +20,10 @@
 		A1B2C3D40000000000000002 /* Sequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000012 /* Sequencer.swift */; };
 		A1B2C3D40000000000000003 /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000013 /* AudioEngine.swift */; };
 		A1B2C3D40000000000000004 /* QuranAudioPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000014 /* QuranAudioPlugin.swift */; };
+		A1B2C3D40000000000000005 /* AudioFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000015 /* AudioFiles.swift */; };
+		A1B2C3D40000000000000006 /* DownloadBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000016 /* DownloadBook.swift */; };
+		A1B2C3D40000000000000007 /* QuranDownloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000017 /* QuranDownloads.swift */; };
+		A1B2C3D40000000000000008 /* QuranDownloadsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000018 /* QuranDownloadsPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +42,10 @@
 		A1B2C3D40000000000000012 /* Sequencer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sequencer.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000013 /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000014 /* QuranAudioPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranAudioPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000015 /* AudioFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFiles.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000016 /* DownloadBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadBook.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000017 /* QuranDownloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranDownloads.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000018 /* QuranDownloadsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranDownloadsPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +101,10 @@
 				A1B2C3D40000000000000012 /* Sequencer.swift */,
 				A1B2C3D40000000000000013 /* AudioEngine.swift */,
 				A1B2C3D40000000000000014 /* QuranAudioPlugin.swift */,
+				A1B2C3D40000000000000015 /* AudioFiles.swift */,
+				A1B2C3D40000000000000016 /* DownloadBook.swift */,
+				A1B2C3D40000000000000017 /* QuranDownloads.swift */,
+				A1B2C3D40000000000000018 /* QuranDownloadsPlugin.swift */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
@@ -184,6 +196,10 @@
 				A1B2C3D40000000000000002 /* Sequencer.swift in Sources */,
 				A1B2C3D40000000000000003 /* AudioEngine.swift in Sources */,
 				A1B2C3D40000000000000004 /* QuranAudioPlugin.swift in Sources */,
+				A1B2C3D40000000000000005 /* AudioFiles.swift in Sources */,
+				A1B2C3D40000000000000006 /* DownloadBook.swift in Sources */,
+				A1B2C3D40000000000000007 /* QuranDownloads.swift in Sources */,
+				A1B2C3D40000000000000008 /* QuranDownloadsPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

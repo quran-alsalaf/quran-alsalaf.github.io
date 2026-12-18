@@ -6,6 +6,7 @@ import { freeSpaceMB, nativeSaving, pauseDownload, startDownload, supported, use
 import { toArabicDigits } from '../data/quran.js';
 import './ReciterPicker.css';
 import { useLayer } from '../lib/layers.js';
+import { isIOS } from '../lib/native.js';
 
 // الحجم بالعربية: «٤٤٤ ميغابايت» أو «١٫٢ غيغابايت»
 export function sizeText(mb) {
@@ -250,7 +251,10 @@ function Confirm({ ask, native, onClose, onConfirm }) {
         <p>
           {size ? t('لكامل القرآن، نحو {size}. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.', { size }) : t('لكامل القرآن. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.')}
         </p>
-        {native ? (
+        {native && isIOS() ? (
+          // الآيفون (آيفون ٢ ب): يحمّل النظام نفسه في الخلفية، ويتوقف بسحب التطبيق من قائمة التطبيقات المفتوحة، ولا إشعار بالتقدّم
+          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر، ويظهر تقدّمه هنا. وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقّف، ثم يكمل عند فتحه.')}</p>
+        ) : native ? (
           <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدّمه في الإشعارات.')}</p>
         ) : (
           <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زرّ الاستئناف.')}</p>

@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ calls: [], listeners: {}, state: { items: {}, active: null, queue: [] }, startResult: 'started' }));
+const fake = vi.hoisted(() => ({ calls: [], listeners: {}, state: { items: {}, active: null, queue: [] }, startResult: 'started', platform: 'android' }));
 vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
   const plugin = {
@@ -24,7 +24,7 @@ vi.mock('@capacitor/core', async (orig) => {
     },
     freeSpace: () => Promise.resolve({ mb: 50 }),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => fake.platform }, registerPlugin: () => plugin };
 });
 vi.mock('@capacitor/app', () => ({ App: { addListener: () => Promise.resolve({ remove() {} }) } }));
 
@@ -43,8 +43,21 @@ let Picker;
 let root;
 let el;
 let toasts;
+async function mount() {
+  if (root) act(() => root.unmount());
+  el?.remove();
+  vi.resetModules();
+  Picker = (await import('../../src/components/ReciterPicker.jsx')).default;
+  el = document.createElement('div');
+  document.body.append(el);
+  root = createRoot(el);
+  toasts = [];
+  await act(() => root.render(h(Picker, { chosen: 'shuraym', suras: [1], onPick() {}, onClose() {}, onToast: (t) => toasts.push(t) })));
+  await tick();
+}
 beforeEach(async () => {
-  Object.assign(fake, { calls: [], listeners: {}, state: { items: {}, active: null, queue: [] }, startResult: 'started' });
+  root = null;
+  Object.assign(fake, { calls: [], listeners: {}, state: { items: {}, active: null, queue: [] }, startResult: 'started', platform: 'android' });
   vi.resetModules();
   Picker = (await import('../../src/components/ReciterPicker.jsx')).default;
   el = document.createElement('div');
@@ -68,6 +81,21 @@ describe('التحميل داخل التطبيق', () => {
     const dlg = el.querySelector('.rcpick__confirm');
     expect(dlg.textContent).toContain('يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق');
     expect(dlg.textContent).not.toContain('إبقاء التطبيق مفتوحًا');
+    expect(dlg.textContent).toContain('المساحة المتاحة على الجهاز');
+    await act(() => dlg.querySelector('.rcpick__btn--primary').click());
+    await tick();
+    expect(fake.calls.at(-1)).toMatchObject({ method: 'start', id: 'husary', lang: 'ar' });
+  });
+
+  it('الآيفون (آيفون ٢ ب): التأكيد يذكر الاستمرار في الخلفية والتوقف بسحب التطبيق، بلا إشعار بالتقدّم', async () => {
+    fake.platform = 'ios';
+    await mount();
+    await act(() => button('تحميل محمود خليل الحصري لكامل القرآن').click());
+    await tick();
+    const dlg = el.querySelector('.rcpick__confirm');
+    expect(dlg.textContent).toContain('يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر');
+    expect(dlg.textContent).toContain('وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقّف، ثم يكمل عند فتحه');
+    expect(dlg.textContent).not.toContain('في الإشعارات');
     expect(dlg.textContent).toContain('المساحة المتاحة على الجهاز');
     await act(() => dlg.querySelector('.rcpick__btn--primary').click());
     await tick();

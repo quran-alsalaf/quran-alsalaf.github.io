@@ -20,6 +20,12 @@
 //   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغّل الآيفون الأصلي (ios/App/App/Audio/)
 //   state                    يكتب حال المشغّل (playerState في src/lib/player.js) في shot-state.txt، فيطبعها السكربت في السجل
 //   pause                    يوقف التلاوة
+//   dlrange                  (آيفون ٢ ب) نافذة الاستماع ← «تنزيل للاستماع بلا إنترنت» (إضافة QuranDownloads الأصلية)
+//   dlwait                   ينتظر «تم تنزيله» حتى ٦٠ ثانية، ويكتب النتيجة في shot-state.txt
+//   reciter                  قائمة القرّاء ← زرّ تحميل أول قارئ ← «تحميل» في نافذة التأكيد (يسأل الآيفون عن الإشعارات)
+//   picker                   قائمة القرّاء وحدها (لتُرى حلقة التقدّم)
+//   dlstate                  يكتب حال تحميل القرّاء (getState في الإضافة) في shot-state.txt
+//   dlpause                  يوقف تحميل القارئ مؤقتًا بزرّه في القائمة
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
@@ -56,6 +62,22 @@ function showChrome() {
   pointer('pointerup', view, x, y);
   view.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
 }
+
+async function openListen() {
+  await closeAll();
+  showChrome();
+  await wait(500);
+  button('.dock', 'الاستماع للآيات')?.click();
+  await wait(1200);
+}
+
+async function openPicker() {
+  await openListen();
+  document.querySelector('.listen__row--link')?.click();
+  await wait(1200);
+}
+
+const downloads = () => registerPlugin('QuranDownloads');
 
 async function openSettings() {
   await closeAll();
@@ -139,11 +161,7 @@ const STEPS = {
     await edgeSwipe();
   },
   async listen() {
-    await closeAll();
-    showChrome();
-    await wait(500);
-    button('.dock', 'الاستماع للآيات')?.click();
-    await wait(1200);
+    await openListen();
     document.querySelector('.listen__play')?.click();
   },
   async state() {
@@ -154,6 +172,46 @@ const STEPS = {
   },
   async pause() {
     pause();
+  },
+  async dlrange() {
+    await openListen();
+    document.querySelector('.listen__download:not(.listen__download--active)')?.click();
+  },
+  async dlwait() {
+    for (let i = 0; i < 120 && !document.querySelector('.listen__downloaded'); i++) await wait(500);
+    const native = await downloads().missing({ urls: [] }).catch((e) => ({ failed: String(e) }));
+    return JSON.stringify({ downloaded: !!document.querySelector('.listen__downloaded'), native });
+  },
+  async reciter() {
+    await openPicker();
+    const save = document.querySelector('.rcpick__save:not(.rcpick__save--done)');
+    save?.click();
+    await wait(1500);
+    // ما جرى، للتشخيص في السجل: هل ظهر التأكيد، وما الرسالة بعده، وحال الإضافة
+    const confirm = document.querySelector('.rcpick__confirm');
+    const out = { button: save?.getAttribute('aria-label') ?? null, confirm: confirm?.querySelector('h3')?.textContent ?? null };
+    document.querySelector('.rcpick__btn--primary')?.click();
+    await wait(3000);
+    out.toast = document.querySelector('.toast')?.textContent ?? null;
+    out.native = await downloads().getState().catch((e) => ({ failed: String(e) }));
+    out.native = { active: out.native.active ?? null, queue: out.native.queue, failed: out.native.failed, ids: Object.keys(out.native.items ?? {}), detail: out.native.detail ?? null };
+    return JSON.stringify(out);
+  },
+  async picker() {
+    await openPicker();
+  },
+  async dlstate() {
+    const st = await downloads().getState().catch((e) => ({ failed: String(e) }));
+    const active = st.active ?? null;
+    const it = active ? st.items?.[active] : null;
+    const items = Object.fromEntries(Object.entries(st.items ?? {}).map(([k, v]) => [k, `${v.status} ${v.count}/${v.total}`]));
+    return JSON.stringify({ active, status: it?.status ?? null, count: it?.count ?? 0, total: it?.total ?? 0, queue: st.queue ?? [], items, detail: st.detail ?? null });
+  },
+  async dlpause() {
+    const b = document.querySelector('.rcpick__save--downloading');
+    if (b) return b.click();
+    const { active } = await downloads().getState();
+    if (active) await downloads().pause({ id: active });
   },
 };
 

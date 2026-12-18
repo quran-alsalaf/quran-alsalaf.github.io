@@ -23,9 +23,19 @@ echo "النظام: $RUNTIME"
 
 # وقت كل خطوة في سجل الفحص (لمعرفة ما أبطأ إن طال)
 log() { echo "$(date -u +%H:%M:%S) $*"; }
+# يشغّل أمرًا ويقطعه بعد s ثانية: قد يعلق أمر للمحاكي على الجهاز السحابي البطيء فيستنفد وقت الفحص كله (٢٠٢٦-١٢-١٧:
+# علق إغلاق التطبيق ٣٥ دقيقة). ولا يوقف ما بعده
+limit() {
+  local s="$1"; shift
+  "$@" & local p=$!
+  ( sleep "$s"; kill -9 "$p" 2>/dev/null && echo "  (قُطع بعد ${s} ثانية: $*)" ) & local w=$!
+  wait "$p"; local r=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return $r
+}
 # يفتح التطبيق بالعربية (لغته وقائمة المشاركة فيه) دون تغيير لغة الجهاز كله، فلا يُعاد تشغيل الجهاز لها
-launch() { xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
-shot() { xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
+launch() { limit 120 xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages '(ar)' -AppleLocale ar_SA >/dev/null; }
+shot() { limit 60 xcrun simctl io "$UDID" screenshot --type=png "$OUT/$1.png" >/dev/null && log "  ✓ $1"; }
 # لقطة المحاكي المُدار تخرج بوضع الجهاز بالطول، فتُعدَّل لتُرى بالعرض (sips في ماك: تدوير ٢٧٠ درجة مع عقارب الساعة، أي ٩٠ عكسها، لأن الجهاز أُدير لليسار)
 wide() { shot "$1" && sips -r 270 "$OUT/$1.png" >/dev/null; }
 docs() { echo "$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents"; }
@@ -41,7 +51,7 @@ done_wait() {
 go() { log "← $1"; send "$1"; done_wait "$1"; sleep "${2:-3}"; }
 # يعيد فتح التطبيق (لتُطبَّق الخلفية، أو لإغلاق نافذة من النظام)، وينتظر أن تعمل الجولة فيه
 relaunch() {
-  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+  limit 60 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
   launch
   sleep 5
   go home 4
@@ -112,9 +122,15 @@ done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
 # التلاوة بمشغّل الآيفون (آيفون ٢ أ): تبدأ، ثم تنتقل من آية إلى آية والتظليل معها. ولا يوقف الفحصَ ما لا يُرى
 # على المحاكي (لا سمّاعة في الجهاز السحابي، والبثّ من الإنترنت): يُكتب في السجل وحده
+# «تنزيل» المقدار أولًا (آيفون ٢ ب): يحفظه الآيفون على الجهاز، فتكون التلاوة بعده من ملف الجهاز (file://) لا من الإنترنت
+go dlrange 2; shot iphone-download-range
+go dlwait 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/download-range.json"; log "  تنزيل المقدار: $(cat "$OUT/download-range.json" 2>/dev/null)"
+shot iphone-download-range-done
+if grep -q '"downloaded":true' "$OUT/download-range.json" 2>/dev/null; then log "  ✓ نُزّل المقدار على الجهاز"; else log "  ✗ لم يظهر «تم تنزيله»"; fi
 go listen 3; shot iphone-listen-sheet
 go home 8; shot iphone-listen-playing
 state listen-1
+if grep -q '"url":"file://' "$OUT/listen-1.json" 2>/dev/null; then log "  ✓ التلاوة من ملف الجهاز"; else log "  ✗ التلاوة ليست من ملف الجهاز"; fi
 sleep 25
 state listen-2; shot iphone-listen-later
 # سجل النظام للتطبيق في هذه المدة (المشغّل وجلسة الصوت والشبكة)، للتشخيص
@@ -129,9 +145,32 @@ fi
 # شاشة القفل والتلاوة جارية (بطاقة «يُشغَّل الآن») إن أتاحها المحاكي، ثم رجوع إلى التطبيق
 if menu "Lock"; then
   sleep 4; shot iphone-lockscreen; state listen-locked
-  menu "Home" || true; sleep 3
 fi
 go pause 1; state listen-paused
+# «Home» لا يفتح قفل المحاكي (iOS 26)، فيبقى مقفلًا وما بعده خلف القفل (٢٠٢٦-١٢-١٧): إعادة فتح التطبيق تُظهره
+relaunch
+# تحميل قارئ لكامل القرآن (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ويتقدّم عدد ملفاته، ثم يُوقف
+# مؤقتًا بعد ثوانٍ (لا يُحمَّل القارئ كله في كل فحص: ٦٢٣٦ ملفًّا)، ويبقى متوقفًا بما حُمِّل بعد إعادة فتح التطبيق.
+# والمحاكي لا يدعم التحميل في الخلفية، فيكمل فيه بالجلسة العادية ("mode":"foreground")
+dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
+go reciter 2; shot iphone-reciter-start
+cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/reciter-start.json"; log "  بدء تحميل القارئ: $(cat "$OUT/reciter-start.json" 2>/dev/null)"
+dl reciter-1
+sleep 4
+dl reciter-2
+go picker 2; shot iphone-reciter-progress
+C1=$(field reciter-1 count); C2=$(field reciter-2 count)
+if [ "${C2:-0}" -gt "${C1:-0}" ] 2>/dev/null && grep -q '"status":"downloading"' "$OUT/reciter-2.json" 2>/dev/null; then
+  log "  ✓ تحميل القارئ يتقدّم ($C1 ← $C2)"
+else
+  log "  ✗ تحميل القارئ لم يتقدّم: $C1 ← $C2"
+fi
+go dlpause 3; dl reciter-paused; shot iphone-reciter-paused
+if grep -q '"active":null' "$OUT/reciter-paused.json" 2>/dev/null && grep -q 'paused [0-9]' "$OUT/reciter-paused.json" 2>/dev/null; then log "  ✓ أُوقف التحميل مؤقتًا"; else log "  ✗ لم يُوقف التحميل"; fi
+relaunch
+dl reciter-restored
+CP=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-paused.json"); CR=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-restored.json")
+if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمِّل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark

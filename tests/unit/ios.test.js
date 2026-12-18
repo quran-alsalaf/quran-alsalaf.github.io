@@ -57,18 +57,18 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
   });
 
-  it('الآيفون الآن: التلاوة بمشغّل الآيفون (آيفون ٢ أ)، والتحميل والتذكير والويدجت والتقييم والحفظ في الصور مخفية', () => {
+  it('الآيفون الآن: التلاوة والتحميل بإضافات الآيفون (آيفون ٢ أ و٢ ب)، والتذكير والويدجت والتقييم والحفظ في الصور مخفية', () => {
     fake.platform = 'ios';
-    expect(each()).toEqual({ audio: true, downloads: false, reminders: false, widgets: false, rating: false, save: false });
-    expect(N.NATIVE_FEATURES.ios).toEqual(['audio']);
+    expect(each()).toEqual({ audio: true, downloads: true, reminders: false, widgets: false, rating: false, save: false });
+    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads']);
   });
 
-  it('تنزيل الصوت: في الموقع وأندرويد، ومخفيّ في الآيفون حتى «آيفون ٢ ب» (مشغّله لا يقرأ ما ينزّله الموقع)', () => {
+  it('تنزيل الصوت: في الموقع وأندرويد والآيفون (آيفون ٢ ب)', () => {
     const can = () => ({ range: rangeDownloadAvailable(), reciter: offlineSupported() });
     fake.platform = 'android';
     expect(can()).toEqual({ range: true, reciter: true });
     fake.platform = 'ios';
-    expect(can()).toEqual({ range: false, reciter: false });
+    expect(can()).toEqual({ range: true, reciter: true });
     fake.platform = 'web';
     expect(can().range).toBe(true);
   });
@@ -80,21 +80,22 @@ describe('الميزات الأصلية لكل منصة', () => {
   it('hasNative بمنصة صريحة', () => {
     expect(N.hasNative('audio', 'android')).toBe(true);
     expect(N.hasNative('audio', 'ios')).toBe(true);
-    expect(N.hasNative('downloads', 'ios')).toBe(false);
+    expect(N.hasNative('downloads', 'ios')).toBe(true);
+    expect(N.hasNative('reminders', 'ios')).toBe(false);
     expect(N.hasNative('audio', 'web')).toBe(false);
     expect(N.hasNative('شيء', 'android')).toBe(false);
   });
 
-  it('الأسئلة الشائعة: في الآيفون سؤال التلاوة والشاشة مقفلة، ولا يظهر سؤال الاستماع بلا إنترنت ولا التذكير والويدجت قبل بنائها', () => {
+  it('الأسئلة الشائعة: في الآيفون سؤالا التلاوة والشاشة مقفلة والاستماع بلا إنترنت، ولا يظهر التذكير والويدجت قبل بنائهما', () => {
     const qs = (has) => faqFor(has, { offline: offlineSupported() }).flatMap((s) => s.items.map((i) => i.q));
     fake.platform = 'ios';
     const ios = qs(N.hasNative);
     fake.platform = 'android';
     const android = qs(N.hasNative);
     expect(android).toEqual(qs(true));
-    expect(android.length - ios.length).toBe(3);
+    expect(android.length - ios.length).toBe(2);
     expect(ios).toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
-    expect(ios).not.toContain('هل أستطيع الاستماع بلا إنترنت؟');
+    expect(ios).toContain('هل أستطيع الاستماع بلا إنترنت؟');
     expect(android).toContain('هل أستطيع الاستماع بلا إنترنت؟');
     for (const q of ['كيف أضبط تذكيرًا يوميًّا بالورد؟']) expect(ios).not.toContain(q);
   });
@@ -238,6 +239,56 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(scene).toContain('rootViewController = MainViewController()');
     expect(scene).not.toContain('CAPBridgeViewController()');
     expect(read('ios/App/App/MainViewController.swift')).toContain('registerPluginInstance(QuranAudioPlugin())');
+  });
+
+  it('حفظ الصوت على الجهاز (آيفون ٢ ب): ملفات Swift في المشروع، والإضافة مسجّلة، وجلسة التحميل في الخلفية توقظ التطبيق', () => {
+    for (const f of ['AudioFiles.swift', 'DownloadBook.swift', 'QuranDownloads.swift', 'QuranDownloadsPlugin.swift']) {
+      expect(existsSync(`ios/App/App/Audio/${f}`)).toBe(true);
+      expect(pbx).toContain(`path = ${f};`);
+      expect(pbx).toMatch(new RegExp(`/\\* ${f.replace('.', '\\.')} in Sources \\*/,`));
+    }
+    expect(read('ios/App/App/MainViewController.swift')).toContain('registerPluginInstance(QuranDownloadsPlugin())');
+    const d = read('ios/App/App/Audio/QuranDownloads.swift');
+    expect(d).toContain('URLSessionConfiguration.background(withIdentifier:');
+    expect(d).toContain('isDiscretionary = false');
+    expect(d).toContain('sessionSendsLaunchEvents = true');
+    // مستثنى من نسخ iCloud الاحتياطي، وفي مجلد دائم لا في Caches
+    expect(d).toContain('isExcludedFromBackup = true');
+    expect(d).toContain('.applicationSupportDirectory');
+    expect(d).not.toContain('.cachesDirectory');
+    // النظام يوقظ التطبيق لأحداث الجلسة
+    const app = read('ios/App/App/AppDelegate.swift');
+    expect(app).toContain('handleEventsForBackgroundURLSession');
+    expect(app).toContain('QuranDownloads.shared.backgroundCompletion = completionHandler');
+    // جلسة الخلفية المعطّلة (خطأ منها قبل أن يكتمل ملف، كما في المحاكي): يكمل بجلسة عادية والتطبيق مفتوح
+    expect(d).toContain('NSURLErrorUnknown || e.code == NSURLErrorBackgroundSessionWasDisconnected');
+    expect(d).toMatch(/backgroundErrors >= 3 \{\s*useForeground\(id\)/);
+    expect(d).toContain('URLSessionConfiguration.default');
+    // المشغّل يقرأ المحفوظ قبل البثّ
+    expect(read('ios/App/App/Audio/AudioEngine.swift')).toContain('AudioFiles.saved(QuranDownloads.root, s)');
+  });
+
+  it('إضافة QuranDownloads في الآيفون: الاسم والأوامر والأحداث نفسها التي في أندرويد، وإذن الإشعارات عند أول تحميل', () => {
+    const swift = read('ios/App/App/Audio/QuranDownloadsPlugin.swift');
+    const java = read('android/app/src/main/java/com/quranalsalaf/app/audio/QuranDownloadsPlugin.java');
+    expect(swift).toContain('jsName = "QuranDownloads"');
+    expect(read('src/lib/nativeFiles.js')).toContain("registerPlugin('QuranDownloads')");
+    const methods = (src, re) => [...src.matchAll(re)].map((m) => m[1]).sort();
+    const ios = methods(swift, /CAPPluginMethod\(name: "(\w+)"/g);
+    const android = methods(java, /@PluginMethod[^\n]*\n\s*public void (\w+)\(/g);
+    expect(ios).toEqual(['cancelFiles', 'freeSpace', 'getState', 'missing', 'pause', 'saveFiles', 'start']);
+    expect(ios).toEqual(android);
+    for (const ev of ['"state"', '"notice"', '"files"']) expect(swift).toContain(`notifyListeners(${ev}`);
+    expect(swift).toContain('requestAuthorization');
+    // لا ينتظر التحميل جواب السؤال (قد لا يظهر السؤال أبدًا والشاشة مقفلة): يبدأ قبله، والجواب لا يفعل شيئًا
+    expect(swift).toContain('requestAuthorization(options: [.alert, .sound]) { _, _ in }');
+    expect(swift.indexOf('QuranDownloads.shared.start(')).toBeLessThan(swift.indexOf('requestAuthorization('));
+  });
+
+  it('اختبارات Swift لحفظ الصوت تعمل في فحص GitHub', () => {
+    expect(read('.github/workflows/ios.yml')).toContain(
+      'swiftc ios/App/App/Audio/AudioFiles.swift ios/App/App/Audio/DownloadBook.swift ios/tests/downloads/main.swift'
+    );
   });
 
   it('إضافة QuranAudio في الآيفون: الاسم والأوامر نفسها التي تستدعيها الصفحة وأندرويد', () => {

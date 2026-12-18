@@ -46,6 +46,11 @@ jobs:
         run: |
           swiftc ios/App/App/Audio/Sequencer.swift ios/tests/sequencer/main.swift -o seqtest
           ./seqtest tests/fixtures/sequence.json
+      # حفظ الصوت على الجهاز (آيفون ٢ ب): مسارات الملفات وسجلّ تحميل القرّاء، كاختبارَي أندرويد
+      - name: اختبار حفظ الصوت على الجهاز (Swift)
+        run: |
+          swiftc ios/App/App/Audio/AudioFiles.swift ios/App/App/Audio/DownloadBook.swift ios/tests/downloads/main.swift -o dltest
+          ./dltest
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'
@@ -74,6 +79,8 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           FROM: ${{ github.head_ref || github.ref_name }}
         run: |
+          # لقطة فارغة (تعذّر على المحاكي تصويرها) يرفضها GitHub فيفشل الرفع كله (٢٠٢٦-١٢-١٧)
+          find ios-shots -type f -size 0 -print -delete
           ls ios-shots/* >/dev/null 2>&1 || exit 0
           NOTES="لقطات «قرآن السلف» على محاكيي الآيفون والآيباد — آخر بناء: الفرع ${FROM}، الالتزام ${SHA:0:7}، $(date -u '+%Y-%m-%d %H:%M') UTC"
           if ! gh release view ios-shots >/dev/null 2>&1; then

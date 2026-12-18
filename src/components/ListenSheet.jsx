@@ -132,7 +132,7 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
           </button>
         )}
 
-        {/* تنزيل منفصل واختياري: يُحمَّل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت (لا يُعرض في الآيفون حتى «آيفون ٢ ب») */}
+        {/* تنزيل منفصل واختياري: يُحمَّل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت (وفي التطبيق يحفظه أندرويد أو الآيفون نفسه) */}
         {!rangeDownloadAvailable() ? null : download?.active ? (
           <button type="button" className="listen__download listen__download--active" onClick={cancelDownload}>
             <span className="listen__spin" />

@@ -14,14 +14,14 @@ export const isIOS = () => platform() === 'ios';
   كتبناها بأنفسنا (android/… أو ios/…) تُسأل عنها هنا باسمها، لا بـ isNative() وحده. وما لم يُبنَ بعد للآيفون:
     • يعمل بنسخة الموقع: فتح الروابط الخارجية (واتساب)
     • ويُخفى ما لا نسخة له في الموقع: التذكير، والويدجت، والتقييم، وتنبيه التحديث، والحفظ في الصور
-    • والتنزيل للاستماع بلا إنترنت مخفيّ في الآيفون حتى «آيفون ٢ ب» (آيفون ٢ أ، ٢٠٢٦-١٢-١٧): مشغّل الآيفون الأصلي
-      لا يقرأ ما ينزّله الموقع (Cache Storage)، فلا يُعرض تنزيل لا تستمع منه — src/lib/offline.js ← supported
+    • والتنزيل للاستماع بلا إنترنت بإضافة الآيفون نفسه (آيفون ٢ ب، ٢٠٢٦-١٢-١٨؛ وكان مخفيًّا في آيفون ٢ أ لأن مشغّل
+      الآيفون لا يقرأ ما ينزّله الموقع — src/lib/offline.js ← supported)
   وكل جلسة آيفون تضيف ميزتها إلى قائمة ios حين تُبنى إضافتها:
     audio (آيفون ٢ أ) · downloads (آيفون ٢ ب) · reminders, gallery, rating, update (آيفون ٣) · widgets (آيفون ٤)
 */
 export const NATIVE_FEATURES = {
   android: ['audio', 'downloads', 'reminders', 'widgets', 'gallery', 'rating', 'update', 'feedback'],
-  ios: ['audio'],
+  ios: ['audio', 'downloads'],
 };
 export const hasNative = (feature, p = platform()) => (NATIVE_FEATURES[p] ?? []).includes(feature);
 
