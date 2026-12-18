@@ -214,11 +214,11 @@ export function openTarget(type, khatmas, hafs, today = dayKey()) {
   return null;
 }
 
-// ---------- حدّ الآيفون ----------
+// ---------- حد الآيفون ----------
 /*
   أقرب max إشعارًا من كل الأنواع معًا بترتيب لحظتها (اليوم ثم الوقت)، ويُترك ما بعدها. lists: { type: items }،
   والناتج بالشكل نفسه وكل قائمة بترتيبها. فصاحب الختمة الواحدة يأخذ أيامه الثلاثين كلها، وصاحب الختمات الكثيرة
-  أيامًا أقل، تتجدد كلما فتح التطبيق. وعند التساوي في اللحظة يُقدَّم النوع الأسبق في lists.
+  أيامًا أقل، تتجدد كلما فتح التطبيق. وعند التساوي في اللحظة يُقدم النوع الأسبق في lists.
 */
 export function capReminders(lists, max = IOS_MAX_REMINDERS) {
   const all = [];
@@ -284,7 +284,7 @@ export function syncReminders({ wird, hifz, review, tadabbur, hifzTadabbur, hafs
     lists[type] = reminderItems(type, k, hafs, now);
     dismissOf[type] = !!k && isTime(k.reminder) ? doneToday(type, k, hafs, now) : true;
   }
-  // الآيفون: أقرب ٦٤ من كل الختمات معًا (والإضافة تحدّها كذلك، فيدخل فيها ما أُرسل لنوع ينتظر مصحف حفص)
+  // الآيفون: أقرب ٦٤ من كل الختمات معًا (والإضافة تحدها كذلك، فيدخل فيها ما أُرسل لنوع ينتظر مصحف حفص)
   const capped = isIOS() ? capReminders(lists) : lists;
   for (const [type, items] of Object.entries(capped)) {
     const dismiss = dismissOf[type];
