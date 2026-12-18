@@ -7,7 +7,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // مندوب الإشعارات قبل أن يكتمل الإقلاع («آيفون ٣ أ»): فيصل الضغطُ على إشعار تذكير الختمة ولو فُتح التطبيق به من
+        // الإغلاق، ويظهر التذكير والتطبيق مفتوح (ReminderCenter)
+        ReminderCenter.shared.install()
         return true
     }
 

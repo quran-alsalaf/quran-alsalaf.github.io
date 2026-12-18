@@ -7,7 +7,9 @@
 // • الصفحة تُرسل إلى أندرويد إشعارات الأيام القادمة (REMINDER_DAYS) بنصوصها، وتعيد إرسالها كلما تغيّرت الختمة
 //   (إتمام ورد، تعديل، حذف) وكلما فُتح التطبيق أو رجع إليه المستخدم. فمن أتمّ ما عليه قبل الوقت لا يُرسل
 //   إشعار يومه (بقرار صاحب المشروع)، ويعود التذكير من الغد.
-// • الوقت تقريبي: سياسة جوجل بلاي لا تتيح التوقيت الدقيق إلا لتطبيقات المنبّه والتقويم، فيصل الإشعار في
+// • والآيفون كذلك (آيفون ٣ أ، ٢٠٢٦-١٢-١٨ — ios/App/App/Reminders/)، بالأوامر نفسها. وفيه الوقت بالدقيقة، لكنه لا
+//   يقبل أكثر من ٦٤ إشعارًا مجدولًا للتطبيق كله، فتُرسل أقرب ٦٤ من كل الختمات بترتيب الوقت (IOS_MAX_REMINDERS).
+// • الوقت في أندرويد تقريبي: سياسة جوجل بلاي لا تتيح التوقيت الدقيق إلا لتطبيقات المنبّه والتقويم، فيصل الإشعار في
 //   نحو عشر دقائق من وقته، وإن كان الجوال في سبات عميق ظهر حين يستيقظ.
 import { registerPlugin } from '@capacitor/core';
 import { toArabicDigits } from '../data/quran.js';
@@ -17,13 +19,15 @@ import { reviewState } from './review.js';
 import { DAY_NAMES, STUDY_PARTS, cycleIndexText, dayIndexText, tadabburState } from './tadabbur.js';
 import { DAY_NAMES as HT_DAYS, hifzTadabburState, weekIndexText } from './hifzTadabbur.js';
 import { verseLabel } from './study.js';
-import { hasNative } from './native.js';
+import { hasNative, isIOS } from './native.js';
 import { getLang, t } from './i18n.js';
 
 const n = toArabicDigits;
 
 // عدد الأيام المجدولة مسبقًا. ومن لم يفتح التطبيق بعدها تقف التذكيرات حتى يفتحه
 export const REMINDER_DAYS = 30;
+// أكثر ما يقبله الآيفون من الإشعارات المجدولة للتطبيق كله (قيد آبل)، فتُرسل الأقرب منها (بقرار صاحب المشروع)
+export const IOS_MAX_REMINDERS = 64;
 // الوقت المقترح حين يفعّل المستخدم التذكير، ويغيّره بمنتقي الوقت
 export const DEFAULT_REMINDER = '20:00';
 
@@ -210,9 +214,30 @@ export function openTarget(type, khatmas, hafs, today = dayKey()) {
   return null;
 }
 
-// ---------- الصلة بأندرويد ----------
+// ---------- حدّ الآيفون ----------
 /*
-  إضافة QuranReminders (android/app/src/main/java/com/quranalsalaf/app/reminders/QuranRemindersPlugin.java):
+  أقرب max إشعارًا من كل الأنواع معًا بترتيب لحظتها (اليوم ثم الوقت)، ويُترك ما بعدها. lists: { type: items }،
+  والناتج بالشكل نفسه وكل قائمة بترتيبها. فصاحب الختمة الواحدة يأخذ أيامه الثلاثين كلها، وصاحب الختمات الكثيرة
+  أيامًا أقل، تتجدد كلما فتح التطبيق. وعند التساوي في اللحظة يُقدَّم النوع الأسبق في lists.
+*/
+export function capReminders(lists, max = IOS_MAX_REMINDERS) {
+  const all = [];
+  for (const [type, items] of Object.entries(lists)) items.forEach((it, i) => all.push({ type, i, at: `${it.day} ${it.time}` }));
+  if (all.length <= max) return lists;
+  const kept = new Set(
+    all
+      .map((x, order) => ({ ...x, order }))
+      .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.order - b.order))
+      .slice(0, max)
+      .map((x) => `${x.type}:${x.i}`)
+  );
+  return Object.fromEntries(Object.entries(lists).map(([type, items]) => [type, items.filter((_, i) => kept.has(`${type}:${i}`))]));
+}
+
+// ---------- الصلة بأندرويد والآيفون ----------
+/*
+  إضافة QuranReminders (android/app/src/main/java/com/quranalsalaf/app/reminders/QuranRemindersPlugin.java،
+  وفي الآيفون ios/App/App/Reminders/QuranRemindersPlugin.swift بالأوامر والحدث نفسها):
     set({ type, items, dismiss }) يستبدل إشعارات النوع كلها بـitems (وفارغةً يلغيها)، وdismiss يزيل إشعاره الظاهر
     checkPermission() / requestPermission() ← { granted } · openSettings(): إعدادات إشعارات التطبيق في الجهاز
     والحدث «open» { type } عند الضغط على الإشعار (ولو فُتح التطبيق به من الإغلاق)
@@ -246,6 +271,8 @@ export const openNotificationSettings = () => Promise.resolve(P().openSettings()
 const sent = {};
 export function syncReminders({ wird, hifz, review, tadabbur, hifzTadabbur, hafs, now = new Date() }) {
   if (!remindersAvailable()) return;
+  const lists = {};
+  const dismissOf = {};
   for (const [type, k] of [
     ['wird', wird],
     ['hifz', hifz],
@@ -254,8 +281,13 @@ export function syncReminders({ wird, hifz, review, tadabbur, hifzTadabbur, hafs
     ['hifzTadabbur', hifzTadabbur],
   ]) {
     if (type !== 'wird' && k && !k.finished && isTime(k.reminder) && !hafs) continue; // ينتظر مصحف حفص
-    const items = reminderItems(type, k, hafs, now);
-    const dismiss = !!k && isTime(k.reminder) ? doneToday(type, k, hafs, now) : true;
+    lists[type] = reminderItems(type, k, hafs, now);
+    dismissOf[type] = !!k && isTime(k.reminder) ? doneToday(type, k, hafs, now) : true;
+  }
+  // الآيفون: أقرب ٦٤ من كل الختمات معًا (والإضافة تحدّها كذلك، فيدخل فيها ما أُرسل لنوع ينتظر مصحف حفص)
+  const capped = isIOS() ? capReminders(lists) : lists;
+  for (const [type, items] of Object.entries(capped)) {
+    const dismiss = dismissOf[type];
     const key = JSON.stringify([items, dismiss]);
     if (sent[type] === key) continue;
     sent[type] = key;
