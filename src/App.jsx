@@ -437,7 +437,7 @@ export default function App() {
       setSettingsPage('main');
     }
   }, []);
-  // كل صفحة فرعية خطوة في السجل فوق أبيها (والنسخة الاحتياطية فوق «الإعدادات التخصيصية»)، فالرجوع إلى الأب
+  // كل صفحة فرعية خطوة في السجل فوق أبيها (الإعدادات نفسها، أو صفحة فرعية أخرى إن وُجد لها أب في PARENT)، فالرجوع إلى الأب
   // رجوع في السجل، وفتح صفحة من داخل أخرى خطوة جديدة
   const showSettingsPage = useCallback((next) => {
     const state = window.history.state;
@@ -1038,7 +1038,7 @@ export default function App() {
                 {player.download?.active ? (
                   <span className="dock__label dock__label--row">
                     <span className="dock__spin" />
-                    {t('جارٍ تنزيل الصوت')}
+                    {t('جارٍ تحميل الصوت')}
                     {player.download.pct != null ? ` — ${toArabicDigits(player.download.pct)}${t('٪')}` : ''}
                   </span>
                 ) : (

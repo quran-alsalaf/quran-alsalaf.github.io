@@ -46,7 +46,7 @@ const ref = (list) => (list.length === 1 ? oneVerse(list[0]) : versesText(list))
 
 test('صفحات المحتوى: زر واحد «نسخ المحتوى» في كل تبويب، ولا «نسخ الآيات»', async ({ page }) => {
   await clickDock(page, 'التدبّر');
-  for (const tab of ['تفسير', 'معاني الكلمات', 'العمل بالآيات']) {
+  for (const tab of ['التفسير', 'معاني الكلمات', 'العمل بالآيات']) {
     await study(page).getByRole('tab', { name: tab }).click();
     // وفي وسط صفّ «معاني الكلمات» زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
     const middle = tab === 'معاني الكلمات' ? ['تسميع المعاني'] : [];

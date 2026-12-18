@@ -58,7 +58,7 @@ test('الإغلاق بالنقر خارجها (اللابتوب)', async ({ pag
 test('التبديل بين التبويبات الأربعة ومصادر التفسير', async ({ page }) => {
   await open(page);
   const tabs = study(page).getByRole('tab');
-  await expect(tabs).toHaveText(['تفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']);
+  await expect(tabs).toHaveText(['التفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']);
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
   await expect(study(page).locator('.study__item').first()).toBeVisible();
   // الميسّر افتراضيًّا، بلا مقاصد السورة (للمختصر وحده)

@@ -53,7 +53,7 @@ import { useTranslation } from '../lib/translation.js';
   (src/lib/shareContent.js ← rangeSpec)، بمعاينة ShareImages نفسها.
 */
 const TABS = [
-  { id: 'tafsir', name: 'تفسير' },
+  { id: 'tafsir', name: 'التفسير' },
   { id: 'meanings', name: 'معاني الكلمات' },
   { id: 'actions', name: 'العمل بالآيات' },
   { id: 'fawaid', name: 'الفوائد' },

@@ -26,7 +26,7 @@ async function mockShare(page) {
 test('في التبويبات الأربعة «مشاركة» بجانب «نسخ المحتوى»، وتفتح معاينة صور المقدار بمقاسها', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.contentRange': '[1,3]' });
   await clickDock(page, 'التدبّر');
-  for (const tab of ['تفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']) {
+  for (const tab of ['التفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']) {
     await study(page).getByRole('tab', { name: tab }).click();
     // وفي وسط صفّ «معاني الكلمات» زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
     const middle = tab === 'معاني الكلمات' ? ['تسميع المعاني'] : [];
@@ -62,7 +62,7 @@ test('المقدار الأطول من ٤ صور: أربع صور وتنبيه �
   await shareBtn(page).click();
   await expect(preview(page).locator('img')).toHaveCount(4);
   await expect(preview(page).locator('.shareimg__note')).toHaveText(
-    /^المقدار أطول من ٤ صور، فشُورك من البقرة ١ إلى [٠-٩]+ من أصل ٦٠ آية، وفي آخر الأخيرة «التتمة في تطبيق قرآن السلف»\.$/
+    /^المقدار أطول من ٤ صور، فتُشارَك الآيات من البقرة ١ إلى [٠-٩]+ من أصل ٦٠ آية، وفي آخر الأخيرة «التتمة في تطبيق قرآن السلف»\.$/
   );
 });
 

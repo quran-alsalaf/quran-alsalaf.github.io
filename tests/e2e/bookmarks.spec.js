@@ -42,7 +42,7 @@ test('علامة جديدة من مربع الآية: الاسم والنوع و
   await expect(preview).toHaveAttribute('style', new RegExp(BLUE));
   expect(await preview.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 
-  await box.getByRole('button', { name: 'إنشاء ووضعها على الآية' }).click();
+  await box.getByRole('button', { name: 'إنشاء العلامة ووضعها على الآية' }).click();
   await expect(page.locator('.toast')).toHaveText('وُضعت علامة «أخطائي»');
   await expect(page.locator('.vmenu')).toHaveCount(0);
   const [b] = await stored(page, 'hq.bookmarks');
@@ -112,7 +112,7 @@ test('بلا حدّ: تُنشأ علامة بعد عشرين علامة', async 
   await expect(box.locator('.vmark__pick')).toHaveCount(20);
   await box.getByRole('button', { name: 'علامة جديدة' }).click();
   await expect(box.getByLabel('اسم العلامة')).toHaveValue('علامة ٢١');
-  await box.getByRole('button', { name: 'إنشاء ووضعها على الآية' }).click();
+  await box.getByRole('button', { name: 'إنشاء العلامة ووضعها على الآية' }).click();
   await expect(page.locator('.toast')).toHaveText('وُضعت علامة «علامة ٢١»');
   expect(await stored(page, 'hq.bookmarks')).toHaveLength(21);
 });

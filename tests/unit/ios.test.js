@@ -97,7 +97,7 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(ios).toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
     expect(ios).toContain('هل أستطيع الاستماع بلا إنترنت؟');
     expect(android).toContain('هل أستطيع الاستماع بلا إنترنت؟');
-    for (const q of ['كيف أضبط تذكيرًا يوميًّا بالورد؟']) expect(ios).not.toContain(q);
+    for (const q of ['كيف أضبط تذكيرًا يوميًّا لختمتي؟']) expect(ios).not.toContain(q);
   });
 });
 
@@ -109,11 +109,6 @@ describe('المشاركة والتواصل في الآيفون', () => {
     expect(F.shareLink()).toBe(F.STORE_URL);
     fake.platform = 'web';
     expect(F.shareLink()).toBe(N.SITE_URL);
-  });
-
-  it('سطر الجهاز في رسالة الواتساب: آيفون أو آيباد ونسخة النظام', () => {
-    expect(F.contactInfo({ native: true, platform: 'ios', version: '1.0.0', ios: '18.2', riwayah: 'hafs' })).toBe('قرآن السلف 1.0.0 (آيفون 18.2) · رواية حفص');
-    expect(F.contactInfo({ native: true, platform: 'ios', ipad: true, riwayah: 'warsh' })).toBe('قرآن السلف (آيباد) · رواية ورش');
   });
 
   it('نسخة النظام ونوع الجهاز من وصف المتصفح', () => {

@@ -101,15 +101,14 @@ test.describe('شاشة اختيار اللغة', () => {
   });
 });
 
-test('التبديل من الإعدادات التخصيصية فورًا، ويبقى بعد إعادة الفتح، ثم الرجوع إلى العربية', async ({ page }) => {
+test('التبديل من الإعدادات فورًا، ويبقى بعد إعادة الفتح، ثم الرجوع إلى العربية', async ({ page }) => {
   await openApp(page, { 'hq.page': '3' });
   await topbar(page, 'الإعدادات');
-  await page.locator('.settings').getByRole('button', { name: 'الإعدادات التخصيصية' }).click();
   const row = page.locator('.settings').getByRole('radiogroup', { name: 'لغة التطبيق' });
   await expect(row.getByRole('radio', { name: 'العربية' })).toHaveAttribute('aria-checked', 'true');
   await row.getByRole('radio', { name: 'English' }).click();
   // الصفحة نفسها بالإنجليزية بلا إغلاق
-  await expect(page.locator('.settings .settings__page--in').getByRole('heading', { name: 'Preferences' })).toBeVisible();
+  await expect(page.locator('.settings').getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.locator('.settings').getByRole('radiogroup', { name: 'App language (اللغة)' }).getByRole('radio', { name: 'English' })).toHaveAttribute(
     'aria-checked',
     'true'
@@ -119,9 +118,8 @@ test('التبديل من الإعدادات التخصيصية فورًا، و�
   await waitMushaf(page);
   await topbar(page, 'Settings');
   await expect(page.locator('.settings').getByRole('heading', { name: 'Settings' })).toBeVisible();
-  await page.locator('.settings').getByRole('button', { name: 'Preferences' }).click();
   await page.locator('.settings').getByRole('radio', { name: 'العربية' }).click();
-  await expect(page.locator('.settings .settings__page--in').getByRole('heading', { name: 'الإعدادات التخصيصية' })).toBeVisible();
+  await expect(page.locator('.settings').getByRole('heading', { name: 'الإعدادات' })).toBeVisible();
   expect(await page.evaluate(() => [localStorage.getItem('hq.lang'), document.documentElement.dir])).toEqual(['ar', 'rtl']);
 });
 
@@ -165,18 +163,17 @@ test.describe('الواجهة الإنجليزية', () => {
       const b = await page.locator('.settings__card').boundingBox();
       return Math.round(b.x + b.width);
     }).toBe(vp.width);
-    await expectNoArabic(settings.locator('.settings__page').first());
+    // سطر اللغة وحده فيه «اللغة» بالعربية بجانب اسمه، ليجده من اختار الإنجليزية خطأً (وهو في الإعدادات نفسها منذ ٢٠٢٦-١٢-١٨)
+    const LANG_ROW = /^App language \(اللغة\)$|^aria-label: App language \(اللغة\)$|^\(اللغة\)$|^العربية$/;
+    expect((await arabicIn(settings.locator('.settings__page').first())).filter((s) => !LANG_ROW.test(s))).toEqual([]);
     for (const [link, back] of [
       ['Reading mode', true],
       ['Recitation test mode', true],
-      ['Preferences', false],
     ]) {
       await settings.getByRole('button', { name: link, exact: true }).click();
       const sub = settings.locator('.settings__page--in:not(.settings__page--behind)');
       await expect(sub.getByRole('heading', { name: link })).toBeVisible();
-      // سطر اللغة وحده فيه «اللغة» بالعربية بجانب اسمه، ليجده من اختار الإنجليزية خطأً
-      const found = (await arabicIn(sub)).filter((s) => !/^App language \(اللغة\)$|^aria-label: App language \(اللغة\)$|^\(اللغة\)$|^العربية$/.test(s));
-      expect(found).toEqual([]);
+      await expectNoArabic(sub);
       if (back) await sub.getByRole('button', { name: 'Back' }).click();
     }
     await settings.getByRole('button', { name: 'Backup', exact: true }).click();
@@ -247,7 +244,8 @@ test.describe('الواجهة الإنجليزية', () => {
     const wa = sub.getByRole('link', { name: 'Message us on WhatsApp' });
     const text = new URL(await wa.getAttribute('href')).searchParams.get('text');
     expect(new URL(await wa.getAttribute('href')).pathname).toBe('/966548470724');
-    expect(text).toMatch(/^Assalamu alaikum,\n\n\n—\nQuran AlSalaf \(Website\) · Riwayah: Hafs$/);
+    // «السلام عليكم،» وحدها بلغة الواجهة (بلا سطر الجهاز والنسخة والرواية منذ ٢٠٢٦-١٢-١٨)
+    expect(text).toBe('Assalamu alaikum,');
   });
 
   test('التدبّر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {

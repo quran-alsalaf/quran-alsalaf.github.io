@@ -160,7 +160,7 @@ test('التسميع على مراجعة اليوم وحدها، ثم الختم
   await createSmall(page);
   await expect(card(page)).toContainText('المراجعة ١ من ١');
   await expect(step(page, 'مراجعة اليوم')).toContainText('الإخلاص ١ – الناس ٦');
-  await step(page, 'مراجعة اليوم').getByRole('button', { name: 'سمع', exact: true }).click();
+  await step(page, 'مراجعة اليوم').getByRole('button', { name: 'تسميع', exact: true }).click();
   await waitHpage(page);
   await expect(hpage(page).locator('.kpage__title h2')).toContainText('مراجعة اليوم');
   await expect.poll(() => hpage(page).locator('.sheet--current .w--hidden').count()).toBeGreaterThan(0);
@@ -230,7 +230,7 @@ test('ورش: المراجعة بترقيمه، والتسميع على مراج
   await side(page).getByRole('button', { name: 'ابدأ ختمة المراجعة' }).click();
   await expect(step(page, 'مراجعة اليوم')).toContainText('الجزء ٣٠');
   await expect(step(page, 'مراجعة اليوم')).toContainText('الناس');
-  await step(page, 'مراجعة اليوم').getByRole('button', { name: 'سمع', exact: true }).click();
+  await step(page, 'مراجعة اليوم').getByRole('button', { name: 'تسميع', exact: true }).click();
   await waitHpage(page);
   await expect(hpage(page).locator('.kpage__title h2')).toHaveText('مراجعة اليوم، الجزء ٣٠');
   await expect.poll(() => hpage(page).locator('.sheet--current .w--hidden').count()).toBeGreaterThan(0);

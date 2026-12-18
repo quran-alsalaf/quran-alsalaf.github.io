@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  النسخ الاحتياطي التلقائي في جوجل (أندرويد ١١ فأقدم؛ والأحدث في data_extraction_rules.xml) — ٢٠٢٦-١٢-١٨:
+  تُستثنى الملفات الكبيرة التي تُحمَّل من جديد (التلاوات المحمّلة، والتفاسير المحمّلة في ذاكرة الصفحة)، لأن
+  جوجل لا يحفظ شيئًا من التطبيق إذا تجاوز ٢٥ ميجابايت، فتبقى في النسخة بيانات المستخدم وحدها (العلامات
+  والملاحظات والختمات والإعدادات).
+-->
+<full-backup-content>
+    <exclude domain="file" path="audio/" />
+    <exclude domain="root" path="app_webview/Default/Service Worker/CacheStorage/" />
+</full-backup-content>

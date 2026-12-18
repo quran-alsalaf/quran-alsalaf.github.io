@@ -77,7 +77,7 @@ async function finishRecite(page) {
 test('ختمة التدبر في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(choice(page, 'ختمة التدبر')).toContainText('تتدبر ما تحفظه: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.');
+  await expect(choice(page, 'ختمة التدبر')).toContainText('تتدبر القرآن مقدارا مقدارا: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.');
   await choose(page, 'ختمة التدبر');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة تدبر جديدة');
   // في الموقع خمس خطوات (لا تذكير)
@@ -182,7 +182,7 @@ test('أيام الدورة بصفحاتها: التفسير ومعاني الك
   await expect(card(page).locator('.tdb__day')).toHaveText('اليوم ١ من ٣، التفسير ومعاني الكلمات');
 
   // معاني الكلمات: الجدول وتسميعه على كلمات المقدار، و«إنهاء» بعد آخر مجموعة يسجّل السطر
-  await openDay(page, 'معاني الكلمات', 'سمع');
+  await openDay(page, 'معاني الكلمات', 'تسميع');
   await expect(tpage(page).locator('.kpage__title h2')).toHaveText('معاني الكلمات');
   await expect(tpage(page).locator('.study__words th').first()).toBeVisible();
   const words = await tpage(page).locator('.study__words th').count();

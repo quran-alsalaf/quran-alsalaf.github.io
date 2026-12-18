@@ -136,8 +136,8 @@ test('القارئ المحمَّل: التلاوة من الملفات المح
   await page.goto('/');
   await waitMushaf(page);
   await clickDock(page, 'الاستماع للآيات');
-  await expect(listen(page).locator('.listen__downloaded')).toContainText('تم تنزيله');
-  await expect(listen(page).getByRole('button', { name: 'تنزيل للاستماع بلا إنترنت' })).toHaveCount(0);
+  await expect(listen(page).locator('.listen__downloaded')).toContainText('تم تحميله');
+  await expect(listen(page).getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' })).toHaveCount(0);
   await listen(page).getByRole('button', { name: 'تشغيل' }).click();
   await expect(page.locator('.sheet--current .w--playing')).not.toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.__audio.srcs.at(-1))).toMatch(/^blob:/);

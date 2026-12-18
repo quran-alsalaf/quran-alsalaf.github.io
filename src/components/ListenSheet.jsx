@@ -61,8 +61,8 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
   const startDownload = async () => {
     const result = await downloadRange(quran, verses);
     if (result === 'unsupported') onToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
-    else if (result === 'failed') onToast(t('تعذّر تنزيل الصوت. تحقّق من اتصالك بالإنترنت.'));
-    else if (result === 'nospace') onToast(t('تعذّر تنزيل الصوت: لا تكفي المساحة المتاحة على الجهاز.'));
+    else if (result === 'failed') onToast(t('تعذّر تحميل الصوت. تحقّق من اتصالك بالإنترنت.'));
+    else if (result === 'nospace') onToast(t('تعذّر تحميل الصوت: لا تكفي المساحة المتاحة على الجهاز.'));
   };
 
   return (
@@ -136,18 +136,18 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
         {!rangeDownloadAvailable() ? null : download?.active ? (
           <button type="button" className="listen__download listen__download--active" onClick={cancelDownload}>
             <span className="listen__spin" />
-            {download.fileCount > 1 ? t('جارٍ تنزيل الملف {a} من {b}', { a: toArabicDigits(download.fileIndex), b: toArabicDigits(download.fileCount) }) : t('جارٍ تنزيل الصوت')}
+            {download.fileCount > 1 ? t('جارٍ تحميل الملف {a} من {b}', { a: toArabicDigits(download.fileIndex), b: toArabicDigits(download.fileCount) }) : t('جارٍ تحميل الصوت')}
             {download.pct != null && ` — ${toArabicDigits(download.pct)}${t('٪')}`}
             <span className="listen__download-cancel">{t('إلغاء')}</span>
           </button>
         ) : downloaded ? (
           <p className="listen__downloaded">
-            <CheckIcon /> {t('تم تنزيله — يعمل الآن بلا إنترنت')}
+            <CheckIcon /> {t('تم تحميله — يعمل الآن بلا إنترنت')}
           </p>
         ) : (
           <button type="button" className="listen__download" onClick={startDownload} disabled={missing}>
             <DownloadIcon />
-            {t('تنزيل للاستماع بلا إنترنت')}
+            {t('تحميل للاستماع بلا إنترنت')}
           </button>
         )}
       </section>

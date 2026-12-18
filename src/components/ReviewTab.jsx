@@ -401,7 +401,7 @@ export function ReviewCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount 
                   ? t('{range}، {pages} تقريبا', { range: rangesLabel(quran, c.ranges), pages: pagesText(pages, n, true) })
                   : t('{pages} تقريبا', { pages: pagesText(pages, n, true) })
               }
-              action={{ label: t('سمع'), onClick: () => onOpen('review') }}
+              action={{ label: t('تسميع'), onClick: () => onOpen('review') }}
               onCheck={() => withUndo(onToast, (toast) => finishReviewDay(hafs, toast))}
             />
           )}

@@ -5,7 +5,7 @@
 //   يفتح صفحة التطبيق في المتجر: جوجل تحدّد عدد مرات ظهور نافذتها ولا تخبر هل ظهرت، فلا تصلح لزرّ يضغطه المستخدم
 //   متى شاء. والسطر والنافذة في التطبيق وحده (لا متجر في الموقع).
 // • المشاركة: نصّ قصير ورابط — رابط المتجر داخل التطبيق، ورابط الموقع في الموقع.
-// • التواصل: واتساب، برسالة جاهزة في آخرها نسخة التطبيق والجهاز والرواية.
+// • التواصل: واتساب، برسالة جاهزة «السلام عليكم،».
 //
 // إضافة QuranFeedback (android/app/src/main/java/com/quranalsalaf/app/feedback/QuranFeedbackPlugin.java):
 //   requestReview() ← نافذة التقييم · openStore() ← صفحة التطبيق في المتجر · openUrl({ url }) ← رابط خارجي
@@ -33,28 +33,17 @@ export const shareMessage = (store = platform() === 'android') => `${t(SHARE_TEX
 // ---------- التواصل ----------
 export const WHATSAPP = '966548470724'; // بالصيغة الدولية لرابط واتساب
 export const WHATSAPP_SHOWN = '0548470724'; // كما يظهر للمستخدم
+// نصّ صاحب المشروع حرفيًّا (٢٠٢٦-١٢-١٨)
 export const CONTACT_NOTE =
-  'هذا التطبيق تم إنشاؤه بمساعدة الذكاء الاصطناعي، فإذا وجدت أي أخطاء أو كانت لديك اقتراحات فتواصل معنا من فضلك.';
+  'تمت برمجة هذا التطبيق بمساعدة الذكاء الاصطناعي. أما نص المصحف والتفاسير فمن مصادرها المعتمدة. فإن وجدت خطأ أو كان لديك اقتراح فتواصل معنا.';
 
-// سطر المعلومات في آخر الرسالة: «قرآن السلف ١.٠ (أندرويد ١٤ · Samsung SM-S918B) · رواية حفص»،
-// وبالإنجليزية «Quran AlSalaf 1.0 (Android 14 · Samsung SM-S918B) · Riwayah: Hafs» («اللغات» ١ج)
-// والآيفون والآيباد: «قرآن السلف 1.0.0 (آيفون 18.2)» (platform: 'ios'، وios رقم نسخة النظام)
-export function contactInfo({ native, platform: p, version, manufacturer, model, android, ios, ipad, riwayah }) {
-  const where = !native
-    ? t('الموقع')
-    : p === 'ios'
-      ? t(ipad ? 'آيباد' : 'آيفون') + (ios ? ` ${ios}` : '')
-      : [t('أندرويد') + (android ? ` ${android}` : ''), [manufacturer, model].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
-  const app = native && version ? `${t('قرآن السلف')} ${version}` : t('قرآن السلف');
-  return `${app} (${where}) · ${t('رواية {name}', { name: t(riwayah === 'warsh' ? 'ورش' : 'حفص') })}`;
-}
-
-// نص الرسالة الجاهزة: السلام، وسطران فارغان يكتب فيهما، ثم سطر المعلومات (بلغة الواجهة، والرقم نفسه)
-export const contactMessage = (info) => `${t('السلام عليكم،')}\n\n\n—\n${contactInfo(info)}`;
+// نص الرسالة الجاهزة: «السلام عليكم،» وحدها، يكتب المستخدم بعدها (بلغة الواجهة). وكان في آخرها حتى ٢٠٢٦-١٢-١٨ سطر
+// بنسخة التطبيق والجهاز والرواية، فأُلغي بقرار صاحب المشروع لأنه تقني لا يعني المستخدم
+export const contactMessage = () => t('السلام عليكم،');
 
 export const whatsappUrl = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
-// معلومات الجهاز داخل التطبيق (بلا شيء في الموقع)
+// معلومات الجهاز داخل التطبيق (بلا شيء في الموقع): لا تدخل الرسالة منذ ٢٠٢٦-١٢-١٨، ويُستعمل منها native وحده
 export async function deviceInfo() {
   if (!isNative()) return { native: false };
   if (platform() === 'ios') return iosInfo();

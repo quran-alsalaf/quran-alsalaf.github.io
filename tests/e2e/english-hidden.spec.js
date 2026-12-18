@@ -2,7 +2,7 @@
 // لا شاشة لغة للمستخدم الجديد، ولا سطر «لغة التطبيق»، ومن كان اختار الإنجليزية يرى العربية واختياره محفوظ،
 // ولا يُحمَّل محتوى إنجليزي. (بلا مفتاح المعاينة الذي تعمل به الإنجليزية في بقية الاختبارات)
 import { test, expect } from '@playwright/test';
-import { clickDock, longPress, openApp, openCustomSettings, prepare, waitMushaf } from './helpers.js';
+import { clickDock, longPress, openApp, openSettingsPanel, prepare, waitMushaf } from './helpers.js';
 
 const HIDDEN = { 'qs.langPreview': null };
 
@@ -31,7 +31,7 @@ test('من اختار الإنجليزية من قبل: يرى العربية ب
   expect(await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir])).toEqual(['ar', 'rtl']);
 
   // الإعدادات التخصيصية بالعربية بلا قسم «اللغة»
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await expect(page.locator('.settings').getByRole('radiogroup', { name: 'لغة التطبيق' })).toHaveCount(0);
   await expect(page.locator('.settings').getByRole('radiogroup', { name: 'الرواية' })).toBeVisible();
   await page.keyboard.press('Escape');

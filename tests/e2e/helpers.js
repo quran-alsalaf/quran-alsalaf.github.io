@@ -151,16 +151,17 @@ export async function clickTopbar(page, name) {
   await page.locator('.topbar').getByRole('button', { name }).click();
 }
 
-// يفتح الإعدادات ثم صفحة «الإعدادات التخصيصية» (الرواية، ومفتاحا القراءة، والنسخة الاحتياطية — ٢٠٢٦-١١-٢٠)
-export async function openCustomSettings(page) {
+// يفتح الإعدادات: صفحة واحدة منذ ٢٠٢٦-١٢-١٨ (وكانت الرواية ومفتاحا القراءة والنسخ الاحتياطي في صفحة «الإعدادات التخصيصية»)
+export async function openSettingsPanel(page) {
   await clickTopbar(page, 'الإعدادات');
-  await page.locator('.settings').getByRole('button', { name: 'الإعدادات التخصيصية' }).click();
-  await expect(page.locator('.settings .settings__page--in').getByRole('heading', { name: 'الإعدادات التخصيصية' })).toBeVisible();
+  await expect(page.locator('.settings')).toHaveClass(/settings--open/);
 }
 
-// يغلق لوحة الإعدادات كلها من صفحتها الفرعية الظاهرة (زرّ ✕)، ويتأكد من إغلاقها
+// يغلق لوحة الإعدادات كلها (زرّ ✕ في صفحتها الظاهرة: صفحة فرعية إن فُتحت، وإلا الإعدادات نفسها)، ويتأكد من إغلاقها
 export async function closeSettingsPanel(page) {
-  await page.locator('.settings .settings__page--in:not(.settings__page--behind)').getByRole('button', { name: 'إغلاق' }).click();
+  const sub = page.locator('.settings .settings__page--in:not(.settings__page--behind)');
+  const top = (await sub.count()) ? sub : page.locator('.settings .settings__page').first();
+  await top.getByRole('button', { name: 'إغلاق' }).first().click();
   await expect(page.locator('.settings')).not.toHaveClass(/settings--open/);
 }
 

@@ -23,9 +23,10 @@ import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
   «وضع القراءة» شرحه وزرّ يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
   و«النسخة الاحتياطية» (٢٠٢٦-١١-١٦) سطر واحد يفتح صفحة فرعية فيها خياراها: حفظ نسخة، واستعادة من نسخة.
 
-  ترتيب الإعدادات (٢٠٢٦-١١-٢٠، الجلسة ٣ ب، بقرار صاحب المشروع): المظهر والقراءة ثابتان في أولها، ثم سطر
-  «الإعدادات التخصيصية» يفتح صفحة فيها الرواية ومفتاحا القراءة والنسخة الاحتياطية (وهذه صفحة داخلها، سهمها
-  يرجع إليها)، ثم فراغ، وفي أسفل اللوحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زرّ «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيّم التطبيق
+  ترتيب الإعدادات (٢٠٢٦-١٢-١٨، بقرار صاحب المشروع قبل النشر؛ وكان من ٢٠٢٦-١١-٢٠ سطر «الإعدادات التخصيصية» يفتح
+  صفحة فيها الرواية ومفتاحا القراءة والنسخ الاحتياطي، والأسطر الأخيرة ملتصقة بأسفل اللوحة): صفحة واحدة تُمرَّر —
+  المظهر، ثم المصحف (الرواية)، ثم القراءة (الوضعان ومفتاحا القراءة)، ثم «بياناتي» (النسخ الاحتياطي)، ثم بعدها
+  مباشرة في مجرى الصفحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زرّ «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيّم التطبيق
   (في التطبيق الأصلي وحده)، وشارك التطبيق (src/lib/feedback.js). (الاسم والترتيب ٢٠٢٦-١١-٢١ بقرار صاحب المشروع؛
   كان «تواصل معنا» آخرها)
   الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزرّ الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
@@ -42,7 +43,7 @@ const CLOSE_RATIO = 0.3;
 const FLING_SPEED = 0.5; // px/ms
 
 // أبو كل صفحة فرعية (وما لم يُذكر أبوه الإعدادات نفسها)
-export const PARENT = { backup: 'custom' };
+export const PARENT = {};
 export const settingsParent = (page) => (page === 'main' ? null : PARENT[page] ?? 'main');
 
 export default function SettingsSheet({ open, panel, page = 'main', onPage, onClose, onStartReading, onStartRecite, onToast, onGuide }) {
@@ -98,6 +99,12 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
           </header>
 
           <div className="settings__body settings__body--main">
+            {/* الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فلا سطر للغة */}
+            {CHOOSE_LANG && (
+              <Section title={t('اللغة')}>
+                <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
+              </Section>
+            )}
             <Section title={t('المظهر')}>
               <SwatchRow
                 label={t('خلفية القراءة')}
@@ -118,13 +125,19 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
               />
             </Section>
 
+            <Section title={t('المصحف')}>
+              <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
+            </Section>
+
             <Section title={t('القراءة')}>
               <LinkRow label={t('وضع القراءة')} onClick={() => onPage('reading')} />
               <LinkRow label={t('وضع التسميع')} onClick={() => onPage('recite')} />
+              <SwitchRow label={t('تمييز مقررات الأسابيع')} checked={weeks} onChange={toggleWeeks} />
+              <SwitchRow label={t('التنبيه ببداية الربع')} checked={rubAlert} onChange={toggleRubAlert} />
             </Section>
 
-            <Section>
-              <LinkRow label={t('الإعدادات التخصيصية')} onClick={() => onPage('custom')} />
+            <Section title={t('بياناتي')}>
+              <LinkRow label={t('النسخ الاحتياطي')} onClick={() => onPage('backup')} />
             </Section>
 
             <Section foot>
@@ -136,24 +149,6 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
           </div>
         </div>
 
-        <SubPage title={t('الإعدادات التخصيصية')} shown={page === 'custom' || page === 'backup'} behind={page === 'backup'} onBack={back} onClose={onClose}>
-          {/* الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فلا سطر للغة */}
-          {CHOOSE_LANG && (
-            <Section title={t('اللغة')}>
-              <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
-            </Section>
-          )}
-          <Section title={t('المصحف')}>
-            <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
-          </Section>
-          <Section title={t('القراءة')}>
-            <SwitchRow label={t('تمييز مقررات الأسابيع')} checked={weeks} onChange={toggleWeeks} />
-            <SwitchRow label={t('التنبيه ببداية الربع')} checked={rubAlert} onChange={toggleRubAlert} />
-          </Section>
-          <Section>
-            <LinkRow label={t('النسخ الاحتياطي')} onClick={() => onPage('backup')} />
-          </Section>
-        </SubPage>
         <SubPage title={t('وضع القراءة')} shown={page === 'reading'} onBack={back} onClose={onClose}>
           <ReadingInfo onStart={onStartReading} />
         </SubPage>
@@ -167,7 +162,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
           <AboutContent onGuide={onGuide} />
         </SubPage>
         <SubPage title={t('المساعدة والتواصل')} shown={page === 'contact'} onBack={back} onClose={onClose}>
-          <ContactPage riwayah={riwayah} />
+          <ContactPage />
         </SubPage>
       </section>
     </div>
@@ -175,7 +170,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
 }
 
 // صفحة فرعية تدخل من اليسار فوق الإعدادات، وسهم الرجوع في أولها (يمينًا)
-// behind: صفحة فرعية فُتحت فوقها صفحة من داخلها (النسخة الاحتياطية فوق الإعدادات التخصيصية)
+// behind: صفحة فرعية فُتحت فوقها صفحة من داخلها (لا شيء الآن؛ بقي لصفحة فرعية داخل أخرى إن احتيج)
 function SubPage({ title, shown, behind = false, onBack, onClose, children }) {
   return (
     <div
@@ -198,7 +193,7 @@ function SubPage({ title, shown, behind = false, onBack, onClose, children }) {
 
 // ---------- لبنات الأقسام والأسطر ----------
 
-// foot: الأسطر الأخيرة بلا عنوان، ملتصقة بأسفل اللوحة (وفي الشاشة القصيرة تحت ما قبلها مباشرة)
+// foot: الأسطر الأخيرة بلا عنوان (عن التطبيق… شارك التطبيق)، في مجرى الصفحة بعد ما قبلها (لا ملتصقة بأسفل اللوحة منذ ٢٠٢٦-١٢-١٨)
 function Section({ title, foot = false, children }) {
   return (
     <section className={`settings__section${foot ? ' settings__section--foot' : ''}`}>

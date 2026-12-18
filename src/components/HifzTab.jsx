@@ -646,7 +646,7 @@ export function HifzCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount })
                     : t('تبدأ بعد أول ورد تحفظه')
               }
               sub={s.nearDone ? null : nearLabel}
-              action={s.near.length ? { label: t('سمع'), onClick: () => onOpen('near') } : null}
+              action={s.near.length ? { label: t('تسميع'), onClick: () => onOpen('near') } : null}
               onCheck={s.near.length ? record((toast) => finishReview(hafs, 'near', toast)) : null}
             />
           )}

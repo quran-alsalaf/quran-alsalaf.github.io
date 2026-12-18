@@ -114,7 +114,7 @@ public final class ReminderAlarms {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // اسم القناة في إعدادات الجوال بلغة التطبيق («اللغات» ١ج)؛ ونص الإشعار نفسه تكتبه الصفحة بلغتها
             NotificationChannel ch = new NotificationChannel(CHANNEL, AppLang.pick(c, "تذكير الختمة", "Khatma reminder"), NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription(AppLang.pick(c, "تذكير يومي بالورد وبخطوات ختمة الحفظ", "A daily reminder of your khatma's tasks"));
+            ch.setDescription(AppLang.pick(c, "تذكير يومي بمهام ختماتك", "A daily reminder of your khatma's tasks"));
             nm.createNotificationChannel(ch);
         }
         Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());

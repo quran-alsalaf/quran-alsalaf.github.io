@@ -502,13 +502,13 @@ export function HifzTadabburCard({ quran, hafs, k, onOpen, onEdit, onToast, done
     <Task key={part} title={title} sub={sub} detail={detail} done={s.parts.includes(part)} action={{ label, onClick: () => onOpen(part) }} onCheck={check(part)} />
   );
   const lines = {
-    hifz: () => task('hifz', t('الحفظ والتسميع'), t('احفظ'), t('استمع واحفظ، ثم سمع مقرر الأسبوع')),
+    hifz: () => task('hifz', t('الحفظ والتسميع'), t('احفظ'), t('استمع واحفظ، ثم اختبر حفظك لمقرر الأسبوع بالتسميع')),
     tafsir: () => task('tafsir', t('التفسير'), t('اقرأ'), t('اقرأ تفسير آيات المقدار')),
-    meanings: () => task('meanings', t('معاني الكلمات'), t('سمع'), t('احفظ معاني الكلمات ثم سمعها')),
-    near: () => task('near', t('المراجعة القريبة'), t('سمع'), t('سمع مقدار الأسبوعين السابقين'), tadabburLabel(quran, s.near)),
+    meanings: () => task('meanings', t('معاني الكلمات'), t('تسميع'), t('احفظ معاني الكلمات ثم اختبر حفظك لها بالتسميع')),
+    near: () => task('near', t('المراجعة القريبة'), t('تسميع'), t('تسميع مقدار الأسبوعين السابقين'), tadabburLabel(quran, s.near)),
     fawaid: () => task('fawaid', t('الفوائد'), t('اقرأ'), t('اقرأ فوائد الآيات')),
     actions: () => task('actions', t('العمل بالآيات'), t('اقرأ'), t('اقرأ التوجيهات واعمل بها')),
-    far: () => task('far', t('المراجعة الكبيرة'), t('سمع'), s.far ? s.far.name : t('سمع من محفوظك')),
+    far: () => task('far', t('المراجعة الكبيرة'), t('تسميع'), s.far ? s.far.name : t('تسميع من محفوظك')),
   };
 
   return (

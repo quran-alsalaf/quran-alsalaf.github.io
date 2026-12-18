@@ -40,7 +40,7 @@ test('مستخدم جديد: الدليل أول فتح، يُقلَّب حتى 
     await expect(guide(page).locator('.welcome__dot[aria-current]')).toHaveAttribute('aria-label', new RegExp(TITLES[i]));
     const last = i === TITLES.length - 1;
     await expect(guide(page).getByRole('button', { name: 'رجوع' })).toBeEnabled({ enabled: i > 0 });
-    await expect(guide(page).getByRole('button', { name: 'تخطٍّ' })).toHaveCount(last ? 0 : 1);
+    await expect(guide(page).getByRole('button', { name: 'تخطَّ' })).toHaveCount(last ? 0 : 1);
     if (!last) await guide(page).getByRole('button', { name: 'التالي' }).click();
   }
   // الأخيرة: الإعدادات، وأن الدليل فيها
@@ -60,9 +60,9 @@ test('مستخدم جديد: الدليل أول فتح، يُقلَّب حتى 
   await expect(page.getByRole('dialog', { name: 'رواية المصحف' })).toHaveCount(0);
 });
 
-test('«تخطٍّ» يغلق الدليل فلا يعود عند الفتح التالي', async ({ page }) => {
+test('«تخطَّ» يغلق الدليل فلا يعود عند الفتح التالي', async ({ page }) => {
   await openFresh(page);
-  await guide(page).getByRole('button', { name: 'تخطٍّ' }).click();
+  await guide(page).getByRole('button', { name: 'تخطَّ' }).click();
   await expect(guide(page)).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'رواية المصحف' })).toBeVisible();
   await page.reload();
@@ -117,7 +117,7 @@ test('التقليب بالسحب والنقاط والأسهم، والمصحف
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(slide(page).getByRole('heading')).toHaveText(TITLES[2]);
-  await guide(page).getByRole('button', { name: 'تخطٍّ' }).click();
+  await guide(page).getByRole('button', { name: 'تخطَّ' }).click();
   await page.getByRole('dialog', { name: 'رواية المصحف' }).getByRole('button', { name: /حفص عن عاصم/ }).click();
   await waitMushaf(page);
   expect(await page.evaluate(() => localStorage.getItem('hq.page') ?? '1')).toBe('1');

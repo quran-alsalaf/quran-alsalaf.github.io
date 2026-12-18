@@ -479,7 +479,7 @@ export function TadabburCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCoun
           {s.doneToday && <Task title={t('تدبر اليوم')} done />}
           {s.day === 'study' && [
             task('tafsir', t('التفسير'), t('اقرأ'), t('اقرأ تفسير آيات المقدار')),
-            task('meanings', t('معاني الكلمات'), t('سمع'), t('احفظ معاني الكلمات ثم سمعها')),
+            task('meanings', t('معاني الكلمات'), t('تسميع'), t('احفظ معاني الكلمات ثم اختبر حفظك لها بالتسميع')),
           ]}
           {s.day === 'fawaid' && task('fawaid', t('الفوائد'), t('اقرأ'), t('اقرأ فوائد الآيات'))}
           {s.day === 'actions' && task('actions', t('العمل بالآيات'), t('اقرأ'), t('اقرأ التوجيهات واعمل بها'))}

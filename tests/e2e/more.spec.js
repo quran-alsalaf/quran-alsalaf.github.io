@@ -1,8 +1,8 @@
 // بنود كانت خارج الاختبارات: الوضع الأفقي للجوال، وشريط سرعة وضع القراءة، ورسائل تعذّر التحميل،
-// والتنزيل للاستماع بلا إنترنت، وسحب لوحة اللمس، ولوحة المفاتيح، وإخفاء الأزرار بعد توقف الفأرة،
+// والتحميل للاستماع بلا إنترنت، وسحب لوحة اللمس، ولوحة المفاتيح، وإخفاء الأزرار بعد توقف الفأرة،
 // وتمييز مقررات الأسابيع
 import { test, expect } from '@playwright/test';
-import { clickDock, clickTopbar, closeSettingsPanel, drag, isLaptop, openApp, openCustomSettings, prepare, savedPage, shownPages, waitMushaf } from './helpers.js';
+import { clickDock, clickTopbar, closeSettingsPanel, drag, isLaptop, openApp, openSettingsPanel, prepare, savedPage, shownPages, waitMushaf } from './helpers.js';
 
 // ---------- الوضع الأفقي للجوال ----------
 test.describe('الجوال أفقيًّا', () => {
@@ -143,8 +143,8 @@ test('تعذّر تحميل التفسير: رسالته في صفحات الم�
   await expect(page.locator('.study .study__note')).toContainText('تعذّر تحميل التفسير');
 });
 
-// ---------- التنزيل للاستماع بلا إنترنت ----------
-test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم ثم «تم تنزيله»، والتشغيل من النسخة المنزَّلة', async ({ page }) => {
+// ---------- التحميل للاستماع بلا إنترنت ----------
+test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم ثم «تم تحميله»، والتشغيل من النسخة المنزَّلة', async ({ page }) => {
   await prepare(page, { 'hq.page': '1', 'hq.range': [0, 2] });
   const mp3 = Buffer.alloc(40_000, 1);
   await page.route(/everyayah\.com/, async (r) => {
@@ -155,9 +155,9 @@ test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم
   await waitMushaf(page);
   await clickDock(page, 'الاستماع للآيات');
   const sheet = page.getByRole('dialog', { name: 'الاستماع للآيات' });
-  await sheet.getByRole('button', { name: 'تنزيل للاستماع بلا إنترنت' }).click();
-  await expect(sheet.locator('.listen__download--active')).toContainText('جارٍ تنزيل الملف');
-  await expect(sheet.locator('.listen__downloaded')).toContainText('تم تنزيله');
+  await sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' }).click();
+  await expect(sheet.locator('.listen__download--active')).toContainText('جارٍ تحميل الملف');
+  await expect(sheet.locator('.listen__downloaded')).toContainText('تم تحميله');
   // الآن بلا اتصال: التشغيل من الملفات المنزَّلة
   await page.route(/everyayah\.com/, (r) => r.abort());
   await sheet.getByRole('button', { name: 'تشغيل' }).click();
@@ -167,13 +167,13 @@ test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم
   await page.keyboard.press('Escape');
 });
 
-test('تعذّر تنزيل الصوت: رسالة، ويبقى زر التنزيل', async ({ page }) => {
+test('تعذّر تحميل الصوت: رسالة، ويبقى زر التنزيل', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.range': [0, 1] });
   await clickDock(page, 'الاستماع للآيات');
   const sheet = page.getByRole('dialog', { name: 'الاستماع للآيات' });
-  await sheet.getByRole('button', { name: 'تنزيل للاستماع بلا إنترنت' }).click();
-  await expect(page.locator('.toast')).toHaveText('تعذّر تنزيل الصوت. تحقّق من اتصالك بالإنترنت.');
-  await expect(sheet.getByRole('button', { name: 'تنزيل للاستماع بلا إنترنت' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' }).click();
+  await expect(page.locator('.toast')).toHaveText('تعذّر تحميل الصوت. تحقّق من اتصالك بالإنترنت.');
+  await expect(sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' })).toBeVisible();
 });
 
 test('تعذّر تشغيل الصوت (لا اتصال): رسالة ويتوقف الاستماع', async ({ page }) => {
@@ -275,7 +275,7 @@ test('تمييز مقررات الأسابيع يظلّل مقررًا والذ�
   const third = page.locator('.sheet--current .w[data-v="14"]').first();
   // ملغى افتراضيًّا: لا تظليل
   expect(await bg(third)).toBe(clear);
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await page.locator('.settings').getByRole('switch', { name: 'تمييز مقررات الأسابيع' }).click();
   await closeSettingsPanel(page);
   expect(await bg(third)).not.toBe(clear);

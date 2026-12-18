@@ -209,7 +209,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">{t('لا توجد ملاحظات بعد. اضغط ضغطًا مطوّلًا على أي آية لإضافة واحدة.')}</p>
+              <p className="sidemenu__empty">{t('لا توجد ملاحظات بعد. اضغط ضغطًا مطوّلًا على آية ثم «ملاحظة».')}</p>
             ))}
 
           {tab === 'bookmarks' &&
@@ -228,7 +228,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">{t('لا توجد علامات مرجعية بعد. اضغط ضغطًا مطوّلًا على آية ثم «علامة».')}</p>
+              <p className="sidemenu__empty">{t('لا توجد علامات بعد. اضغط ضغطًا مطوّلًا على آية ثم «علامة».')}</p>
             ))}
         </div>
 

@@ -31,7 +31,7 @@ describe('المستخدم الجديد', () => {
     expect(shouldShowWelcome(s)).toBe(false);
   });
 
-  it('بعد الإتمام (ابدأ أو تخطٍّ) لا يظهر، ولا يرجع جديدًا', () => {
+  it('بعد الإتمام (ابدأ أو تخطَّ) لا يظهر، ولا يرجع جديدًا', () => {
     const s = memory();
     detectNewUser(s);
     markWelcomeSeen(s);

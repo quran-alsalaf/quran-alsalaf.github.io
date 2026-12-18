@@ -82,7 +82,7 @@ test.describe('صورة الواجهة', () => {
         <div style="display:grid;gap:18px;max-width:640px">
           <div style="font-size:84px;font-weight:700;line-height:1.1">قرآن السلف</div>
           <div style="font-size:30px;line-height:1.5;opacity:.92">المصحف كاملًا للقراءة والاستماع، مع ما يعين على تدبّره</div>
-          <div style="font-size:24px;opacity:.7">بلا إعلانات · يعمل بلا إنترنت</div>
+          <div style="font-size:24px;opacity:.7">بلا إعلانات · المصحف بلا إنترنت</div>
         </div>`;
       document.body.append(el);
     });

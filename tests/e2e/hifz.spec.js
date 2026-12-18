@@ -345,7 +345,7 @@ test('المراجعة القريبة: الأوراد غير المتصلة في
   await open(page, { 'hq.khatmas': [hifz({ dir: 'reverse', start: at(114, 1), end: at(1, 7), next: at(65, 1), near: 2, recent, done: 3 })] });
   await openTab(page);
   await expect(step(page, 'المراجعة القريبة')).toContainText('آخر وردين');
-  await step(page, 'المراجعة القريبة').getByRole('button', { name: 'سمع' }).click();
+  await step(page, 'المراجعة القريبة').getByRole('button', { name: 'تسميع' }).click();
   await waitHpage(page);
   const title = hpage(page).locator('.kpage__title');
   await expect(title).toContainText('المراجعة القريبة');

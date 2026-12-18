@@ -144,7 +144,7 @@ describe('تحميل القارئ لكامل القرآن داخل التطبي�
 });
 
 describe('«تنزيل» المقدار داخل التطبيق', () => {
-  it('يحفظ ملفات المقدار في الجهاز، ويعرض تقدّمه، ثم «تم تنزيله»', async () => {
+  it('يحفظ ملفات المقدار في الجهاز، ويعرض تقدّمه، ثم «تم تحميله»', async () => {
     const seen = [];
     fake.onSave = async () => {
       fire('files', { saved: 0, total: 2 });
@@ -189,7 +189,7 @@ describe('«تنزيل» المقدار داخل التطبيق', () => {
     expect(P.playerState().download).toBe(null);
   });
 
-  it('«تم تنزيله» إذا كانت ملفات المقدار كلها محفوظة على الجهاز (يُسأل أندرويد)', async () => {
+  it('«تم تحميله» إذا كانت ملفات المقدار كلها محفوظة على الجهاز (يُسأل أندرويد)', async () => {
     fake.missing = 1;
     expect(await P.isDownloaded(q, [idx(1, 1)])).toBe(false);
     expect(last('missing').urls).toEqual(['https://everyayah.com/data/Saood_ash-Shuraym_128kbps/001001.mp3']);

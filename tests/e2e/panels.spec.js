@@ -1,6 +1,6 @@
 // القائمة الجانبية اليمنى ولوحة الإعدادات اليسرى، والمظهر (الخلفيات والألوان)، ووضع القراءة
 import { test, expect } from '@playwright/test';
-import { clickTopbar, isLaptop, openApp, openCustomSettings, savedPage, shownPages, waitMushaf } from './helpers.js';
+import { clickTopbar, isLaptop, openApp, openSettingsPanel, savedPage, shownPages, waitMushaf } from './helpers.js';
 
 const side = (page) => page.locator('.sidemenu');
 const settings = (page) => page.locator('.settings');
@@ -71,11 +71,11 @@ test('«عن التطبيق»: النص المعتمد وبطاقة المصدر
   await settings(page).getByRole('button', { name: 'عن التطبيق' }).click();
   const about = settings(page).locator('.about__body');
   await expect(about.locator(':scope > p')).toHaveText([
-    'تطبيق قرآن السلف يعين على تلقّي القرآن على نهج الصحابة رضي الله عنهم؛ فقد كانوا يتعلمون العشر آيات، فلا يتجاوزونها حتى يتعلموا ما فيها من العلم والعمل.',
+    'تطبيق قرآن السلف يعين على تلقّي القرآن على نهج الصحابة رضي الله عنهم؛ فقد كانوا يتعلمون عشر آيات، فلا يتجاوزونها حتى يتعلموا ما فيها من العلم والعمل.',
     'يقدّم التطبيق المصحف كاملًا للقراءة والاستماع، مع ما يعين على تدبّر القرآن من مواد علمية.',
   ]);
   await expect(about.locator('.about__source')).toHaveText(
-    'نص المصحف وخط الرسم العثماني (رواية حفص عن عاصم) من مجمع الملك فهد لطباعة المصحف الشريف، ومعاني الكلمات في بعض السور من «الميسّر في غريب القرآن الكريم» من المجمع نفسه.'
+    'نص المصحف وخط الرسم العثماني (روايتا حفص عن عاصم وورش عن نافع) من مجمع الملك فهد لطباعة المصحف الشريف، ومعاني الكلمات في بعض السور من «الميسّر في غريب القرآن الكريم» من المجمع نفسه.'
   );
   await expect(about).not.toContainText('تليجرام');
   await expect(about.locator('a[href*="t.me"]')).toHaveCount(0);
@@ -220,7 +220,7 @@ test('خلفيات القراءة الأربع وألوان التطبيق ال�
 });
 
 test('تمييز مقررات الأسابيع يُفعَّل ويُحفظ', async ({ page }) => {
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   const sw = settings(page).getByRole('switch', { name: 'تمييز مقررات الأسابيع' });
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await sw.click();

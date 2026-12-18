@@ -153,7 +153,7 @@ export function rangeNote(quran, spec, shown, total) {
   const name = (x) => quran.suras[x.s - 1].name;
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const end = a.s === b.s ? ar(b.a) : `${name(b)} ${ar(b.a)}`;
-  const what = lo === hi ? `فشُورك ${name(a)} ${ar(a.a)}` : `فشُورك من ${name(a)} ${ar(a.a)} إلى ${end}`;
+  const what = lo === hi ? `فتُشارَك الآية ${name(a)} ${ar(a.a)}` : `فتُشارَك الآيات من ${name(a)} ${ar(a.a)} إلى ${end}`;
   return `المقدار أطول من ٤ صور، ${what} من أصل ${countText(total, AYAT, ar)}، وفي آخر الأخيرة «التتمة في تطبيق قرآن السلف».`;
 }
 

@@ -224,7 +224,7 @@ function BookmarkChoices({ quran, v, onToast, onDone }) {
       <div className="vmark">
         <BookmarkForm
           initial={{ name: defaultBookmarkName(bookmarks), color: defaultBookmarkColor(bookmarks), multi: false }}
-          submitLabel={tr('إنشاء ووضعها على الآية')}
+          submitLabel={tr('إنشاء العلامة ووضعها على الآية')}
           onCancel={() => setCreating(false)}
           onSubmit={(values) => {
             createBookmark(values, hafsKey(quran, v));

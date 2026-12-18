@@ -173,7 +173,7 @@ async function fetchBlob(url, onProgress) {
   return new Blob(chunks, { type: 'audio/mpeg' });
 }
 
-// هل يُعرض «تنزيل للاستماع بلا إنترنت»؟ في الموقع وأندرويد والآيفون (آيفون ٢ ب) نعم. ولا يُعرض حيث التلاوة أصلية
+// هل يُعرض «تحميل للاستماع بلا إنترنت»؟ في الموقع وأندرويد والآيفون (آيفون ٢ ب) نعم. ولا يُعرض حيث التلاوة أصلية
 // بلا تحميل أصلي، لأن المشغّل الأصلي لا يقرأ ما ينزّله الموقع
 export const rangeDownloadAvailable = () => !useNativeAudio() || nativeSaving();
 

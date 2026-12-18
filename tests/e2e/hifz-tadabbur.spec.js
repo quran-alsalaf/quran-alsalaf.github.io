@@ -200,7 +200,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
 
   // اليوم ٤: المراجعة القريبة (الأسبوع الأول: مقداره نفسه) بالتسميع
   await expect(task(page, 'المراجعة القريبة')).toContainText('الإخلاص ١ – الناس ٦');
-  await task(page, 'المراجعة القريبة').getByRole('button', { name: 'سمع', exact: true }).click();
+  await task(page, 'المراجعة القريبة').getByRole('button', { name: 'تسميع', exact: true }).click();
   await waitHpage(page);
   await expect(hpage(page).locator('.kpage__title h2')).toHaveText('المراجعة القريبة');
   await revealAll(page, 'أتممت المراجعة ✓');
@@ -224,7 +224,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
   await expect(dayText(page)).toHaveText('التالي: اليوم ٧ من ٧، المراجعة الكبيرة');
 
   // اليوم ٧: المراجعة الكبيرة بوحدتها، ثم الختم
-  await task(page, 'المراجعة الكبيرة').getByRole('button', { name: 'سمع', exact: true }).click();
+  await task(page, 'المراجعة الكبيرة').getByRole('button', { name: 'تسميع', exact: true }).click();
   await waitHpage(page);
   await expect(hpage(page).locator('.kpage__title h2')).toContainText('المراجعة الكبيرة، ');
   await revealAll(page, 'أتممت المراجعة ✓');
