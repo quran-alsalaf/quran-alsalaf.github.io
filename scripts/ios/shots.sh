@@ -149,26 +149,28 @@ fi
 go pause 1; state listen-paused
 # «Home» لا يفتح قفل المحاكي (iOS 26)، فيبقى مقفلًا وما بعده خلف القفل (٢٠٢٦-١٢-١٧): إعادة فتح التطبيق تُظهره
 relaunch
-# تحميل قارئ لكامل القرآن في الخلفية (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ثم يُغلق التطبيق
-# ويُفتح فيكمل من حيث وقف (جلسة الآيفون في الخلفية)، ويزيد عدد ملفاته، ثم يُوقف مؤقتًا
+# تحميل قارئ لكامل القرآن (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ويتقدّم عدد ملفاته، ثم يُوقف
+# مؤقتًا بعد ثوانٍ (لا يُحمَّل القارئ كله في كل فحص: ٦٢٣٦ ملفًّا)، ويبقى متوقفًا بما حُمِّل بعد إعادة فتح التطبيق.
+# والمحاكي لا يدعم التحميل في الخلفية، فيكمل فيه بالجلسة العادية ("mode":"foreground")
 dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
-go reciter 4; shot iphone-reciter-start
+go reciter 2; shot iphone-reciter-start
 cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/reciter-start.json"; log "  بدء تحميل القارئ: $(cat "$OUT/reciter-start.json" 2>/dev/null)"
 dl reciter-1
-sleep 20
+sleep 4
 dl reciter-2
-relaunch
-sleep 15
-dl reciter-3
-go picker 3; shot iphone-reciter-progress
-C1=$(field reciter-1 count); C3=$(field reciter-3 count)
-if [ "${C3:-0}" -gt "${C1:-0}" ] 2>/dev/null && grep -q '"status":"downloading"' "$OUT/reciter-3.json" 2>/dev/null; then
-  log "  ✓ تحميل القارئ يتقدّم ويكمل بعد إعادة فتح التطبيق ($C1 ← $C3)"
+go picker 2; shot iphone-reciter-progress
+C1=$(field reciter-1 count); C2=$(field reciter-2 count)
+if [ "${C2:-0}" -gt "${C1:-0}" ] 2>/dev/null && grep -q '"status":"downloading"' "$OUT/reciter-2.json" 2>/dev/null; then
+  log "  ✓ تحميل القارئ يتقدّم ($C1 ← $C2)"
 else
-  log "  ✗ تحميل القارئ لم يتقدّم: $C1 ← $C3"
+  log "  ✗ تحميل القارئ لم يتقدّم: $C1 ← $C2"
 fi
 go dlpause 3; dl reciter-paused; shot iphone-reciter-paused
-if grep -q '"active":null' "$OUT/reciter-paused.json" 2>/dev/null; then log "  ✓ أُوقف التحميل مؤقتًا"; else log "  ✗ لم يُوقف التحميل"; fi
+if grep -q '"active":null' "$OUT/reciter-paused.json" 2>/dev/null && grep -q 'paused [0-9]' "$OUT/reciter-paused.json" 2>/dev/null; then log "  ✓ أُوقف التحميل مؤقتًا"; else log "  ✗ لم يُوقف التحميل"; fi
+relaunch
+dl reciter-restored
+CP=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-paused.json"); CR=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-restored.json")
+if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمِّل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark
