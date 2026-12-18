@@ -26,7 +26,8 @@ jobs:
     # ماك بمعالج إنتل: أجهزة ماك بمعالجات آبل (arm64) في GitHub شحيحة هذه الأيام، فبقي الفحص عليها ينتظر ثم أُلغي
     # مرارًا (٢٠٢٦-١٢-١٦). والمحاكي يعمل على الاثنين
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    # ٢٠٢٦-١٢-١٨: جهاز ماك سحابي بطيء أخذ ١٣ دقيقة لتشغيل المحاكي وحده، فانقطعت اللقطات قبل الآيباد
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,7 +85,7 @@ jobs:
           brew install applesimutils
       - name: اللقطات على محاكيي الآيفون والآيباد
         # حدّ لهذه الخطوة وحدها: إن طالت رُفع ما التُقط وسجله في الخطوتين التاليتين
-        timeout-minutes: 55
+        timeout-minutes: 75
         run: bash scripts/ios/shots.sh ios/App/build/Build/Products/Debug-iphonesimulator/App.app ios-shots
       - uses: actions/upload-artifact@v4
         if: always()
