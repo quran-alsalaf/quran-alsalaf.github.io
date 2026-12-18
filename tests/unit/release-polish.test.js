@@ -156,3 +156,12 @@ describe('لا شدّة في نصوص الواجهة', () => {
     expect(Object.keys(en).some((k) => /\u0651/.test(k))).toBe(false);
   });
 });
+
+describe('المطوّر', () => {
+  it('«سند الأصالة» في سياسة الخصوصية وبيانات المتجر (حساب منشأة)', () => {
+    const privacy = read('public/privacy.html');
+    expect(privacy).toContain('تطبيق «قرآن السلف» من «سند الأصالة»');
+    expect(privacy).toContain('<p>المطوّر: «سند الأصالة».</p>');
+    expect(read('store/google-play.md')).toContain('- **اسم المطوّر (Developer name):** سند الأصالة');
+  });
+});
