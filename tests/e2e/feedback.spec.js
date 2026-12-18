@@ -1,5 +1,5 @@
 // ترتيب الإعدادات و«رأيك يهمنا» (الجلسة ٣ ب، ٢٠٢٦-١١-٢٠؛ وصفحة واحدة منذ ٢٠٢٦-١٢-١٨ بلا «الإعدادات التخصيصية»)،
-// وفي آخرها: عن التطبيق، والمساعدة والتواصل (كان «للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وقيم التطبيق (في التطبيق
+// وفي آخرها: عن التطبيق، والمساعدة والتواصل (كان «للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وتقييم التطبيق (في التطبيق
 // الأصلي وحده)، وشارك التطبيق
 import { test, expect } from '@playwright/test';
 import { clickTopbar, copied, isLaptop, openApp, openSettingsPanel } from './helpers.js';
@@ -34,8 +34,8 @@ test('الإعدادات صفحة واحدة: المظهر، ثم المصحف،
   await expect(settings(page).getByRole('heading', { name: 'الإعدادات التخصيصية' })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'تواصل معنا' })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'للشكاوى والاقتراحات' })).toHaveCount(0);
-  // في الموقع لا متجر: لا «قيم التطبيق»
-  await expect(page.getByRole('button', { name: 'قيم التطبيق' })).toHaveCount(0);
+  // في الموقع لا متجر: لا «تقييم التطبيق»
+  await expect(page.getByRole('button', { name: 'تقييم التطبيق' })).toHaveCount(0);
   await expect(main.getByRole('radiogroup', { name: 'الرواية' })).toHaveCount(1);
   await expect(main.getByRole('switch')).toHaveCount(2);
 
