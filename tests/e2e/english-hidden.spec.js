@@ -37,12 +37,12 @@ test('من اختار الإنجليزية من قبل: يرى العربية ب
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
-  // مربع الآية والتدبّر بالعربية: لا ترجمة معانٍ، والتفسير الافتراضي الميسّر
+  // مربع الآية والتدبُّر بالعربية: لا ترجمة معانٍ، والتفسير الافتراضي الميسّر
   await longPress(page, 8);
   await expect(page.locator('.vmenu__picker')).toBeVisible();
   await expect(page.locator('.trans')).toHaveCount(0);
   await page.locator('.vbox').getByRole('button', { name: 'إغلاق' }).click();
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await expect(page.locator('.study .tpick__btn')).toHaveText('الميسّر');
   await expect(page.locator('.study__mt')).toHaveCount(0);
   await expect(page.locator('.trans')).toHaveCount(0);

@@ -1,4 +1,4 @@
-// وضع تسميع معاني الكلمات (٢٠٢٦-١٢-٠٩): الدخول من «التدبّر» ومن بطاقة «معاني»، والمجموعات، والمراحل الثلاث،
+// وضع تسميع معاني الكلمات (٢٠٢٦-١٢-٠٩): الدخول من «التدبُّر» ومن بطاقة «معاني»، والمجموعات، والمراحل الثلاث،
 // والاختبار بتقييمه وإعادة ما لم يُعرف، والخروج
 import { test, expect } from '@playwright/test';
 import { clickDock, longPress, openApp } from './helpers.js';
@@ -8,7 +8,7 @@ const words = (page) => recite(page).locator('.mrec__word').allTextContents();
 const stage = (page, name) => recite(page).getByRole('tab', { name: new RegExp(name) });
 
 async function openFromStudy(page) {
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await expect(page.locator('section.study')).toHaveClass(/study--open/);
   await page.locator('section.study').getByRole('tab', { name: 'معاني الكلمات' }).click();
   await expect(page.locator('section.study .study__words th').first()).toBeVisible();
@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
 });
 
-test('من «التدبّر»: مجموعات متساوية، والتعرّف بالترتيب الأصلي والمعاني مخفية', async ({ page }) => {
+test('من «التدبُّر»: مجموعات متساوية، والتعرّف بالترتيب الأصلي والمعاني مخفية', async ({ page }) => {
   const all = await openFromStudy(page);
   const box = recite(page);
   // الفاتحة (١٢ كلمة) في الجوال، والصفحتان ١–٢ (٢٠ كلمة) في اللابتوب: مجموعتان متساويتان
@@ -108,7 +108,7 @@ test('الاختبار: مزيج من إخفاء المعنى وإخفاء ال�
   await expect(box.locator('.mrec__groupName')).toHaveText('المجموعة ٢ من ٢');
   await expect(stage(page, 'التعرّف')).toHaveAttribute('aria-selected', 'true');
 
-  // الأخيرة: تخطّي ما لم يُعرف ينهي المجموعة، و«إنهاء» يرجع إلى «التدبّر»
+  // الأخيرة: تخطّي ما لم يُعرف ينهي المجموعة، و«إنهاء» يرجع إلى «التدبُّر»
   await stage(page, 'الاختبار').click();
   await answerAll(page, { missFirst: true });
   await box.getByRole('button', { name: 'تخطَّ' }).click();
@@ -124,7 +124,7 @@ test('الاختبار: مزيج من إخفاء المعنى وإخفاء ال�
   await expect(page.locator('section.study')).toHaveClass(/study--open/);
 });
 
-test('«خروج» وEsc يرجعان إلى «التدبّر» من أي مرحلة', async ({ page }) => {
+test('«خروج» وEsc يرجعان إلى «التدبُّر» من أي مرحلة', async ({ page }) => {
   await openFromStudy(page);
   await stage(page, 'الضبط').click();
   await recite(page).getByRole('button', { name: 'خروج' }).click();

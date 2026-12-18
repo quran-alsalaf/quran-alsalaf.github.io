@@ -28,8 +28,8 @@ for (const [theme, bg] of THEMES) {
     });
 
     // نص التفسير بخط المحتوى (Scheherazade New منذ ٢٠٢٦-١١-١٦) وآياته المقتبسة بلون التطبيق
-    test('التدبّر', async ({ page }) => {
-      await clickDock(page, 'التدبّر');
+    test('التدبُّر', async ({ page }) => {
+      await clickDock(page, 'التدبُّر');
       await expect(page.locator('.study .study__item').first()).toBeVisible();
       await page.locator('.dock').evaluate((el) => el.classList.remove('dock--open'));
       await settle(page);
@@ -157,7 +157,7 @@ test.describe('الإنجليزية', () => {
     await expect(page).toHaveScreenshot('en-khatma-new.png');
   });
 
-  test('التدبّر بالإنجليزية', async ({ page }) => {
+  test('التدبُّر بالإنجليزية', async ({ page }) => {
     await clickDock(page, 'Reflection');
     await expect(page.locator('.study .study__item').first()).toBeVisible();
     // وترجمة المعاني تحت الآيات («اللغات» ٢): تُحمَّل بعد الآيات

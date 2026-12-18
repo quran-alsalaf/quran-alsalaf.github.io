@@ -248,7 +248,7 @@ test.describe('الواجهة الإنجليزية', () => {
     expect(text).toBe('Assalamu alaikum,');
   });
 
-  test('التدبّر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {
+  test('التدبُّر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {
     await dock(page, 'Reflection');
     const study = page.locator('.study');
     await expect(study.locator('.study__item').first()).toBeVisible();

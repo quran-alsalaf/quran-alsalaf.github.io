@@ -137,3 +137,17 @@ describe('أندرويد', () => {
     expect(read('android/app/src/main/java/com/quranalsalaf/app/audio/QuranDownloadService.java')).toContain('tr("إيقاف مؤقت", "Pause")');
   });
 });
+
+// الشدّة وحدها على الباء قبل الراء («التدبّر») يرسمها خط الواجهة (Amiri) منحرفة عن حرفها غير واضحة، فتُكتب بحركتها
+// («التدبُّر»، «تتدبَّر») فتستقر فوق الباء (بطلب صاحب المشروع ٢٠٢٦-١٢-١٨)
+describe('الشدّة في «التدبُّر»', () => {
+  const files = ['src/App.jsx', 'src/components/StudySheet.jsx', 'src/components/AboutPage.jsx', 'src/lib/welcome.js', 'src/lib/faq.js', 'public/privacy.html'];
+  it('لا شدّة بلا حركة على الباء قبل الراء في نصوص الواجهة', () => {
+    for (const f of files) expect(read(f), f).not.toMatch(/بّر/);
+    expect(SLIDES.map((s) => s.title)).toContain('التدبُّر');
+  });
+  it('اسم الزرّ والصفحة «التدبُّر» مترجم بالمفتاح الجديد', () => {
+    expect(en['التدبُّر']).toBeTruthy();
+    expect(Object.keys(en).some((k) => /بّر/.test(k))).toBe(false);
+  });
+});

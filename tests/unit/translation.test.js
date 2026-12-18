@@ -124,7 +124,7 @@ describe('ذكر المصدر', () => {
     expect(ABOUT_TRANSLATION).toMatch(/مركز رواد للترجمة/);
   });
 
-  it('سطر المصدر تحت الترجمة في التدبّر', () => {
+  it('سطر المصدر تحت الترجمة في التدبُّر', () => {
     expect(translationCredit(DATA)).toBe(`Translation of the meanings: Rowwad Translation Center (QuranEnc.com, v${DATA.version})`);
     expect(translationCredit(null)).toBe('');
   });

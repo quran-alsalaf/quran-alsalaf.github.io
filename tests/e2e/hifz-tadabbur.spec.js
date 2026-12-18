@@ -233,7 +233,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
   const done = side(page).locator('.khatma__card--done.ht-card');
   await expect(done.locator('.khatma__title')).toHaveText('أتممت ختمة الحفظ والتدبر');
   expect((await stored(page, 'hq.khatmasDone')).hifzTadabbur).toBe(1);
-  // مقدارا الاستماع و«التدبّر» المحفوظان لم يتغيّرا
+  // مقدارا الاستماع و«التدبُّر» المحفوظان لم يتغيّرا
   expect(await stored(page, 'hq.contentRange')).toBeNull();
   expect(await stored(page, 'hq.range')).toBeNull();
 

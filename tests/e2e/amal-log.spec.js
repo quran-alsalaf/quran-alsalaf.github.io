@@ -1,5 +1,5 @@
 // سجل العمل بالآيات (٢٠٢٦-١٢-٠٩، الجلسة ٤ب من الختمات): «عملت به» تحت كل توجيه مع «كيف عملت به؟» وتاريخه،
-// والتعديل والحذف مع «تراجع»، وصفحة «سجل العمل» مرتبة بالسور من «التدبّر» ومن تفاصيل ختمة التدبر، وتنبيه يوم
+// والتعديل والحذف مع «تراجع»، وصفحة «سجل العمل» مرتبة بالسور من «التدبُّر» ومن تفاصيل ختمة التدبر، وتنبيه يوم
 // العمل بالآيات في الختمة، وبقاء التسجيلات بعد حذف الختمة، وورش
 import { expect, test } from '@playwright/test';
 import { QURAN, clickDock, clickTopbar, openApp, stored } from './helpers.js';
@@ -17,7 +17,7 @@ async function open(page, storage = {}) {
   await openApp(page, storage);
 }
 async function openActions(page) {
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await study(page).getByRole('tab', { name: 'العمل بالآيات' }).click();
   await expect(action(study(page))).toBeVisible();
 }
@@ -33,7 +33,7 @@ const actionsDay = {
   from: 0, head: 0, planStart: '2026-11-15', done: 0, doneBefore: 0, step: 2, parts: [], daysDone: 2, lastDone: '2026-11-15', finished: null, reminder: null,
 };
 
-test('«عملت به» في «التدبّر»: التسجيل بـ«كيف عملت به؟» وتاريخه، والتعديل، والحذف مع «تراجع»، وتسجيل آخر', async ({ page }) => {
+test('«عملت به» في «التدبُّر»: التسجيل بـ«كيف عملت به؟» وتاريخه، والتعديل، والحذف مع «تراجع»، وتسجيل آخر', async ({ page }) => {
   await open(page);
   await openActions(page);
   const box = action(study(page));
@@ -75,7 +75,7 @@ test('«عملت به» في «التدبّر»: التسجيل بـ«كيف ع�
   expect((await stored(page, 'hq.amal')).length).toBe(2);
 });
 
-test('صفحة «سجل العمل»: من «التدبّر»، مرتبة بالسور، والتعديل منها، وتُغلق بالرجوع وEsc', async ({ page }) => {
+test('صفحة «سجل العمل»: من «التدبُّر»، مرتبة بالسور، والتعديل منها، وتُغلق بالرجوع وEsc', async ({ page }) => {
   await open(page);
   await openActions(page);
   await study(page).getByRole('button', { name: 'سجل العمل' }).click();

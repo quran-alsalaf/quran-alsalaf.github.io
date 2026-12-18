@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 const ref = (list) => (list.length === 1 ? oneVerse(list[0]) : versesText(list));
 
 test('صفحات المحتوى: زر واحد «نسخ المحتوى» في كل تبويب، ولا «نسخ الآيات»', async ({ page }) => {
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   for (const tab of ['التفسير', 'معاني الكلمات', 'العمل بالآيات']) {
     await study(page).getByRole('tab', { name: tab }).click();
     // وفي وسط صفّ «معاني الكلمات» زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
@@ -56,7 +56,7 @@ test('صفحات المحتوى: زر واحد «نسخ المحتوى» في ك
 });
 
 test('صفحات المحتوى: نسخ التفسير اسمه ثم كل آية وتفسيرها، للصفحة الظاهرة', async ({ page }, testInfo) => {
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
   const shown = isLaptop(testInfo) ? [...pageVerses(1), ...pageVerses(2)] : pageVerses(1);
@@ -70,7 +70,7 @@ test('صفحات المحتوى: نسخ التفسير اسمه ثم كل آية
 test('صفحات المحتوى: نسخ التفسير (الميسّر والمختصر والسعدي) والمعاني والعمل للمقدار المحدد، آيةً ثم محتواها', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.contentRange', '[1,3]'));
   await downloadedTafsir(page, 'saadi');
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
 
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
@@ -118,7 +118,7 @@ test('صفحات المحتوى: آية السعدي التي لا كلام خا
     localStorage.setItem('hq.tafsir', 'saadi');
   }, [a, c]);
   await downloadedTafsir(page, 'saadi');
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   expect(await copied(page)).toBe(
     ['تيسير الكريم الرحمن في تفسير كلام المنان (تفسير السعدي)', `${versesText([a, b])}\n${para(SAADI.verses[a])}`, `${oneVerse(c)}\n${para(SAADI.verses[c])}`].join('\n\n')
@@ -130,7 +130,7 @@ test('صفحات المحتوى: آية السعدي التي لا كلام خا
 test('مقدار بلا عمل بالآيات: زر نسخ المحتوى معطّل', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.contentRange', '[0,0]'));
   await page.reload();
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await study(page).getByRole('tab', { name: 'العمل بالآيات' }).click();
   await expect(study(page).getByRole('button', { name: 'نسخ المحتوى' })).toBeDisabled();
 });
@@ -197,7 +197,7 @@ test('بلا واجهة الحافظة: يُنسخ بالطريقة البديل
     window.__execOk = true;
     document.execCommand = (cmd) => cmd === 'copy' && window.__execOk;
   });
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
   await page.evaluate(() => (window.__execOk = false));

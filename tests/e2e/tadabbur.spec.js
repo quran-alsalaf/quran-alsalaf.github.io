@@ -1,7 +1,7 @@
 // ختمة التدبر (٢٠٢٦-١٢-٠٩، الجلسة ٤أ): ظهورها في شاشة «ختمة جديدة»، والإنشاء خطوات (الاتجاه، والنطاق على حدود
 // المقررات، والطريقة، وعدد المقررات أو المدة)، وأيام الدورة الثلاثة بصفحاتها (التفسير ومعاني الكلمات، ثم الفوائد، ثم
 // العمل بالآيات)، و«إنهاء» تسميع المعاني يسجّل سطرها، والدائرة مع «تراجع»، وتعديل الخطة، والختم ثم «ابدأ ختمة تدبر
-// جديدة»، والدورة بلا فوائد يومان، وأن مقدار «التدبّر» المحفوظ لا يتغيّر، وورش
+// جديدة»، والدورة بلا فوائد يومان، وأن مقدار «التدبُّر» المحفوظ لا يتغيّر، وورش
 import { expect, test } from '@playwright/test';
 import { QURAN, clickTopbar, openApp, pickVerse, stored } from './helpers.js';
 
@@ -212,7 +212,7 @@ test('أيام الدورة بصفحاتها: التفسير ومعاني الك
   const done = side(page).locator('.khatma__card--done.tadabbur-card');
   await expect(done.locator('.khatma__title')).toHaveText('أتممت ختمة التدبر');
   expect((await stored(page, 'hq.khatmasDone')).tadabbur).toBe(1);
-  // مقدار «التدبّر» المحفوظ لم يتغيّر بصفحات الختمة
+  // مقدار «التدبُّر» المحفوظ لم يتغيّر بصفحات الختمة
   expect(await stored(page, 'hq.contentRange')).toBeNull();
 
   await done.getByRole('button', { name: 'ابدأ ختمة تدبر جديدة' }).click();

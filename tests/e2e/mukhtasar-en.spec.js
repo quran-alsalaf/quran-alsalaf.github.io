@@ -10,7 +10,7 @@ const EN = { 'hq.lang': 'en', 'hq.page': '2' };
 const firstSentence = (s) => s.split(/(?<=[.;:])\s/)[0];
 const study = (page) => page.locator('.study');
 
-test('التدبّر بالإنجليزية: المختصر الإنجليزي افتراضيًّا بوسمه، ومقاصد السورة وفوائد الآيات بالإنجليزية', async ({ page }) => {
+test('التدبُّر بالإنجليزية: المختصر الإنجليزي افتراضيًّا بوسمه، ومقاصد السورة وفوائد الآيات بالإنجليزية', async ({ page }) => {
   await openApp(page, EN);
   await clickDock(page, 'Reflection');
   const picker = study(page).locator('.tpick__btn');
@@ -53,7 +53,7 @@ test('قائمة التفاسير بالإنجليزية: المختصر الإ�
 
 test('بالعربية: لا يظهر المختصر الإنجليزي في القائمة، والافتراضي الميسّر', async ({ page }) => {
   await openApp(page, { 'hq.page': '2', 'hq.tafsir.en': 'mukhtasar-en' });
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبُّر');
   const picker = study(page).locator('.tpick__btn');
   await expect(picker).toHaveText('الميسّر');
   await expect(study(page).locator('.study__mt')).toHaveCount(0);
