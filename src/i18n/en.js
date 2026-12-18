@@ -264,7 +264,7 @@ export default {
   "وضع التسميع": "Recitation test mode",
   "عن التطبيق": "About the app",
   "المساعدة والتواصل": "Help & contact",
-  "قيم التطبيق": "Rate the app",
+  "تقييم التطبيق": "Rate the app",
   "شارك التطبيق": "Share the app",
   "اللغة": "Language",
   "لغة التطبيق": "App language (اللغة)",
