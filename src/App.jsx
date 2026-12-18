@@ -53,23 +53,23 @@ import { useContentUpdates } from './lib/contentUpdate.js';
 import { hafsList, hafsRange, shownBookmarks, shownNotes, shownOf, shownRange } from './lib/verseMap.js';
 import './App.css';
 
-// أقصر مدّة تبقى فيها شاشة الافتتاح ولو كانت البيانات جاهزة فورًا من ذاكرة
-// الجهاز، ليُرى الشعار لحظةً عند كل فتح كما نصّت المواصفة (الفصل ١١) لا وميضًا.
+// أقصر مدة تبقى فيها شاشة الافتتاح ولو كانت البيانات جاهزة فورًا من ذاكرة
+// الجهاز، ليُرى الشعار لحظةً عند كل فتح كما نصت المواصفة (الفصل ١١) لا وميضًا.
 // وتبقى أطول من ذلك إن طال تحميل المصحف أول مرة.
 const SPLASH_MIN_MS = 0; // لا شاشة ثانية: تكفي شاشة النظام (أيقونة التطبيق) ثم المصحف مباشرة
 const SPLASH_FADE_MS = 420;
 // الأزرار العائمة الظاهرة بتحريك الفأرة تختفي بعد توقفها هذه المدة
 const MOUSE_IDLE_MS = 2500;
-// مهلة احتياطية لزوال التمييز المؤقت إن لم تُرسم الآية (كتعذّر خط صفحتها)
+// مهلة احتياطية لزوال التمييز المؤقت إن لم تُرسم الآية (كتعذر خط صفحتها)
 const FLASH_FALLBACK_MS = 12000;
 
-// مهام ختمة «الحفظ والتدبر» التي تُفتح في صفحة الحفظ، ونوع الصفحة لكلٍّ (وما سواها في صفحة يوم التدبر)
+// مهام ختمة «الحفظ والتدبر» التي تُفتح في صفحة الحفظ، ونوع الصفحة لكلٍ (وما سواها في صفحة يوم التدبر)
 const HT_PAGE = { hifz: 'learn', listen: 'listen', near: 'near', far: 'big' };
 
 export default function App() {
-  // مصحف حفص (يُحمَّل دائمًا)، ومصحف ورش (يُحمَّل متى اختيرت ورش). والمعروض quran: ورش إن اختيرت وحُمِّلت،
+  // مصحف حفص (يُحمل دائمًا)، ومصحف ورش (يُحمل متى اختيرت ورش). والمعروض quran: ورش إن اختيرت وحُملت،
   // وإلا حفص. وبيانات المستخدم والمحتوى بترقيم حفص، فتُنقل في ورش إلى ترقيمه وتُحفظ بترقيم حفص
-  // (src/lib/verseMap.js، «الروايات» الجلسة ٢). والاستماع وحده موقوف في ورش حتى قرّائه (الجلسة ٣)
+  // (src/lib/verseMap.js، «الروايات» الجلسة ٢). والاستماع وحده موقوف في ورش حتى قرائه (الجلسة ٣)
   const [hafs, setHafs] = useState(null);
   const [warshData, setWarshData] = useState(null);
   const riwayah = useRiwayah();
@@ -82,9 +82,9 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   const [splashLeaving, setSplashLeaving] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
-  // الشاشة الترحيبية «دليل التطبيق» (src/lib/welcome.js): تلقائيًّا للمستخدم الجديد، ومن الإعدادات متى شاء
+  // الشاشة الترحيبية «دليل التطبيق» (src/lib/welcome.js): تلقائيًا للمستخدم الجديد، ومن الإعدادات متى شاء
   const [guideOpen, setGuideOpen] = useState(shouldShowWelcome);
-  // فُتح الدليل من «عن التطبيق» (لا تلقائيًّا عند أول فتح)
+  // فُتح الدليل من «عن التطبيق» (لا تلقائيًا عند أول فتح)
   const [guideManual, setGuideManual] = useState(false);
   // الأزرار العائمة (الشريط العلوي والخانتان السفليتان) مخفية أصلًا، فيملأ المصحف الشاشة؛
   // وتظهر معًا بلمسة على الصفحة وتختفي بأخرى (بطلب صاحب المشروع)
@@ -110,14 +110,14 @@ export default function App() {
     () => (hafs && khatma.hifzTadabbur && !khatma.hifzTadabbur.finished ? hifzTadabburState(hafs, khatma.hifzTadabbur) : null),
     [hafs, khatma.hifzTadabbur]
   );
-  // الآية المميَّزة تمييزًا مؤقتًا بعد الانتقال إليها من البحث: { v: موضعها، n }
+  // الآية المميزة تمييزًا مؤقتًا بعد الانتقال إليها من البحث: { v: موضعها، n }
   const [flash, setFlash] = useState(null);
   // صفحة لوحة الإعدادات الظاهرة: الإعدادات نفسها، أو صفحة فرعية فيها («عن التطبيق»)
   const [settingsPage, setSettingsPage] = useState('main');
-  // صفحات المحتوى (تفسير · معاني الكلمات · العمل بالآيات): تُفتح بزرّها في الشريط السفلي —
+  // صفحات المحتوى (تفسير · معاني الكلمات · العمل بالآيات): تُفتح بزرها في الشريط السفلي —
   // صفحة كاملة في عرض الصفحة الواحدة، ولوحة متمركزة في عرض الصفحتين (الفصل ٥)
   const [studyOpen, setStudyOpen] = useState(false);
-  // وضع القراءة (٢٠٢٦-١٠-١٨): تدفّق رأسي بتمرير تلقائي. لا يُحفظ بين الجلسات: يفتح التطبيق بالعادي دائمًا
+  // وضع القراءة (٢٠٢٦-١٠-١٨): تدفق رأسي بتمرير تلقائي. لا يُحفظ بين الجلسات: يفتح التطبيق بالعادي دائمًا
   const [reading, setReading] = useState(false);
   // التسميع بالكشف (٢٠٢٦-١١-١٦، src/lib/recite.js): null خارجه، وفيه حال الكشف { صفحة: عدد كلماتها المكشوفة }.
   // لا يُحفظ: الخروج منه يُنسي ما كُشف. وقائمة «أخطائي» فوقه
@@ -125,7 +125,7 @@ export default function App() {
   const reciting = recite !== null;
   const [mistakesOpen, setMistakesOpen] = useState(false);
   const [page, setPage] = useState(readLastPage);
-  // الصفحتان معًا (الشاشات الكبيرة): يبلّغ به القارئ بحسب المساحة المتاحة
+  // الصفحتان معًا (الشاشات الكبيرة): يبلغ به القارئ بحسب المساحة المتاحة
   const [spread, setSpread] = useState(false);
   const shownPages = useMemo(() => (spread ? [spreadStart(page), spreadStart(page) + 1] : [page]), [spread, page]);
   const user = useUserData();
@@ -156,21 +156,21 @@ export default function App() {
     [quran, hafs, contentVerses]
   );
 
-  // الضغط المطوّل على آية، وقائمة اختيار آية النطاق، والتنبيه القصير
+  // الضغط المطول على آية، وقائمة اختيار آية النطاق، والتنبيه القصير
   const [pressed, setPressed] = useState(null);
   // منتقي الآيات: { target: 'listen' | 'content', mode: 'start' | 'end' }
   const [picking, setPicking] = useState(null);
   const [gotoPage, setGotoPage] = useState(null);
   const [toast, setToast] = useState(null);
-  // action: زرّ في الرسالة { label, run } (مثل «تراجع» بعد تسجيل مهمة في الختمة)، فتبقى أطول ليُضغط
+  // action: زر في الرسالة { label, run } (مثل «تراجع» بعد تسجيل مهمة في الختمة)، فتبقى أطول ليُضغط
   const showToast = useCallback((text, action = null) => setToast({ text, action, n: Date.now() }), []);
   useEffect(() => {
     if (!toast) return undefined;
     const t = setTimeout(() => setToast(null), toast.action ? 5000 : 2600);
     return () => clearTimeout(t);
   }, [toast]);
-  // تحميل القرّاء على الجهاز (src/lib/offline.js): رسالة عند اكتماله أو توقّفه أينما كان المستخدم،
-  // والتحقق عند الفتح أن ما سُجِّل محمَّلًا ما زال محفوظًا
+  // تحميل القراء على الجهاز (src/lib/offline.js): رسالة عند اكتماله أو توقفه أينما كان المستخدم،
+  // والتحقق عند الفتح أن ما سُجل محملًا ما زال محفوظًا
   useEffect(() => onOfflineNotice(showToast), [showToast]);
   useEffect(() => {
     verifyDownloads();
@@ -178,11 +178,11 @@ export default function App() {
   }, []);
 
   // الاستماع (الفصل ٦): المقدار المسموع مقدار الاستماع المحدد. وبلا مقدار (٢٠٢٦-١١-١١): من أول الصفحة
-  // الظاهرة (أو أول اليمنى من الصفحتين) متتابعًا إلى آخر المصحف، يقلّب الصفحات معه بلا توقف ولا تكرار
+  // الظاهرة (أو أول اليمنى من الصفحتين) متتابعًا إلى آخر المصحف، يقلب الصفحات معه بلا توقف ولا تكرار
   // للمقدار. والتنزيل بلا مقدار يبقى للصفحة أو الصفحتين الظاهرتين (range)
   const player = usePlayer();
   const [listenOpen, setListenOpen] = useState(false);
-  // ما يُنزَّل للاستماع بلا إنترنت: المقدار المحدد، أو من آية البداية إلى آخر صفحتها إن حُددت البداية
+  // ما يُنزل للاستماع بلا إنترنت: المقدار المحدد، أو من آية البداية إلى آخر صفحتها إن حُددت البداية
   // وحدها، وإلا الصفحة أو الصفحتان الظاهرتان
   const listenVerses = useMemo(
     () => (quran && !selection && listenStart != null ? pageVerses(quran, quran.verses[listenStart].p).filter((v) => v >= listenStart) : range),
@@ -198,16 +198,16 @@ export default function App() {
         : spread
         ? t('من الصفحتين {a}–{b} متتابعًا', { a: toArabicDigits(shownPages[0]), b: toArabicDigits(shownPages[1]) })
         : t('من الصفحة {n} متتابعًا', { n: toArabicDigits(page) }));
-  // ما يُشغَّل: المقدار المحدد؛ وإلا من آية البداية إن حُددت وحدها، أو من أول الآيات الظاهرة، إلى آخر المصحف
+  // ما يُشغل: المقدار المحدد؛ وإلا من آية البداية إن حُددت وحدها، أو من أول الآيات الظاهرة، إلى آخر المصحف
   const playFrom = listenStart ?? shownVerses[0];
   const playVerses = () =>
     selection ? range : Array.from({ length: quran.verses.length - playFrom }, (_, i) => playFrom + i);
-  // مقدار الاستماع الذي بدأ به التشغيل الجاري (كما حُفظ: بداية ونهاية، أو بداية وحدها): إن عُدِّل أثناءه
-  // طُبِّق عند إغلاق نافذة الاستماع («تم»)
+  // مقدار الاستماع الذي بدأ به التشغيل الجاري (كما حُفظ: بداية ونهاية، أو بداية وحدها): إن عُدل أثناءه
+  // طُبق عند إغلاق نافذة الاستماع («تم»)
   const playedSel = useRef(null);
   const sameSel = (a, b) => a?.[0] === b?.[0] && a?.[1] === b?.[1];
   // نقل المصحف إلى صفحة آية إن لم تكن ظاهرة: صفحتها في عرض الصفحة الواحدة، وزوجها في عرض الصفحتين
-  // (Reader يحوّل الصفحة إلى أول زوجها)
+  // (Reader يحول الصفحة إلى أول زوجها)
   const showVerse = (v) => {
     const p = quran.verses[v].p;
     if (!shownPages.includes(p)) setGotoPage({ page: p, n: Date.now() });
@@ -222,10 +222,10 @@ export default function App() {
     if (play(quran, playVerses(), !selection) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
     // أخطاء التشغيل نفسه تظهر من التأثير أدناه (player.error)
   };
-  // زرّ «تشغيل» في بطاقة الضغط المطوّل (٢٠٢٦-١١-١٢): قراءة عادية من هذه الآية بالقارئ المحدد، بلا
+  // زر «تشغيل» في بطاقة الضغط المطول (٢٠٢٦-١١-١٢): قراءة عادية من هذه الآية بالقارئ المحدد، بلا
   // نهاية ولا تكرار، متتابعةً إلى آخر المصحف. فيصير مقدار الاستماع «البداية = هذه الآية» بلا نهاية،
   // ويُرجَع تكرار الآية وتكرار المقدار كلاهما إلى «بدون تكرار» (فلا يعود تكرار سابق للمقدار إن أُضيفت
-  // نهاية بعدها)؛ ثم يعدّل المستخدم من نافذة الاستماع ما شاء (النهاية والقارئ والتكرار) فيُطبَّق عند
+  // نهاية بعدها)؛ ثم يعدل المستخدم من نافذة الاستماع ما شاء (النهاية والقارئ والتكرار) فيُطبق عند
   // إغلاقها كالمعتاد. وإن كان استماع جارٍ بدأ من هذه الآية بدله
   const playFromVerse = (v) => {
     saveRange([v]);
@@ -235,9 +235,9 @@ export default function App() {
     const verses = Array.from({ length: quran.verses.length - v }, (_, i) => v + i);
     if (play(quran, verses, true) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
-  // «تشغيل الآية وحدها» من مربع الضغط المطوّل (٢٠٢٦-١١-١٢): مقدار الاستماع يصير هذه الآية بدايةً ونهاية،
+  // «تشغيل الآية وحدها» من مربع الضغط المطول (٢٠٢٦-١١-١٢): مقدار الاستماع يصير هذه الآية بدايةً ونهاية،
   // وتُقرأ times مرة: بتكرار الآية (فالبسملة قبلها مرة واحدة إن كانت أول سورتها)، و«بلا نهاية» بتكرار
-  // المقدار (فتكرار الآية لا يعرف «بلا نهاية»). ثم يُعدَّل التكرار من نافذة الاستماع كالمعتاد
+  // المقدار (فتكرار الآية لا يعرف «بلا نهاية»). ثم يُعدل التكرار من نافذة الاستماع كالمعتاد
   const playVerseAlone = (v, times) => {
     saveRange([v, v]);
     setListenSettings(times === FOREVER ? { verseRepeat: 1, rangeRepeat: FOREVER } : { verseRepeat: times, rangeRepeat: 1 });
@@ -246,7 +246,7 @@ export default function App() {
     if (play(quran, [v]) === 'unsupported') showToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
   };
   // إغلاق نافذة الاستماع أثناء التشغيل بعد تعديل المقدار: الآية الجارية خارج المقدار الجديد ⇐ يبدأ من
-  // أوله بعدّاد تكرار جديد؛ وداخله ⇐ يكمل من حيث هو وينتهي عند النهاية الجديدة (retarget)
+  // أوله بعداد تكرار جديد؛ وداخله ⇐ يكمل من حيث هو وينتهي عند النهاية الجديدة (retarget)
   const closeListen = () => {
     setListenOpen(false);
     if (player.status === 'idle' || sameSel(user.range, playedSel.current)) return;
@@ -256,29 +256,29 @@ export default function App() {
   useEffect(() => {
     if (player.error) showToast(player.error.text);
   }, [player.error, showToast]);
-  // انتهاء مؤقّت التلاوة (src/lib/player.js)
+  // انتهاء مؤقت التلاوة (src/lib/player.js)
   useEffect(() => {
     if (player.notice) showToast(player.notice.text);
   }, [player.notice, showToast]);
   // التقليب التلقائي: عند بدء كل آية (ومنها إعادة المقدار وتكرار الآية) إن لم تكن صفحتها ظاهرة انتقل
   // المصحف إليها — صفحةً في عرض الصفحة الواحدة، وزوجًا في عرض الصفحتين (فالانتقال إلى صفحة من الزوج
-  // الظاهر لا يغيّره). ويُقارَن بالصفحات الظاهرة فعلًا لا بآخر صفحة طُلبت، فإن قلّب المستخدم بيده أعاده
-  // إلى صفحة القارئ عند بدء الآية التالية. (كان يُقارَن بآخر صفحة طلبها التقليب نفسه، فإذا قلّب المستخدم
+  // الظاهر لا يغيره). ويُقارَن بالصفحات الظاهرة فعلًا لا بآخر صفحة طُلبت، فإن قلب المستخدم بيده أعاده
+  // إلى صفحة القارئ عند بدء الآية التالية. (كان يُقارَن بآخر صفحة طلبها التقليب نفسه، فإذا قلب المستخدم
   // بيده لم يعُد المصحف إلى القارئ ما دامت الآيات في تلك الصفحة.)
   const shownRef = useRef(shownPages);
   shownRef.current = shownPages;
   const hifzOpenRef = useRef(null);
   hifzOpenRef.current = hifzOpen;
   useEffect(() => {
-    // صفحة ختمة الحفظ تقلّب مصحفها هي مع القارئ (HifzPage)، فلا يتحرك المصحف خلفها
+    // صفحة ختمة الحفظ تقلب مصحفها هي مع القارئ (HifzPage)، فلا يتحرك المصحف خلفها
     if (!quran || player.v == null || !quran.verses[player.v] || hifzOpenRef.current) return;
     const p = quran.verses[player.v].p;
     if (!shownRef.current.includes(p)) setGotoPage({ page: p, n: Date.now() });
   }, [quran, player.v, player.n]);
 
   // الإخفات (٢٠٢٦-١١-١١): يتبع مقدار صفحات المحتوى وحده، فيُخفت في المصحف ما خارجه ويزول بإلغائه،
-  // ولو أثناء الاستماع. ومقدار الاستماع لا يُخفت شيئًا؛ والآية الجارية مظلَّلة، وإن كانت خارج مقدار
-  // صفحات المحتوى بقي نصّها شفافًا وتظليلها خلفه (MushafPage.css)
+  // ولو أثناء الاستماع. ومقدار الاستماع لا يُخفت شيئًا؛ والآية الجارية مظللة، وإن كانت خارج مقدار
+  // صفحات المحتوى بقي نصها شفافًا وتظليلها خلفه (MushafPage.css)
   // التنبيه عند الوصول إلى صفحة فيها بداية ربع (٢٠٢٦-١١-١٣): رسالة بنوعه ووميض علامته. ولا تنبيه عند
   // أول فتح للتطبيق، ولا في وضع القراءة، ولا والمصحف خلف صفحات المحتوى أو صفحة الورد (src/lib/rubs.js)
   const rubFlash = useRubAlert({
@@ -288,7 +288,7 @@ export default function App() {
     onToast: showToast,
   });
   // الملاحظات والعلامات بترقيم المصحف المعروض (في ورش: كل آية حفص ⇐ ما يقابلها). والآيات الجارية تلاوتها:
-  // آيات المقطع الجاري كلها (آيتان في ملف واحد تُظلَّلان معًا، src/lib/player.js)
+  // آيات المقطع الجاري كلها (آيتان في ملف واحد تُظللان معًا، src/lib/player.js)
   const marks = useMemo(
     () => ({
       notes: quran ? shownNotes(quran, user.notes) : null,
@@ -318,8 +318,8 @@ export default function App() {
   };
   const readingMarks = useMemo(() => ({ ...marks, range: null, playing: null, rubFlash: null }), [marks]);
 
-  // التسميع: يدخل من صفحته في الإعدادات على الصفحة الظاهرة، ويُوقَف الصوت (فلا يُسمع ما يُسمَّع ولا يقلّب
-  // المصحف وحده). وفيه لا تُظلَّل الآيات بالعلامات ولا غيرها، ولا إخفات لمقدار المحتوى
+  // التسميع: يدخل من صفحته في الإعدادات على الصفحة الظاهرة، ويُوقَف الصوت (فلا يُسمع ما يُسمع ولا يقلب
+  // المصحف وحده). وفيه لا تُظلل الآيات بالعلامات ولا غيرها، ولا إخفات لمقدار المحتوى
   const startRecite = () => {
     closeSettings();
     setChromeOpen(false);
@@ -336,8 +336,8 @@ export default function App() {
     [marks, recite]
   );
   // «كشف كلمة» (max = 1) و«كشف الآية» (بقيتها): في الصفحة الظاهرة، أو في الزوج اليمنى ثم اليسرى.
-  // وإن كُشفت كلها قُلّبت إلى التالية (بطلب صاحب المشروع)، فتظهر مخفية ويكشفها الضغط التالي. إلا أثناء
-  // الضغط المطوّل على «كشف كلمة» (hold): يقف عند آخر الصفحة. النتيجة: أكُشف شيء؟
+  // وإن كُشفت كلها قُلبت إلى التالية (بطلب صاحب المشروع)، فتظهر مخفية ويكشفها الضغط التالي. إلا أثناء
+  // الضغط المطول على «كشف كلمة» (hold): يقف عند آخر الصفحة. النتيجة: أكُشف شيء؟
   const revealNext = (max, hold = false) => {
     const next = reveal(quran, shownPages, recite, max);
     if (next) {
@@ -353,7 +353,7 @@ export default function App() {
   const onWordTap = useCallback((p, wi) => {
     setRecite((s) => (s ? hideFrom(s, shownRef.current, p, wi) ?? s : s));
   }, []);
-  // صفحة الورد تنبّه ببداية الربع وحدها (KhatmaPage)
+  // صفحة الورد تنبه ببداية الربع وحدها (KhatmaPage)
   const khatmaMarks = useMemo(() => ({ ...marks, range: null, playing: null, flash: null, rubFlash: null }), [marks]);
 
   // تعديل الملاحظة من القائمة اليمنى (٢٠٢٦-١١-١٥): ينقل المصحف إلى صفحة الآية ويفتح بطاقة ملاحظتها نفسها.
@@ -369,8 +369,8 @@ export default function App() {
     setPressed({ v, rect });
   }, []);
 
-  // اختيار آية من المنتقي: البداية ثم النهاية، كلٌّ في مقداره. واختيار البداية وحده لا يحرّك المصحف.
-  // ومقدار الاستماع لا يحرّكه عند التحديد أصلًا (ينتقل عند التشغيل، startListening). أما مقدار صفحات
+  // اختيار آية من المنتقي: البداية ثم النهاية، كلٌ في مقداره. واختيار البداية وحده لا يحرك المصحف.
+  // ومقدار الاستماع لا يحركه عند التحديد أصلًا (ينتقل عند التشغيل، startListening). أما مقدار صفحات
   // المحتوى (٢٠٢٦-١١-١١، بدل إبقاء المصحف مكانه): عند اكتماله ينتقل المصحف خلف صفحات المحتوى إلى صفحة
   // أول آية فيه (وزوجها في عرض الصفحتين)، فإذا أغلقها وجد المقدار أمامه وما خارجه مُخفَت
   // (والمقدار يُحفظ بترقيم حفص: في ورش من أول ما يقابل البداية إلى آخر ما يقابل النهاية)
@@ -386,7 +386,7 @@ export default function App() {
     setPicking(null);
   };
 
-  // فتح صفحات المحتوى بزرّها وحده، وإغلاقها بزرّ الرجوع (أو ✕) وEsc والنقر خارج اللوحة، وبزرّ
+  // فتح صفحات المحتوى بزرها وحده، وإغلاقها بزر الرجوع (أو ✕) وEsc والنقر خارج اللوحة، وبزر
   // الرجوع في أندرويد: فتحها يضيف خطوة إلى سجل المتصفح، والرجوع فيه يغلقها
   const studyRef = useRef(null);
   const openStudy = useCallback(() => {
@@ -403,7 +403,7 @@ export default function App() {
     else setStudyOpen(false);
   }, []);
   useEffect(() => {
-    // خطوة متبقية من جلسة سابقة (إعادة تحميل والصفحة مفتوحة) لا تُعدّ مفتوحة
+    // خطوة متبقية من جلسة سابقة (إعادة تحميل والصفحة مفتوحة) لا تُعد مفتوحة
     if (window.history.state?.hqStudy) window.history.replaceState(null, '');
     const onPop = () => {
       if (window.history.state?.hqStudy) return;
@@ -415,7 +415,7 @@ export default function App() {
   }, []);
 
   // لوحة الإعدادات (يسارًا) والقائمة الجانبية (يمينًا) لا تُفتحان معًا: فتح إحداهما يغلق الأخرى.
-  // فتح الإعدادات يضيف خطوة إلى سجل المتصفح (وصفحتها الفرعية خطوة ثانية)، فزرّ الرجوع في أندرويد
+  // فتح الإعدادات يضيف خطوة إلى سجل المتصفح (وصفحتها الفرعية خطوة ثانية)، فزر الرجوع في أندرويد
   // يرجع من «عن التطبيق» إلى الإعدادات ثم يغلقها. وكل إغلاق آخر (✕، النقر خارجها، السحب، Esc)
   // يرجع في السجل بقدر خطواتها
   const openSettings = useCallback(() => {
@@ -455,7 +455,7 @@ export default function App() {
       // بلا سجل: سهم الرجوع وحده
     }
   }, []);
-  // صفحة الختمة: فتحها يغلق القائمة ويضيف خطوة إلى سجل المتصفح (فزرّ الرجوع في أندرويد يغلقها)،
+  // صفحة الختمة: فتحها يغلق القائمة ويضيف خطوة إلى سجل المتصفح (فزر الرجوع في أندرويد يغلقها)،
   // وإغلاقها بأي طريق يعيد القائمة على تبويب الختمة، فيُرى الورد التالي أو التهنئة
   const openKhatma = useCallback(() => {
     setSideMenuOpen(false);
@@ -464,7 +464,7 @@ export default function App() {
     try {
       window.history.pushState({ hqKhatma: true }, '');
     } catch {
-      // بلا سجل: تُغلق بزرّ الرجوع فيها
+      // بلا سجل: تُغلق بزر الرجوع فيها
     }
   }, []);
   const khatmaOpenRef = useRef(false);
@@ -503,7 +503,7 @@ export default function App() {
       try {
         window.history.pushState({ hqHifz: true }, '');
       } catch {
-        // بلا سجل: تُغلق بزرّ الرجوع فيها
+        // بلا سجل: تُغلق بزر الرجوع فيها
       }
     },
     [player.status]
@@ -565,7 +565,7 @@ export default function App() {
     try {
       window.history.pushState({ hqTadabbur: true }, '');
     } catch {
-      // بلا سجل: تُغلق بزرّ الرجوع فيها
+      // بلا سجل: تُغلق بزر الرجوع فيها
     }
   }, []);
   const afterTadabbur = useCallback(() => {
@@ -604,12 +604,12 @@ export default function App() {
   }, []);
 
   // تذكير الختمة اليومي (تطبيق أندرويد، الجلسة ٣ أ — src/lib/reminders.js): تُرسل إشعارات الأيام القادمة إلى
-  // أندرويد كلما تغيّرت الختمتان، وكلما رجع المستخدم إلى التطبيق (فقد يكون اليوم تغيّر). والضغط على الإشعار
-  // يفتح صفحة مهمة يوم ختمته، أو تبويب «الختمة» إن أتمّها (الجلسة ٦، openTarget أدناه)
+  // أندرويد كلما تغيرت الختمتان، وكلما رجع المستخدم إلى التطبيق (فقد يكون اليوم تغير). والضغط على الإشعار
+  // يفتح صفحة مهمة يوم ختمته، أو تبويب «الختمة» إن أتمها (الجلسة ٦، openTarget أدناه)
   const [sideTabRequest, setSideTabRequest] = useState(null);
   // والضغط على ويدجت «آية اليوم» (الجلسة ٣ ج ٢ — src/lib/ayahOfDay.js): { h: آية حفص، n } حتى تُفتح صفحتها
   const [ayahOpen, setAyahOpen] = useState(null);
-  // والضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» (الجلسة ٦): { type, n } حتى يُحمَّل المصحف
+  // والضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» (الجلسة ٦): { type, n } حتى يُحمل المصحف
   const [khatmaOpenReq, setKhatmaOpenReq] = useState(null);
   const remindRef = useRef(null);
   remindRef.current = { wird: khatma.wird, hifz: khatma.hifz, review: khatma.review, tadabbur: khatma.tadabbur, hifzTadabbur: khatma.hifzTadabbur, hafs, khatmaOpen, hifzOpen, tadabburOpen, riwayah };
@@ -680,7 +680,7 @@ export default function App() {
 
   // ---------- الفأرة ولوحة المفاتيح ----------
   // تحريك الفأرة يُظهر الأزرار العائمة (وسهمي التقليب)، وتختفي بعد توقفها — إلا والمؤشر فوقها
-  // أو التركيز فيها. ولمس الشاشة يبقى كما كان: لمسة تُظهرها وأخرى تخفيها، بلا مؤقّت.
+  // أو التركيز فيها. ولمس الشاشة يبقى كما كان: لمسة تُظهرها وأخرى تخفيها، بلا مؤقت.
   const [mouseUi, setMouseUi] = useState(false);
   const hideTimer = useRef(0);
   const quiet = useRef(null); // موضع نقرة أخفت الأزرار: لا تعود بحركة يسيرة بعدها
@@ -710,7 +710,7 @@ export default function App() {
     const onDown = (e) => {
       if (e.pointerType !== 'mouse') setMouseUi(false);
     };
-    // لوحة المفاتيح وحدها: أول Tab يُظهر الأزرار العائمة ويركّز أولها
+    // لوحة المفاتيح وحدها: أول Tab يُظهر الأزرار العائمة ويركز أولها
     const onKey = (e) => {
       if (e.key !== 'Tab' || readingRef.current || hasOpenLayer()) return;
       if (document.activeElement?.closest?.('.topbar, .dock')) return;
@@ -744,7 +744,7 @@ export default function App() {
     },
     [scheduleHide]
   );
-  // التطبيق الأصلي (أندرويد، ٢٠٢٦-١١-١٨): زرّ الرجوع يغلق المفتوح أولًا (src/lib/native.js)، ولون أيقونات
+  // التطبيق الأصلي (أندرويد، ٢٠٢٦-١١-١٨): زر الرجوع يغلق المفتوح أولًا (src/lib/native.js)، ولون أيقونات
   // شريطي النظام يتبع خلفية القراءة. وفي الموقع لا يعمل منهما شيء
   const chromeOpenRef = useRef(false);
   chromeOpenRef.current = chromeOpen;
@@ -761,7 +761,7 @@ export default function App() {
       exit: () => exitApp().catch(() => {}),
     });
     const unlisten = listenBackButton(onBack);
-    // والآيفون بلا زرّ رجوع: السحب من الحافة اليمنى يغلق الطبقة المفتوحة (src/lib/edgeBack.js). ويعمل في متصفح
+    // والآيفون بلا زر رجوع: السحب من الحافة اليمنى يغلق الطبقة المفتوحة (src/lib/edgeBack.js). ويعمل في متصفح
     // الاختبار بمفتاح qs.edgeBack (tests/e2e/edge-back.spec.js)
     const unedge = installEdgeBack({ force: localStorage.getItem('qs.edgeBack') === '1' });
     const unbars = followSystemBars();
@@ -785,12 +785,12 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     const minDelay = new Promise((r) => setTimeout(r, SPLASH_MIN_MS));
-    // يُنتظر خط الصفحة التي يُفتح عليها المصحف، وخطّا إطار السورة والبسملة، لتظهر الصفحة
-    // كاملة من أول إطار. وإن تعذّر خط الصفحة (لا اتصال في أول فتح لها) لا يُعطَّل الافتتاح.
+    // يُنتظر خط الصفحة التي يُفتح عليها المصحف، وخطا إطار السورة والبسملة، لتظهر الصفحة
+    // كاملة من أول إطار. وإن تعذر خط الصفحة (لا اتصال في أول فتح لها) لا يُعطل الافتتاح.
     // ومعه خط الصفحة المقابلة لها، فإن فُتح المصحف صفحتين ظهرتا معًا
     const last = readLastPage();
-    // ومن اختار ورش يُفتح على مصحف ورش: بياناته وخطّا صفحتيه وخط بسملته. فإن تعذّر (لا اتصال ولم يُحمَّل من
-    // قبل) فُتح على حفص، ويُنبَّه بعد الافتتاح (أدناه)
+    // ومن اختار ورش يُفتح على مصحف ورش: بياناته وخطا صفحتيه وخط بسملته. فإن تعذر (لا اتصال ولم يُحمل من
+    // قبل) فُتح على حفص، ويُنبه بعد الافتتاح (أدناه)
     const r = readRiwayah() === 'warsh' ? 'warsh' : undefined;
     const fonts = Promise.all([
       loadPageFont(last, r),
@@ -818,7 +818,7 @@ export default function App() {
     };
   }, []);
 
-  // اختيار ورش (من الإعدادات أو شاشة الاختيار): يُحمَّل مصحفه أول مرة، ويبقى حفص معروضًا حتى يكتمل. وإن تعذّر
+  // اختيار ورش (من الإعدادات أو شاشة الاختيار): يُحمل مصحفه أول مرة، ويبقى حفص معروضًا حتى يكتمل. وإن تعذر
   // رجعت الرواية إلى حفص برسالة. وعند التبديل يُوقف الصوت، وتُغلق ما كان مفتوحًا على آية بترقيم الرواية الأخرى
   useEffect(() => {
     if (riwayah !== 'warsh' || warshData || !hafs) return undefined;
@@ -828,7 +828,7 @@ export default function App() {
       () => {
         if (!alive) return;
         setRiwayah('hafs');
-        showToast(t('تعذّر تحميل مصحف ورش؛ تحقّق من الاتصال ثم أعد المحاولة'));
+        showToast(t('تعذر تحميل مصحف ورش؛ تحقق من الاتصال ثم أعد المحاولة'));
       }
     );
     return () => {
@@ -854,13 +854,13 @@ export default function App() {
     shownRiwayah.current = now;
   }, [quran, warsh]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // الانتقال إلى صفحة من القائمة الجانبية أو البحث؛ ومن نتيجة آية في البحث تُميَّز الآية تمييزًا مؤقتًا
+  // الانتقال إلى صفحة من القائمة الجانبية أو البحث؛ ومن نتيجة آية في البحث تُميز الآية تمييزًا مؤقتًا
   const gotoPageNumber = useCallback((p, verse) => {
     setGotoPage({ page: p, n: Date.now() });
     setFlash(verse == null ? null : { v: verse, n: Date.now() });
   }, []);
 
-  // الضغط على ويدجت «آية اليوم»: صفحة الآية في المصحف المعروض وتمييزها المؤقت، بعد أن يُحمَّل مصحف الرواية،
+  // الضغط على ويدجت «آية اليوم»: صفحة الآية في المصحف المعروض وتمييزها المؤقت، بعد أن يُحمل مصحف الرواية،
   // وتُغلق قبلها اللوحات والصفحات المفتوحة؛ إلا صفحة الورد أو الحفظ فيبقى فيها (كالضغط على إشعار التذكير)
   useEffect(() => {
     if (!ayahOpen || !quran || (riwayah === 'warsh' && !warsh)) return;
@@ -879,7 +879,7 @@ export default function App() {
   }, [ayahOpen, quran, riwayah, warsh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // الضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» (الجلسة ٦، src/lib/reminders.js ← openTarget): صفحة
-  // مهمة يومها بحسب حالها، أو تبويب «الختمة» إن أتمّ ما عليه أو خُتمت؛ بعد أن يُحمَّل المصحف. ومن كان في صفحة
+  // مهمة يومها بحسب حالها، أو تبويب «الختمة» إن أتم ما عليه أو خُتمت؛ بعد أن يُحمل المصحف. ومن كان في صفحة
   // ورد أو حفظ أو تدبر يبقى فيها
   useEffect(() => {
     if (!khatmaOpenReq || !quran || !hafs) return;
@@ -1011,11 +1011,11 @@ export default function App() {
           {failed && <LoadError />}
         </main>
 
-        {/* الزرّان السفليان (٢٠٢٦-١١-١٠): «الاستماع للآيات» يمينًا و«صفحات المحتوى» يسارًا —
-            في التخطيط من اليمين لليسار يقع أول عنصر يمينًا. ولا زرّ لتحديد المقدار هنا: لكلٍّ
+        {/* الزران السفليان (٢٠٢٦-١١-١٠): «الاستماع للآيات» يمينًا و«صفحات المحتوى» يسارًا —
+            في التخطيط من اليمين لليسار يقع أول عنصر يمينًا. ولا زر لتحديد المقدار هنا: لكلٍ
             من الاستماع وصفحات المحتوى تحديده داخله.
             وهما مخفيتان أصلًا (بطلب صاحب المشروع)، تنزلقان من الأسفل فوق الصفحة عند اللمس أو
-            تحريك الفأرة، فلا يتغير حجم خط المصحف بظهورهما. وفي عرض الصفحتين يقع كل زرّ تحت
+            تحريك الفأرة، فلا يتغير حجم خط المصحف بظهورهما. وفي عرض الصفحتين يقع كل زر تحت
             صفحته بعرض سطرها كاملًا (App.css) */}
         {reciting && quran && (
           <ReciteBar
@@ -1064,11 +1064,11 @@ export default function App() {
               </div>
             )}
             {/* صفحات المحتوى، وفيها ✕ صغير ما دام لها مقدار (٢٠٢٦-١١-١٢): يلغيه فورًا ويزيل الإخفات دون أن
-                يفتحها. وهو زرّ مستقل فوق طرف الخانة (لا داخل زرّها)، بمساحة لمس كاملة الارتفاع لا تتداخل مع
-                مساحة فتحها، ويُفسح له الزرّ مكانه فيبقى اسمه في وسط ما بقي */}
+                يفتحها. وهو زر مستقل فوق طرف الخانة (لا داخل زرها)، بمساحة لمس كاملة الارتفاع لا تتداخل مع
+                مساحة فتحها، ويُفسح له الزر مكانه فيبقى اسمه في وسط ما بقي */}
             <div className={`dock__study${user.contentRange?.length ? ' dock__study--range' : ''}`}>
               <button className="dock__slot" type="button" disabled={!quran} onClick={openStudy}>
-                <span className="dock__label">{t('التدبُّر')}</span>
+                <span className="dock__label">{t('التدبر')}</span>
               </button>
               {quran && user.contentRange?.length > 0 && (
                 <button type="button" className="dock__clear" onClick={() => saveContentRange(null)} aria-label={t('إلغاء مقدار المحتوى')} title={t('إلغاء المقدار')}>
@@ -1236,13 +1236,13 @@ export default function App() {
   );
 }
 
-// يظهر إن تعذّر تحميل المصحف في أول فتح (قبل أن يُخزَّن على الجهاز)
+// يظهر إن تعذر تحميل المصحف في أول فتح (قبل أن يُخزن على الجهاز)
 function LoadError() {
   return (
     <div className="load-error" role="alert">
-      <p className="load-error__title">{t('تعذّر تحميل المصحف')}</p>
+      <p className="load-error__title">{t('تعذر تحميل المصحف')}</p>
       <p className="load-error__hint">
-        {t('يُحمَّل المصحف مرة واحدة عند أول فتح، ثم يعمل بلا إنترنت. تحقّق من الاتصال ثم أعد المحاولة.')}
+        {t('يُحمل المصحف مرة واحدة عند أول فتح، ثم يعمل بلا إنترنت. تحقق من الاتصال ثم أعد المحاولة.')}
       </p>
       <button className="load-error__retry" type="button" onClick={() => window.location.reload()}>
         {t('إعادة المحاولة')}
@@ -1259,8 +1259,8 @@ function PlayIcon() {
   );
 }
 
-// زرّ إعدادات الاستماع أثناء التشغيل، وما دام مؤقّت التلاوة مضبوطًا يصير الزرّ نفسه ما بقي منه
-// («٢٨ د» بأيقونة ساعة)، فيفتح النافذة كما هو لتغييره أو إلغائه (٢٠٢٦-١١-١٦). مكوّن مستقل يُعاد رسمه
+// زر إعدادات الاستماع أثناء التشغيل، وما دام مؤقت التلاوة مضبوطًا يصير الزر نفسه ما بقي منه
+// («٢٨ د» بأيقونة ساعة)، فيفتح النافذة كما هو لتغييره أو إلغائه (٢٠٢٦-١١-١٦). مكون مستقل يُعاد رسمه
 // كل ثانية وحده لا التطبيق كله
 function ListenSettingsButton({ onClick }) {
   const left = useTimerTick();
@@ -1276,7 +1276,7 @@ function ListenSettingsButton({ onClick }) {
       ? t('يتبقى {time}', { time: countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true) })
       : t('تقف التلاوة بعد الآية الجارية');
   return (
-    <button type="button" className="dock__ctl dock__ctl--timer" onClick={onClick} aria-label={t('إعدادات الاستماع، مؤقّت التلاوة: {s}', { s: spoken })}>
+    <button type="button" className="dock__ctl dock__ctl--timer" onClick={onClick} aria-label={t('إعدادات الاستماع، مؤقت التلاوة: {s}', { s: spoken })}>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="13" r="7.5" stroke="currentColor" strokeWidth="1.7" />
         <path d="M12 9.5V13l2.3 1.6M10 3h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

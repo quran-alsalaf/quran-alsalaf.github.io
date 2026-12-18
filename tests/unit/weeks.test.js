@@ -80,7 +80,7 @@ describe('المصدر والبناء', () => {
     contiguous(W_MEMOS.weeks, W_QURAN.verses.length);
   });
 
-  it('تشغيله مرة ثانية لا يغيّر شيئًا', () => {
+  it('تشغيله مرة ثانية لا يغير شيئًا', () => {
     expect(mergeWeeks(MEMOS.weeks, parseWeeks(SRC, QURAN), QURAN)).toEqual(MEMOS.weeks);
   });
 

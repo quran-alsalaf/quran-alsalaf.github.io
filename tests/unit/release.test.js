@@ -93,7 +93,7 @@ describe('سير عمل النشر', () => {
     expect(wf).not.toContain('status: completed');
   });
 
-  it('سجلّ النشر فيه النسخة الحالية', () => {
+  it('سجل النشر فيه النسخة الحالية', () => {
     expect(read('store/RELEASES.md')).toContain(`| ${readVersion()} | \`${tagFor(readVersion())}\``);
   });
 });

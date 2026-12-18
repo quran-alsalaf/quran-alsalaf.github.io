@@ -31,7 +31,7 @@ describe('المستخدم الجديد', () => {
     expect(shouldShowWelcome(s)).toBe(false);
   });
 
-  it('بعد الإتمام (ابدأ أو تخطَّ) لا يظهر، ولا يرجع جديدًا', () => {
+  it('بعد الإتمام (ابدأ أو تخط) لا يظهر، ولا يرجع جديدًا', () => {
     const s = memory();
     detectNewUser(s);
     markWelcomeSeen(s);
@@ -57,7 +57,7 @@ describe('المستخدم الجديد', () => {
 
 describe('الشرائح', () => {
   it('ست شرائح بترتيبها المعتمد، والأخيرة تذكر أن الدليل في الإعدادات', () => {
-    expect(SLIDES.map((s) => s.title)).toEqual(['أهلًا بك في قرآن السلف', 'الضغط المطوّل', 'التدبُّر', 'القائمة اليمنى', 'الاستماع', 'الإعدادات']);
+    expect(SLIDES.map((s) => s.title)).toEqual(['أهلًا بك في قرآن السلف', 'الضغط المطول', 'التدبر', 'القائمة اليمنى', 'الاستماع', 'الإعدادات']);
     expect(SLIDES.at(-1).note).toContain('«عن التطبيق»');
     for (const s of SLIDES) expect(s.text.length).toBeGreaterThan(20);
   });

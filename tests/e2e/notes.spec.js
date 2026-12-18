@@ -11,7 +11,7 @@ const card = (page) => page.getByRole('dialog', { name: 'ملاحظة' });
 const side = (page) => page.locator('.sidemenu');
 const toast = (page) => page.locator('.toast');
 
-// قائمة المشاركة في الجهاز محاكاة: يُحفظ ما أُرسل إليها نصًّا. وnone: متصفح بلا مشاركة (فيُنسخ النص)
+// قائمة المشاركة في الجهاز محاكاة: يُحفظ ما أُرسل إليها نصًا. وnone: متصفح بلا مشاركة (فيُنسخ النص)
 const mockShare = (page, none = false) =>
   page.evaluate((none) => {
     window.__shared = [];
@@ -59,7 +59,7 @@ test('إدراج الآية: لا تظهر قبله، ثم مستطيل منفص
   await expect(card(page).locator('.vcard__textarea')).toHaveValue('تعليقي على الآية');
 });
 
-test('✕ يزيل الآية ويُبقي التعليق ويُرجع زرّ الإدراج، ويُحفظ ذلك', async ({ page }) => {
+test('✕ يزيل الآية ويُبقي التعليق ويُرجع زر الإدراج، ويُحفظ ذلك', async ({ page }) => {
   await open(page, { 3: { text: 'باقٍ', verse: true } });
   await openNote(page, 3);
   await card(page).getByRole('button', { name: 'إزالة الآية من الملاحظة' }).click();
@@ -70,7 +70,7 @@ test('✕ يزيل الآية ويُبقي التعليق ويُرجع زرّ ا
   expect(await stored(page, 'hq.notes')).toEqual({ 3: 'باقٍ' });
 });
 
-test('الآية وحدها بلا تعليق تُحفظ ملاحظةً، وزرّ الحذف يحذف الآية والتعليق معًا', async ({ page }) => {
+test('الآية وحدها بلا تعليق تُحفظ ملاحظةً، وزر الحذف يحذف الآية والتعليق معًا', async ({ page }) => {
   await open(page);
   await openNote(page, 4);
   // لا مشاركة قبل أن يكون في الملاحظة شيء

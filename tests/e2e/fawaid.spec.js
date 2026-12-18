@@ -10,7 +10,7 @@ const study = (page) => page.locator('section.study');
 const h = (s, a) => QURAN.verses.findIndex((v) => v.s === s && v.a === a);
 // الصفحات الظاهرة إذا فُتح المصحف على الصفحة p: هي وحدها في الجوال، وزوجها في اللابتوب
 const shown = (p, laptop) => (laptop ? (p % 2 ? [p, p + 1] : [p - 1, p]) : [p]);
-// الفوائد التي تمسّ آيات الصفحات
+// الفوائد التي تمس آيات الصفحات
 const fawaidOf = (pages) => {
   const vs = new Set(pages.flatMap(pageVerses));
   return F.items.filter((f) => [...vs].some((v) => v >= f.v[0] && v <= f.v[1]));
@@ -21,7 +21,7 @@ const EMPTY = Array.from({ length: 604 }, (_, i) => i + 1).find((p) => !fawaidOf
 const EMPTY_RANGE = [pageVerses(EMPTY)[0], pageVerses(EMPTY).at(-1)];
 
 async function openTab(page) {
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   await expect(study(page)).toHaveClass(/study--open/);
   await study(page).getByRole('tab', { name: 'الفوائد' }).click();
   await expect(study(page).getByRole('tab', { name: 'الفوائد' })).toHaveAttribute('aria-selected', 'true');
@@ -101,7 +101,7 @@ test('آيات بلا فوائد: «لا فوائد في هذه الآيات»،
   await expect(study(page).getByRole('button', { name: 'نسخ المحتوى' })).toBeDisabled();
 });
 
-test('مربع «فوائد» لآية بلا فوائد: «لا فوائد لهذه الآية» بلا زرّ نسخ', async ({ page }) => {
+test('مربع «فوائد» لآية بلا فوائد: «لا فوائد لهذه الآية» بلا زر نسخ', async ({ page }) => {
   await openApp(page, { 'hq.page': String(EMPTY) });
   await longPress(page, pageVerses(EMPTY)[1]);
   await page.getByRole('menuitem', { name: 'فوائد' }).click();
@@ -122,7 +122,7 @@ test('ورش: الفوائد على الآيات المقابلة', async ({ pag
   await expect(study(page).locator('.faida').filter({ hasText: 'قال ابن القيم رحمه الله:' })).toHaveCount(1);
 });
 
-test('الختمة الأولى: الكلمات الملوّنة في صورة الفائدة عناوين بلون التطبيق', async ({ page }) => {
+test('الختمة الأولى: الكلمات الملونة في صورة الفائدة عناوين بلون التطبيق', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await openTab(page);
   const faida = study(page).locator('.faida').filter({ hasText: 'نخصّك وحدك بالعبادة والاستعانة' });

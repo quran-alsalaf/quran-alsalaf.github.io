@@ -15,7 +15,7 @@ const wword = (page, v) => page.locator(`.sheet--current .mushaf-page--warsh .w[
 const hword = (page, v) => page.locator(`.sheet--current .mushaf-page:not(.mushaf-page--warsh) .w[data-v="${v}"]`).first();
 const toast = (page) => page.locator('.toast');
 const side = (page) => page.locator('.sidemenu');
-const study = (page) => page.getByRole('dialog', { name: 'التدبُّر' });
+const study = (page) => page.getByRole('dialog', { name: 'التدبر' });
 
 async function openWarsh(page, storage = {}) {
   await openApp(page, { 'hq.riwayah': 'warsh', 'hq.page': '1', ...storage });
@@ -116,7 +116,7 @@ test('آية ورش تقابل آيتين من حفص: ملاحظتاهما تظ
   await card.getByRole('button', { name: 'حفظ' }).click();
   expect(await stored(page, 'hq.notes')).toEqual({ [h(2, 1)]: 'الأولى معدّلة', [h(2, 2)]: 'الثانية' });
 
-  // ومن القائمة: كلٌّ منهما بسطره، والتعديل يفتح ملاحظته هو
+  // ومن القائمة: كلٌ منهما بسطره، والتعديل يفتح ملاحظته هو
   await clickTopbar(page, 'القائمة');
   await side(page).getByRole('tab', { name: 'الملاحظات' }).click();
   await expect(side(page).locator('.sidemenu__row')).toHaveCount(2);
@@ -127,7 +127,7 @@ test('آية ورش تقابل آيتين من حفص: ملاحظتاهما تظ
 
 test('التفسير والمعاني والعمل في مربع الآية بترقيم ورش', async ({ page }) => {
   await openWarsh(page);
-  // الفاتحة ١ في ورش: تفسير البسملة ثم «الحمد لله» (الميسّر، الافتراضي)
+  // الفاتحة ١ في ورش: تفسير البسملة ثم «الحمد لله» (الميسر، الافتراضي)
   await longPressWarsh(page, w(1, 1));
   const box = page.getByRole('dialog', { name: 'الفاتحة: ١' });
   await box.getByRole('menuitem', { name: 'تفسير' }).click();
@@ -154,7 +154,7 @@ test('التفسير والمعاني والعمل في مربع الآية بت
 
 test('صفحات المحتوى في ورش: آيات الصفحة بنص ورش، والمقدار يُحفظ بترقيم حفص ويُخفت ما خارجه', async ({ page }) => {
   await openWarsh(page);
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   await expect(study(page)).toBeVisible();
   const items = study(page).locator('.study__item');
   await expect(items.first().locator('.study__box--verse')).toHaveText(W.verses[w(1, 1)].t.join(' '));

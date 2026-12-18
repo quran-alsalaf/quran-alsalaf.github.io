@@ -12,23 +12,23 @@ import { t } from '../lib/i18n.js';
 /*
   إعدادات الاستماع (الفصل ٦): بطاقة تنزلق من أسفل الشاشة عند الخانة اليمنى —
   القارئ (يُفتح من صفه قائمة كاملة، لا قائمة منسدلة)، وتكرار الآية، وتكرار المقدار
-  (ومعه «بلا نهاية»)، ثم زرّ التشغيل الفوري، وتحته تنزيل منفصل اختياري للاستماع بلا إنترنت.
+  (ومعه «بلا نهاية»)، ثم زر التشغيل الفوري، وتحته تنزيل منفصل اختياري للاستماع بلا إنترنت.
   continuous: لا مقدار كامل، فالاستماع متتابع إلى آخر المصحف بلا تكرار للمقدار — من آية البداية إن حُددت
   وحدها (٢٠٢٦-١١-١٢)، وإلا من الصفحة الظاهرة
-  (فيُعطَّل «تكرار المقدار»)، وverses آيات الصفحة أو الصفحتين الظاهرتين للتنزيل وحده.
+  (فيُعطل «تكرار المقدار»)، وverses آيات الصفحة أو الصفحتين الظاهرتين للتنزيل وحده.
   label: وصف المقدار المسموع (مقدار الاستماع المحدد، وإلا «من الصفحة … متتابعًا»)، suras: سوره.
   وفي أعلاها شريط «تحديد مقدار الآيات» خاص بالاستماع (٢٠٢٦-١١-١٠): range وonPickStart/onPickEnd/onClearRange،
-  مستقل عن مقدار صفحات المحتوى، ولا يُخفت شيئًا في المصحف. وتعديله أثناء التشغيل يُطبَّق عند الإغلاق («تم»).
-  والقارئ قارئ رواية المصحف المعروض (٢٠٢٦-١١-١٥): في ورش قرّاء ورش وحدهم، ولكل رواية قارئها المختار.
-  و«مؤقّت التلاوة» (٢٠٢٦-١١-١٦) تحت «تكرار المقدار»: بلا مؤقت أو دقائق من القائمة أو «وقت آخر…» (١–٣٦٠
-  دقيقة). قبل التشغيل يُضبط فورًا (ويبدأ عدّه مع «تشغيل»)، وأثناءه يُطبَّق عند إغلاق النافذة كالمقدار.
+  مستقل عن مقدار صفحات المحتوى، ولا يُخفت شيئًا في المصحف. وتعديله أثناء التشغيل يُطبق عند الإغلاق («تم»).
+  والقارئ قارئ رواية المصحف المعروض (٢٠٢٦-١١-١٥): في ورش قراء ورش وحدهم، ولكل رواية قارئها المختار.
+  و«مؤقت التلاوة» (٢٠٢٦-١١-١٦) تحت «تكرار المقدار»: بلا مؤقت أو دقائق من القائمة أو «وقت آخر…» (١–٣٦٠
+  دقيقة). قبل التشغيل يُضبط فورًا (ويبدأ عده مع «تشغيل»)، وأثناءه يُطبق عند إغلاق النافذة كالمقدار.
 */
 export default function ListenSheet({ quran, verses, continuous, label, suras, range, onPickStart, onPickEnd, onClearRange, onPlay, onClose, onToast }) {
   const player = usePlayer();
   const { settings, download } = player;
   const active = player.status !== 'idle';
   const [pickerOpen, setPickerOpen] = useState(false);
-  // اختيار المؤقّت أثناء التشغيل ينتظر الإغلاق: { minutes } (null = بلا مؤقت)
+  // اختيار المؤقت أثناء التشغيل ينتظر الإغلاق: { minutes } (null = بلا مؤقت)
   const pendingTimer = useRef(null);
   const close = () => {
     if (pendingTimer.current) setTimer(pendingTimer.current.minutes);
@@ -61,8 +61,8 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
   const startDownload = async () => {
     const result = await downloadRange(quran, verses);
     if (result === 'unsupported') onToast(t('تسجيل هذا القارئ لا يشمل هذا الموضع؛ اختر قارئًا آخر.'));
-    else if (result === 'failed') onToast(t('تعذّر تحميل الصوت. تحقّق من اتصالك بالإنترنت.'));
-    else if (result === 'nospace') onToast(t('تعذّر تحميل الصوت: لا تكفي المساحة المتاحة على الجهاز.'));
+    else if (result === 'failed') onToast(t('تعذر تحميل الصوت. تحقق من اتصالك بالإنترنت.'));
+    else if (result === 'nospace') onToast(t('تعذر تحميل الصوت: لا تكفي المساحة المتاحة على الجهاز.'));
   };
 
   return (
@@ -106,7 +106,7 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
 
         <label className={`listen__row${continuous ? ' listen__row--off' : ''}`}>
           <span>{t('تكرار المقدار')}</span>
-          <select disabled={continuous} title={continuous ? (range?.length === 1 ? t('حدّد نهاية المقدار لتكراره') : t('حدّد مقدارًا لتكراره')) : undefined} value={continuous ? 1 : settings.rangeRepeat} onChange={(e) => setSettings({ rangeRepeat: Number(e.target.value) })}>
+          <select disabled={continuous} title={continuous ? (range?.length === 1 ? t('حدد نهاية المقدار لتكراره') : t('حدد مقدارًا لتكراره')) : undefined} value={continuous ? 1 : settings.rangeRepeat} onChange={(e) => setSettings({ rangeRepeat: Number(e.target.value) })}>
             <option value={1}>{t('بدون تكرار')}</option>
             {REPEATS.map((n) => (
               <option key={n} value={n}>
@@ -132,7 +132,7 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
           </button>
         )}
 
-        {/* تنزيل منفصل واختياري: يُحمَّل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت (وفي التطبيق يحفظه أندرويد أو الآيفون نفسه) */}
+        {/* تنزيل منفصل واختياري: يُحمل الصوت كاملًا مقدمًا، فيعمل بعدها التشغيل بلا إنترنت (وفي التطبيق يحفظه أندرويد أو الآيفون نفسه) */}
         {!rangeDownloadAvailable() ? null : download?.active ? (
           <button type="button" className="listen__download listen__download--active" onClick={cancelDownload}>
             <span className="listen__spin" />
@@ -166,14 +166,14 @@ export default function ListenSheet({ quran, verses, continuous, label, suras, r
   );
 }
 
-// سطر «مؤقّت التلاوة»: القائمة، وخانة الدقائق لـ«وقت آخر…»، وما بقي من المؤقّت ما دام يعدّ
+// سطر «مؤقت التلاوة»: القائمة، وخانة الدقائق لـ«وقت آخر…»، وما بقي من المؤقت ما دام يعد
 function TimerRow({ timer, active, onChoose }) {
   const left = useTimerTick();
   const fromTimer = () => (!timer ? '' : TIMER_OPTIONS.includes(timer.minutes) ? String(timer.minutes) : 'custom');
   const [choice, setChoice] = useState(fromTimer);
   const [custom, setCustom] = useState(() => (timer && !TIMER_OPTIONS.includes(timer.minutes) ? toArabicDigits(timer.minutes) : ''));
   const [edited, setEdited] = useState(false);
-  // انتهى المؤقّت أو أُلغي والنافذة مفتوحة (ولم يُغيَّر الاختيار فيها): يرجع السطر إلى «بلا مؤقت»
+  // انتهى المؤقت أو أُلغي والنافذة مفتوحة (ولم يُغير الاختيار فيها): يرجع السطر إلى «بلا مؤقت»
   useEffect(() => {
     if (!timer && !edited) setChoice('');
   }, [timer, edited]);
@@ -200,7 +200,7 @@ function TimerRow({ timer, active, onChoose }) {
     <>
       <label className="listen__row">
         <span className="listen__label">
-          {t('مؤقّت التلاوة')}
+          {t('مؤقت التلاوة')}
           {active && timer && left != null && !edited && (
             <small className="listen__left" aria-label={left > 0 ? t('يتبقى {time}', { time: countText(Math.ceil(left / 60000), MINUTES, toArabicDigits, true) }) : t('تقف التلاوة بعد الآية الجارية')}>
               {left > 0 ? t('يتبقى {time}', { time: timerShort(left) }) : t('تقف بعد الآية')}

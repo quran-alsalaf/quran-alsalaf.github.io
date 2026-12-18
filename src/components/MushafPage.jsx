@@ -15,16 +15,16 @@ const OPENING_HEADER_ROW = OPENING_TEXT_ROW - 1;
 
 /*
   صفحة مصحف واحدة، بأسطرها كما في المطبوع تمامًا: كل سطر يحمل كلماته هو لا غير،
-  ولا تنتقل كلمة من سطر إلى آخر مهما تغيّر عرض الشاشة (الفصل ٢). وحجم الخط واحد
-  لكل الصفحات، ويُحسب خارج هذا المكوّن (src/lib/layout.js).
+  ولا تنتقل كلمة من سطر إلى آخر مهما تغير عرض الشاشة (الفصل ٢). وحجم الخط واحد
+  لكل الصفحات، ويُحسب خارج هذا المكون (src/lib/layout.js).
 
-  الكلمات رموز من خط الصفحة نفسها (src/lib/qcfFonts.js)، مرسومة بيد الخطّاط بمدّاتها.
+  الكلمات رموز من خط الصفحة نفسها (src/lib/qcfFonts.js)، مرسومة بيد الخطاط بمداتها.
   وكل كلمة عنصر مستقل يحمل رقم آيته (data-v)، لتُبنى عليه لاحقًا: تظليل الآية
-  الجارية تلاوتها، وإخفات ما خارج النطاق المحدد، والضغط المطوّل على الآية.
+  الجارية تلاوتها، وإخفات ما خارج النطاق المحدد، والضغط المطول على الآية.
 */
 // marks: ما يُرسم فوق الآيات من بيانات المستخدم —
-//   notes { آية: نص }، bookmarks قائمة العلامات (تُظلَّل الآية بلون آخرها وضعًا)، range [أول، آخر] (يُخفت ما خارجه)،
-//   selected الآية المضغوط عليها ضغطًا مطوّلًا، playing الآيات الجاري تلاوتها (مصفوفة)،
+//   notes { آية: نص }، bookmarks قائمة العلامات (تُظلل الآية بلون آخرها وضعًا)، range [أول، آخر] (يُخفت ما خارجه)،
+//   selected الآية المضغوط عليها ضغطًا مطولًا، playing الآيات الجاري تلاوتها (مصفوفة)،
 //   flash الآية المنتقَل إليها من البحث (تمييز مؤقت يتلاشى)،
 //   rubFlash { verses: [أول آية في كل قسم], n } الأقسام (أرباع، أو أثمان ورش) التي يومض موضع بدايتها (src/lib/rubs.js)
 //   recite { صفحة: عدد كلماتها المكشوفة } في وضع التسميع (src/lib/recite.js): ما بعد المكشوف مخفي مكانه
@@ -37,7 +37,7 @@ function MushafPage({ quran, page, fontSize, width, height, shortLines, marks })
   let row = OPENING_TEXT_ROW;
   const bookmarkOf = bookmarkShades(marks?.bookmarks);
   // وضع التسميع: ترتيب أول كلمة في كل سطر من كلمات الصفحة، وعدد المكشوف منها
-  // ومع reciteScope (ختمة الحفظ) لا يُخفى ولا يُعدّ إلا كلمات آياته، فلكل كلمة منها ترتيبها بينها وحدها
+  // ومع reciteScope (ختمة الحفظ) لا يُخفى ولا يُعد إلا كلمات آياته، فلكل كلمة منها ترتيبها بينها وحدها
   const scope = marks?.reciteScope ?? null;
   const recite = marks?.recite ? { shown: marks.recite[page] ?? 0, orders: [] } : null;
   if (recite) {
@@ -48,7 +48,7 @@ function MushafPage({ quran, page, fontSize, width, height, shortLines, marks })
     });
   }
 
-  // الجوال الأفقي: الصفحة تُمرَّر رأسيًّا داخل ورقتها، فتُحضر الآية المميَّزة إلى منظر العين
+  // الجوال الأفقي: الصفحة تُمرر رأسيًا داخل ورقتها، فتُحضر الآية المميزة إلى منظر العين
   const ref = useRef(null);
   const flash = marks?.flash;
   useEffect(() => {
@@ -121,7 +121,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
     );
   }
 
-  // بسملة ورش (٢٠٢٦-١١-١٥): ليست في خطوط صفحاته، فتُكتب نصًّا بخط المجمع العام لورش
+  // بسملة ورش (٢٠٢٦-١١-١٥): ليست في خطوط صفحاته، فتُكتب نصًا بخط المجمع العام لورش
   if (line.b && quran.qcf.basmalaText) {
     return (
       <div className="line line--basmala line--basmala-warsh" style={place} aria-label={t('بسم الله الرحمن الرحيم')}>
@@ -139,7 +139,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
     );
   }
 
-  // رموز الخط لا تُقرأ بقارئ الشاشة، فيُعطى السطر نصّه بالرسم العثماني
+  // رموز الخط لا تُقرأ بقارئ الشاشة، فيُعطى السطر نصه بالرسم العثماني
   const text = line.g.flatMap(([v, from, to]) => quran.verses[v].t.slice(from, to + 1)).join(' ');
   // الآيات التي تنتهي في هذا السطر: آخر رمز لها فيه علامتها، وعندها تُرسم إشارتا الملاحظة والعلامة
   const endsHere = new Set(line.g.filter(([v, , to]) => to === quran.verses[v].t.length - 1).map(([v]) => v));
@@ -158,10 +158,10 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
       {glyphs.k.map(([v, code], i) => {
         const isEnd = endsHere.has(v) && lastIndexOf.get(v) === i;
         const note = isEnd && marks?.notes?.[v];
-        // الآية المعلّمة (٢٠٢٦-١١-١٤): كلماتها كلها مظلَّلة بلون آخر علامة وُضعت عليها
+        // الآية المعلمة (٢٠٢٦-١١-١٤): كلماتها كلها مظللة بلون آخر علامة وُضعت عليها
         const bookmark = bookmarkOf.get(v);
         let cls = 'w';
-        // رقم الآية في مصحف ورش: خطه بلون واحد، فيُلوَّن الرقم وإطاره بلون التطبيق (MushafPage.css)
+        // رقم الآية في مصحف ورش: خطه بلون واحد، فيُلون الرقم وإطاره بلون التطبيق (MushafPage.css)
         if (isEnd && quran.riwayah === 'warsh') cls += ' w--aya';
         if (weeks.shaded(v)) cls += ' w--week';
         if (bookmark) cls += ' w--mark';
@@ -177,7 +177,7 @@ function Line({ quran, page, line, glyphs, width, opening, centered, gridRow, ma
         const markStyle = bookmark ? { '--mark': bookmark } : undefined;
         const wordAttr = wi != null ? { 'data-wi': wi } : undefined;
         // أول كلمة في الربع: علامة ۞ رمز مستقل أول رموزها في خط الصفحة (٢٠٢٦-١١-١٣)، فتُفصل عنها
-        // لتتلوّن وحدها بلون التطبيق عند الوصول إلى الصفحة: العلامة الأصلية نفسها، بلا نسخة ثانية.
+        // لتتلون وحدها بلون التطبيق عند الوصول إلى الصفحة: العلامة الأصلية نفسها، بلا نسخة ثانية.
         // وفي ورش العلامة رمز وحدها، فيبقى ما بعدها فارغًا
         const rub = rubAt.has(i);
         if (rub) {

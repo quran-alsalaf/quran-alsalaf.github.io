@@ -118,7 +118,7 @@ describe('البيانات المبنية', () => {
     // فوائد عامة عن السورة أو مقطع منها
     expect(F.items.filter((f) => f.all && f.k === 3).map((f) => f.id)).toEqual([3093, 3094, 3443]);
     expect(byId(3634).v).toEqual([h(36, 38), h(36, 38)]);
-    // كل تصحيح يخصّ فائدة ظاهرة، إلا المتروكة (skip)
+    // كل تصحيح يخص فائدة ظاهرة، إلا المتروكة (skip)
     for (const [id, fix] of Object.entries(FIXES)) if (!fix.skip) expect(byId(Number(id))).toBeTruthy();
   });
 
@@ -143,7 +143,7 @@ describe('الختمة الأولى (صور، الجلسة ٢)', () => {
     expect(byId(1100)).toMatchObject({ k: 1, v: [h(28, 23), h(28, 23)] });
   });
 
-  it('الكلمات الملوّنة ⸨…⸩ عنوان في أول السطر وحده (والتلوين في وسط الجمل زخرفة لا تُحفظ)', () => {
+  it('الكلمات الملونة ⸨…⸩ عنوان في أول السطر وحده (والتلوين في وسط الجمل زخرفة لا تُحفظ)', () => {
     for (const f of F.items) {
       if (!/[⸨⸩]/.test(f.t)) continue;
       // (من الصور وحدها: الختمتان الأولى والثانية)
@@ -263,7 +263,7 @@ describe('الختمة الثانية «الدعوة إلى الله» (الجل
     expect(byId(3064).t).toMatch(/^قال النبي ﷺ/);
   });
 
-  it('المكررة: الصورة تبقى بتوجيهها وتُترك إعادتها نصًّا، والفائدة بلا سطر مصدر تُترك', () => {
+  it('المكررة: الصورة تبقى بتوجيهها وتُترك إعادتها نصًا، والفائدة بلا سطر مصدر تُترك', () => {
     expect(byId(2130).tip).toBeTruthy();
     expect(byId(3070)).toBeUndefined();
     expect(FIXES[2935]).toEqual({ skip: true });
@@ -290,7 +290,7 @@ describe('العرض', () => {
     expect(new Set(k)).toEqual(new Set([1, 2, 3]));
     expect(fawaidIn(H, F, [h(18, 10)], { own: true }).map((f) => f.id)).not.toContain(3443);
     expect(fawaidIn(H, F, [h(2, 255)], { own: true }).map((f) => f.id)).toContain(3141);
-    // الفائدة المكتوبة على آيتين تظهر في مربع كلٍّ منهما
+    // الفائدة المكتوبة على آيتين تظهر في مربع كلٍ منهما
     const two = F.items.find((f) => !f.all && f.v[1] > f.v[0]);
     expect(fawaidIn(H, F, [two.v[1]], { own: true })).toContain(two);
   });
@@ -344,7 +344,7 @@ describe('العرض', () => {
     expect(fawaidIn(W, F, [w(2, 254)]).map((x) => x.id)).toContain(3141);
   });
 
-  it('الكلمات الملوّنة في صورة الفائدة ⸨…⸩: تُفصل للعرض، وتُنسخ نصًّا بلا علامتيها', () => {
+  it('الكلمات الملونة في صورة الفائدة ⸨…⸩: تُفصل للعرض، وتُنسخ نصًا بلا علامتيها', () => {
     expect(emphasisParts('⸨والعبادة:⸩ اسم جامع ⸨لكل⸩ ما يحبه')).toEqual([
       [true, 'والعبادة:'],
       [false, ' اسم جامع '],

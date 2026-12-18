@@ -1,5 +1,5 @@
 // اللمس: أحداث لمس حقيقية من المتصفح (Input.dispatchTouchEvent)، لا فأرة — فيُختبر بها ما يعتمد
-// على اللمس: التقليب بالإصبع، والنفضة، والسحب الرأسي، والضغط المطوّل، وسحب تبويبات صفحات المحتوى،
+// على اللمس: التقليب بالإصبع، والنفضة، والسحب الرأسي، والضغط المطول، وسحب تبويبات صفحات المحتوى،
 // وسحب الإعدادات لإغلاقها. (إحساس اللمس نفسه على الجهاز الحقيقي يبقى في CHECKLIST.md)
 import { test, expect } from '@playwright/test';
 import { clickDock, clickTopbar, openApp, savedPage, shownPages, word } from './helpers.js';
@@ -74,19 +74,19 @@ test('لمسة تُظهر الأزرار وأخرى تخفيها', async ({ page
   await expect(page.locator('.dock')).not.toHaveClass(/dock--open/);
 });
 
-// يُفحص والإصبع ما زال على الشاشة: أداة اللمس هنا لا تحاكي إيماءة الضغط المطوّل في أندرويد، فرفع
+// يُفحص والإصبع ما زال على الشاشة: أداة اللمس هنا لا تحاكي إيماءة الضغط المطول في أندرويد، فرفع
 // الإصبع فيها يُحسب نقرة تغلق البطاقة. بقاء البطاقة بعد رفع الإصبع على جهاز حقيقي في CHECKLIST.md
-test('الضغط المطوّل بالإصبع يفتح بطاقة الآية، وتحريك الإصبع يلغيه', async ({ page }) => {
+test('الضغط المطول بالإصبع يفتح بطاقة الآية، وتحريك الإصبع يلغيه', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   const f = await finger(page);
   const b = await word(page, 3).boundingBox();
-  // تحريك أثناء الضغط: سحبة لا ضغط مطوّل
+  // تحريك أثناء الضغط: سحبة لا ضغط مطول
   await f.swipe(b.x + b.width / 2, b.y + b.height / 2, b.x + b.width / 2 + 60, b.y + b.height / 2, 700, 6);
   await expect(page.locator('.vmenu')).toHaveCount(0);
   await page.waitForTimeout(400);
   await f.press(b.x + b.width / 2, b.y + b.height / 2);
   await page.waitForTimeout(300);
-  await expect(page.locator('.vmenu')).toHaveCount(0); // ليس قبل مدة الضغط المطوّل
+  await expect(page.locator('.vmenu')).toHaveCount(0); // ليس قبل مدة الضغط المطول
   await expect(page.locator('.vmenu__picker')).toBeVisible();
   await expect(word(page, 3)).toHaveClass(/w--selected/);
   expect(await savedPage(page)).toBe(1);
@@ -94,7 +94,7 @@ test('الضغط المطوّل بالإصبع يفتح بطاقة الآية، 
 
 test('السحب يمينًا ويسارًا في صفحات المحتوى ينتقل بين التبويبات', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   const tabs = page.locator('.study').getByRole('tab');
   await expect(page.locator('.study .study__item').first()).toBeVisible();
   // بعد اكتمال انزلاقها: لو بدأ السحب أثناءه لوقع الإصبع خارجها
@@ -116,7 +116,7 @@ test('السحب يمينًا ويسارًا في صفحات المحتوى ين
   // السحب الرأسي تمرير لا انتقال
   await f.swipe(200, 700, 210, 300);
   await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-  // والمصحف خلفها لم يُقلَّب
+  // والمصحف خلفها لم يُقلب
   expect(await shownPages(page)).toEqual([1]);
 });
 

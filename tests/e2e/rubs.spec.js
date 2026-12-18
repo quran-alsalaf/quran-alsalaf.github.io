@@ -7,7 +7,7 @@ const idx = (s, a) => QURAN.verses.findIndex((v) => v.s === s && v.a === a);
 const toast = (page) => page.locator('.toast');
 const side = (page) => page.locator('.sidemenu');
 
-// يقلّب إلى الأمام حتى تظهر الصفحة p
+// يقلب إلى الأمام حتى تظهر الصفحة p
 async function flipTo(page, p) {
   for (let i = 0; i < 4 && !(await shownPages(page)).includes(p); i++) {
     await page.keyboard.press('ArrowLeft');
@@ -73,7 +73,7 @@ test('بداية الحزب: الرسالة «بداية الحزب»، وصفح
   await expect(page.locator(`.sheet--current .w[data-v="${idx(2, 75)}"] .w__rub--flash`)).toHaveCount(1);
 });
 
-test('التنبيه ببداية الربع ملغى افتراضيًّا: لا رسالة ولا وميض، ومفتاحه في الإعدادات غير مفعَّل', async ({ page }, testInfo) => {
+test('التنبيه ببداية الربع ملغى افتراضيًا: لا رسالة ولا وميض، ومفتاحه في الإعدادات غير مفعَّل', async ({ page }, testInfo) => {
   await openApp(page, { 'hq.page': isLaptop(testInfo) ? '9' : '10' });
   // الحزب ٢ في صفحة ١١
   await flipTo(page, 11);
@@ -147,7 +147,7 @@ test('تبويب السور: شريط «السور · الأجزاء · الأر
   await expect(side(page).locator('.sidemenu__index').getByRole('radio').first()).toHaveAttribute('aria-checked', 'true');
 });
 
-test('الأرباع: ٢٤٠ ربعا تحت عناوين الأجزاء بأول كلماتها، والضغط ينقل إليه وينبّه', async ({ page }) => {
+test('الأرباع: ٢٤٠ ربعا تحت عناوين الأجزاء بأول كلماتها، والضغط ينقل إليه وينبه', async ({ page }) => {
   await openApp(page, { 'hq.rubAlert': 'on', 'hq.page': '300' });
   await clickTopbar(page, 'القائمة');
   await side(page).locator('.sidemenu__index').getByRole('radio', { name: 'الأرباع' }).click();

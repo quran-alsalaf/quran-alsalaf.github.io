@@ -18,7 +18,7 @@ import { t } from '../lib/i18n.js';
 /*
   صفحة «النسخ الاحتياطي» الفرعية في الإعدادات (٢٠٢٦-١١-١٦، واسمها «النسخة الاحتياطية» حتى ٢٠٢٦-١١-٢٣؛ يفتحها سطر واحد في الإعدادات، وفيها خياران):
     • «حفظ نسخة احتياطية» — وتحته سطر هادئ بتاريخ آخر نسخة على هذا الجهاز (بلا رسائل منبثقة).
-    • «استعادة من نسخة» — يختار المستخدم الملف، فيرى ملخّص ما فيه وتنبيه الاستبدال الكامل، ثم يؤكّد؛
+    • «استعادة من نسخة» — يختار المستخدم الملف، فيرى ملخص ما فيه وتنبيه الاستبدال الكامل، ثم يؤكد؛
       فتُستبدل البيانات ويُعاد تحميل التطبيق على موضع القراءة المحفوظ في النسخة.
   المنطق في src/lib/backup.js، وتسليم الملف للجهاز في src/lib/backupFile.js.
 */
@@ -61,7 +61,7 @@ export default function BackupRows() {
 
   const confirm = () => {
     if (!restoreBackup(ask.backup)) {
-      setAsk({ error: t('تعذّر حفظ البيانات على هذا الجهاز (قد يكون التصفح خاصًّا). لم يتغيّر شيء.') });
+      setAsk({ error: t('تعذر حفظ البيانات على هذا الجهاز (قد يكون التصفح خاصًا). لم يتغير شيء.') });
       return;
     }
     window.location.reload();
@@ -102,7 +102,7 @@ function RestoreDialog({ ask, onClose, onConfirm }) {
         className="backup__dialog"
         role="alertdialog"
         aria-modal="true"
-        aria-label={s ? t('استعادة من نسخة') : t('تعذّرت الاستعادة')}
+        aria-label={s ? t('استعادة من نسخة') : t('تعذرت الاستعادة')}
         onClick={(e) => e.stopPropagation()}
       >
         {s ? (
@@ -131,7 +131,7 @@ function RestoreDialog({ ask, onClose, onConfirm }) {
           </>
         ) : (
           <>
-            <h3>{t('تعذّرت الاستعادة')}</h3>
+            <h3>{t('تعذرت الاستعادة')}</h3>
             <p>{ask.error}</p>
             <div className="backup__actions">
               <button type="button" className="backup__btn backup__btn--primary" onClick={onClose}>

@@ -1,6 +1,6 @@
 // الإنجليزية مخفية حتى ما بعد النشر (٢٠٢٦-١٢-١٣، بقرار صاحب المشروع؛ src/data/languages.js): التطبيق عربي فقط —
 // لا شاشة لغة للمستخدم الجديد، ولا سطر «لغة التطبيق»، ومن كان اختار الإنجليزية يرى العربية واختياره محفوظ،
-// ولا يُحمَّل محتوى إنجليزي. (بلا مفتاح المعاينة الذي تعمل به الإنجليزية في بقية الاختبارات)
+// ولا يُحمل محتوى إنجليزي. (بلا مفتاح المعاينة الذي تعمل به الإنجليزية في بقية الاختبارات)
 import { test, expect } from '@playwright/test';
 import { clickDock, longPress, openApp, openSettingsPanel, prepare, waitMushaf } from './helpers.js';
 
@@ -37,13 +37,13 @@ test('من اختار الإنجليزية من قبل: يرى العربية ب
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
-  // مربع الآية والتدبُّر بالعربية: لا ترجمة معانٍ، والتفسير الافتراضي الميسّر
+  // مربع الآية والتدبر بالعربية: لا ترجمة معانٍ، والتفسير الافتراضي الميسر
   await longPress(page, 8);
   await expect(page.locator('.vmenu__picker')).toBeVisible();
   await expect(page.locator('.trans')).toHaveCount(0);
   await page.locator('.vbox').getByRole('button', { name: 'إغلاق' }).click();
-  await clickDock(page, 'التدبُّر');
-  await expect(page.locator('.study .tpick__btn')).toHaveText('الميسّر');
+  await clickDock(page, 'التدبر');
+  await expect(page.locator('.study .tpick__btn')).toHaveText('الميسر');
   await expect(page.locator('.study__mt')).toHaveCount(0);
   await expect(page.locator('.trans')).toHaveCount(0);
 

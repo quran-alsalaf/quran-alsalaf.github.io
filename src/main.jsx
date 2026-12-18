@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 // خط واجهة التطبيق (Rubik، بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٦ بعد مقارنة عدة خطوط) — يُحزَم مع
-// التطبيق ليعمل بلا إنترنت (الفصل ١٣). ولا يمسّ هذا خط آيات المصحف نفسها (ثابت لا يتغيّر)
+// التطبيق ليعمل بلا إنترنت (الفصل ١٣). ولا يمس هذا خط آيات المصحف نفسها (ثابت لا يتغير)
 import '@fontsource/rubik/400.css';
 import '@fontsource/rubik/500.css';
 import '@fontsource/rubik/600.css';
@@ -24,14 +24,14 @@ import { applyWeeksTint } from './lib/settings.js';
 import { applyLang } from './lib/i18n.js';
 import { isNative, platform } from './lib/native.js';
 
-// المظهر (الخلفية واللون) طُبِّق قبل الرسم في سكربت index.html — src/lib/appearance.js
+// المظهر (الخلفية واللون) طُبق قبل الرسم في سكربت index.html — src/lib/appearance.js
 applyLang(); // اتجاه الصفحة ولغتها (بدأها سكربت index.html قبل الرسم) — src/lib/i18n.js
-applyWeeksTint(); // تمييز مقررات الأسابيع كما اختاره المستخدم في الإعدادات (ملغى افتراضيًّا)
+applyWeeksTint(); // تمييز مقررات الأسابيع كما اختاره المستخدم في الإعدادات (ملغى افتراضيًا)
 // التطبيق الأصلي: data-native على <html> كتبها scripts/native-web.mjs بـ«android» (للأنماط قبل أول رسم)، وهنا
 // تصير المنصة نفسها («ios» في الآيفون والآيباد) — والأنماط تعامل المنصتين معاملة واحدة (حواف الشاشة)
 if (isNative()) document.documentElement.dataset.native = platform();
 // جولة لقطات الآيفون في فحص GitHub وحده (src/lib/iosShots.js، vite.config.js ← __IOS_SHOTS__)
-// وتبدأ من حال ثابتة في أول فتح (قبل رسم التطبيق: بلا الدليل الترحيبي، الصفحة ٣، لون أزرق)، ويطبّق سكربت
+// وتبدأ من حال ثابتة في أول فتح (قبل رسم التطبيق: بلا الدليل الترحيبي، الصفحة ٣، لون أزرق)، ويطبق سكربت
 // index.html خلفيتها ولونها من الفتح الثاني (يعيد فتحه scripts/ios/shots.sh)
 // eslint-disable-next-line no-undef
 if (__IOS_SHOTS__) {

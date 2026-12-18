@@ -39,7 +39,7 @@ beforeEach(async () => {
 
 describe('المشاركة', () => {
   it('النص المعتمد، ورابط المتجر داخل التطبيق ورابط الموقع في الموقع', () => {
-    expect(F.SHARE_TEXT).toBe('قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.');
+    expect(F.SHARE_TEXT).toBe('قرآن السلف — المصحف على نهج السلف في تلقي القرآن.');
     expect(F.shareMessage(true)).toBe(`${F.SHARE_TEXT}\nhttps://play.google.com/store/apps/details?id=com.quranalsalaf.app`);
     expect(F.shareMessage(false)).toBe(`${F.SHARE_TEXT}\nhttps://quran-alsalaf.github.io/`);
   });
@@ -96,7 +96,7 @@ describe('موعد نافذة التقييم', () => {
     expect(F.rateDue({ first: now, asked: true }, { now: now + 30 * DAY })).toBe(false);
     expect(F.rateDue({ first: now, asked: true }, { now, task: true })).toBe(false);
   });
-  it('أول استعمال يُسجَّل مرة ولا يتغيّر بعدها', () => {
+  it('أول استعمال يُسجل مرة ولا يتغير بعدها', () => {
     F.noteFirstUse(now);
     F.noteFirstUse(now + DAY);
     expect(F.readRate()).toEqual({ first: now });
@@ -150,7 +150,7 @@ describe('useRatePrompt', () => {
   const wait = (ms) => act(() => vi.advanceTimersByTime(ms));
   const reviews = () => fake.calls.filter((c) => c === 'requestReview').length;
 
-  it('أول فتح: يُسجَّل أول استعمال ولا نافذة', async () => {
+  it('أول فتح: يُسجل أول استعمال ولا نافذة', async () => {
     await render();
     await wait(60_000);
     expect(reviews()).toBe(0);

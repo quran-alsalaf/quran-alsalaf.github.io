@@ -1,5 +1,5 @@
-// ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩، الجلسة ٥ من الختمات): أيام الأسبوع وترتيبها (ويُتخطّى يوم الفوائد في أسبوع بلا
-// فوائد)، والاستماع اليومي، والمراجعة القريبة (الأسبوعان السابقان) والكبيرة (دوّارة بمقدارها، وما قبل البداية بحسب
+// ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩، الجلسة ٥ من الختمات): أيام الأسبوع وترتيبها (ويُتخطى يوم الفوائد في أسبوع بلا
+// فوائد)، والاستماع اليومي، والمراجعة القريبة (الأسبوعان السابقان) والكبيرة (دوارة بمقدارها، وما قبل البداية بحسب
 // الاختيار)، والتقسيم بالمقدار وبالمدة، والتعديل في وسط الأسبوع، والختم، ونص التذكير — src/lib/hifzTadabbur.js
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -94,7 +94,7 @@ describe('الإنشاء والحال', () => {
 });
 
 describe('الإتمام', () => {
-  it('اليوم لا يكتمل إلا بالاستماع ومهمته، ومهمة من غير اليوم أو مكررة لا تُسجَّل', () => {
+  it('اليوم لا يكتمل إلا بالاستماع ومهمته، ومهمة من غير اليوم أو مكررة لا تُسجل', () => {
     H.startHifzTadabbur(Q, { dir: 'forward', start: 0, end: LAST, mode: 'count', per: 1 }, DAY);
     expect(H.completeHifzTadabbur(Q, 'listen', DAY)).toBe(null); // اليوم الأول بلا سطر استماع
     expect(H.completeHifzTadabbur(Q, 'tafsir', DAY)).toBe(null);
@@ -110,7 +110,7 @@ describe('الإتمام', () => {
     expect(k.lastDone).toBe(DAY);
   });
 
-  it('الحفظ يسجّل المحفوظ، وآخر يوم ينقل إلى الأسبوع التالي', () => {
+  it('الحفظ يسجل المحفوظ، وآخر يوم ينقل إلى الأسبوع التالي', () => {
     H.startHifzTadabbur(Q, { dir: 'forward', start: 0, end: LAST, mode: 'count', per: 1 }, DAY);
     finishDay();
     expect(H.readHifzTadabbur()).toMatchObject({ memo: 1, recent: [[0]] });
@@ -183,7 +183,7 @@ describe('المراجعة الكبيرة', () => {
     expect(H.bigReviewRanges(Q, { ...base, known: false, memo: 0 })).toEqual([]);
   });
 
-  it('دوّارة بالمقدار المختار: تكمل من حيث وقفت، وتعود إلى أول المحفوظ', () => {
+  it('دوارة بالمقدار المختار: تكمل من حيث وقفت، وتعود إلى أول المحفوظ', () => {
     // المحفوظ قبل البداية: الأجزاء ١–٣ (البداية أول الجزء ٤)، والمراجعة جزء
     const start = Q.verses.findIndex((v) => v.j === 4);
     H.startHifzTadabbur(Q, { dir: 'forward', start, end: LAST, known: true, mode: 'count', per: 1, far: 'juz' }, DAY);

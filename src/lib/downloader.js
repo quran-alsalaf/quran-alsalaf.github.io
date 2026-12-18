@@ -1,24 +1,24 @@
-// محرّك التحميل الدائم إلى الجهاز (Cache Storage)، مشترك بين:
+// محرك التحميل الدائم إلى الجهاز (Cache Storage)، مشترك بين:
 //   • صوت القارئ لكامل القرآن (src/lib/offline.js، ٢٠٢٦-١١-١٤)
-//   • التفاسير التي تُحمَّل بزرّ (src/lib/tafsirDownload.js، ٢٠٢٦-١١-١٥)
-// لكل نوع منهما محرّك مستقل (createDownloader) بحالته وذاكرته، فيُحمَّل تفسير ولو كان قارئ يُحمَّل،
+//   • التفاسير التي تُحمل بزر (src/lib/tafsirDownload.js، ٢٠٢٦-١١-١٥)
+// لكل نوع منهما محرك مستقل (createDownloader) بحالته وذاكرته، فيُحمل تفسير ولو كان قارئ يُحمل،
 // وفي النوع الواحد عنصر واحد في كل مرة.
 //   • لكل عنصر ذاكرة مستقلة فيها ملفاته بمفتاح روابطها.
-//   • الإيقاف المؤقت يُبقي ما حُمِّل، والاستئناف يكمل الناقص وحده. وإغلاق التطبيق أثناء التحميل يتركه
-//     متوقفًا يُستأنف بزرّه. وانقطاع الاتصال يوقفه، ويُستأنف وحده إذا رجع الاتصال والتطبيق مفتوح.
+//   • الإيقاف المؤقت يُبقي ما حُمل، والاستئناف يكمل الناقص وحده. وإغلاق التطبيق أثناء التحميل يتركه
+//     متوقفًا يُستأنف بزره. وانقطاع الاتصال يوقفه، ويُستأنف وحده إذا رجع الاتصال والتطبيق مفتوح.
 //   • يُطلب من المتصفح تخزين دائم (navigator.storage.persist) فلا يمسح الملفات من نفسه عند ضيق المساحة.
-//   • لا حذف لما حُمِّل (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): ما حُمِّل يبقى.
-// الحالة المحفوظة (localStorage، مفتاح لكل محرّك): { [id]: { status: 'paused' | 'done', count, total } }
+//   • لا حذف لما حُمل (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): ما حُمل يبقى.
+// الحالة المحفوظة (localStorage، مفتاح لكل محرك): { [id]: { status: 'paused' | 'done', count, total } }
 import { useSyncExternalStore } from 'react';
 
-const CONCURRENCY = 6; // ملفات تُحمَّل معًا
+const CONCURRENCY = 6; // ملفات تُحمل معًا
 const RETRIES = 2; // إعادة محاولة الملف الواحد قبل إيقاف التحميل
 const RETRY_DELAY = 800;
-const TICK_MS = 250; // أقصى تواتر لتحديث شريط التقدّم
+const TICK_MS = 250; // أقصى تواتر لتحديث شريط التقدم
 
 export const supported = () => typeof caches !== 'undefined' && typeof fetch !== 'undefined';
 
-// رسائل للمستخدم (اكتمال التحميل أو توقّفه) من كل المحرّكات — يعرضها التطبيق رسالةً عابرة أينما كان
+// رسائل للمستخدم (اكتمال التحميل أو توقفه) من كل المحركات — يعرضها التطبيق رسالةً عابرة أينما كان
 const notices = new Set();
 export function onDownloadNotice(fn) {
   notices.add(fn);
@@ -67,7 +67,7 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
   function readMeta() {
     try {
       const m = JSON.parse(localStorage.getItem(metaKey) || '{}');
-      // تحميل كان جاريًا حين أُغلق التطبيق: صار متوقفًا يُستأنف بزرّه
+      // تحميل كان جاريًا حين أُغلق التطبيق: صار متوقفًا يُستأنف بزره
       for (const id of Object.keys(m)) if (m[id].status !== 'done') m[id] = { ...m[id], status: 'paused' };
       return m;
     } catch {
@@ -103,13 +103,13 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
   };
   const useDownloads = () => useSyncExternalStore(subscribe, getState);
 
-  let token = 0; // يُزاد عند كل بدء أو إيقاف، فتتوقف عمّال التحميل السابقة
+  let token = 0; // يُزاد عند كل بدء أو إيقاف، فتتوقف عمال التحميل السابقة
   let controller = null;
   let resumeOnline = null; // عنصر توقف تحميله لانقطاع الاتصال: يُستأنف وحده إذا رجع
-  let live = null; // العدد الفعلي للتحميل الجاري { id, count } (شريط التقدّم يُحدَّث على فترات)
+  let live = null; // العدد الفعلي للتحميل الجاري { id, count } (شريط التقدم يُحدث على فترات)
 
   // يبدأ تحميل العنصر id أو يستأنفه. النتيجة: 'done' · 'paused' (أوقفه المستخدم) · 'offline' (انقطع
-  // الاتصال) · 'failed' · 'nospace' · 'busy' (غيره يُحمَّل الآن) · 'unsupported' (المتصفح لا يتيح الحفظ)
+  // الاتصال) · 'failed' · 'nospace' · 'busy' (غيره يُحمل الآن) · 'unsupported' (المتصفح لا يتيح الحفظ)
   async function start(id) {
     if (!supported()) return 'unsupported';
     if (state.active) return 'busy';
@@ -140,7 +140,7 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
     let error = null;
     let last = 0;
     let pending = null;
-    // تحديث شريط التقدّم مرة كل TICK_MS على الأكثر، وآخر تحديث لا يضيع
+    // تحديث شريط التقدم مرة كل TICK_MS على الأكثر، وآخر تحديث لا يضيع
     const tick = (force) => {
       if (my !== token) return;
       const now = Date.now();
@@ -175,7 +175,7 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     clearTimeout(pending);
 
-    if (my !== token) return 'paused'; // أوقفه المستخدم (pause تكفّل بالحالة)
+    if (my !== token) return 'paused'; // أوقفه المستخدم (pause تكفل بالحالة)
     const got = live.count;
     live = null;
     if (!error) {
@@ -206,7 +206,7 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
     return result;
   }
 
-  // إيقاف مؤقت: يبقى ما حُمِّل، ويُستأنف لاحقًا من حيث وقف
+  // إيقاف مؤقت: يبقى ما حُمل، ويُستأنف لاحقًا من حيث وقف
   function pause() {
     const id = state.active;
     resumeOnline = null;
@@ -229,8 +229,8 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
     });
   }
 
-  // المتصفح قد يمسح الملفات (عند ضيق المساحة بلا تخزين دائم): عنصر سُجِّل محمَّلًا وذاكرته غير موجودة
-  // يُعاد إلى «لم يُحمَّل»
+  // المتصفح قد يمسح الملفات (عند ضيق المساحة بلا تخزين دائم): عنصر سُجل محملًا وذاكرته غير موجودة
+  // يُعاد إلى «لم يُحمل»
   async function verify() {
     if (!supported()) return;
     for (const id of Object.keys(state.items)) {
@@ -250,7 +250,7 @@ export function createDownloader({ metaKey, cacheName, urlsOf, messages }) {
     verify,
     // هل للعنصر ملفات محفوظة (كاملة أو بعضها)؟
     hasFiles: (id) => !!state.items[id]?.count,
-    // هل حُمِّل كاملًا؟
+    // هل حُمل كاملًا؟
     isComplete: (id) => state.items[id]?.status === 'done',
   };
 }

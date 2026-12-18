@@ -1,5 +1,5 @@
 // ترجمة معاني القرآن بالإنجليزية («اللغات» الجلسة ٢، ٢٠٢٦-١٢-١٠): تحت الآية في مربعها وفي تبويب Tafsir في
-// «التدبُّر»، في الإنجليزية وحدها، بحواشٍ تُفتح بالضغط على أرقامها، وبلا إنترنت؛ وفي ورش ترجمة ما يقابل الآية؛
+// «التدبر»، في الإنجليزية وحدها، بحواشٍ تُفتح بالضغط على أرقامها، وبلا إنترنت؛ وفي ورش ترجمة ما يقابل الآية؛
 // وذكر المصدر في «عن التطبيق»
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -38,7 +38,7 @@ test('مربع الآية بالإنجليزية: الترجمة تحت رأسه
   await expect(page.getByRole('dialog', { name: 'Tafsir' })).toBeVisible();
 });
 
-test('بالعربية: لا ترجمة في مربع الآية ولا في التدبُّر، ولا يُحمَّل ملفها', async ({ page }) => {
+test('بالعربية: لا ترجمة في مربع الآية ولا في التدبر، ولا يُحمل ملفها', async ({ page }) => {
   const requested = [];
   page.on('request', (r) => r.url().includes('translation-en') && requested.push(r.url()));
   await openApp(page, { 'hq.page': '2' });
@@ -47,13 +47,13 @@ test('بالعربية: لا ترجمة في مربع الآية ولا في ا�
   await expect(page.locator('.trans')).toHaveCount(0);
   await page.locator('.vbox').getByRole('button', { name: 'إغلاق' }).click();
   await showChrome(page);
-  await page.locator('.dock').getByRole('button', { name: 'التدبُّر' }).click();
+  await page.locator('.dock').getByRole('button', { name: 'التدبر' }).click();
   await expect(page.locator('.study__item').first()).toBeVisible();
   await expect(page.locator('.trans')).toHaveCount(0);
   expect(requested).toEqual([]);
 });
 
-test('التدبُّر بالإنجليزية: تحت كل آية ترجمتها قبل تفسيرها، وسطر المصدر', async ({ page }) => {
+test('التدبر بالإنجليزية: تحت كل آية ترجمتها قبل تفسيرها، وسطر المصدر', async ({ page }) => {
   await openApp(page, EN);
   await showChrome(page);
   await page.locator('.dock').getByRole('button', { name: 'Reflection' }).click();

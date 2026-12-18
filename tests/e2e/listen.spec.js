@@ -38,7 +38,7 @@ test('بلا مقدار: يبدأ من أول الصفحة الظاهرة ويظ
   await expect(page.locator('.w--playing')).toHaveCount(0);
 });
 
-test('التقليب التلقائي عند حد الصفحة (والرجوع إلى صفحة القارئ إن قلّب المستخدم بيده)', async ({ page }, testInfo) => {
+test('التقليب التلقائي عند حد الصفحة (والرجوع إلى صفحة القارئ إن قلب المستخدم بيده)', async ({ page }, testInfo) => {
   const laptop = isLaptop(testInfo);
   await openApp(page, { 'hq.page': '3' });
   const startPages = laptop ? [3, 4] : [3];
@@ -54,7 +54,7 @@ test('التقليب التلقائي عند حد الصفحة (والرجوع �
   await expect.poll(() => shownPages(page)).toEqual(next);
   await expect(word(page, pageVerses(next[0])[0])).toHaveClass(/w--playing/);
 
-  // قلّب المستخدم بيده بعيدًا: عند بدء الآية التالية يعود المصحف إلى صفحة القارئ
+  // قلب المستخدم بيده بعيدًا: عند بدء الآية التالية يعود المصحف إلى صفحة القارئ
   // ويُنتظر استقرار تقليبه قبل الآية التالية
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await shownPages(page))[0]).toBe(next[0] + (laptop ? 2 : 1));
@@ -93,7 +93,7 @@ test('البسملة بصوت القارئ قبل أول السورة', async ({
   expect(await lastSrc(page)).toMatch(/002001\.mp3$/);
 });
 
-test('تعديل المقدار أثناء التشغيل يُطبَّق عند «تم»', async ({ page }) => {
+test('تعديل المقدار أثناء التشغيل يُطبق عند «تم»', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await clickDock(page, 'الاستماع للآيات');
   await setListenRange(page, 0, 2);
@@ -128,7 +128,7 @@ test('تغيير القارئ أثناء التشغيل يعيد الآية نف
   expect(await lastSrc(page)).toMatch(/Shuraym.*001003\.mp3$/);
   await listen(page).getByRole('button', { name: /القارئ/ }).click();
   const picker = page.getByRole('dialog', { name: 'اختر القارئ' });
-  await expect(picker.locator('.rcpick__group-title')).toHaveText(['مجوّد', 'معلّم', 'مرتّل']);
+  await expect(picker.locator('.rcpick__group-title')).toHaveText(['مجود', 'معلم', 'مرتل']);
   await picker.getByRole('radio', { name: 'ماهر المعيقلي' }).click();
   await expect(picker).toHaveCount(0);
   await expect(listen(page).locator('.listen__value')).toContainText('ماهر المعيقلي');
@@ -148,8 +148,8 @@ test('مقدار صفحات المحتوى يبقى مُخفتًا أثناء ا
   await expect(word(page, 3)).not.toHaveClass(/w--out/);
 });
 
-// «بدء التشغيل من هذه الآية» (بعد «تشغيل» في مربع الضغط المطوّل): قراءة عادية من الآية بلا نهاية ولا تكرار، والآية تصير بداية
-// مقدار الاستماع (يحل محل المقدار السابق)، ثم تُضاف النهاية من نافذة الاستماع فتُطبَّق عند «تم»
+// «بدء التشغيل من هذه الآية» (بعد «تشغيل» في مربع الضغط المطول): قراءة عادية من الآية بلا نهاية ولا تكرار، والآية تصير بداية
+// مقدار الاستماع (يحل محل المقدار السابق)، ثم تُضاف النهاية من نافذة الاستماع فتُطبق عند «تم»
 test('تشغيل من بطاقة الآية: من هذه الآية بلا نهاية ولا تكرار، ثم إضافة نهاية', async ({ page }) => {
   await openApp(page, {
     'hq.page': '1',
@@ -197,8 +197,8 @@ test('تشغيل من بطاقة آية أثناء استماع جارٍ يبد�
   expect(await stored(page, 'hq.range')).toEqual([5]);
 });
 
-// «تشغيل الآية وحدها» (٢٠٢٦-١١-١٢): «تشغيل» في مربع الضغط المطوّل يُظهر خيارين بدل المربعات، والأول يُظهر
-// تحته عدد المرات، والضغط على أحدها يشغّل الآية وحدها بذلك العدد، ومقدار الاستماع يصير هذه الآية
+// «تشغيل الآية وحدها» (٢٠٢٦-١١-١٢): «تشغيل» في مربع الضغط المطول يُظهر خيارين بدل المربعات، والأول يُظهر
+// تحته عدد المرات، والضغط على أحدها يشغل الآية وحدها بذلك العدد، ومقدار الاستماع يصير هذه الآية
 test('تشغيل الآية وحدها خمس مرات: المقدار هذه الآية، ثم يتوقف', async ({ page }) => {
   await openApp(page, {
     'hq.page': '1',
@@ -376,7 +376,7 @@ test('منتقي الآية: السور مطوية، والسهم يفتح آي�
   await expect(endPicker.locator('.rpick__verse')).toHaveCount(5);
 });
 
-// معاينة صوت القارئ (٢٠٢٦-١١-١٣): زرّ أمام كل قارئ يُسمِع الفاتحة ٢ بصوته، ولا يختاره ولا يغلق القائمة
+// معاينة صوت القارئ (٢٠٢٦-١١-١٣): زر أمام كل قارئ يُسمِع الفاتحة ٢ بصوته، ولا يختاره ولا يغلق القائمة
 test.describe('معاينة صوت القارئ', () => {
   const picker = (page) => page.getByRole('dialog', { name: 'اختر القارئ' });
   const openPicker = async (page) => {
@@ -387,7 +387,7 @@ test.describe('معاينة صوت القارئ', () => {
   const previewPlaying = (page) =>
     page.evaluate(() => window.__audio.els.filter((e) => /001002\.mp3$/.test(e.src)).some((e) => e.__mockPlaying));
 
-  test('زرّ معاينة أمام كل قارئ، يُسمِع الفاتحة ٢ دون اختياره ولا إغلاق القائمة', async ({ page }) => {
+  test('زر معاينة أمام كل قارئ، يُسمِع الفاتحة ٢ دون اختياره ولا إغلاق القائمة', async ({ page }) => {
     await openApp(page, { 'hq.page': '3' });
     await clickDock(page, 'الاستماع للآيات');
     await openPicker(page);
@@ -406,7 +406,7 @@ test.describe('معاينة صوت القارئ', () => {
     await expect(picker(page).getByRole('radio', { name: 'ماهر المعيقلي' })).toHaveAttribute('aria-checked', 'false');
     expect(await stored(page, 'hq.listen')).toBeNull();
 
-    // معاينة قارئ آخر توقف الأولى: زرّ إيقاف واحد فقط
+    // معاينة قارئ آخر توقف الأولى: زر إيقاف واحد فقط
     await picker(page).getByRole('button', { name: 'معاينة صوت محمود خليل الحصري', exact: true }).click();
     expect(await lastSrc(page)).toMatch(/Husary.*\/001002\.mp3$/);
     await expect(picker(page).getByRole('button', { name: 'إيقاف المعاينة' })).toHaveCount(1);
@@ -418,7 +418,7 @@ test.describe('معاينة صوت القارئ', () => {
     expect(await previewPlaying(page)).toBe(false);
   });
 
-  test('القرّاء الثلاثة المضافون: معاينة كل واحد من مقطعه المبني مع التطبيق، واختياره يقرأ من مجلده', async ({ page }) => {
+  test('القراء الثلاثة المضافون: معاينة كل واحد من مقطعه المبني مع التطبيق، واختياره يقرأ من مجلده', async ({ page }) => {
     await openApp(page, { 'hq.page': '1' });
     await clickDock(page, 'الاستماع للآيات');
     await openPicker(page);
@@ -481,13 +481,13 @@ test.describe('معاينة صوت القارئ', () => {
     expect(await mainPlaying()).toBe(true);
   });
 
-  test('إن تعذّر تشغيل المعاينة تظهر رسالة ويرجع الزر', async ({ page }) => {
+  test('إن تعذر تشغيل المعاينة تظهر رسالة ويرجع الزر', async ({ page }) => {
     await openApp(page, { 'hq.page': '3' });
     await clickDock(page, 'الاستماع للآيات');
     await openPicker(page);
     await picker(page).getByRole('button', { name: 'معاينة صوت ماهر المعيقلي' }).click();
     await page.evaluate(() => window.__audio.current().dispatchEvent(new Event('error')));
-    await expect(page.getByRole('status')).toHaveText('تعذّر تشغيل المعاينة');
+    await expect(page.getByRole('status')).toHaveText('تعذر تشغيل المعاينة');
     await expect(picker(page).getByRole('button', { name: 'إيقاف المعاينة' })).toHaveCount(0);
     await expect(picker(page).getByRole('button', { name: 'معاينة صوت ماهر المعيقلي' })).toBeVisible();
   });

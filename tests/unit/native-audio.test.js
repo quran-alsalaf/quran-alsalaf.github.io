@@ -1,5 +1,5 @@
-// المشغّل الأصلي داخل تطبيق أندرويد (٢٠٢٦-١١-١٨): src/lib/player.js يرسل الأوامر إلى إضافة QuranAudio بدل عنصر
-// الصوت، وحالة المشغّل تصل إلى الواجهة. هنا الإضافة محاكاة: تسجّل الأوامر، وتُرسل الحالة باليد
+// المشغل الأصلي داخل تطبيق أندرويد (٢٠٢٦-١١-١٨): src/lib/player.js يرسل الأوامر إلى إضافة QuranAudio بدل عنصر
+// الصوت، وحالة المشغل تصل إلى الواجهة. هنا الإضافة محاكاة: تسجّل الأوامر، وتُرسل الحالة باليد
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fake = vi.hoisted(() => ({ calls: [], listener: null, state: { status: 'idle' }, appListeners: [] }));
@@ -95,11 +95,11 @@ afterEach(() => vi.useRealTimers());
 
 const last = (method) => fake.calls.filter((c) => c.method === method).at(-1);
 const lastCmd = () => fake.calls.at(-1).cmd;
-// حالة من المشغّل برقم آخر أمر
+// حالة من المشغل برقم آخر أمر
 const emit = (s) => fake.listener({ cmd: lastCmd(), ...s });
 const st = () => P.playerState();
 
-describe('الأوامر إلى المشغّل الأصلي', () => {
+describe('الأوامر إلى المشغل الأصلي', () => {
   it('«تشغيل» يرسل المقدار مقاطعَ بالإعدادات، ولا يُنشئ عنصر صوت', () => {
     P.setSettings({ verseRepeat: 3, rangeRepeat: P.FOREVER });
     expect(P.play(q, [idx(1, 7), idx(2, 1)])).toBe('playing');
@@ -182,8 +182,8 @@ describe('الأوامر إلى المشغّل الأصلي', () => {
   });
 });
 
-describe('حالة المشغّل الأصلي في الواجهة', () => {
-  it('بدء كل ملف يظلّل آياته ويُعلم بالتقليب (n)، وتغيّر الحالة وحده لا يعدّ بدءًا', () => {
+describe('حالة المشغل الأصلي في الواجهة', () => {
+  it('بدء كل ملف يظلّل آياته ويُعلم بالتقليب (n)، وتغيّر الحالة وحده لا يعد بدءًا', () => {
     P.play(q, [idx(1, 1), idx(1, 2)]);
     const n0 = st().n;
     emit({ status: 'loading', segment: 1, pos: 0, v: idx(1, 1), shown: [idx(1, 1)] });
@@ -205,8 +205,8 @@ describe('حالة المشغّل الأصلي في الواجهة', () => {
     expect(st().status).toBe('paused');
   });
 
-  it('انتهاء المؤقّت عند المشغّل: الرسالة، ويرجع إلى «بلا مؤقت»', () => {
-    // الساعة ثابتة: بين ضبط المؤقّت وإرساله قد تمرّ ميلي ثانية فيخرج ٨٩٩٩٩٩ (فشل متقطّع في GitHub، ٢٠٢٦-١١-٢٣)
+  it('انتهاء المؤقت عند المشغل: الرسالة، ويرجع إلى «بلا مؤقت»', () => {
+    // الساعة ثابتة: بين ضبط المؤقت وإرساله قد تمر ميلي ثانية فيخرج ٨٩٩٩٩٩ (فشل متقطّع في GitHub، ٢٠٢٦-١١-٢٣)
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-23T10:00:00') });
     P.setTimer(15);
     P.play(q, [idx(1, 1)]);
@@ -216,10 +216,10 @@ describe('حالة المشغّل الأصلي في الواجهة', () => {
     expect(P.timerLeft()).toBeGreaterThan(590000);
     emit({ status: 'idle', reason: 'timer' });
     expect(st()).toMatchObject({ status: 'idle', timer: null });
-    expect(st().notice.text).toBe('انتهى مؤقّت التلاوة');
+    expect(st().notice.text).toBe('انتهى مؤقت التلاوة');
   });
 
-  it('ضبط المؤقّت أو إلغاؤه أثناء التلاوة يُرسل إليه', () => {
+  it('ضبط المؤقت أو إلغاؤه أثناء التلاوة يُرسل إليه', () => {
     P.play(q, [idx(1, 1)]);
     emit({ status: 'playing', segment: 1, pos: 0, v: idx(1, 1), shown: [idx(1, 1)] });
     P.setTimer(30);
@@ -231,7 +231,7 @@ describe('حالة المشغّل الأصلي في الواجهة', () => {
   it('خطأ التشغيل يظهر برسالته', () => {
     P.play(q, [idx(1, 1)]);
     emit({ status: 'idle', reason: 'error' });
-    expect(st().error.text).toMatch(/تعذّر تشغيل الصوت/);
+    expect(st().error.text).toMatch(/تعذر تشغيل الصوت/);
   });
 
   it('«إنهاء» من الإشعار يُرجع الواجهة إلى التوقف', () => {
@@ -241,7 +241,7 @@ describe('حالة المشغّل الأصلي في الواجهة', () => {
     expect(st()).toMatchObject({ status: 'idle', v: null, vs: null });
   });
 
-  it('فتح الصفحة والتلاوة جارية (بعد إغلاق التطبيق): تأخذ حالة المشغّل وتكمل أرقام الأوامر بعده', async () => {
+  it('فتح الصفحة والتلاوة جارية (بعد إغلاق التطبيق): تأخذ حالة المشغل وتكمل أرقام الأوامر بعده', async () => {
     fake.state = { status: 'playing', cmd: 40, segment: 9, pos: 3, v: idx(1, 4), shown: [idx(1, 4)] };
     vi.resetModules();
     P = await import('../../src/lib/player.js');

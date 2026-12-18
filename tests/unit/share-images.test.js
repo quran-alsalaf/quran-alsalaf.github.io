@@ -140,7 +140,7 @@ describe('ترتيب المحتوى على الصور', () => {
 
   it('الآية الطويلة (آية الدَّين) تمتد على صورتين، ولا تنفرد عن أول محتواها', () => {
     const spec = cardSpec(QURAN, vOf(2, 282), 'tafsir', { units: [para(sentence(20))] });
-    // قياس أقرب إلى خط المصحف (حروفه بتشكيلها أضيق مما يُعدّ)
+    // قياس أقرب إلى خط المصحف (حروفه بتشكيلها أضيق مما يُعد)
     const r = layoutShare(spec, (t, st, px) => t.length * px * 0.3, OPTS);
     expect(r.pages.length).toBeGreaterThan(1);
     expect(r.pages[0].els[0].kind).toBe('verse');
@@ -173,11 +173,11 @@ describe('محتوى البطاقات', () => {
 
   it('رأس الصور: عنوان البطاقة واسم الآية، والآية بنصها وعلامتها', () => {
     const v = vOf(2, 255);
-    const spec = cardSpec(QURAN, v, 'tafsir', { units: [], credit: 'التفسير الميسّر' });
+    const spec = cardSpec(QURAN, v, 'tafsir', { units: [], credit: 'التفسير الميسر' });
     expect(spec.title).toBe('التفسير');
     expect(spec.ref).toBe('البقرة: ٢٥٥');
     expect(spec.verse).toBe(QURAN.verses[v].t.join(' '));
-    expect(spec.credit).toBe('التفسير الميسّر');
+    expect(spec.credit).toBe('التفسير الميسر');
     expect(cardSpec(QURAN, v, 'meanings', { units: [] }).title).toBe('معاني الكلمات');
     expect(cardSpec(QURAN, v, 'actions', { units: [] }).title).toBe('العمل بالآيات');
     expect(cardSpec(QURAN, v, 'fawaid', { units: [] }).title).toBe('الفوائد');
@@ -199,7 +199,7 @@ describe('محتوى البطاقات', () => {
     expect(units[4].runs).toEqual([{ t: 'الفاتحة ٢–٤', s: 'muted' }]);
   });
 
-  it('الفائدة: العنوان والقائل لا ينفردان عن نصها، والكلمات الملوّنة بلون التطبيق، والمصدر أصغر، والتوجيه بخطّه', () => {
+  it('الفائدة: العنوان والقائل لا ينفردان عن نصها، والكلمات الملونة بلون التطبيق، والمصدر أصغر، والتوجيه بخطّه', () => {
     const units = fawaidUnits([
       { title: 'عنوان', by: 'قال السعدي:', t: '⸨رب العالمين⸩: نص.\n• بند أول', src: 'تفسير السعدي', tip: 'فاحرص على ذلك' },
       { t: 'فائدة ثانية', src: 'المصدر' },
@@ -379,7 +379,7 @@ describe('المشاركة والحفظ', () => {
     expect(await shareImages(blobs, names, 'نص')).toBe('cancelled');
   });
 
-  it('الموقع بلا مشاركة صور (الحاسوب): تُنزَّل الصور ملفات، وكذلك «حفظ في الصور»', async () => {
+  it('الموقع بلا مشاركة صور (الحاسوب): تُنزل الصور ملفات، وكذلك «حفظ في الصور»', async () => {
     expect(await shareImages(blobs, names, 'نص')).toBe('downloaded');
     expect(downloads).toEqual(names);
     downloads = [];

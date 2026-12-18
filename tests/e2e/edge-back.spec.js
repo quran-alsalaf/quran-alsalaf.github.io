@@ -55,9 +55,9 @@ test('السهم يظهر أثناء السحب ويختفي بعده', async ({
   expect(await page.locator('.edge-back').evaluate((e) => e.style.opacity)).toBe('0');
 });
 
-test('تُغلق صفحة المحتوى (التدبُّر) أيضًا', async ({ page }) => {
+test('تُغلق صفحة المحتوى (التدبر) أيضًا', async ({ page }) => {
   await openApp(page, IOS);
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   const study = page.locator('.study .study__item').first();
   await expect(study).toBeVisible();
   await page.waitForTimeout(400);
@@ -67,9 +67,9 @@ test('تُغلق صفحة المحتوى (التدبُّر) أيضًا', async (
 });
 
 // (بصفحة المحتوى: لوحة الإعدادات نفسها تُغلق بسحبها نحو جهتها، فلا تصلح لهذا)
-test('ما بدأ داخل الشاشة لا يُعدّ رجوعًا', async ({ page }) => {
+test('ما بدأ داخل الشاشة لا يُعد رجوعًا', async ({ page }) => {
   await openApp(page, IOS);
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   const study = page.locator('.study .study__item').first();
   await expect(study).toBeVisible();
   await page.waitForTimeout(400);

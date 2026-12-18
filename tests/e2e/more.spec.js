@@ -1,14 +1,14 @@
-// بنود كانت خارج الاختبارات: الوضع الأفقي للجوال، وشريط سرعة وضع القراءة، ورسائل تعذّر التحميل،
+// بنود كانت خارج الاختبارات: الوضع الأفقي للجوال، وشريط سرعة وضع القراءة، ورسائل تعذر التحميل،
 // والتحميل للاستماع بلا إنترنت، وسحب لوحة اللمس، ولوحة المفاتيح، وإخفاء الأزرار بعد توقف الفأرة،
 // وتمييز مقررات الأسابيع
 import { test, expect } from '@playwright/test';
 import { clickDock, clickTopbar, closeSettingsPanel, drag, isLaptop, openApp, openSettingsPanel, prepare, savedPage, shownPages, waitMushaf } from './helpers.js';
 
 // ---------- الوضع الأفقي للجوال ----------
-test.describe('الجوال أفقيًّا', () => {
+test.describe('الجوال أفقيًا', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
-  test('الصفحة بعرض الشاشة وتُمرَّر رأسيًّا، والتمرير لا يقلب، والسحب الأفقي يقلب', async ({ page }) => {
+  test('الصفحة بعرض الشاشة وتُمرر رأسيًا، والتمرير لا يقلب، والسحب الأفقي يقلب', async ({ page }) => {
     await openApp(page, { 'hq.page': '50' });
     await expect(page.locator('.reader--scroll')).toHaveCount(1);
     await expect(page.locator('.app--spread')).toHaveCount(0);
@@ -16,7 +16,7 @@ test.describe('الجوال أفقيًّا', () => {
     await expect(sheet).toHaveClass(/sheet--scroll/);
     const lines = await sheet.locator('.mushaf-page').boundingBox();
     expect(lines.width).toBeGreaterThan(844 - 20);
-    // الصفحة أطول من الشاشة: تُمرَّر داخل نفسها
+    // الصفحة أطول من الشاشة: تُمرر داخل نفسها
     const [sh, ch] = await sheet.evaluate((el) => [el.scrollHeight, el.clientHeight]);
     expect(sh).toBeGreaterThan(ch * 1.5);
     await page.mouse.move(420, 200);
@@ -41,7 +41,7 @@ test.describe('الجوال أفقيًّا', () => {
 });
 
 // ---------- شريط سرعة وضع القراءة ----------
-test('شريط السرعة (٢–٦٠ متدرّج): النقر يمينه أبطأ ويساره أسرع، والأسهم، والحفظ، وأثرها في التمرير', async ({ page }) => {
+test('شريط السرعة (٢–٦٠ متدرج): النقر يمينه أبطأ ويساره أسرع، والأسهم، والحفظ، وأثرها في التمرير', async ({ page }) => {
   await openApp(page, { 'hq.page': '5' });
   await clickTopbar(page, 'الإعدادات');
   await page.locator('.settings').getByRole('button', { name: 'وضع القراءة', exact: true }).click();
@@ -58,7 +58,7 @@ test('شريط السرعة (٢–٦٠ متدرّج): النقر يمينه أب
   await expect(slider).toHaveAttribute('aria-valuenow', '60');
   await page.mouse.click(box.x + box.width - 1, y);
   await expect(slider).toHaveAttribute('aria-valuenow', '2');
-  // متدرّج: المنتصف ١٥، فالنصف الأيمن كله للسرعات البطيئة ٢–١٥، وثلث الشريط من اليسار نحو ٣٠
+  // متدرج: المنتصف ١٥، فالنصف الأيمن كله للسرعات البطيئة ٢–١٥، وثلث الشريط من اليسار نحو ٣٠
   await page.mouse.click(box.x + box.width / 2, y);
   expect(Math.abs(Number(await slider.getAttribute('aria-valuenow')) - 15)).toBeLessThanOrEqual(1);
   await page.mouse.click(box.x + box.width / 3, y);
@@ -106,14 +106,14 @@ test('شريط السرعة (٢–٦٠ متدرّج): النقر يمينه أب
   await expect(slider).toHaveAttribute('aria-valuenow', '2');
 });
 
-// ---------- رسائل تعذّر التحميل ----------
-test('تعذّر تحميل المصحف: رسالة وزر «إعادة المحاولة» يعيده', async ({ page }) => {
+// ---------- رسائل تعذر التحميل ----------
+test('تعذر تحميل المصحف: رسالة وزر «إعادة المحاولة» يعيده', async ({ page }) => {
   await prepare(page, { 'hq.page': '3' });
   await page.route('**/data/quran.json', (r) => r.abort());
   await page.goto('/');
   const alert = page.getByRole('alert');
-  await expect(alert).toContainText('تعذّر تحميل المصحف');
-  await expect(alert).toContainText('تحقّق من الاتصال');
+  await expect(alert).toContainText('تعذر تحميل المصحف');
+  await expect(alert).toContainText('تحقق من الاتصال');
   await expect(page.locator('.reader')).toHaveCount(0);
   await page.unroute('**/data/quran.json');
   await alert.getByRole('button', { name: 'إعادة المحاولة' }).click();
@@ -122,29 +122,29 @@ test('تعذّر تحميل المصحف: رسالة وزر «إعادة الم�
   expect((await shownPages(page))[0]).toBe(3);
 });
 
-test('صفحة لم تُنزَّل بلا اتصال: رسالتها، ثم تظهر وحدها عند عودة الاتصال', async ({ page }) => {
+test('صفحة لم تُنزل بلا اتصال: رسالتها، ثم تظهر وحدها عند عودة الاتصال', async ({ page }) => {
   await prepare(page, { 'hq.page': '300' });
   await page.route(/\/fonts\/qcf4\/p(299|300)\.woff2$/, (r) => r.abort());
   await page.goto('/');
   const pending = page.locator('.sheet--current .mushaf-page--pending').first();
-  await expect(pending).toContainText('تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت');
+  await expect(pending).toContainText('تُنزل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت');
   await page.unroute(/\/fonts\/qcf4\/p(299|300)\.woff2$/);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await waitMushaf(page);
   await expect(page.locator('.sheet--current .mushaf-page--pending')).toHaveCount(0);
 });
 
-test('تعذّر تحميل التفسير: رسالته في صفحات المحتوى', async ({ page }) => {
+test('تعذر تحميل التفسير: رسالته في صفحات المحتوى', async ({ page }) => {
   await prepare(page, { 'hq.page': '1' });
   await page.route('**/data/tafsir-*.json', (r) => r.abort());
   await page.goto('/');
   await waitMushaf(page);
-  await clickDock(page, 'التدبُّر');
-  await expect(page.locator('.study .study__note')).toContainText('تعذّر تحميل التفسير');
+  await clickDock(page, 'التدبر');
+  await expect(page.locator('.study .study__note')).toContainText('تعذر تحميل التفسير');
 });
 
 // ---------- التحميل للاستماع بلا إنترنت ----------
-test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم ثم «تم تحميله»، والتشغيل من النسخة المنزَّلة', async ({ page }) => {
+test('تنزيل الصوت للاستماع بلا إنترنت: التقدم ثم «تم تحميله»، والتشغيل من النسخة المنزلة', async ({ page }) => {
   await prepare(page, { 'hq.page': '1', 'hq.range': [0, 2] });
   const mp3 = Buffer.alloc(40_000, 1);
   await page.route(/everyayah\.com/, async (r) => {
@@ -158,32 +158,32 @@ test('تنزيل الصوت للاستماع بلا إنترنت: التقدّم
   await sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' }).click();
   await expect(sheet.locator('.listen__download--active')).toContainText('جارٍ تحميل الملف');
   await expect(sheet.locator('.listen__downloaded')).toContainText('تم تحميله');
-  // الآن بلا اتصال: التشغيل من الملفات المنزَّلة
+  // الآن بلا اتصال: التشغيل من الملفات المنزلة
   await page.route(/everyayah\.com/, (r) => r.abort());
   await sheet.getByRole('button', { name: 'تشغيل' }).click();
   await expect(page.locator('.sheet--current .w--playing')).not.toHaveCount(0);
   expect(await page.evaluate(() => window.__audio.srcs.at(-1))).toMatch(/^blob:/);
-  // تغيير القارئ: لم يُنزَّل له شيء
+  // تغيير القارئ: لم يُنزل له شيء
   await page.keyboard.press('Escape');
 });
 
-test('تعذّر تحميل الصوت: رسالة، ويبقى زر التنزيل', async ({ page }) => {
+test('تعذر تحميل الصوت: رسالة، ويبقى زر التنزيل', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.range': [0, 1] });
   await clickDock(page, 'الاستماع للآيات');
   const sheet = page.getByRole('dialog', { name: 'الاستماع للآيات' });
   await sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' }).click();
-  await expect(page.locator('.toast')).toHaveText('تعذّر تحميل الصوت. تحقّق من اتصالك بالإنترنت.');
+  await expect(page.locator('.toast')).toHaveText('تعذر تحميل الصوت. تحقق من اتصالك بالإنترنت.');
   await expect(sheet.getByRole('button', { name: 'تحميل للاستماع بلا إنترنت' })).toBeVisible();
 });
 
-test('تعذّر تشغيل الصوت (لا اتصال): رسالة ويتوقف الاستماع', async ({ page }) => {
+test('تعذر تشغيل الصوت (لا اتصال): رسالة ويتوقف الاستماع', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await page.evaluate(() => {
     HTMLMediaElement.prototype.play = () => Promise.reject(Object.assign(new Error('net'), { name: 'NotSupportedError' }));
   });
   await clickDock(page, 'الاستماع للآيات');
   await page.getByRole('dialog', { name: 'الاستماع للآيات' }).getByRole('button', { name: 'تشغيل' }).click();
-  await expect(page.locator('.toast')).toContainText('تعذّر تشغيل الصوت');
+  await expect(page.locator('.toast')).toContainText('تعذر تشغيل الصوت');
   await expect(page.locator('.w--playing')).toHaveCount(0);
 });
 
@@ -228,7 +228,7 @@ test('سحب إصبعين على لوحة اللمس يقلب الزوج، وا�
   expect(await shownPages(page)).toEqual([41, 42]);
 });
 
-test('أول Tab يُظهر الأزرار ويركّز أولها، وEsc يخفيها', async ({ page }) => {
+test('أول Tab يُظهر الأزرار ويركز أولها، وEsc يخفيها', async ({ page }) => {
   await openApp(page, { 'hq.page': '7' });
   await page.keyboard.press('Tab');
   await expect(page.locator('.topbar')).toHaveClass(/topbar--open/);
@@ -255,7 +255,7 @@ test('الأزرار الظاهرة بالفأرة تختفي بعد توقفه�
   // فوق زر: تبقى
   await page.mouse.move(700, 450);
   await page.mouse.move(720, 460);
-  const btn = page.locator('.dock').getByRole('button', { name: 'التدبُّر' });
+  const btn = page.locator('.dock').getByRole('button', { name: 'التدبر' });
   await expect(page.locator('.dock')).toHaveClass(/dock--open/);
   await page.waitForTimeout(500); // يكتمل انزلاقها
   const b = await btn.boundingBox();
@@ -267,13 +267,13 @@ test('الأزرار الظاهرة بالفأرة تختفي بعد توقفه�
 
 // ---------- تمييز مقررات الأسابيع ----------
 test('تمييز مقررات الأسابيع يظلّل مقررًا والذي بعده بلا تظليل، والمصحف كله فيه مقررات', async ({ page }) => {
-  // الصفحة ٣ فيها حدّ مقررين: آخر الثاني (البقرة ٦–٧) بلا تظليل، وأول الثالث (البقرة ٨) مظلَّل
+  // الصفحة ٣ فيها حد مقررين: آخر الثاني (البقرة ٦–٧) بلا تظليل، وأول الثالث (البقرة ٨) مظلل
   await openApp(page, { 'hq.page': '3' });
   const bg = (loc) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
   const clear = 'rgba(0, 0, 0, 0)';
   const second = page.locator('.sheet--current .w[data-v="13"]').first();
   const third = page.locator('.sheet--current .w[data-v="14"]').first();
-  // ملغى افتراضيًّا: لا تظليل
+  // ملغى افتراضيًا: لا تظليل
   expect(await bg(third)).toBe(clear);
   await openSettingsPanel(page);
   await page.locator('.settings').getByRole('switch', { name: 'تمييز مقررات الأسابيع' }).click();

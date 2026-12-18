@@ -1,9 +1,9 @@
 // تحميل التفاسير الكبيرة إلى الجهاز (٢٠٢٦-١١-١٥، «تفاسير كثيرة» المرحلة ٢): السعدي والبغوي وابن كثير والطبري (٢٠٢٦-١١-١٦)،
 //   • تظهر في قائمة التفاسير (صفحات المحتوى وبطاقة «تفسير» من مربع الآية) ولا تُختار قبل اكتمال تحميلها،
-//     وفي آخر سطر كلٍّ زرّ تحميل: تأكيد يذكر الحجم، ثم دائرة تقدّم ونسبة، والضغط عليها إيقاف واستئناف.
-//     وعند الاكتمال يختفي الزرّ ويصير التفسير متاحًا. ولا حذف لما حُمِّل (بطلب صاحب المشروع).
-//   • ملف لكل سورة (١١٤ ملفًّا) في ذاكرة مستقلة لكل تفسير باسم tafsir-<id>، بمحرّك التحميل المشترك مع
-//     صوت القرّاء (src/lib/downloader.js) لكن بمحرّك مستقل: يُحمَّل تفسير ولو كان قارئ يُحمَّل.
+//     وفي آخر سطر كلٍ زر تحميل: تأكيد يذكر الحجم، ثم دائرة تقدم ونسبة، والضغط عليها إيقاف واستئناف.
+//     وعند الاكتمال يختفي الزر ويصير التفسير متاحًا. ولا حذف لما حُمل (بطلب صاحب المشروع).
+//   • ملف لكل سورة (١١٤ ملفًا) في ذاكرة مستقلة لكل تفسير باسم tafsir-<id>، بمحرك التحميل المشترك مع
+//     صوت القراء (src/lib/downloader.js) لكن بمحرك مستقل: يُحمل تفسير ولو كان قارئ يُحمل.
 // الحالة المحفوظة (localStorage «hq.tafsirDownloads»): { [id]: { status: 'paused' | 'done', count, total } }
 import { createDownloader, supported } from './downloader.js';
 import { isDownloadable, tafsirInfo } from '../data/tafsirs.js';
@@ -30,9 +30,9 @@ const D = createDownloader({
   urlsOf: tafsirUrls,
   messages: {
     done: (id) => t('اكتمل تحميل {name} — يعمل الآن بلا إنترنت', { name: nameOf(id) }),
-    nospace: (id) => t('توقّف تحميل {name}: لا تكفي المساحة المتاحة على الجهاز', { name: nameOf(id) }),
-    offline: (id) => t('توقّف تحميل {name} لانقطاع الاتصال، ويُستأنف وحده إذا رجع', { name: nameOf(id) }),
-    failed: (id) => t('توقّف تحميل {name}: تعذّر الوصول إلى ملفاته', { name: nameOf(id) }),
+    nospace: (id) => t('توقف تحميل {name}: لا تكفي المساحة المتاحة على الجهاز', { name: nameOf(id) }),
+    offline: (id) => t('توقف تحميل {name} لانقطاع الاتصال، ويُستأنف وحده إذا رجع', { name: nameOf(id) }),
+    failed: (id) => t('توقف تحميل {name}: تعذر الوصول إلى ملفاته', { name: nameOf(id) }),
   },
 });
 
@@ -44,10 +44,10 @@ export const pauseTafsirDownload = D.pause;
 export const verifyTafsirDownloads = D.verify;
 export const canDownloadTafsir = supported;
 
-// هل يُعرض التفسير ويُختار؟ المبني مع التطبيق دائمًا، وما يُحمَّل بزرّ بعد اكتمال تحميله
+// هل يُعرض التفسير ويُختار؟ المبني مع التطبيق دائمًا، وما يُحمل بزر بعد اكتمال تحميله
 export const isTafsirReady = (id) => !!tafsirInfo(id) && (!isDownloadable(id) || D.isComplete(id));
 
-// بيانات التفسير المحمَّل من ذاكرته: { verses } لكل آيات المصحف بترتيبها (فهرس quran.verses)
+// بيانات التفسير المحمل من ذاكرته: { verses } لكل آيات المصحف بترتيبها (فهرس quran.verses)
 export async function readDownloadedTafsir(id) {
   const parts = await Promise.all(
     tafsirUrls(id).map(async (url) => {

@@ -14,9 +14,9 @@ export function pageVerses(p) {
 }
 
 /*
-  محاكاة الصوت: لا يُشغَّل صوت حقيقي ولا يُطلب ملف من الشبكة. كل عنصر صوت يُسجَّل في
+  محاكاة الصوت: لا يُشغل صوت حقيقي ولا يُطلب ملف من الشبكة. كل عنصر صوت يُسجل في
   window.__audio، ويُحفظ كل رابط أُسند إليه في srcs، و__audio.end() تُنهي المقطع الجاري
-  (كأن القارئ أتمّ الآية) فينتقل المشغّل إلى ما بعده.
+  (كأن القارئ أتم الآية) فينتقل المشغل إلى ما بعده.
 */
 function audioMock() {
   const els = [];
@@ -94,7 +94,7 @@ export async function waitMushaf(page) {
   await expect(page.locator('.splash')).toHaveCount(0);
 }
 
-// تفسير يُحمَّل بزرّ (السعدي، البغوي، ابن كثير) بنصّه كما يقرؤه التطبيق: { verses } لكل آيات المصحف بترتيبها
+// تفسير يُحمل بزر (السعدي، البغوي، ابن كثير) بنصه كما يقرؤه التطبيق: { verses } لكل آيات المصحف بترتيبها
 export function tafsirData(id) {
   const verses = [];
   for (let s = 1; s <= 114; s++) {
@@ -103,7 +103,7 @@ export function tafsirData(id) {
   return { verses };
 }
 
-// يجعل التفسير id محمَّلًا على الجهاز كأن المستخدم حمّله بزرّه (ملفاته في ذاكرته وحالته «done»)،
+// يجعل التفسير id محملًا على الجهاز كأن المستخدم حمّله بزره (ملفاته في ذاكرته وحالته «done»)،
 // ثم يعيد فتح التطبيق ليقرأ الحالة. للاختبارات التي تستعمل التفسير لا التي تختبر تحميله
 export async function downloadedTafsir(page, ...ids) {
   await page.evaluate(async (list) => {
@@ -157,7 +157,7 @@ export async function openSettingsPanel(page) {
   await expect(page.locator('.settings')).toHaveClass(/settings--open/);
 }
 
-// يغلق لوحة الإعدادات كلها (زرّ ✕ في صفحتها الظاهرة: صفحة فرعية إن فُتحت، وإلا الإعدادات نفسها)، ويتأكد من إغلاقها
+// يغلق لوحة الإعدادات كلها (زر ✕ في صفحتها الظاهرة: صفحة فرعية إن فُتحت، وإلا الإعدادات نفسها)، ويتأكد من إغلاقها
 export async function closeSettingsPanel(page) {
   const sub = page.locator('.settings .settings__page--in:not(.settings__page--behind)');
   const top = (await sub.count()) ? sub : page.locator('.settings .settings__page').first();
@@ -168,7 +168,7 @@ export async function closeSettingsPanel(page) {
 // كلمة من آية في الصفحة الظاهرة
 export const word = (page, v) => page.locator(`.sheet--current .w[data-v="${v}"]`).first();
 
-// ضغط مطوّل على آية (بالفأرة أو الإصبع: الحدث نفسه pointerdown ثم انتظار)
+// ضغط مطول على آية (بالفأرة أو الإصبع: الحدث نفسه pointerdown ثم انتظار)
 export async function longPress(page, v) {
   const box = await word(page, v).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

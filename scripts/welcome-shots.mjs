@@ -25,7 +25,7 @@ const today = new Date();
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const started = new Date(today.getTime() - 4 * 86400000);
 
-// بيانات نموذجية: ختمة ورد جارية ليظهر تبويب الختمة ممتلئًا (وبلا علامات، فلا تُلوَّن آيات المصحف)
+// بيانات نموذجية: ختمة ورد جارية ليظهر تبويب الختمة ممتلئًا (وبلا علامات، فلا تُلون آيات المصحف)
 const seed = (bg) => ({
   'hq.bg': bg,
   'hq.accent': 'amber',
@@ -42,7 +42,7 @@ const SHOTS = {
     await longPress(page, 14);
   },
   async study(page) {
-    await clickDock(page, 'التدبُّر');
+    await clickDock(page, 'التدبر');
     await expect(page.locator('.study .study__item').first()).toBeVisible();
     await page.locator('.dock').evaluate((el) => el.classList.remove('dock--open'));
   },

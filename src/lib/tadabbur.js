@@ -1,13 +1,13 @@
 // ختمة التدبر (٢٠٢٦-١٢-٠٩، الجلسة ٤أ من الختمات، بقرار صاحب المشروع): يتدبر المستخدم القرآن مقررًا بعد مقرر
 // من مقررات الأسابيع (memos.json ← weeks)، في دورة من ثلاثة أيام على المقدار نفسه ثم التالي حتى الختم:
 //   (١) التفسير ومعاني الكلمات — سطران في البطاقة: «التفسير» و«معاني الكلمات»، ولا يكتمل اليوم إلا بهما
-//   (٢) الفوائد — ويُتخطّى في دورة لا فوائد في مقرراتها، فتكون يومين (memos.json ← weeksNoFawaid، الخطوة ٢١)
+//   (٢) الفوائد — ويُتخطى في دورة لا فوائد في مقرراتها، فتكون يومين (memos.json ← weeksNoFawaid، الخطوة ٢١)
 //   (٣) العمل بالآيات
 //
 // • النطاق كختمة الحفظ: الاتجاه والبداية والنهاية، وتُضبط على حدود المقررات: من أول المقرر الذي فيه آية البداية
 //   إلى آخر المقرر الذي فيه آية النهاية، فلا يُقطع مقرر. وفي العكسي السور من الآخر وكل سورة من أولها، والمقرر الذي
 //   يجمع سورًا قصارًا وحدة واحدة.
-// • طريقة التحديد: «مقدار كل دورة» بعدد المقررات (مقرر واحد افتراضيًّا)، أو «أختم في مدة» بالأشهر (سنة افتراضيًّا)
+// • طريقة التحديد: «مقدار كل دورة» بعدد المقررات (مقرر واحد افتراضيًا)، أو «أختم في مدة» بالأشهر (سنة افتراضيًا)
 //   فيُحسب عدد الدورات من المدة: أكثر عدد من الدورات تسعه أيامها، والمقررات عليها بالتساوي (يزيد بعضها مقررًا).
 // • الدورة والأيام تتبع الإنجاز لا التاريخ كبقية الختمات. والخطة بترقيم حفص (quran هنا مصحف حفص).
 import { addDays, announceTaskDone, bumpDoneCount, dayKey, daysBetween, readKhatmas, saveKhatma } from './khatma.js';
@@ -33,7 +33,7 @@ export const cyclesText = (c, nominative = true) => countText(c, CYCLES, n, nomi
 
 // أيام الدورة: 'study' (التفسير ومعاني الكلمات)، 'fawaid'، 'actions'
 export const DAY_NAMES = { study: 'التفسير ومعاني الكلمات', fawaid: 'الفوائد', actions: 'العمل بالآيات' };
-// أجزاء اليوم الأول: كلٌّ سطر في البطاقة بدائرته، ولا يكتمل اليوم إلا بهما
+// أجزاء اليوم الأول: كلٌ سطر في البطاقة بدائرته، ولا يكتمل اليوم إلا بهما
 export const STUDY_PARTS = ['tafsir', 'meanings'];
 
 // ---------- المقررات ----------
@@ -48,7 +48,7 @@ function noFawaid(quran) {
   return set;
 }
 
-// مقررات الخطة (أرقامها في weeks) بترتيبها: كل مقرر يمسّ النطاق كاملًا
+// مقررات الخطة (أرقامها في weeks) بترتيبها: كل مقرر يمس النطاق كاملًا
 export function planUnits(quran, dir, start, end) {
   const ranges = planRanges(quran, dir, start, end);
   if (!ranges.length) return [];
@@ -74,7 +74,7 @@ export function cycleDays(quran, units) {
 
 // ---------- التقسيم ----------
 // الدورات من مقررات بترتيب الخطة: [[مقررات الدورة], ...]
-//  • head: دورة أولى مثبَّتة بعدد مقرراتها (تعديل الخطة في وسط دورة: تكمل الدورة الحالية كما هي)
+//  • head: دورة أولى مثبتة بعدد مقرراتها (تعديل الخطة في وسط دورة: تكمل الدورة الحالية كما هي)
 //  • 'count': كل دورة per مقررًا، والأخيرة ما بقي
 //  • 'months': cycles دورة، والمقررات عليها بالتساوي
 export function splitCycles(units, { mode, per, cycles, head = 0 }) {
@@ -123,11 +123,11 @@ function planFields(quran, units, { mode, per, months }, startDay, head = 0, hea
     type 'tadabbur' · created يوم الإنشاء
     dir 'forward' | 'reverse' · start وend آيتا البداية والنهاية (بترقيم حفص)
     mode 'count' (مقدار كل دورة) | 'months' (أختم في مدة) · per مقررات الدورة · months المدة بالأشهر
-    cycles عدد الدورات المحسوب من المدة (في 'months' وحده، بعد الدورة المثبَّتة)
-    from موضع أول مقرر في الخطة الحالية من مقررات الختمة كلها · head مقررات دورة أولى مثبَّتة (بعد تعديل في وسط دورة)
+    cycles عدد الدورات المحسوب من المدة (في 'months' وحده، بعد الدورة المثبتة)
+    from موضع أول مقرر في الخطة الحالية من مقررات الختمة كلها · head مقررات دورة أولى مثبتة (بعد تعديل في وسط دورة)
     planStart يوم بداية الخطة الحالية · done الدورات المتمة فيها · doneBefore ما قبل آخر تعديل
-    step اليوم الجاري من أيام الدورة (٠…) · parts ما أُتمّ من اليوم الأول ('tafsir'، 'meanings')
-    daysDone الأيام المتمة في الخطة الحالية · lastDone آخر يوم أُتمّ فيه يوم من الدورة · finished يوم الختم
+    step اليوم الجاري من أيام الدورة (٠…) · parts ما أُتم من اليوم الأول ('tafsir'، 'meanings')
+    daysDone الأيام المتمة في الخطة الحالية · lastDone آخر يوم أُتم فيه يوم من الدورة · finished يوم الختم
     reminder وقت التذكير اليومي «HH:MM» أو null (داخل التطبيق الأصلي وحده، src/lib/reminders.js)
 */
 export function startTadabbur(quran, { dir, start, end, mode, per, months, reminder = null }, today = dayKey()) {
@@ -158,7 +158,7 @@ export function startTadabbur(quran, { dir, start, end, mode, per, months, remin
 // دورات الخطة الحالية (من from)
 const currentCycles = (quran, k, units = planUnits(quran, k.dir, k.start, k.end)) => splitCycles(units.slice(k.from), k);
 
-// تعديل الخطة: الطريقة والمقدار أو المدة، على ما بقي من أول الدورة الحالية، ومن الغد إن أتمّ يومًا اليوم.
+// تعديل الخطة: الطريقة والمقدار أو المدة، على ما بقي من أول الدورة الحالية، ومن الغد إن أتم يومًا اليوم.
 // وفي وسط دورة (بعد يوم منها أو جزء من يومها الأول) تكمل الدورة الحالية كما هي، والتقسيم الجديد بعدها
 export function editTadabbur(quran, { mode, per, months }, today = dayKey()) {
   const k = readTadabbur();
@@ -188,7 +188,7 @@ export function editTadabbur(quran, { mode, per, months }, today = dayKey()) {
 
 /*
   إتمام مهمة من يوم الدورة الجاري: part 'tafsir' أو 'meanings' (اليوم الأول)، أو 'fawaid'، أو 'actions'.
-  النتيجة: 'part' (أُتمّ جزء من اليوم الأول وبقي الآخر)، 'day' (اليوم التالي من الدورة)، 'cycle' (الدورة التالية)،
+  النتيجة: 'part' (أُتم جزء من اليوم الأول وبقي الآخر)، 'day' (اليوم التالي من الدورة)، 'cycle' (الدورة التالية)،
   'finished' (ختم)، أو null إن لم تكن المهمة مهمة اليوم الجاري
 */
 export function completeTadabbur(quran, part, today = dayKey()) {
@@ -276,7 +276,7 @@ export function previewCycles(quran, units, { mode, per, months }, startDay = da
 export const previewTadabbur = (quran, { dir, start, end, ...amount }, startDay = dayKey()) =>
   previewCycles(quran, planUnits(quran, dir, start, end), amount, startDay);
 
-// معاينة تعديل الخطة القائمة: على ما بقي من أول الدورة الحالية (والدورة الحالية مثبَّتة إن كانت في وسطها)
+// معاينة تعديل الخطة القائمة: على ما بقي من أول الدورة الحالية (والدورة الحالية مثبتة إن كانت في وسطها)
 export function previewEdit(quran, k, amount, startDay) {
   const units = planUnits(quran, k.dir, k.start, k.end);
   const cycles = currentCycles(quran, k, units);

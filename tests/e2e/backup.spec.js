@@ -56,7 +56,7 @@ test('النسخ الاحتياطي سطر واحد في الإعدادات يف
   await expect(row).toBeVisible();
   await expect(settings(page).locator('.settings__page--in')).toHaveCount(0);
   await expect(saveButton(page)).not.toBeVisible();
-  // وEsc وزرّ الرجوع كذلك: من النسخ الاحتياطي إلى الإعدادات، ثم الإغلاق
+  // وEsc وزر الرجوع كذلك: من النسخ الاحتياطي إلى الإعدادات، ثم الإغلاق
   await row.click();
   await expect(saveButton(page)).toBeVisible();
   await page.keyboard.press('Escape');
@@ -70,7 +70,7 @@ test('النسخ الاحتياطي سطر واحد في الإعدادات يف
   await expect(settings(page)).not.toHaveClass(/settings--open/);
 });
 
-test('حفظ نسخة: ملف فيه البيانات، وسطر «آخر نسخة» يتحدّث', async ({ page }) => {
+test('حفظ نسخة: ملف فيه البيانات، وسطر «آخر نسخة» يتحدث', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   await expect(saveButton(page)).toContainText('لم تحفظ نسخة بعد');
@@ -137,7 +137,7 @@ test('الاستعادة على جهاز آخر: الملخّص ثم التأك�
   await expect(saveButton(page)).toContainText('لم تحفظ نسخة بعد');
 });
 
-test('إلغاء الاستعادة لا يغيّر شيئًا', async ({ page }) => {
+test('إلغاء الاستعادة لا يغير شيئًا', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   const backup = { app: 'quran-alsalaf', version: 1, created: new Date().toISOString(), data: { 'hq.page': 9 } };
@@ -152,20 +152,20 @@ test('إلغاء الاستعادة لا يغيّر شيئًا', async ({ page }
   await expect(settings(page)).toHaveClass(/settings--open/);
 });
 
-test('ملف غير صالح: رسالة واضحة ولا يتغيّر شيء', async ({ page }) => {
+test('ملف غير صالح: رسالة واضحة ولا يتغير شيء', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), restoreButton(page).click()]);
   await chooser.setFiles({ name: 'صورة.json', mimeType: 'application/json', buffer: Buffer.from('{"hello": 1}') });
-  await expect(dialog(page)).toContainText('تعذّرت الاستعادة');
+  await expect(dialog(page)).toContainText('تعذرت الاستعادة');
   await expect(dialog(page)).toContainText('ليس نسخة احتياطية من «قرآن السلف»');
   await dialog(page).getByRole('button', { name: 'حسنًا' }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect(await stored(page, 'hq.notes')).toEqual({ 300: 'تدبّر هذه الآية' });
 });
 
-// أجهزة اللمس: قائمة المشاركة بدل التنزيل (محاكاة المشاركة)، وإغلاقها بلا اختيار لا يُعدّ نسخة
-test('الجوال: الحفظ بقائمة المشاركة، وإغلاقها لا يُعدّ نسخة', async ({ page }) => {
+// أجهزة اللمس: قائمة المشاركة بدل التنزيل (محاكاة المشاركة)، وإغلاقها بلا اختيار لا يُعد نسخة
+test('الجوال: الحفظ بقائمة المشاركة، وإغلاقها لا يُعد نسخة', async ({ page }) => {
   await page.addInitScript(() => {
     window.__shared = [];
     window.__shareAbort = true;

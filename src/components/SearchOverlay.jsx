@@ -11,8 +11,8 @@ import { useLayer } from '../lib/layers.js';
   البحث الرئيسي (الفصل ٨): خانة ثابتة أعلى منتصف صفحة المصحف تفتح هذه الصفحة الكاملة.
   يبحث في النص الإملائي للآيات وأسماء السور، وبالرقم وحده في الصفحات والسور والأجزاء،
   وبالسورة ورقم الآية «البقرة ٢٥٥» (src/lib/search.js)، والضغط على نتيجة ينقل
-  إلى موضعها ويُغلق البحث؛ ونتيجة الآية تُميَّز آيتها في المصحف تمييزًا مؤقتًا. والصفحة الفارغة (بلا كتابة) بلا أي نصّ إرشادي — بل سجل آخر
-  عمليات البحث الناجحة (بطلب صاحب المشروع)، فيُعاد أيٌّ منها بضغطة واحدة.
+  إلى موضعها ويُغلق البحث؛ ونتيجة الآية تُميز آيتها في المصحف تمييزًا مؤقتًا. والصفحة الفارغة (بلا كتابة) بلا أي نص إرشادي — بل سجل آخر
+  عمليات البحث الناجحة (بطلب صاحب المشروع)، فيُعاد أيٌ منها بضغطة واحدة.
 */
 export default function SearchOverlay({ quran, onGoto, onClose }) {
   useLayer(onClose);
@@ -115,7 +115,7 @@ export default function SearchOverlay({ quran, onGoto, onClose }) {
                       <span className="searchov__num">{toArabicDigits(n)}</span>
                       {suraTitle(quran, n)}
                     </button>
-                    {/* رقم آية أكبر من آيات السورة: تُذكر عدّتها تحتها */}
+                    {/* رقم آية أكبر من آيات السورة: تُذكر عدتها تحتها */}
                     {outOfRange.has(n) && <p className="searchov__suraNote">{suraCount(quran, quran.suras[n - 1])}</p>}
                   </Fragment>
                 ))}
@@ -146,7 +146,7 @@ function suraCount(quran, sura) {
   return `${suraTitle(quran, sura.n)} ${toArabicDigits(sura.count)} ${countNoun(sura.count, AYAT)}`;
 }
 
-// نتيجة آية: اسم السورة ورقم الآية، ثم نصّها
+// نتيجة آية: اسم السورة ورقم الآية، ثم نصها
 function VerseHit({ quran, i, className, onClick }) {
   const v = quran.verses[i];
   return (

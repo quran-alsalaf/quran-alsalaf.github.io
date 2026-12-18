@@ -81,7 +81,7 @@ test.describe('شاشة اختيار اللغة', () => {
       'ltr',
       'en',
     ]);
-    // الدليل بشرائحه العربية لا يظهر تلقائيًّا بالإنجليزية (حتى تُترجم شرائحه)
+    // الدليل بشرائحه العربية لا يظهر تلقائيًا بالإنجليزية (حتى تُترجم شرائحه)
     await expect(page.getByRole('dialog', { name: 'دليل التطبيق' })).toHaveCount(0);
     const riwayah = page.getByRole('dialog', { name: 'Mushaf riwayah' });
     await expect(riwayah).toBeVisible();
@@ -199,7 +199,7 @@ test.describe('الواجهة الإنجليزية', () => {
   });
 
   test('مربع الآية: المربعات والعلامة والتشغيل والملاحظة بلا نص عربي، والتفسير عربي من اليمين', async ({ page }) => {
-    // تفسير عربي (الميسّر) مختار في الإنجليزية؛ والافتراضي فيها المختصر الإنجليزي منذ «اللغات» ٣أ (يختبره mukhtasar-en.spec.js)
+    // تفسير عربي (الميسر) مختار في الإنجليزية؛ والافتراضي فيها المختصر الإنجليزي منذ «اللغات» ٣أ (يختبره mukhtasar-en.spec.js)
     await page.evaluate(() => localStorage.setItem('hq.tafsir.en', 'muyassar'));
     await page.reload();
     await waitMushaf(page);
@@ -248,7 +248,7 @@ test.describe('الواجهة الإنجليزية', () => {
     expect(text).toBe('Assalamu alaikum,');
   });
 
-  test('التدبُّر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {
+  test('التدبر: العنوان والتبويبات وأدواتها بالإنجليزية، والمحتوى عربي', async ({ page }) => {
     await dock(page, 'Reflection');
     const study = page.locator('.study');
     await expect(study.locator('.study__item').first()).toBeVisible();

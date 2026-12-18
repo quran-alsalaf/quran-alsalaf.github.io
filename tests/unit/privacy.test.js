@@ -1,5 +1,5 @@
 // سياسة الخصوصية (public/privacy.html، ٢٠٢٦-١٢-١٣): تذكر كل خادم يتصل به التطبيق ورقم التواصل نفسه،
-// فإن أُضيف مصدر صوت أو تغيّر الرقم أو الموقع فشل هذا الاختبار حتى تُحدَّث الصفحة
+// فإن أُضيف مصدر صوت أو تغير الرقم أو الموقع فشل هذا الاختبار حتى تُحدَّث الصفحة
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import reciters from '../../src/data/reciters.json';

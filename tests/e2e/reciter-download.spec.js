@@ -1,5 +1,5 @@
-// تحميل صوت قارئ لكامل القرآن (٢٠٢٦-١١-١٤): زرّ أمام كل قارئ في صفحة الاختيار، بتأكيد يذكر الحجم،
-// ودائرة تقدّم، وإيقاف واستئناف، وحفظ دائم يبقى بعد إعادة الفتح بلا حذف؛ والتشغيل من الملفات المحفوظة.
+// تحميل صوت قارئ لكامل القرآن (٢٠٢٦-١١-١٤): زر أمام كل قارئ في صفحة الاختيار، بتأكيد يذكر الحجم،
+// ودائرة تقدم، وإيقاف واستئناف، وحفظ دائم يبقى بعد إعادة الفتح بلا حذف؛ والتشغيل من الملفات المحفوظة.
 // لا يُطلب شيء من الإنترنت: ملفات الصوت تُحاكى، وأغلب ملفات القارئ تُحفظ مسبقًا في ذاكرته (كتحميل
 // سابق ناقص) فيكمل الاختبار الباقي وحده بسرعة.
 import { test, expect } from '@playwright/test';
@@ -47,7 +47,7 @@ async function openPicker(page) {
   await expect(picker(page)).toBeVisible();
 }
 
-test('تحميل قارئ لكامل القرآن: تأكيد بالحجم، ثم ✓ «محمَّل على الجهاز» يبقى بعد إعادة الفتح، ولا حذف', async ({ page }) => {
+test('تحميل قارئ لكامل القرآن: تأكيد بالحجم، ثم ✓ «محمل على الجهاز» يبقى بعد إعادة الفتح، ولا حذف', async ({ page }) => {
   await prepare(page, { 'hq.page': '3' });
   await page.goto('/');
   await waitMushaf(page);
@@ -55,11 +55,11 @@ test('تحميل قارئ لكامل القرآن: تأكيد بالحجم، ث�
   await fakeAudio(page);
   await openPicker(page);
 
-  // زرّ تحميل أمام كل قارئ
+  // زر تحميل أمام كل قارئ
   const count = await picker(page).getByRole('radio').count();
   await expect(picker(page).getByRole('button', { name: /^تحميل .* لكامل القرآن$/ })).toHaveCount(count);
 
-  // التأكيد يذكر الحجم، و«إلغاء» لا يحمّل شيئًا
+  // التأكيد يذكر الحجم، و«إلغاء» لا يحمل شيئًا
   await picker(page).getByRole('button', { name: 'تحميل ماهر المعيقلي لكامل القرآن' }).click();
   const ask = page.getByRole('alertdialog', { name: 'تحميل ماهر المعيقلي' });
   await expect(ask).toContainText('١٫٢ غيغابايت');
@@ -70,30 +70,30 @@ test('تحميل قارئ لكامل القرآن: تأكيد بالحجم، ث�
 
   await picker(page).getByRole('button', { name: 'تحميل ماهر المعيقلي لكامل القرآن' }).click();
   await ask.getByRole('button', { name: 'تحميل' }).click();
-  await expect(picker(page).getByRole('img', { name: 'ماهر المعيقلي: محمَّل على الجهاز' })).toBeVisible();
-  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمَّل على الجهاز');
+  await expect(picker(page).getByRole('img', { name: 'ماهر المعيقلي: محمل على الجهاز' })).toBeVisible();
+  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمل على الجهاز');
   await expect(toast(page)).toContainText('اكتمل تحميل تلاوة ماهر المعيقلي');
   // التحميل لا يختار القارئ ولا يغلق الصفحة
   await expect(picker(page).getByRole('radio', { name: 'ماهر المعيقلي', exact: true })).toHaveAttribute('aria-checked', 'false');
   const keys = await page.evaluate(async () => (await (await caches.open('reciter-audio-muaiqly')).keys()).length);
   expect(keys).toBe(6236);
 
-  // يبقى محمَّلًا بعد إعادة فتح التطبيق
+  // يبقى محملًا بعد إعادة فتح التطبيق
   await page.reload();
   await waitMushaf(page);
   await openPicker(page);
-  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمَّل على الجهاز');
+  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمل على الجهاز');
 
-  // لا حذف (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): ✓ علامة لا زرّ، والضغط عليها لا يفتح شيئًا ولا يمسح الملفات
-  const done = picker(page).getByRole('img', { name: 'ماهر المعيقلي: محمَّل على الجهاز' });
+  // لا حذف (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): ✓ علامة لا زر، والضغط عليها لا يفتح شيئًا ولا يمسح الملفات
+  const done = picker(page).getByRole('img', { name: 'ماهر المعيقلي: محمل على الجهاز' });
   await expect(picker(page).getByRole('button', { name: /حذف/ })).toHaveCount(0);
   await done.click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمَّل على الجهاز');
+  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمل على الجهاز');
   expect(await page.evaluate(async () => (await (await caches.open('reciter-audio-muaiqly')).keys()).length)).toBe(6236);
 });
 
-test('الإيقاف المؤقت والاستئناف، وقارئ واحد يُحمَّل في كل مرة، ويستمر التحميل بعد إغلاق الصفحة', async ({ page }) => {
+test('الإيقاف المؤقت والاستئناف، وقارئ واحد يُحمل في كل مرة، ويستمر التحميل بعد إغلاق الصفحة', async ({ page }) => {
   await prepare(page, { 'hq.page': '3' });
   await page.goto('/');
   await waitMushaf(page);
@@ -104,14 +104,14 @@ test('الإيقاف المؤقت والاستئناف، وقارئ واحد ي�
   await picker(page).getByRole('button', { name: 'تحميل ماهر المعيقلي لكامل القرآن' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'تحميل' }).click();
   const status = row(page, 'ماهر المعيقلي').locator('.rcpick__status');
-  await expect(status).toContainText('يُحمَّل…');
+  await expect(status).toContainText('يُحمل…');
 
   // قارئ آخر أثناءه: رسالة ولا يبدأ
   await picker(page).getByRole('button', { name: 'تحميل محمود خليل الحصري لكامل القرآن' }).click();
-  await expect(toast(page)).toContainText('يُحمَّل الآن ماهر المعيقلي');
+  await expect(toast(page)).toContainText('يُحمل الآن ماهر المعيقلي');
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
-  // إيقاف مؤقت: يبقى ما حُمِّل
+  // إيقاف مؤقت: يبقى ما حُمل
   await picker(page).getByRole('button', { name: 'إيقاف تحميل ماهر المعيقلي مؤقتًا' }).click();
   await expect(status).toContainText('متوقف عند ٩٦٪');
   await expect(picker(page).getByRole('button', { name: 'استئناف تحميل ماهر المعيقلي' })).toBeVisible();
@@ -125,10 +125,10 @@ test('الإيقاف المؤقت والاستئناف، وقارئ واحد ي�
   await expect(picker(page)).toHaveCount(0);
   await expect(toast(page)).toContainText('اكتمل تحميل تلاوة ماهر المعيقلي', { timeout: 20_000 });
   await listen(page).getByRole('button', { name: /القارئ/ }).click();
-  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمَّل على الجهاز');
+  await expect(row(page, 'ماهر المعيقلي').locator('.rcpick__status')).toHaveText('محمل على الجهاز');
 });
 
-test('القارئ المحمَّل: التلاوة من الملفات المحفوظة بلا إنترنت، وبلا زرّ «تنزيل» للمقدار', async ({ page }) => {
+test('القارئ المحمل: التلاوة من الملفات المحفوظة بلا إنترنت، وبلا زر «تنزيل» للمقدار', async ({ page }) => {
   await prepare(page, { 'hq.page': '1', 'hq.offline': { shuraym: { status: 'done', count: 6236, total: 6236 } } });
   // تُحفظ الملفات قبل فتح التطبيق (من صفحة أخرى في الموقع نفسه)، فالتحقق عند الفتح يجد ذاكرة القارئ
   await page.goto('/icons/favicon-64.png');
@@ -146,8 +146,8 @@ test('القارئ المحمَّل: التلاوة من الملفات المح
   expect(await page.evaluate(() => window.__audio.srcs.at(-1))).toMatch(/^blob:/);
 });
 
-// القرّاء الثلاثة المضافون (٢٠٢٦-١١-١٤): في مجموعة «مرتّل»، ولكلٍّ زرّ تحميل بحجمه، ويكتمل تحميل ملفاته الـ٦٢٣٦
-test('أكرم العلاقمي وسهل ياسين وعزيز عليلي: في «مرتّل»، وتحميل كل واحد لكامل القرآن بحجمه', async ({ page }) => {
+// القراء الثلاثة المضافون (٢٠٢٦-١١-١٤): في مجموعة «مرتل»، ولكلٍ زر تحميل بحجمه، ويكتمل تحميل ملفاته الـ٦٢٣٦
+test('أكرم العلاقمي وسهل ياسين وعزيز عليلي: في «مرتل»، وتحميل كل واحد لكامل القرآن بحجمه', async ({ page }) => {
   await prepare(page, { 'hq.page': '3' });
   await page.goto('/');
   await waitMushaf(page);
@@ -167,7 +167,7 @@ test('أكرم العلاقمي وسهل ياسين وعزيز عليلي: في 
     const ask = page.getByRole('alertdialog', { name: `تحميل ${name}` });
     await expect(ask).toContainText(size);
     await ask.getByRole('button', { name: 'تحميل' }).click();
-    await expect(row(page, name).locator('.rcpick__status')).toHaveText('محمَّل على الجهاز');
+    await expect(row(page, name).locator('.rcpick__status')).toHaveText('محمل على الجهاز');
     const urls = await page.evaluate(async (id) => (await (await caches.open(`reciter-audio-${id}`)).keys()).map((r) => r.url), id);
     expect(urls).toHaveLength(6236);
     expect(urls.every((u) => u.startsWith(`https://everyayah.com/data/${folder}/`))).toBe(true);

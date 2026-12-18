@@ -1,5 +1,5 @@
-// تحميل التفاسير الكبيرة بزرّ (src/lib/tafsirDownload.js، ٢٠٢٦-١١-١٥): ملفاتها وحجمها، والتحميل
-// والإيقاف والاستئناف، واستقلاله عن تحميل القرّاء، ولا يُختار التفسير قبل اكتماله — بذاكرة وشبكة محاكاتين
+// تحميل التفاسير الكبيرة بزر (src/lib/tafsirDownload.js، ٢٠٢٦-١١-١٥): ملفاتها وحجمها، والتحميل
+// والإيقاف والاستئناف، واستقلاله عن تحميل القراء، ولا يُختار التفسير قبل اكتماله — بذاكرة وشبكة محاكاتين
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TAFSIR_SOURCES } from '../../src/data/tafsirs.js';
@@ -60,12 +60,12 @@ beforeEach(async () => {
   T = await import('../../src/lib/tafsirDownload.js');
 });
 
-describe('ملفات التفاسير التي تُحمَّل بزرّ', () => {
-  it('السعدي والبغوي وابن كثير والطبري تُحمَّل بزرّ، والميسّر والمختصر مبنيان مع التطبيق', () => {
+describe('ملفات التفاسير التي تُحمل بزر', () => {
+  it('السعدي والبغوي وابن كثير والطبري تُحمل بزر، والميسّر والمختصر مبنيان مع التطبيق', () => {
     expect(DOWNLOADABLE).toEqual(['saadi', 'baghawy', 'katheer', 'tabary']);
   });
 
-  it.each(DOWNLOADABLE)('%s: ١١٤ ملفًّا، آياتها بعدد آيات كل سورة، وحجمها المكتوب يطابق مجموع الملفات', (id) => {
+  it.each(DOWNLOADABLE)('%s: ١١٤ ملفًا، آياتها بعدد آيات كل سورة، وحجمها المكتوب يطابق مجموع الملفات', (id) => {
     const dir = `public/data/tafsir/${id}`;
     const files = readdirSync(dir);
     expect(files).toHaveLength(114);
@@ -90,7 +90,7 @@ describe('ملفات التفاسير التي تُحمَّل بزرّ', () => {
 });
 
 describe('التحميل', () => {
-  it('قبل التحميل لا يُختار، وبعده يُقرأ من ذاكرته ويبلّغ باكتماله', async () => {
+  it('قبل التحميل لا يُختار، وبعده يُقرأ من ذاكرته ويبلغ باكتماله', async () => {
     const { onDownloadNotice } = await import('../../src/lib/downloader.js');
     const S = await import('../../src/lib/study.js');
     const notes = [];
@@ -118,7 +118,7 @@ describe('التحميل', () => {
     expect(t.verses.slice(0, 7)).toEqual(first);
   });
 
-  it('الإيقاف المؤقت يُبقي ما حُمِّل، والاستئناف يكمل الناقص وحده', async () => {
+  it('الإيقاف المؤقت يُبقي ما حُمل، والاستئناف يكمل الناقص وحده', async () => {
     let n = 0;
     let release;
     const gate = new Promise((r) => {
@@ -162,7 +162,7 @@ describe('التحميل', () => {
     const O = await import('../../src/lib/offline.js');
     const reciter = O.startDownload('shuraym');
     expect(O.offlineState().active).toBe('shuraym');
-    // القارئ يُحمَّل، والتفسير يُحمَّل معه
+    // القارئ يُحمل، والتفسير يُحمل معه
     expect(await T.startTafsirDownload('baghawy')).toBe('done');
     release();
     expect(await reciter).toBe('done');
@@ -182,7 +182,7 @@ describe('التحميل', () => {
     expect(await first).toBe('done');
   });
 
-  it('تفسير سُجِّل محمَّلًا ثم مسح المتصفح ملفاته: يرجع زرّ التحميل، والاختيار إلى الميسّر', async () => {
+  it('تفسير سُجل محملًا ثم مسح المتصفح ملفاته: يرجع زر التحميل، والاختيار إلى الميسر', async () => {
     localStorage.setItem('hq.tafsirDownloads', JSON.stringify({ saadi: { status: 'done', count: 114, total: 114 } }));
     localStorage.setItem('hq.tafsir', 'saadi');
     vi.resetModules();
@@ -195,7 +195,7 @@ describe('التحميل', () => {
     expect(S.readTafsirSource()).toBe('muyassar');
   });
 
-  it('لا حذف لما حُمِّل (بطلب صاحب المشروع)', () => {
+  it('لا حذف لما حُمل (بطلب صاحب المشروع)', () => {
     expect(Object.keys(T).filter((k) => /delete|remove/i.test(k))).toEqual([]);
   });
 });

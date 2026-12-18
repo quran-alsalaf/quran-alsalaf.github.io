@@ -9,14 +9,14 @@ import './MeaningsRecite.css';
 
 /*
   «وضع تسميع معاني الكلمات» (٢٠٢٦-١٢-٠٩، بتصميم صاحب المشروع) — المنطق في src/lib/meaningsRecite.js.
-  يُفتح فوق ما فُتح منه (بطاقة «معاني» أو «التدبُّر»)، في جسم الصفحة، وزرّ «خروج» (وEsc وزرّ الرجوع في أندرويد)
-  يرجع إليه. لا يُحفظ التقدّم: كل دخول يبدأ من المجموعة الأولى ومرحلة التعرّف.
+  يُفتح فوق ما فُتح منه (بطاقة «معاني» أو «التدبر»)، في جسم الصفحة، وزر «خروج» (وEsc وزر الرجوع في أندرويد)
+  يرجع إليه. لا يُحفظ التقدم: كل دخول يبدأ من المجموعة الأولى ومرحلة التعرف.
   verses: آيات المقدار (أو الآية الواحدة)، وتؤخذ كلماتها ومعانيها بترتيب المصحف.
 */
 
-const LABELS = { 1: 'تذكّر معنى كل كلمة، ثم المس المستطيل لتكشفه.', 2: 'الكلمات بترتيب جديد. تذكّر المعنى ثم اكشفه، و«إعادة» تغيّر الترتيب.', 3: 'في صفوفٍ المعنى مخفي، وفي صفوفٍ الكلمة. تذكّر ثم اكشف، وقيّم نفسك.' };
+const LABELS = { 1: 'تذكر معنى كل كلمة، ثم المس المستطيل لتكشفه.', 2: 'الكلمات بترتيب جديد. تذكر المعنى ثم اكشفه، و«إعادة» تغير الترتيب.', 3: 'في صفوفٍ المعنى مخفي، وفي صفوفٍ الكلمة. تذكر ثم اكشف، وقيم نفسك.' };
 
-// onFinish: «إنهاء» بعد آخر مجموعة (يسجّل يوم المعاني في ختمة التدبر)، وإلا يُغلق وحده
+// onFinish: «إنهاء» بعد آخر مجموعة (يسجل يوم المعاني في ختمة التدبر)، وإلا يُغلق وحده
 export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
   useLayer(onClose);
   const groups = useMemo(() => splitGroups(collectWords(verses, memoIndex(quran).meaningsOf)), [quran, verses]);
@@ -62,7 +62,7 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
   const reveal = (r) =>
     setShown((s) => {
       const next = new Set(s);
-      // في التعرّف والضبط يُخفى المكشوف بلمسة ثانية؛ وفي الاختبار يبقى ظاهرًا للتقييم
+      // في التعرف والضبط يُخفى المكشوف بلمسة ثانية؛ وفي الاختبار يبقى ظاهرًا للتقييم
       if (next.has(r) && stage !== 3) next.delete(r);
       else next.add(r);
       return next;
@@ -80,7 +80,7 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   };
 
-  // انتهاء المجموعة تلقائيًّا إذا عرف كل ما في الجولة
+  // انتهاء المجموعة تلقائيًا إذا عرف كل ما في الجولة
   useEffect(() => {
     if (result?.done && !result.missed.length) setDone(true);
   }, [result?.done, result?.missed.length]);
@@ -217,7 +217,7 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
           )}
           {stage === 3 && !result?.done && !done && (
             <p className="mrec__status">
-              {t('قيّمت {a} من {b}', { a: ar(Object.keys(ratings).length), b: ar(test?.order.length ?? 0) })}
+              {t('قيمت {a} من {b}', { a: ar(Object.keys(ratings).length), b: ar(test?.order.length ?? 0) })}
             </p>
           )}
           {stage === 3 && result?.done && result.missed.length > 0 && !done && (
@@ -226,7 +226,7 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
                 {t('عرفت {a} من {b}', { a: ar(result.known), b: ar(result.total) })}
               </p>
               <button type="button" onClick={() => setDone(true)}>
-                {t('تخطَّ')}
+                {t('تخط')}
               </button>
               <button type="button" className="mrec__primary" onClick={retry}>
                 {t('أعِد ما لم أعرفه')}
@@ -273,7 +273,7 @@ export default function MeaningsRecite({ quran, verses, onClose, onFinish }) {
   return createPortal(box, document.body);
 }
 
-// أيقونة زرّ «تسميع المعاني»: سطر ظاهر وآخر مخفي بمستطيل منقّط
+// أيقونة زر «تسميع المعاني»: سطر ظاهر وآخر مخفي بمستطيل منقط
 export const ReciteIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M4 7h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

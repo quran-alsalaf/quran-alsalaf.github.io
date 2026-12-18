@@ -1,4 +1,4 @@
-// «مشاركة» صور المحتوى من بطاقات مربع الآية (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): زرّ بجانب النسخ في البطاقات الأربع،
+// «مشاركة» صور المحتوى من بطاقات مربع الآية (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): زر بجانب النسخ في البطاقات الأربع،
 // يفتح معاينة الصور (١٠٨٠×١٣٥٠، بألوان مظهر المستخدم، حتى ٤ صور) وتحتها «مشاركة» و«حفظ في الصور»
 import { test, expect } from '@playwright/test';
 import { QURAN, longPress, openApp, pageVerses } from './helpers.js';
@@ -31,7 +31,7 @@ const images = (page) =>
       )
     );
 
-// مشاركة المتصفح بالصور: تُسجَّل في window.__shared بدل قائمة الجهاز
+// مشاركة المتصفح بالصور: تُسجل في window.__shared بدل قائمة الجهاز
 async function mockShare(page) {
   await page.addInitScript(() => {
     window.__shared = [];
@@ -42,7 +42,7 @@ async function mockShare(page) {
   });
 }
 
-test('في البطاقات الأربع زرّ «مشاركة» بجانب النسخ، والنسخ كما هو', async ({ page }) => {
+test('في البطاقات الأربع زر «مشاركة» بجانب النسخ، والنسخ كما هو', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   const v = pageVerses(1)[1]; // الفاتحة ٢: لها تفسير ومعانٍ وعمل وفوائد
   for (const name of ['تفسير', 'معاني', 'عمل', 'فوائد']) {
@@ -72,7 +72,7 @@ test('«مشاركة» تفتح معاينة الصورة بمقاس ١٠٨٠×�
   await expect(card(page)).toBeVisible();
 });
 
-test('المحتوى الطويل صور مرقّمة حتى أربع، تُقلَّب بالنقاط', async ({ page }) => {
+test('المحتوى الطويل صور مرقمة حتى أربع، تُقلب بالنقاط', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await openCard(page, pageVerses(1)[1], 'فوائد');
   await card(page).getByRole('button', { name: 'مشاركة' }).click();
@@ -118,7 +118,7 @@ test('حيث لا مشاركة صور (الحاسوب): «مشاركة» و«ح�
   let download = page.waitForEvent('download');
   await preview(page).getByRole('button', { name: 'مشاركة' }).click();
   expect((await download).suggestedFilename()).toMatch(/^quran-alsalaf-actions-1-2\.png$/);
-  await expect(toast(page)).toHaveText('نُزّلت الصورة');
+  await expect(toast(page)).toHaveText('نُزلت الصورة');
 
   download = page.waitForEvent('download');
   await preview(page).getByRole('button', { name: 'حفظ في الصور' }).click();

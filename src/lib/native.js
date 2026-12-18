@@ -1,5 +1,5 @@
 // التطبيق الأصلي (أندرويد، Capacitor، ٢٠٢٦-١١-١٨): الكود نفسه يعمل في الموقع وداخل التطبيق، وهنا وحده ما
-// يختلف بينهما. في الموقع لا يُحمَّل شيء من إضافات Capacitor (تُستورد عند الحاجة داخل التطبيق فقط).
+// يختلف بينهما. في الموقع لا يُحمل شيء من إضافات Capacitor (تُستورد عند الحاجة داخل التطبيق فقط).
 import { Capacitor } from '@capacitor/core';
 
 // هل الصفحة تعمل داخل التطبيق الأصلي؟
@@ -14,8 +14,8 @@ export const isIOS = () => platform() === 'ios';
   كتبناها بأنفسنا (android/… أو ios/…) تُسأل عنها هنا باسمها، لا بـ isNative() وحده. وما لم يُبنَ بعد للآيفون:
     • يعمل بنسخة الموقع: فتح الروابط الخارجية (واتساب)
     • ويُخفى ما لا نسخة له في الموقع: التذكير، والويدجت، والتقييم، وتنبيه التحديث، والحفظ في الصور
-    • والتحميل للاستماع بلا إنترنت بإضافة الآيفون نفسه (آيفون ٢ ب، ٢٠٢٦-١٢-١٨؛ وكان مخفيًّا في آيفون ٢ أ لأن مشغّل
-      الآيفون لا يقرأ ما ينزّله الموقع — src/lib/offline.js ← supported)
+    • والتحميل للاستماع بلا إنترنت بإضافة الآيفون نفسه (آيفون ٢ ب، ٢٠٢٦-١٢-١٨؛ وكان مخفيًا في آيفون ٢ أ لأن مشغل
+      الآيفون لا يقرأ ما ينزله الموقع — src/lib/offline.js ← supported)
   وكل جلسة آيفون تضيف ميزتها إلى قائمة ios حين تُبنى إضافتها:
     audio (آيفون ٢ أ) · downloads (آيفون ٢ ب) · reminders, gallery, rating, update (آيفون ٣) · widgets (آيفون ٤)
 */
@@ -25,17 +25,17 @@ export const NATIVE_FEATURES = {
 };
 export const hasNative = (feature, p = platform()) => (NATIVE_FEATURES[p] ?? []).includes(feature);
 
-// عنوان الموقع المنشور: يُحمَّل منه داخل التطبيق ما لا يُحزم معه (التفاسير الكبيرة، scripts/native-web.mjs)
+// عنوان الموقع المنشور: يُحمل منه داخل التطبيق ما لا يُحزم معه (التفاسير الكبيرة، scripts/native-web.mjs)
 export const SITE_URL = 'https://quran-alsalaf.github.io/';
 
-// ---------- زرّ الرجوع في أندرويد ----------
+// ---------- زر الرجوع في أندرويد ----------
 /*
-  ترتيب ما يفعله الضغط على زرّ الرجوع:
+  ترتيب ما يفعله الضغط على زر الرجوع:
     ١. إن كانت طبقة مفتوحة (نافذة، قائمة، بطاقة، صفحة — src/lib/layers.js) أُغلق آخرها فتحًا، كمفتاح Esc
     ٢. وإلا فإن كان وضع يُخرج منه بالرجوع (وضع القراءة) خرج منه
     ٣. وإلا فإن كانت الأزرار العائمة ظاهرة أُخفيت
     ٤. وإلا رسالة «اضغط مرة أخرى للخروج»، والضغط ثانيةً خلال ثانيتين يخرج من التطبيق
-  closeLayer() / leaveMode() / hideChrome(): كلٌّ يُرجع true إن فعل شيئًا
+  closeLayer() / leaveMode() / hideChrome(): كلٌ يُرجع true إن فعل شيئًا
 */
 export const EXIT_WINDOW_MS = 2000;
 export function createBackHandler({ closeLayer, leaveMode, hideChrome, hint, exit, now = Date.now }) {
@@ -56,7 +56,7 @@ export function createBackHandler({ closeLayer, leaveMode, hideChrome, hint, exi
   };
 }
 
-// أوضاع يُخرج منها زرّ الرجوع وليست طبقات (وضع القراءة): كومة، آخرها هو المعتمد
+// أوضاع يُخرج منها زر الرجوع وليست طبقات (وضع القراءة): كومة، آخرها هو المعتمد
 const modes = [];
 export function pushBackMode(fn) {
   modes.push(fn);
@@ -71,7 +71,7 @@ export function leaveBackMode() {
   return true;
 }
 
-// يربط زرّ الرجوع في أندرويد بالمعالج (createBackHandler) — داخل التطبيق وحده. يُرجع دالة الفك
+// يربط زر الرجوع في أندرويد بالمعالج (createBackHandler) — داخل التطبيق وحده. يُرجع دالة الفك
 export function listenBackButton(handler) {
   if (!isNative()) return () => {};
   let remove = () => {};

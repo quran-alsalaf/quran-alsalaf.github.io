@@ -1,5 +1,5 @@
 // ترتيب الإعدادات و«رأيك يهمنا» (الجلسة ٣ ب، ٢٠٢٦-١١-٢٠؛ وصفحة واحدة منذ ٢٠٢٦-١٢-١٨ بلا «الإعدادات التخصيصية»)،
-// وفي آخرها: عن التطبيق، والمساعدة والتواصل (كان «للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وقيّم التطبيق (في التطبيق
+// وفي آخرها: عن التطبيق، والمساعدة والتواصل (كان «للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وقيم التطبيق (في التطبيق
 // الأصلي وحده)، وشارك التطبيق
 import { test, expect } from '@playwright/test';
 import { clickTopbar, copied, isLaptop, openApp, openSettingsPanel } from './helpers.js';
@@ -34,8 +34,8 @@ test('الإعدادات صفحة واحدة: المظهر، ثم المصحف،
   await expect(settings(page).getByRole('heading', { name: 'الإعدادات التخصيصية' })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'تواصل معنا' })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'للشكاوى والاقتراحات' })).toHaveCount(0);
-  // في الموقع لا متجر: لا «قيّم التطبيق»
-  await expect(page.getByRole('button', { name: 'قيّم التطبيق' })).toHaveCount(0);
+  // في الموقع لا متجر: لا «قيم التطبيق»
+  await expect(page.getByRole('button', { name: 'قيم التطبيق' })).toHaveCount(0);
   await expect(main.getByRole('radiogroup', { name: 'الرواية' })).toHaveCount(1);
   await expect(main.getByRole('switch')).toHaveCount(2);
 
@@ -80,7 +80,7 @@ test('شارك التطبيق: قائمة المشاركة بالنص ورابط
   await mainPage(page).getByRole('button', { name: 'شارك التطبيق' }).click();
   await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1);
   expect(await page.evaluate(() => window.__shared[0])).toEqual({
-    text: 'قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.\nhttps://quran-alsalaf.github.io/',
+    text: 'قرآن السلف — المصحف على نهج السلف في تلقي القرآن.\nhttps://quran-alsalaf.github.io/',
   });
   // الإعدادات ما زالت مفتوحة
   await expect(settings(page)).toHaveClass(/settings--open/);
@@ -95,10 +95,10 @@ test('شارك التطبيق حيث لا قائمة مشاركة: يُنسخ ا
   await clickTopbar(page, 'الإعدادات');
   await mainPage(page).getByRole('button', { name: 'شارك التطبيق' }).click();
   await expect(page.locator('.toast')).toHaveText('نُسخ رابط التطبيق');
-  expect(await copied(page)).toBe('قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.\nhttps://quran-alsalaf.github.io/');
+  expect(await copied(page)).toBe('قرآن السلف — المصحف على نهج السلف في تلقي القرآن.\nhttps://quran-alsalaf.github.io/');
 });
 
-test('المساعدة والتواصل: الرسالة والرقم وزرّ واتساب برسالة جاهزة، والرجوع إلى الإعدادات', async ({ page }) => {
+test('المساعدة والتواصل: الرسالة والرقم وزر واتساب برسالة جاهزة، والرجوع إلى الإعدادات', async ({ page }) => {
   await openApp(page);
   await clickTopbar(page, 'الإعدادات');
   await mainPage(page).getByRole('button', { name: 'المساعدة والتواصل' }).click();
@@ -116,28 +116,28 @@ test('المساعدة والتواصل: الرسالة والرقم وزرّ و
   // «السلام عليكم،» وحدها (٢٠٢٦-١٢-١٨)
   expect(text).toBe('السلام عليكم،');
   await expect(link).toHaveAttribute('target', '_blank');
-  // زرّ الرجوع في المتصفح (وأندرويد) يعيد إلى الإعدادات
+  // زر الرجوع في المتصفح (وأندرويد) يعيد إلى الإعدادات
   await page.goBack();
   await expect(shown(page)).toHaveCount(0);
   await expect(settings(page)).toHaveClass(/settings--open/);
 });
 
-test('المساعدة والتواصل: الأسئلة الشائعة مطويّة أولًا، وكل سؤال يُفتح ويُطوى وحده، ثم «لم تجد جوابك؟ راسلنا»', async ({ page }) => {
+test('المساعدة والتواصل: الأسئلة الشائعة مطوية أولًا، وكل سؤال يُفتح ويُطوى وحده، ثم «لم تجد جوابك؟ راسلنا»', async ({ page }) => {
   await openApp(page);
   await clickTopbar(page, 'الإعدادات');
   await mainPage(page).getByRole('button', { name: 'المساعدة والتواصل' }).click();
   const sub = shown(page);
   await expect(sub.locator('.contact__title')).toHaveText(['الأسئلة الشائعة', 'لم تجد جوابك؟ راسلنا']);
   await expect(sub.locator('.faq__sectionTitle')).toHaveText(['القراءة والمصحف', 'الاستماع', 'الختمة والحفظ', 'بياناتي', 'عامة']);
-  // في الموقع ٢٠ سؤالًا (أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده)، كلها مطويّة
+  // في الموقع ٢٠ سؤالًا (أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده)، كلها مطوية
   const items = sub.locator('.faq__item');
   await expect(items).toHaveCount(20);
-  await expect(sub.getByText('كيف أضبط تذكيرًا يوميًّا لختمتي؟')).toHaveCount(0);
+  await expect(sub.getByText('كيف أضبط تذكيرًا يوميًا لختمتي؟')).toHaveCount(0);
   await expect(sub.locator('.faq__a').first()).toBeHidden();
   await expect(sub.locator('.faq__item[open]')).toHaveCount(0);
 
   // الضغط على السؤال يفتح جوابه، وفتح غيره لا يطويه، والضغط ثانيةً يطويه
-  const first = sub.locator('.faq__item', { hasText: 'كيف أغيّر الرواية بين حفص وورش؟' });
+  const first = sub.locator('.faq__item', { hasText: 'كيف أغير الرواية بين حفص وورش؟' });
   await first.locator('summary').click();
   await expect(first.locator('.faq__a')).toHaveText('من الإعدادات ← الرواية.');
   await expect(first.locator('.faq__a')).toBeVisible();

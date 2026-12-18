@@ -75,7 +75,7 @@ describe('موعد نافذة التحديث', () => {
   it('نسخة أحدث من المرفوضة: تُعرض فورًا', () => {
     expect(U.updateDue({ ...info, versionCode: 3 }, { declined: 2, at: now }, now)).toBe(true);
   });
-  it('الرفض يُسجَّل برقم النسخة، والقبول لا يُسجَّل', async () => {
+  it('الرفض يُسجل برقم النسخة، والقبول لا يُسجل', async () => {
     fake.native = true;
     fake.accept = false;
     expect(await U.startUpdate(info)).toBe(false);
@@ -169,7 +169,7 @@ describe('useAppUpdate', () => {
     expect(count('start')).toBe(0);
   });
 
-  it('فتح التطبيق والتحديث منزَّل لم يُثبَّت: الشريط بلا نافذة، و✕ يخفيه', async () => {
+  it('فتح التطبيق والتحديث منزل لم يُثبت: الشريط بلا نافذة، و✕ يخفيه', async () => {
     fake.info = { available: true, versionCode: 2, downloaded: true };
     await render();
     await wait(U.CHECK_DELAY_MS);

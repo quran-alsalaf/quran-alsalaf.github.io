@@ -1,7 +1,7 @@
 // ختمة «الحفظ والتدبر» (٢٠٢٦-١٢-٠٩، الجلسة ٥ من الختمات): ظهورها في شاشة «ختمة جديدة» وما لا تجتمع معه، والإنشاء
 // خطوات (و«ماذا تراجع» إن كان قبل البداية شيء، وتنبيه المقدار الكبير، ومقدار المراجعة الكبيرة)، وأيام الأسبوع السبعة
 // بصفحاتها (الحفظ والتسميع، ثم الاستماع مع كل يوم، والتفسير، ومعاني الكلمات، والمراجعة القريبة، والفوائد، والعمل
-// بالآيات، والمراجعة الكبيرة)، والاستماع يُسجَّل وحده بانتهاء التشغيل، والقطع غير المتصلة، والدائرة مع «تراجع»،
+// بالآيات، والمراجعة الكبيرة)، والاستماع يُسجل وحده بانتهاء التشغيل، والقطع غير المتصلة، والدائرة مع «تراجع»،
 // وتعديل الخطة، والختم ثم «ابدأ ختمة جديدة»، والأسبوع بلا فوائد ستة أيام
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ async function openTab(page) {
 }
 const card = (page) => side(page).locator('.ht-card');
 const task = (page, name) => side(page).locator('.task').filter({ has: page.locator('.task__title', { hasText: new RegExp(`^${name}`) }) });
-const check = (page, name) => task(page, name).getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+const check = (page, name) => task(page, name).getByRole('button', { name: /سجل أنك أتممت/ }).click();
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
 // بالاسم كاملا: «ختمة الحفظ» غير «ختمة الحفظ والتدبر»
 const choice = (page, name) => side(page).locator('.chooser__item').filter({ has: page.locator('.chooser__name', { hasText: new RegExp(`^${name}$`) }) });
@@ -45,7 +45,7 @@ async function waitHpage(page) {
   await expect(hpage(page).locator('.sheet--current .mushaf-page:not(.mushaf-page--pending)').first()).toBeVisible();
   await page.waitForFunction(() => !document.querySelector('.hpage')?.getAnimations().length);
 }
-// يكشف بزرّ «كشف الآية» حتى يظهر زرّ الإتمام
+// يكشف بزر «كشف الآية» حتى يظهر زر الإتمام
 async function revealAll(page, done) {
   const btn = hpage(page).getByRole('button', { name: done });
   for (let i = 0; i < 150 && !(await btn.isVisible()); i++) await hpage(page).getByRole('button', { name: 'كشف الآية' }).click();
@@ -153,7 +153,7 @@ test('«أختم في مدة»: من ٦ أشهر إلى ٥ سنوات، ومقر
   expect([k.mode, k.months, k.per]).toEqual(['months', 120, null]);
 });
 
-test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّل بانتهاء التشغيل، فالختم و«ابدأ ختمة جديدة»', async ({ page }) => {
+test('أيام الأسبوع بصفحاتها، والاستماع يُسجل بانتهاء التشغيل، فالختم و«ابدأ ختمة جديدة»', async ({ page }) => {
   await open(page, { 'hq.khatmas': [seed()] });
   await openTab(page);
   await expect(card(page)).toContainText('الأسبوع ١ من ١');
@@ -170,7 +170,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
   await expect(card(page)).toContainText('أتممت يومك ✓');
   await expect(dayText(page)).toHaveText('التالي: اليوم ٢ من ٧، التفسير');
 
-  // اليوم ٢: الاستماع (يُسجَّل وحده إذا انتهى التشغيل إلى آخر المقدار) والتفسير
+  // اليوم ٢: الاستماع (يُسجل وحده إذا انتهى التشغيل إلى آخر المقدار) والتفسير
   await expect(task(page, 'الاستماع')).toBeVisible();
   await task(page, 'الاستماع').getByRole('button', { name: 'استمع', exact: true }).click();
   await waitHpage(page);
@@ -233,7 +233,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
   const done = side(page).locator('.khatma__card--done.ht-card');
   await expect(done.locator('.khatma__title')).toHaveText('أتممت ختمة الحفظ والتدبر');
   expect((await stored(page, 'hq.khatmasDone')).hifzTadabbur).toBe(1);
-  // مقدارا الاستماع و«التدبُّر» المحفوظان لم يتغيّرا
+  // مقدارا الاستماع و«التدبر» المحفوظان لم يتغيّرا
   expect(await stored(page, 'hq.contentRange')).toBeNull();
   expect(await stored(page, 'hq.range')).toBeNull();
 
@@ -243,7 +243,7 @@ test('أيام الأسبوع بصفحاتها، والاستماع يُسجَّ
   expect([k.dir, k.start, k.known, k.far, k.step, k.memo, k.finished]).toEqual(['reverse', at(114, 1), false, 'rub', 0, 0, null]);
 });
 
-test('الإيقاف قبل آخر المقدار لا يسجّل الاستماع', async ({ page }) => {
+test('الإيقاف قبل آخر المقدار لا يسجل الاستماع', async ({ page }) => {
   await open(page, { 'hq.khatmas': [seed({ step: 1, memo: 1, recent: [[unitOf(at(112, 1))]], daysDone: 1 })] });
   await openTab(page);
   await task(page, 'الاستماع').getByRole('button', { name: 'استمع', exact: true }).click();

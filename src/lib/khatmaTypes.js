@@ -63,8 +63,8 @@ export function availability(type, khatmas = []) {
   return blocker ? { ok: false, reason: tr(REASONS[`${type}:${blocker}`]) } : { ok: true, reason: null };
 }
 
-// الختمات التي في الشاشة، ولكلٍّ حالتها
+// الختمات التي في الشاشة، ولكلٍ حالتها
 export const choices = (khatmas = [], ready = READY) => ready.map((type) => ({ type, ...availability(type, khatmas) }));
 
-// هل بقيت ختمة تُضاف؟ (وإلا لا يظهر زرّ «إضافة ختمة»)
+// هل بقيت ختمة تُضاف؟ (وإلا لا يظهر زر «إضافة ختمة»)
 export const canAdd = (khatmas = [], ready = READY) => choices(khatmas, ready).some((c) => c.ok);

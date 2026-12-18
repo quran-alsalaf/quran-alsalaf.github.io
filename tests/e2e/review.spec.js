@@ -189,13 +189,13 @@ test('الدائرة تسجّل مراجعة اليوم ومعها «تراجع�
   await side(page).getByRole('button', { name: 'ابدأ ختمة المراجعة' }).click();
   await expect(card(page)).toContainText('المراجعة ١ من ٣٠');
 
-  await step(page, 'مراجعة اليوم').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+  await step(page, 'مراجعة اليوم').getByRole('button', { name: /سجل أنك أتممت/ }).click();
   await expect(toast(page)).toContainText('أحسنت، تمت مراجعة اليوم');
   await expect(card(page)).toContainText('أتممت مراجعة اليوم ✓');
   await expect(step(page, 'المراجعة التالية')).toContainText('الجزء ٢٩');
   await toast(page).getByRole('button', { name: 'تراجع' }).click();
   await expect(step(page, 'مراجعة اليوم')).toContainText('الجزء ٣٠');
-  await step(page, 'مراجعة اليوم').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+  await step(page, 'مراجعة اليوم').getByRole('button', { name: /سجل أنك أتممت/ }).click();
   await expect(step(page, 'المراجعة التالية')).toContainText('الجزء ٢٩');
 
   // تعديل الخطة على ما بقي: جزءان كل يوم

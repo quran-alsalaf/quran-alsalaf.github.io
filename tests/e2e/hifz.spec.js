@@ -11,7 +11,7 @@ const at = (s, a) => QURAN.verses.findIndex((v) => v.s === s && v.a === a);
 const LAST = QURAN.verses.length - 1;
 const TODAY = new Date('2026-11-16T10:00:00');
 
-// ختمة حفظ محفوظة كما ينشئها التطبيق، وما يُمرَّر يبدّل
+// ختمة حفظ محفوظة كما ينشئها التطبيق، وما يُمرر يبدّل
 const hifz = (over = {}) => ({
   type: 'hifz',
   created: '2026-11-16',
@@ -50,8 +50,8 @@ async function waitHpage(page) {
   await page.waitForFunction(() => !document.querySelector('.hpage')?.getAnimations().length);
 }
 const step = (page, name) => side(page).locator('.task').filter({ hasText: name });
-// دائرة المهمة: تسجّلها بلا صفحتها (لمن سمّع على شيخ أو من مصحف ورقي)
-const check = (page, name) => step(page, name).getByRole('button', { name: /سجّل أنك أتممت/ });
+// دائرة المهمة: تسجلها بلا صفحتها (لمن سمع على شيخ أو من مصحف ورقي)
+const check = (page, name) => step(page, name).getByRole('button', { name: /سجل أنك أتممت/ });
 const details = (page) => side(page).locator('.hifz-card').getByRole('button', { name: 'التفاصيل' }).click();
 const radio = (page, name) => side(page).getByRole('radio', { name, exact: true });
 // شاشة «ختمة جديدة» (٢٠٢٦-١٢-٠٩): مستطيل لكل ختمة قبل الخطوات
@@ -67,7 +67,7 @@ async function nextTo(page, id) {
 }
 const row = (page, name) => side(page).locator('.steps__row').filter({ hasText: name });
 
-// يكشف بزرّ «كشف الآية» حتى يظهر زرّ الإتمام
+// يكشف بزر «كشف الآية» حتى يظهر زر الإتمام
 async function revealAll(page, done) {
   const btn = hpage(page).getByRole('button', { name: done });
   for (let i = 0; i < 120 && !(await btn.isVisible()); i++) await hpage(page).getByRole('button', { name: 'كشف الآية' }).click();
@@ -77,7 +77,7 @@ async function revealAll(page, done) {
 test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍّ أيقونة واسم وسطر شرح
+  // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍ أيقونة واسم وسطر شرح
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
   await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة الحفظ والتدبر', 'ختمة التدبر', 'ختمة المراجعة']);
   await expect(side(page).locator('.chooser__icon svg')).toHaveCount(5);
@@ -97,7 +97,7 @@ test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالق
   // من أول المصحف: لا شيء قبل البداية
   await expect(side(page).getByText('لا أراجع ما قبل البداية')).toHaveCount(0);
   await next(page);
-  // طريقة التحديد: «مقدار كل يوم» افتراضيًّا
+  // طريقة التحديد: «مقدار كل يوم» افتراضيًا
   await expect(question).toHaveText('كيف تحدد حفظك؟');
   await expect(radio(page, 'مقدار كل يوم')).toHaveAttribute('aria-checked', 'true');
   await next(page);
@@ -157,7 +157,7 @@ test('البداية والنهاية بالمنتقي، و«لا أراجع م�
   await expect(side(page).locator('.hifz__pick').nth(0)).toContainText('مريم ١');
   await nextTo(page, 'far');
   await expect(radio(page, 'جزء (مقترح)')).toHaveAttribute('aria-checked', 'true');
-  // ومن الملخص: «لا أراجع ما قبل البداية» يغيّر المقترح إلى حزب
+  // ومن الملخص: «لا أراجع ما قبل البداية» يغير المقترح إلى حزب
   await next(page);
   await expect(row(page, 'المراجعة البعيدة')).toContainText('جزء كل يوم (مقترح)');
   await row(page, 'البداية والنهاية').click();
@@ -222,7 +222,7 @@ test('صفحة الحفظ: الورد وحده، وتشغيله بالتكرار
   await hpage(page).getByRole('button', { name: 'تشغيل الورد' }).click();
   await expect(hpage(page).getByRole('button', { name: 'إيقاف مؤقت' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.__audio.srcs.length)).toBeGreaterThan(0);
-  // مقدار الاستماع المحفوظ لا يتغيّر
+  // مقدار الاستماع المحفوظ لا يتغير
   expect(await stored(page, 'hq.range')).toBeNull();
 
   await hpage(page).getByRole('button', { name: 'تسميع الورد' }).click();
@@ -236,7 +236,7 @@ test('صفحة الحفظ: الورد وحده، وتشغيله بالتكرار
   await expect.poll(() => hpage(page).locator(`.sheet--current .w--hidden[data-v="${at(113, 1)}"]`).count()).toBeGreaterThan(0);
   await hpage(page).getByRole('button', { name: 'كشف كلمة' }).click();
   await expect(hpage(page).locator(`.sheet--current .w[data-wi][data-v="${at(113, 1)}"]:not(.w--hidden)`)).toHaveCount(1);
-  // الضغط المطوّل على «كشف كلمة» يتابع الكشف حتى الآية التالية، ويقف برفع الإصبع
+  // الضغط المطول على «كشف كلمة» يتابع الكشف حتى الآية التالية، ويقف برفع الإصبع
   const box = await hpage(page).getByRole('button', { name: 'كشف كلمة' }).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -263,7 +263,7 @@ test('صفحة الحفظ: الورد وحده، وتشغيله بالتكرار
   expect(k.next).toBe(at(112, 1));
 });
 
-test('صفحة الحفظ تُغلق بزرّ الرجوع فيها وبرجوع المتصفح، فتعود القائمة على تبويب الختمة', async ({ page }) => {
+test('صفحة الحفظ تُغلق بزر الرجوع فيها وبرجوع المتصفح، فتعود القائمة على تبويب الختمة', async ({ page }) => {
   await open(page, { 'hq.khatmas': [hifz()] });
   await openTab(page);
   await step(page, 'حفظ اليوم').getByRole('button', { name: 'احفظ' }).click();
@@ -279,14 +279,14 @@ test('صفحة الحفظ تُغلق بزرّ الرجوع فيها وبرجوع
   await expect(side(page)).toHaveClass(/sidemenu--open/);
 });
 
-test('من تسميع الورد يُرجَع إلى الحفظ بزرّه وبالرجوع وبرجوع المتصفح، ثم يُسمَّع من جديد', async ({ page }) => {
+test('من تسميع الورد يُرجَع إلى الحفظ بزره وبالرجوع وبرجوع المتصفح، ثم يُسمع من جديد', async ({ page }) => {
   await open(page, { 'hq.khatmas': [hifz({ dir: 'reverse', start: at(114, 1), end: at(1, 7), next: at(114, 1), lines: 7.5 })] });
   await openTab(page);
   await step(page, 'حفظ اليوم').getByRole('button', { name: 'احفظ' }).click();
   await waitHpage(page);
   const h2 = hpage(page).locator('.kpage__title h2');
   const hidden = hpage(page).locator('.sheet--current .w--hidden');
-  // زرّ «العودة إلى الحفظ» في التسميع وحده
+  // زر «العودة إلى الحفظ» في التسميع وحده
   await expect(hpage(page).getByRole('button', { name: 'العودة إلى الحفظ' })).toHaveCount(0);
   await hpage(page).getByRole('button', { name: 'تسميع الورد' }).click();
   await expect(h2).toHaveText('تسميع الورد');
@@ -296,7 +296,7 @@ test('من تسميع الورد يُرجَع إلى الحفظ بزرّه وب�
   await expect(hidden).toHaveCount(0);
   await expect(hpage(page).getByRole('button', { name: 'تشغيل الورد' })).toBeVisible();
 
-  // التسميع من جديد يبدأ مخفيا كله، وزرّ الرجوع يعيد إلى الحفظ لا إلى القائمة
+  // التسميع من جديد يبدأ مخفيا كله، وزر الرجوع يعيد إلى الحفظ لا إلى القائمة
   await hpage(page).getByRole('button', { name: 'تسميع الورد' }).click();
   await expect.poll(() => hpage(page).locator('.sheet--current .w[data-wi]:not(.w--hidden)').count()).toBe(0);
   await hpage(page).getByRole('button', { name: 'رجوع' }).click();
@@ -335,7 +335,7 @@ test('المراجعة البعيدة: تسميع المحفوظ من الوحد
   expect(k.lastFar).toBe('2026-11-16');
 });
 
-test('المراجعة القريبة: الأوراد غير المتصلة في المصحف تُسمَّع قطعةً بعد قطعة', async ({ page }) => {
+test('المراجعة القريبة: الأوراد غير المتصلة في المصحف تُسمع قطعةً بعد قطعة', async ({ page }) => {
   // يحفظ من الناس: الملك ١–١٥ ثم ١٦–٣٠ ثم التحريم ١–١٢، والمراجعة القريبة آخر وردين
   const recent = [
     [at(67, 1), at(67, 15)],
@@ -360,7 +360,7 @@ test('المراجعة القريبة: الأوراد غير المتصلة في
   await expect(step(page, 'المراجعة القريبة')).toHaveClass(/task--done/);
 });
 
-test('من يسجّل الحفظ ويترك المراجعة يُنبَّه، ومن لم يراجع منذ أيام يرى تنبيها في البطاقة', async ({ page }) => {
+test('من يسجل الحفظ ويترك المراجعة يُنبه، ومن لم يراجع منذ أيام يرى تنبيها في البطاقة', async ({ page }) => {
   await open(page, { 'hq.khatmas': [hifz({ start: at(10, 1), next: at(10, 1), lastFar: '2026-11-12' })] });
   await openTab(page);
   await expect(side(page).locator('.hifz__note--warn')).toHaveText('لم تراجع منذ ٤ أيام. المراجعة تثبت الحفظ، فلا تتركها.');
@@ -406,7 +406,7 @@ test('اقتراح زيادة المراجعة بعد النصف، وتعديل 
   expect(await stored(page, 'hq.khatmas')).toEqual([]);
 });
 
-test('ختمة الورد وختمة الحفظ معا: لكلٍّ بطاقتها', async ({ page }) => {
+test('ختمة الورد وختمة الحفظ معا: لكلٍ بطاقتها', async ({ page }) => {
   const wird = { type: 'wird', created: '2026-11-16', mode: 'days', value: 30, from: 1, planStart: '2026-11-16', done: 0, doneBefore: 0, lastDone: null, finished: null };
   await open(page, { 'hq.khatmas': [wird] });
   await openTab(page);
@@ -449,7 +449,7 @@ test('ختمة حفظ «أختم في مدة»: المدد بالأشهر، وا
   await choose(page, 'ختمة الحفظ');
   const question = side(page).locator('.steps__question');
   const summary = side(page).locator('.khatma__summary');
-  // جزء عمّ
+  // جزء عم
   await nextTo(page, 'range');
   await side(page).locator('.hifz__pick').nth(0).click();
   await pickVerse(page, at(78, 1));

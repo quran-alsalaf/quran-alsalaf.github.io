@@ -1,4 +1,4 @@
-// قرّاء رواية ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣): بياناتهم (src/data/reciters.json وwarsh-audio.json)،
+// قراء رواية ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣): بياناتهم (src/data/reciters.json وwarsh-audio.json)،
 // وملفات كل آية والبسملة (src/lib/reciters.js)، والتشغيل بالمقاطع والقارئ المختار لكل رواية (src/lib/player.js)
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,8 +24,8 @@ const h = (s, a) => H.verses.findIndex((v) => v.s === s && v.a === a);
 const name = (url) => url.match(/\/([^/]+)\/(\d{6})\.mp3$/).slice(1).join('/');
 const files = (id, s, a) => verseFiles(reciterById(id), W, w(s, a)).map(name);
 
-describe('القرّاء الخمسة', () => {
-  it('بأسمائهم وترتيبهم، مرتّلون، ولا يختلطون بقرّاء حفص', () => {
+describe('القراء الخمسة', () => {
+  it('بأسمائهم وترتيبهم، مرتّلون، ولا يختلطون بقراء حفص', () => {
     expect(WARSH_RECITERS.map((r) => r.name)).toEqual([
       'محمود خليل الحصري',
       'عبد الباسط عبد الصمد',
@@ -52,7 +52,7 @@ describe('القرّاء الخمسة', () => {
     expect(reciterFor(undefined, 'warsh').id).toBe('w-husary');
   });
 
-  it('لكلٍّ حجم تقريبي، ومقطع معاينة مبني مع التطبيق («الحمد لله رب العالمين»)', () => {
+  it('لكلٍ حجم تقريبي، ومقطع معاينة مبني مع التطبيق («الحمد لله رب العالمين»)', () => {
     for (const r of WARSH_RECITERS) {
       expect(r.mb, r.id).toBeGreaterThan(300);
       const f = `public/audio/preview/warsh/${r.id}.mp3`;
@@ -85,7 +85,7 @@ describe('ملفات الآيات', () => {
     }
   });
 
-  it('الدوسري بترقيم حفص: آية ورش من آيتين ملفّان، وآيتا ورش من آية واحدة ملف واحد', () => {
+  it('الدوسري بترقيم حفص: آية ورش من آيتين ملفان، وآيتا ورش من آية واحدة ملف واحد', () => {
     expect(files('w-dosari', 1, 1)).toEqual(['warsh_ibrahim_aldosary_128kbps/001001', 'warsh_ibrahim_aldosary_128kbps/001002']);
     expect(files('w-dosari', 2, 1)).toEqual(['warsh_ibrahim_aldosary_128kbps/002001', 'warsh_ibrahim_aldosary_128kbps/002002']);
     expect(files('w-dosari', 2, 285)).toEqual(['warsh_ibrahim_aldosary_128kbps/002286']);
@@ -119,7 +119,7 @@ describe('ملفات الآيات', () => {
     }
   });
 
-  it('البسملة: ملف لكل سورة لقرّاء Quranpedia (والفاتحة معها)، والفاتحة ١:١ للدوسري، ولا بسملة قبل التوبة ولا القلم', () => {
+  it('البسملة: ملف لكل سورة لقراء Quranpedia (والفاتحة معها)، والفاتحة ١:١ للدوسري، ولا بسملة قبل التوبة ولا القلم', () => {
     const b = (id, s) => {
       const u = basmalaFile(reciterById(id), W, w(s, 1));
       return u && name(u);
@@ -149,7 +149,7 @@ describe('ملفات الآيات', () => {
       }
     }
     expect(allFiles(reciterById('w-dosari'))).toHaveLength(6236);
-    // الحصري: ٦٢١٤ آية − آية واحدة من الملك (٣٠ ملفًّا لـ٣١ آية) + ١١٣ بسملة
+    // الحصري: ٦٢١٤ آية − آية واحدة من الملك (٣٠ ملفًا لـ٣١ آية) + ١١٣ بسملة
     expect(allFiles(reciterById('w-husary'))).toHaveLength(6214 - 1 + 113);
   });
 });
@@ -225,7 +225,7 @@ describe('التشغيل في مصحف ورش', () => {
     expect(P.playerState().status).toBe('idle');
   });
 
-  it('آيتان في ملف واحد تُقرآن مرة وتُظلَّلان معًا (الملك ٩ و١٠)', () => {
+  it('آيتان في ملف واحد تُقرآن مرة وتُظللان معًا (الملك ٩ و١٠)', () => {
     P.play(W, [w(67, 8), w(67, 9), w(67, 10), w(67, 11)]);
     expect(last()).toBe('261/067008');
     ended();
@@ -236,7 +236,7 @@ describe('التشغيل في مصحف ورش', () => {
     expect(label(P.playerState().vs)).toEqual(['67:11']);
   });
 
-  it('تشغيل آية وحدها في ملف معه جارتها: تُظلَّل الجارة معها (الملك ٩ ⇐ ٩ و١٠، والكوشي الفاتحة ٧ ⇐ ٦ و٧)', () => {
+  it('تشغيل آية وحدها في ملف معه جارتها: تُظلل الجارة معها (الملك ٩ ⇐ ٩ و١٠، والكوشي الفاتحة ٧ ⇐ ٦ و٧)', () => {
     P.play(W, [w(67, 9)]);
     expect(last()).toBe('261/067009');
     expect(label(P.playerState().vs)).toEqual(['67:9', '67:10']);
@@ -265,7 +265,7 @@ describe('التشغيل في مصحف ورش', () => {
     expect(label(P.playerState().vs ?? [])).toEqual([]);
   });
 
-  it('تغيير قارئ ورش أثناء التشغيل يعيد الآية الجارية بصوته، ولا يمسّ قارئ حفص', () => {
+  it('تغيير قارئ ورش أثناء التشغيل يعيد الآية الجارية بصوته، ولا يمس قارئ حفص', () => {
     P.play(W, [w(1, 2), w(1, 3)]);
     expect(last()).toBe('261/001002');
     expect(P.setSettings({ warshReciter: 'w-jazairi' })).toBe(true);

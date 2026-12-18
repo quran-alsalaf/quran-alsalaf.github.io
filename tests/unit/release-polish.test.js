@@ -2,6 +2,7 @@
 // وحدها، ونص ملاحظة التواصل، ونصوص صُحّحت، ووصف الموقع، وقواعد النسخ الاحتياطي في أندرويد
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import * as F from '../../src/lib/feedback.js';
 import { FAQ } from '../../src/lib/faq.js';
 import { SLIDES } from '../../src/lib/welcome.js';
@@ -19,7 +20,7 @@ describe('المساعدة والتواصل', () => {
     expect(new URL(F.whatsappUrl(F.contactMessage())).searchParams.get('text')).toBe('السلام عليكم،');
   });
 
-  it('ملاحظة التواصل بنص صاحب المشروع حرفيًّا، ولها ترجمة', () => {
+  it('ملاحظة التواصل بنص صاحب المشروع حرفيًا، ولها ترجمة', () => {
     expect(F.CONTACT_NOTE).toBe(
       'تمت برمجة هذا التطبيق بمساعدة الذكاء الاصطناعي. أما نص المصحف والتفاسير فمن مصادرها المعتمدة. فإن وجدت خطأ أو كان لديك اقتراح فتواصل معنا.'
     );
@@ -47,9 +48,9 @@ describe('نصوص صُحّحت', () => {
   ].join('\n');
 
   // «سمع» بلا تشكيل تُقرأ «سَمِعَ»، ونصوص الختمة بلا تشكيل بطلب صاحب المشروع، فصارت «تسميع» وما في معناها
-  it('«تخطَّ» لا «تخطٍّ»، ولا «سمع» ملتبسة في الختمات (صارت «تسميع» بلا تشكيل)', () => {
+  it('«تخط» لا «تخطٍّ»، ولا «سمع» ملتبسة في الختمات (صارت «تسميع» بلا تشكيل)', () => {
     expect(ui).not.toContain('تخطٍّ');
-    expect(ui).toContain('تخطَّ');
+    expect(ui).toContain('تخط');
     expect(ui).not.toMatch(/t\('سمع'\)|ثم سمع |ثم سمعها|'سمع مقدار|'سمع من محفوظك/);
     expect(TYPE_HINTS.hifz).toBe('تحفظ كل يوم وردا جديدا، مع التسميع ومراجعة محفوظك.');
     expect(ui).toContain("t('تسميع')");
@@ -67,14 +68,14 @@ describe('نصوص صُحّحت', () => {
 
   it('«تحميل» لا «تنزيل» في نصوص التحميل الظاهرة', () => {
     expect(ui).not.toMatch(/t\('[^']*تنزيل[^']*'/);
-    for (const s of FAQ.flatMap((x) => x.items)) expect(s.a + s.q).not.toMatch(/تنزيل|نزّلته|ينزّل/);
+    for (const s of FAQ.flatMap((x) => x.items)) expect(s.a + s.q).not.toMatch(/تنزيل|نزّلته|ينزل/);
   });
 
-  it('الأسئلة الشائعة والدليل يصفان التطبيق الحالي: لا «الإعدادات التخصيصية»، والختمات كلها، و«يُحدَّث»', () => {
+  it('الأسئلة الشائعة والدليل يصفان التطبيق الحالي: لا «الإعدادات التخصيصية»، والختمات كلها، و«يُحدث»', () => {
     const faq = FAQ.flatMap((s) => s.items.flatMap((i) => [i.q, i.a])).join('\n');
     expect(faq).not.toContain('الإعدادات التخصيصية');
     expect(faq).toContain('ما أنواع الختمات؟');
-    expect(faq).toContain('كيف أضبط تذكيرًا يوميًّا لختمتي؟');
+    expect(faq).toContain('كيف أضبط تذكيرًا يوميًا لختمتي؟');
     expect(faq).not.toContain('يُصحَّح');
     expect(faq).not.toContain('والعمل بالآية،');
     const guide = SLIDES.map((s) => s.text).join('\n');
@@ -108,7 +109,7 @@ describe('المتجر والموقع', () => {
     expect(shots).not.toContain('يعمل بلا إنترنت');
   });
 
-  it('ملف المتجر فيه جوابا معرّف الإعلانات والخدمات الأمامية', () => {
+  it('ملف المتجر فيه جوابا معرف الإعلانات والخدمات الأمامية', () => {
     const md = read('store/google-play.md');
     expect(md).toMatch(/Advertising ID.*No/);
     expect(md).toContain('FOREGROUND_SERVICE_MEDIA_PLAYBACK');
@@ -117,7 +118,7 @@ describe('المتجر والموقع', () => {
 });
 
 describe('أندرويد', () => {
-  it('النسخ الاحتياطي في جوجل يستثني التلاوات والتفاسير المحمّلة (لئلا يتجاوز حدّ ٢٥ ميجابايت فيتوقف)', () => {
+  it('النسخ الاحتياطي في جوجل يستثني التلاوات والتفاسير المحملة (لئلا يتجاوز حد ٢٥ ميجابايت فيتوقف)', () => {
     const manifest = read('android/app/src/main/AndroidManifest.xml');
     expect(manifest).toContain('android:fullBackupContent="@xml/backup_rules"');
     expect(manifest).toContain('android:dataExtractionRules="@xml/data_extraction_rules"');
@@ -131,23 +132,27 @@ describe('أندرويد', () => {
     }
   });
 
-  it('وصف الويدجت وقناة التذكير يشملان الختمات كلها، وزرّ إشعار التحميل «إيقاف مؤقت»', () => {
+  it('وصف الويدجت وقناة التذكير يشملان الختمات كلها، وزر إشعار التحميل «إيقاف مؤقت»', () => {
     expect(read('android/app/src/main/res/values/strings.xml')).toContain('<string name="widget_khatma_desc">ما عليك اليوم من ختماتك</string>');
     expect(read('android/app/src/main/java/com/quranalsalaf/app/reminders/ReminderAlarms.java')).toContain('"تذكير يومي بمهام ختماتك"');
     expect(read('android/app/src/main/java/com/quranalsalaf/app/audio/QuranDownloadService.java')).toContain('tr("إيقاف مؤقت", "Pause")');
   });
 });
 
-// الشدّة وحدها على الباء قبل الراء («التدبّر») يرسمها خط الواجهة (Amiri) منحرفة عن حرفها غير واضحة، فتُكتب بحركتها
-// («التدبُّر»، «تتدبَّر») فتستقر فوق الباء (بطلب صاحب المشروع ٢٠٢٦-١٢-١٨)
-describe('الشدّة في «التدبُّر»', () => {
-  const files = ['src/App.jsx', 'src/components/StudySheet.jsx', 'src/components/AboutPage.jsx', 'src/lib/welcome.js', 'src/lib/faq.js', 'public/privacy.html'];
-  it('لا شدّة بلا حركة على الباء قبل الراء في نصوص الواجهة', () => {
-    for (const f of files) expect(read(f), f).not.toMatch(/بّر/);
-    expect(SLIDES.map((s) => s.title)).toContain('التدبُّر');
+// الشدّة في نصوص الواجهة (٢٠٢٦-١٢-١٨، بطلب صاحب المشروع): خط الواجهة (Amiri) يرسمها منحرفة عن حرفها غير واضحة
+// (مثل «التدبّر»)، فحُذفت من نصوص التطبيق كلها وحُذفت معها حركتها («التدبر»، «تخط»، «يحمل»)، وبقي التنوين.
+// ولا يمسّ ذلك نص القرآن (خط المصحف) ولا محتوى التفاسير والمعاني والفوائد (ملفات public/data).
+describe('لا شدّة في نصوص الواجهة', () => {
+  const QURAN = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ'; // مثال لون العلامة: آية بخط المصحف
+  const files = execSync("git ls-files 'src/*.js' 'src/*.jsx' 'src/**/*.js' 'src/**/*.jsx' src/data/reciters.json src/data/appearance.json", { encoding: 'utf8' })
+    .split('\n').filter((f) => f && !/src\/data\/(quran|suraNamesVoweled)\.js$/.test(f));
+  it('ملفات الواجهة بلا شدّة', () => {
+    expect(files.length).toBeGreaterThan(50);
+    for (const f of files) expect(read(f).replace(QURAN, ''), f).not.toMatch(/\u0651/);
   });
-  it('اسم الزرّ والصفحة «التدبُّر» مترجم بالمفتاح الجديد', () => {
-    expect(en['التدبُّر']).toBeTruthy();
-    expect(Object.keys(en).some((k) => /بّر/.test(k))).toBe(false);
+  it('«التدبر» في الشريط والدليل ومفتاح الترجمة', () => {
+    expect(SLIDES.map((s) => s.title)).toContain('التدبر');
+    expect(en['التدبر']).toBeTruthy();
+    expect(Object.keys(en).some((k) => /\u0651/.test(k))).toBe(false);
   });
 });

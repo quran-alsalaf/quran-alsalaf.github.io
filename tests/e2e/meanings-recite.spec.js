@@ -1,4 +1,4 @@
-// وضع تسميع معاني الكلمات (٢٠٢٦-١٢-٠٩): الدخول من «التدبُّر» ومن بطاقة «معاني»، والمجموعات، والمراحل الثلاث،
+// وضع تسميع معاني الكلمات (٢٠٢٦-١٢-٠٩): الدخول من «التدبر» ومن بطاقة «معاني»، والمجموعات، والمراحل الثلاث،
 // والاختبار بتقييمه وإعادة ما لم يُعرف، والخروج
 import { test, expect } from '@playwright/test';
 import { clickDock, longPress, openApp } from './helpers.js';
@@ -8,7 +8,7 @@ const words = (page) => recite(page).locator('.mrec__word').allTextContents();
 const stage = (page, name) => recite(page).getByRole('tab', { name: new RegExp(name) });
 
 async function openFromStudy(page) {
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   await expect(page.locator('section.study')).toHaveClass(/study--open/);
   await page.locator('section.study').getByRole('tab', { name: 'معاني الكلمات' }).click();
   await expect(page.locator('section.study .study__words th').first()).toBeVisible();
@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
 });
 
-test('من «التدبُّر»: مجموعات متساوية، والتعرّف بالترتيب الأصلي والمعاني مخفية', async ({ page }) => {
+test('من «التدبر»: مجموعات متساوية، والتعرّف بالترتيب الأصلي والمعاني مخفية', async ({ page }) => {
   const all = await openFromStudy(page);
   const box = recite(page);
   // الفاتحة (١٢ كلمة) في الجوال، والصفحتان ١–٢ (٢٠ كلمة) في اللابتوب: مجموعتان متساويتان
@@ -44,8 +44,8 @@ test('من «التدبُّر»: مجموعات متساوية، والتعرّ�
   const first = await words(page);
   expect(first).toEqual(all.slice(0, Math.ceil(all.length / 2)));
 
-  await expect(stage(page, 'التعرّف')).toHaveAttribute('aria-selected', 'true');
-  await expect(box.getByRole('tab')).toHaveText(['١التعرّف', '٢الضبط', '٣الاختبار']);
+  await expect(stage(page, 'التعرف')).toHaveAttribute('aria-selected', 'true');
+  await expect(box.getByRole('tab')).toHaveText(['١التعرف', '٢الضبط', '٣الاختبار']);
   // كل المعاني مخفية والكلمات ظاهرة
   await expect(box.getByRole('button', { name: 'اكشف المعنى' })).toHaveCount(first.length);
   await expect(box.getByRole('button', { name: 'اكشف الكلمة' })).toHaveCount(0);
@@ -92,7 +92,7 @@ test('الاختبار: مزيج من إخفاء المعنى وإخفاء ال�
   expect(hideWord + hideMeaning).toBe(n);
   expect(hideWord).toBeGreaterThanOrEqual(1);
   expect(hideMeaning).toBeGreaterThanOrEqual(1);
-  await expect(box.locator('.mrec__status')).toHaveText(`قيّمت ٠ من ${['', '', '', '', '', '٥', '٦', '', '', '', '١٠'][n]}`);
+  await expect(box.locator('.mrec__status')).toHaveText(`قيمت ٠ من ${['', '', '', '', '', '٥', '٦', '', '', '', '١٠'][n]}`);
 
   // التقييم يظهر بعد الكشف وحده
   await expect(box.getByRole('button', { name: '✓ عرفتها' })).toHaveCount(0);
@@ -106,12 +106,12 @@ test('الاختبار: مزيج من إخفاء المعنى وإخفاء ال�
   await expect(box.getByRole('status')).toHaveText('أحسنت، عرفت ١ من ١');
   await box.getByRole('button', { name: 'المجموعة التالية' }).click();
   await expect(box.locator('.mrec__groupName')).toHaveText('المجموعة ٢ من ٢');
-  await expect(stage(page, 'التعرّف')).toHaveAttribute('aria-selected', 'true');
+  await expect(stage(page, 'التعرف')).toHaveAttribute('aria-selected', 'true');
 
-  // الأخيرة: تخطّي ما لم يُعرف ينهي المجموعة، و«إنهاء» يرجع إلى «التدبُّر»
+  // الأخيرة: تخطّي ما لم يُعرف ينهي المجموعة، و«إنهاء» يرجع إلى «التدبر»
   await stage(page, 'الاختبار').click();
   await answerAll(page, { missFirst: true });
-  await box.getByRole('button', { name: 'تخطَّ' }).click();
+  await box.getByRole('button', { name: 'تخط' }).click();
   await expect(box.getByRole('status')).toHaveText('انتهت هذه المجموعة، وأتممت المجموعات كلها');
   await box.getByRole('button', { name: 'ابدأ من الأول' }).click();
   await expect(box.locator('.mrec__groupName')).toHaveText('المجموعة ١ من ٢');
@@ -124,7 +124,7 @@ test('الاختبار: مزيج من إخفاء المعنى وإخفاء ال�
   await expect(page.locator('section.study')).toHaveClass(/study--open/);
 });
 
-test('«خروج» وEsc يرجعان إلى «التدبُّر» من أي مرحلة', async ({ page }) => {
+test('«خروج» وEsc يرجعان إلى «التدبر» من أي مرحلة', async ({ page }) => {
   await openFromStudy(page);
   await stage(page, 'الضبط').click();
   await recite(page).getByRole('button', { name: 'خروج' }).click();
@@ -138,7 +138,7 @@ test('«خروج» وEsc يرجعان إلى «التدبُّر» من أي مر
   await expect(page.locator('section.study')).toHaveClass(/study--open/);
   // ويبدأ من جديد كل مرة
   await page.locator('section.study').getByRole('button', { name: 'تسميع المعاني' }).click();
-  await expect(stage(page, 'التعرّف')).toHaveAttribute('aria-selected', 'true');
+  await expect(stage(page, 'التعرف')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('من بطاقة «معاني» في مربع الآية: كلمات الآية وحدها، والخروج يرجع إلى البطاقة', async ({ page }) => {
@@ -156,13 +156,13 @@ test('من بطاقة «معاني» في مربع الآية: كلمات الآ
   await expect(card).toBeVisible();
 });
 
-test('آية بكلمة واحدة: التعرّف ثم الاختبار، بلا ضبط', async ({ page }) => {
+test('آية بكلمة واحدة: التعرف ثم الاختبار، بلا ضبط', async ({ page }) => {
   // الفاتحة ٤ ﴿مَٰلِكِ يَوۡمِ ٱلدِّينِ﴾: معنى واحد
   await longPress(page, 3);
   await page.getByRole('menuitem', { name: 'معاني' }).click();
   await page.getByRole('dialog', { name: 'معاني الكلمات' }).getByRole('button', { name: 'تسميع المعاني' }).click();
   const box = recite(page);
-  await expect(box.getByRole('tab')).toHaveText(['١التعرّف', '٢الاختبار']);
+  await expect(box.getByRole('tab')).toHaveText(['١التعرف', '٢الاختبار']);
   await box.getByRole('button', { name: 'التالي: الاختبار' }).click();
   await answerAll(page, { missFirst: false });
   await expect(box.getByRole('status')).toHaveText('أحسنت، عرفت ١ من ١');

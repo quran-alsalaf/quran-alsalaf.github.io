@@ -20,7 +20,7 @@ beforeEach(() => localStorage.clear());
 const nasToMulk = { dir: 'reverse', start: at(114, 1), end: last(67) };
 
 describe('التقسيم بوحدات المصحف', () => {
-  it('من الناس إلى الملك، جزء كل يوم: جزء عمّ ثم تبارك، وكل جزء من أوله', () => {
+  it('من الناس إلى الملك، جزء كل يوم: جزء عم ثم تبارك، وكل جزء من أوله', () => {
     const k = R.startReview(Q, { ...nasToMulk, mode: 'unit', unit: 'juz' }, '2026-12-09');
     const chunks = R.reviewChunks(Q, k);
     expect(chunks.map((c) => c.unit)).toEqual(['الجزء ٣٠', 'الجزء ٢٩']);

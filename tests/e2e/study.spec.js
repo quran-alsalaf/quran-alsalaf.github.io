@@ -4,7 +4,7 @@ import { clickDock, copied, downloadedTafsir, isLaptop, openApp, pickVerse, stor
 
 const study = (page) => page.locator('section.study');
 const open = async (page) => {
-  await clickDock(page, 'التدبُّر');
+  await clickDock(page, 'التدبر');
   await expect(study(page)).toHaveClass(/study--open/);
 };
 const closed = (page) => expect(study(page)).not.toHaveClass(/study--open/);
@@ -61,24 +61,24 @@ test('التبديل بين التبويبات الأربعة ومصادر ال�
   await expect(tabs).toHaveText(['التفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']);
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
   await expect(study(page).locator('.study__item').first()).toBeVisible();
-  // الميسّر افتراضيًّا، بلا مقاصد السورة (للمختصر وحده)
+  // الميسر افتراضيًا، بلا مقاصد السورة (للمختصر وحده)
   const picker = study(page).locator('.tpick__btn');
-  await expect(picker).toHaveText('الميسّر');
-  await expect(study(page).locator('.study__credit')).toHaveText('التفسير الميسّر');
+  await expect(picker).toHaveText('الميسر');
+  await expect(study(page).locator('.study__credit')).toHaveText('التفسير الميسر');
   await expect(study(page).getByText('من مقاصد السورة')).toHaveCount(0);
 
   await picker.click();
   const list = study(page).getByRole('listbox', { name: 'مصدر التفسير' });
   await expect(list.getByRole('option')).toHaveCount(6);
-  await expect(list.locator('.tpick__name')).toHaveText(['الميسّر', 'المختصر', 'السعدي', 'البغوي', 'ابن كثير', 'الطبري']);
-  await expect(list.getByRole('option', { selected: true })).toContainText('الميسّر');
+  await expect(list.locator('.tpick__name')).toHaveText(['الميسر', 'المختصر', 'السعدي', 'البغوي', 'ابن كثير', 'الطبري']);
+  await expect(list.getByRole('option', { selected: true })).toContainText('الميسر');
   await list.getByRole('option', { name: /المختصر/ }).click();
   await expect(list).toHaveCount(0);
   await expect(picker).toHaveText('المختصر');
   await expect(study(page).getByText('من مقاصد السورة').first()).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('hq.tafsir'))).toBe('mukhtasar');
 
-  // السعدي يُحمَّل بزرّ (٢٠٢٦-١١-١٥)؛ بعد تحميله يُختار كغيره
+  // السعدي يُحمل بزر (٢٠٢٦-١١-١٥)؛ بعد تحميله يُختار كغيره
   await downloadedTafsir(page, 'saadi');
   await open(page);
   await picker.click();
@@ -132,7 +132,7 @@ test('قائمة التفاسير بلوحة المفاتيح: الأسهم وEn
   await closed(page);
 });
 
-test('السعدي: الآية التي لا كلام خاصًّا بها تنبيه بدل التفسير (النساء ٦١)', async ({ page }) => {
+test('السعدي: الآية التي لا كلام خاصًا بها تنبيه بدل التفسير (النساء ٦١)', async ({ page }) => {
   await page.evaluate(() => {
     localStorage.setItem('hq.tafsir', 'saadi');
     localStorage.setItem('hq.page', '88');
@@ -150,8 +150,8 @@ test('السعدي: الآية التي لا كلام خاصًّا بها تنب
   expect(text).not.toContain('لم يُفرد');
 });
 
-// معاني الكلمات من الميسّر للسور التي لا مذكرات فيها (٢٠٢٦-١١-٢٥): الأعراف ١–١١ في الصفحة ١٥١
-test('معاني الكلمات في الأعراف من الميسّر، بلا ذكر مصدرها، والنسخ يشملها', async ({ page }) => {
+// معاني الكلمات من الميسر للسور التي لا مذكرات فيها (٢٠٢٦-١١-٢٥): الأعراف ١–١١ في الصفحة ١٥١
+test('معاني الكلمات في الأعراف من الميسر، بلا ذكر مصدرها، والنسخ يشملها', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.page', '151'));
   await page.reload();
   await open(page);
@@ -184,11 +184,11 @@ test('العمل بالآيات في الأعراف من ملف صاحب الم�
   expect(text).toContain('فاستحضر عظمة كلام ربك');
 });
 
-test('معاني الكلمات في سور المذكرات بلا سطر الميسّر (الفاتحة)', async ({ page }) => {
+test('معاني الكلمات في سور المذكرات بلا سطر الميسر (الفاتحة)', async ({ page }) => {
   await open(page);
   await study(page).getByRole('tab', { name: 'معاني الكلمات' }).click();
   await expect(study(page).locator('.study__words tr').first()).toBeVisible();
-  await expect(study(page).getByText('الميسّر في غريب القرآن')).toHaveCount(0);
+  await expect(study(page).getByText('الميسر في غريب القرآن')).toHaveCount(0);
 });
 
 test('بلا مقدار: المحتوى لآيات الصفحة أو الصفحتين الظاهرتين', async ({ page }, testInfo) => {

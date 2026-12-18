@@ -1,5 +1,5 @@
 // المختصر الإنجليزي («اللغات» الجلسة ٣أ، ٢٠٢٦-١٢-١١): مصدره في قائمة التفاسير بالإنجليزية وحدها وأولها، والاختيار
-// محفوظ لكل لغة (الافتراضي في الإنجليزية المختصر الإنجليزي، وفي العربية الميسّر)، وصفات المختصر له (المقاصد والفوائد)،
+// محفوظ لكل لغة (الافتراضي في الإنجليزية المختصر الإنجليزي، وفي العربية الميسر)، وصفات المختصر له (المقاصد والفوائد)،
 // والوسم «Machine translation» — src/data/tafsirs.js وsrc/lib/study.js
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ describe('مصدر المختصر الإنجليزي', () => {
   it('ترجمة آلية عن المختصر، بالإنجليزية', () => {
     const s = tafsirInfo('mukhtasar-en');
     expect(s).toMatchObject({ lang: 'en', mt: true, base: 'mukhtasar' });
-    expect(s.bytes).toBeUndefined(); // مبني مع التطبيق كالمختصر العربي، لا يُحمَّل بزرّ
+    expect(s.bytes).toBeUndefined(); // مبني مع التطبيق كالمختصر العربي، لا يُحمل بزر
     expect(baseOf('mukhtasar-en')).toBe('mukhtasar');
     expect(baseOf('saadi')).toBe('saadi');
   });
@@ -45,7 +45,7 @@ describe('اختيار التفسير لكل لغة', () => {
     S = await import('../../src/lib/study.js');
   });
 
-  it('الافتراضي: الميسّر في العربية، والمختصر الإنجليزي في الإنجليزية', () => {
+  it('الافتراضي: الميسر في العربية، والمختصر الإنجليزي في الإنجليزية', () => {
     expect(S.readTafsirSource('ar')).toBe('muyassar');
     expect(S.readTafsirSource('en')).toBe('mukhtasar-en');
   });
@@ -56,7 +56,7 @@ describe('اختيار التفسير لكل لغة', () => {
     expect(S.readTafsirSource('en')).toBe('mukhtasar-en');
     S.saveTafsirSource('mukhtasar', 'en');
     expect(localStorage.getItem('hq.tafsir.en')).toBe('mukhtasar');
-    // السعدي يُحمَّل بزرّ ولم يُحمَّل هنا: يُعرض مكانه الافتراضي
+    // السعدي يُحمل بزر ولم يُحمل هنا: يُعرض مكانه الافتراضي
     expect(S.readTafsirSource('ar')).toBe('muyassar');
     expect(S.readTafsirSource('en')).toBe('mukhtasar');
   });
@@ -76,7 +76,7 @@ describe('اختيار التفسير لكل لغة', () => {
     expect(localStorage.getItem('hq.tafsir')).toBeNull();
   });
 
-  it('المختصر عربيًّا ومترجمًا له المقاصد والفوائد', () => {
+  it('المختصر عربيًا ومترجمًا له المقاصد والفوائد', () => {
     expect(S.isMukhtasar('mukhtasar')).toBe(true);
     expect(S.isMukhtasar('mukhtasar-en')).toBe(true);
     expect(S.isMukhtasar('muyassar')).toBe(false);

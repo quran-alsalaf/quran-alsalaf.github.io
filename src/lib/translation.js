@@ -2,8 +2,8 @@
 // «موسوعة القرآن الكريم» QuranEnc، بلا أي تعديل في نصها. تبنيها الخطوة ٢٢ (scripts/data/22-translation-en.mjs) في
 // public/data/translation-en.json: { key, version, title, verses: [نص كل آية حفص], notes: { آية: [حواشيها] } }.
 //
-// تظهر في الإنجليزية وحدها (بقرار صاحب المشروع): تحت الآية في مربعها، وتحت كل آية في تبويب «Tafsir» في «التدبُّر».
-// تُحمَّل عند أول حاجة إليها، ويحفظها عامل الخدمة مسبقًا فتعمل بلا إنترنت.
+// تظهر في الإنجليزية وحدها (بقرار صاحب المشروع): تحت الآية في مربعها، وتحت كل آية في تبويب «Tafsir» في «التدبر».
+// تُحمل عند أول حاجة إليها، ويحفظها عامل الخدمة مسبقًا فتعمل بلا إنترنت.
 // والترجمة بترقيم حفص كسائر المحتوى، فآية ورش تأخذ ترجمة ما يقابلها (src/lib/verseMap.js).
 import { useEffect, useState } from 'react';
 import { hafsOf } from './verseMap.js';
@@ -26,7 +26,7 @@ export function loadTranslation() {
   return loading;
 }
 
-// الترجمة في الإنجليزية (null في العربية، وحتى تُحمَّل)
+// الترجمة في الإنجليزية (null في العربية، وحتى تُحمل)
 export function useTranslation() {
   const lang = useLang();
   const [data, setData] = useState(null);
@@ -44,7 +44,7 @@ export function useTranslation() {
   return lang === 'en' ? data : null;
 }
 
-// نص الترجمة مقسّمًا: [{ text }، { note: n }، …] — «[n]» رقم حاشية، وما سواه نص (ومنه «[O Prophet]»)
+// نص الترجمة مقسمًا: [{ text }، { note: n }، …] — «[n]» رقم حاشية، وما سواه نص (ومنه «[O Prophet]»)
 export function translationParts(text) {
   const out = [];
   let from = 0;

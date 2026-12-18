@@ -5,7 +5,7 @@
 //   التطبيق (scripts/data/18-ayah-of-day.mjs ← ayahEntries أدناه)؛ فلا يحتاج من الصفحة إلا الألوان والرواية
 //   (syncAyahWidget في src/lib/widgets.js).
 // • آية اليوم بترتيبها من يوم ثابت (ayahIndex)، كـ AyahDays.index في أندرويد.
-// • الضغط عليه يفتح التطبيق بحدث «open» نوعه «ayah:رقم آية حفص» (parseAyahOpen)، فتُفتح صفحتها وتُميَّز.
+// • الضغط عليه يفتح التطبيق بحدث «open» نوعه «ayah:رقم آية حفص» (parseAyahOpen)، فتُفتح صفحتها وتُميز.
 import { AYAH_EPOCH, AYAT_OF_DAY } from '../data/ayahOfDay.js';
 import { SURA_NAMES_EN } from '../data/suraNamesEn.js';
 import { arDigits } from './i18n.js';

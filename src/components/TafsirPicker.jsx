@@ -17,17 +17,17 @@ import './TafsirPicker.css';
 import { t, useLang } from '../lib/i18n.js';
 
 /*
-  اختيار التفسير (٢٠٢٦-١١-١٤، بدل زرّي «المختصر | الميسّر» المتجاورين): زرّ باسم التفسير الحالي
+  اختيار التفسير (٢٠٢٦-١١-١٤، بدل زري «المختصر | الميسر» المتجاورين): زر باسم التفسير الحالي
   وسهم، يفتح قائمة التفاسير تحته، والاختيار بضغطة. هو نفسه في صفحات المحتوى وفي بطاقة التفسير من
   مربع الآية، والاختيار واحد فيهما (useTafsirSource).
   تُغلق القائمة بالاختيار، وبالنقر خارجها، وبـEsc (طبقة فوق ما تحتها، فلا يُغلق Esc الصفحة معها)،
   وبالزر نفسه. وبلوحة المفاتيح: السهمان بين التفاسير، وEnter أو المسافة للاختيار، وHome/End.
-  والتفاسير التي تُحمَّل بزرّ (٢٠٢٦-١١-١٥، src/lib/tafsirDownload.js): قبل اكتمال تحميلها لا تُختار، وفي
-  آخر سطر كلٍّ زرّ تحميل: يفتح تأكيدًا يذكر الحجم وينبّه إلى إبقاء التطبيق مفتوحًا والإنترنت متصلًا، ثم
-  يصير دائرة تقدّم والنسبة تحت الاسم، والضغط عليها إيقاف مؤقت، وثانيةً استئناف. وعند الاكتمال يختفي
-  الزرّ ويصير التفسير قابلًا للاختيار. والتحميل يستمر ولو أُغلقت القائمة، وحالته واحدة في الموضعين.
+  والتفاسير التي تُحمل بزر (٢٠٢٦-١١-١٥، src/lib/tafsirDownload.js): قبل اكتمال تحميلها لا تُختار، وفي
+  آخر سطر كلٍ زر تحميل: يفتح تأكيدًا يذكر الحجم وينبه إلى إبقاء التطبيق مفتوحًا والإنترنت متصلًا، ثم
+  يصير دائرة تقدم والنسبة تحت الاسم، والضغط عليها إيقاف مؤقت، وثانيةً استئناف. وعند الاكتمال يختفي
+  الزر ويصير التفسير قابلًا للاختيار. والتحميل يستمر ولو أُغلقت القائمة، وحالته واحدة في الموضعين.
 */
-// align: 'center' (تحت الزر في وسطه) أو 'start' (من طرف الزر الأيمن، لزرٍّ على حافة ضيقة كبطاقة الآية)
+// align: 'center' (تحت الزر في وسطه) أو 'start' (من طرف الزر الأيمن، لزرٍ على حافة ضيقة كبطاقة الآية)
 export default function TafsirPicker({ value, onChange, align = 'center', onToast }) {
   const [open, setOpen] = useState(false);
   // التفاسير المتاحة في لغة الواجهة: في الإنجليزية المختصر الإنجليزي أولها (src/data/tafsirs.js)
@@ -49,7 +49,7 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
   useEffect(() => {
     if (!open) return undefined;
     list.current?.querySelector('[aria-selected="true"]')?.focus();
-    // في بطاقة الآية القصيرة قد تتجاوز القائمة (٤ تفاسير فأكثر) حافّتها السفلى: تُمرَّر البطاقة لتظهر كلها
+    // في بطاقة الآية القصيرة قد تتجاوز القائمة (٤ تفاسير فأكثر) حافتها السفلى: تُمرر البطاقة لتظهر كلها
     list.current?.scrollIntoView?.({ block: 'nearest' });
     const outside = (e) => {
       if (!root.current?.contains(e.target)) close(false);
@@ -64,13 +64,13 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
     close();
   };
 
-  const busyToast = () => onToast?.(t('يُحمَّل الآن تفسير {name}؛ أوقفه أولًا ثم حمّل غيره', { name: t(tafsirInfo(downloads.active).name) }));
+  const busyToast = () => onToast?.(t('يُحمل الآن تفسير {name}؛ أوقفه أولًا ثم حمل غيره', { name: t(tafsirInfo(downloads.active).name) }));
   const download = async (id) => {
     const result = await startTafsirDownload(id);
     if (result === 'busy') busyToast();
     else if (result === 'unsupported') onToast?.(t('هذا المتصفح لا يتيح حفظ التفسير على الجهاز'));
   };
-  // زرّ التحميل في سطر التفسير
+  // زر التحميل في سطر التفسير
   const onSaveButton = async (id) => {
     const it = downloads.items[id];
     if (it?.status === 'downloading') return pauseTafsirDownload();
@@ -91,7 +91,7 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
     const items = [...list.current.querySelectorAll('[role="option"]')];
     const i = items.indexOf(document.activeElement);
     let to = null;
-    // القائمة رأسية، فالسهم للأسفل إلى التالي أيًّا كان اتجاه الكتابة
+    // القائمة رأسية، فالسهم للأسفل إلى التالي أيًا كان اتجاه الكتابة
     if (e.key === 'ArrowDown') to = (i + 1) % items.length;
     else if (e.key === 'ArrowUp') to = (i - 1 + items.length) % items.length;
     else if (e.key === 'Home') to = 0;
@@ -143,7 +143,7 @@ export default function TafsirPicker({ value, onChange, align = 'center', onToas
                 tabIndex={-1}
                 data-id={s.id}
                 aria-selected={s.id === value}
-                // لا aria-disabled: يسري على زرّ التحميل داخله فيعطّله. فالقفل صنفٌ ووصفٌ مقروء
+                // لا aria-disabled: يسري على زر التحميل داخله فيعطله. فالقفل صنفٌ ووصفٌ مقروء
                 aria-describedby={ready ? undefined : `tpick-lock-${s.id}`}
                 className={`tpick__item${ready ? '' : ' tpick__item--locked'}`}
                 onClick={() => choose(s.id)}
@@ -194,10 +194,10 @@ const pctOf = (it) => (it.total ? Math.floor((it.count / it.total) * 100) : 0);
 
 function SaveStatus({ id, item }) {
   const pct = toArabicDigits(pctOf(item));
-  return <span id={id} className="tpick__status">{item.status === 'downloading' ? t('يُحمَّل… {pct}٪', { pct }) : t('متوقف عند {pct}٪', { pct })}</span>;
+  return <span id={id} className="tpick__status">{item.status === 'downloading' ? t('يُحمل… {pct}٪', { pct }) : t('متوقف عند {pct}٪', { pct })}</span>;
 }
 
-// زرّ التحميل: سهم (لم يُحمَّل) · دائرة تقدّم بعلامة إيقاف (يُحمَّل) · دائرة تقدّم بسهم (متوقف)
+// زر التحميل: سهم (لم يُحمل) · دائرة تقدم بعلامة إيقاف (يُحمل) · دائرة تقدم بسهم (متوقف)
 function SaveButton({ name, item, onClick }) {
   const status = item?.status;
   const label =
@@ -252,7 +252,7 @@ function Confirm({ ask, onClose, onConfirm }) {
         <p>
           {t('لكامل القرآن، نحو')} <b>{sizeText(mb)}</b>{t('. يُحفظ على الجهاز مرة واحدة، فيعمل بعدها بلا إنترنت.')}
         </p>
-        <p className="tpick__hint">{t('أبقِ التطبيق مفتوحًا والإنترنت متصلًا حتى يكتمل التحميل؛ وإن انقطع أكمله زرّ الاستئناف.')}</p>
+        <p className="tpick__hint">{t('أبقِ التطبيق مفتوحًا والإنترنت متصلًا حتى يكتمل التحميل؛ وإن انقطع أكمله زر الاستئناف.')}</p>
         {tight && <p className="tpick__warn">{t('المساحة المتاحة للتطبيق نحو {size}، وقد لا تكفي.', { size: sizeText(ask.free) })}</p>}
         <div className="tpick__confirm-actions">
           <button type="button" className="tpick__cbtn tpick__cbtn--primary" onClick={onConfirm}>

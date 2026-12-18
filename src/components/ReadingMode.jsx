@@ -20,20 +20,20 @@ import {
 import './ReadingMode.css';
 
 /*
-  وضع القراءة (٢٠٢٦-١٠-١٨): المصحف تدفّقٌ رأسي متصل تنزل فيه الصفحات تلقائيًّا بسرعة يختارها
-  المستخدم، فيقرأ دون أن يقلّب بيده. يُدخَل إليه من صفحة «وضع القراءة» في الإعدادات (ReadingInfo.jsx).
+  وضع القراءة (٢٠٢٦-١٠-١٨): المصحف تدفقٌ رأسي متصل تنزل فيه الصفحات تلقائيًا بسرعة يختارها
+  المستخدم، فيقرأ دون أن يقلب بيده. يُدخَل إليه من صفحة «وضع القراءة» في الإعدادات (ReadingInfo.jsx).
 
   • كل صفحة تحتفظ بتخطيطها الأصلي (١٥ سطرًا وكسر السطر كما في المطبوع)، والخط يُحسب من العرض
     وحده كما في الجوال الأفقي (src/lib/layout.js)، ويعمل الوضع في الاتجاهين.
   • صفحات المصحف كلها بارتفاع واحد، فيُحسب موضع كل صفحة بالضرب، ويُرسم القريب من الشاشة وحده
     (virtualization) مع تنزيل مسبق لخطوط التالية، لتبقى الحركة سلسة على الجوالات الضعيفة.
-  • التمرير التلقائي بالزمن لا بعدد الإطارات، ويُراكَم الكسر العشري فلا يُقرَّب كل إطار
-    (التقريب يقطّع الحركة البطيئة، خصوصًا في سفاري آيفون).
+  • التمرير التلقائي بالزمن لا بعدد الإطارات، ويُراكَم الكسر العشري فلا يُقرب كل إطار
+    (التقريب يقطع الحركة البطيئة، خصوصًا في سفاري آيفون).
   • لمسة المستخدم أو تمريره بإصبعه توقف التلقائي، ويستأنف من موضعه الجديد بعد انتهاء القصور.
 */
 
 const SEP_H = 34; // الفاصل الرفيع أعلى كل صفحة: الجزء ورقم الصفحة والسورة
-const PAD_X = 3; // هامش جانبي يسير جدًّا كما في القارئ العادي
+const PAD_X = 3; // هامش جانبي يسير جدًا كما في القارئ العادي
 const BOTTOM_ROOM = 96; // مكان للشريط السفلي تحت آخر المصحف
 const LONG_PRESS_MS = 450;
 const RESUME_AFTER_MS = 140; // بعد آخر حركة بيد المستخدم (وقصورها) يستأنف التلقائي
@@ -86,11 +86,11 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
 
   const pos = useRef(0); // الموضع الحقيقي بكسره العشري
   const lastH = useRef(0);
-  // الموضع بوحدة الصفحات (٥٨١٫٣ = ثلث الصفحة ٥٨٢): يُحفظ عند كل تمرير، لأن المتصفح يقصّ scrollTop
+  // الموضع بوحدة الصفحات (٥٨١٫٣ = ثلث الصفحة ٥٨٢): يُحفظ عند كل تمرير، لأن المتصفح يقص scrollTop
   // من تلقاء نفسه حين يقصر التدفق عند تدوير الجهاز، فيضيع الموضع إن قُرئ بعد التقصير
   const progress = useRef(startPage - FIRST_PAGE);
 
-  // الصفحات المرسومة: القريبة من الشاشة (ارتفاعًا فوقها وارتفاعين تحتها)، وتُنزَّل خطوط التالية مسبقًا
+  // الصفحات المرسومة: القريبة من الشاشة (ارتفاعًا فوقها وارتفاعين تحتها)، وتُنزل خطوط التالية مسبقًا
   const updateWindow = useCallback(() => {
     const el = flowRef.current;
     if (!el || !lastH.current) return;
@@ -101,7 +101,7 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
   }, []);
   useEffect(() => prefetchPageFonts([win.b + 1, win.b + 2, win.b + 3], quran.riwayah), [win.b, quran.riwayah]);
 
-  // أول موضع: بداية الصفحة التي كان فيها. وإن تغيّر الارتفاع (تدوير الجهاز) بقي الموضع نفسه نسبيًّا
+  // أول موضع: بداية الصفحة التي كان فيها. وإن تغير الارتفاع (تدوير الجهاز) بقي الموضع نفسه نسبيًا
   useLayoutEffect(() => {
     const el = flowRef.current;
     if (!el || !pageH) return;
@@ -198,7 +198,7 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
     };
   }, [paused]);
 
-  // ---------- الضغط المطوّل على آية ----------
+  // ---------- الضغط المطول على آية ----------
   const press = useRef(null);
   const cancelPress = () => {
     clearTimeout(press.current?.timer);
@@ -229,7 +229,7 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
     onExit(clamp(mid, FIRST_PAGE, LAST_PAGE));
   };
 
-  // زرّ الرجوع في التطبيق الأصلي يخرج من وضع القراءة (src/lib/native.js)
+  // زر الرجوع في التطبيق الأصلي يخرج من وضع القراءة (src/lib/native.js)
   const exitRef = useRef(exit);
   exitRef.current = exit;
   useEffect(() => pushBackMode(() => exitRef.current()), []);
@@ -263,7 +263,7 @@ export default function ReadingMode({ quran, startPage, marks, cardOpen, onLongP
         )}
       </div>
 
-      {/* الشريط السفلي يحلّ محل الخانتين طوال بقاء الوضع: ✕ للخروج، وإيقاف/استئناف، ثم شريط السرعة
+      {/* الشريط السفلي يحل محل الخانتين طوال بقاء الوضع: ✕ للخروج، وإيقاف/استئناف، ثم شريط السرعة
           (اليمين بطيء واليسار سريع) */}
       <div className="readbar" role="toolbar" aria-label={t('التحكم في وضع القراءة')}>
         <button type="button" className="readbar__btn" onClick={exit} aria-label={t('الخروج من وضع القراءة')}>
@@ -324,7 +324,7 @@ const FlowPage = memo(function FlowPage({ quran, page, top, layout, marks }) {
           className="mushaf-page mushaf-page--pending"
           style={{ width: `${layout.width}px`, height: `${layout.pageHeight}px` }}
         >
-          {font === 'failed' && t('تُنزَّل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.')}
+          {font === 'failed' && t('تُنزل هذه الصفحة عند أول فتح لها، وتحتاج لذلك اتصالًا بالإنترنت. وتعمل بعدها بلا اتصال.')}
         </div>
       )}
     </section>
@@ -333,7 +333,7 @@ const FlowPage = memo(function FlowPage({ quran, page, top, layout, marks }) {
 
 // شريط السرعة بأسلوب شريط التقدم في يوتيوب: خط رفيع ومقبض يظهر ويكبر عند اللمس، ومنطقة لمس
 // أعرض من الخط المرئي. اتجاهه من اليمين إلى اليسار: اليمين بطيء واليسار سريع، والتعبئة من اليمين.
-// متدرّج (src/lib/settings.js): نصفه الأيمن للسرعات البطيئة ٢–١٥، ونصفه الأيسر للسريعة ١٥–٦٠.
+// متدرج (src/lib/settings.js): نصفه الأيمن للسرعات البطيئة ٢–١٥، ونصفه الأيسر للسريعة ١٥–٦٠.
 function SpeedSlider({ value, min, max, onChange }) {
   const ref = useRef(null);
   const [active, setActive] = useState(false);
@@ -358,7 +358,7 @@ function SpeedSlider({ value, min, max, onChange }) {
   };
   const onUp = () => setActive(false);
   const onKey = (e) => {
-    // السهم الأيمن يُبطئ والأيسر يُسرّع، موافقةً لاتجاه الشريط
+    // السهم الأيمن يُبطئ والأيسر يُسرع، موافقةً لاتجاه الشريط
     const dir = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
     if (!dir) return;
     e.preventDefault();

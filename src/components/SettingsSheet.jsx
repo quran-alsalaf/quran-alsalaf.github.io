@@ -17,19 +17,19 @@ import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
   الإعدادات (٢٠٢٦-١١-١١): لوحة جانبية تنزلق من الحافة اليسرى فوق المصحف، مقابل القائمة الجانبية
   في اليمين وعلى نسقها (الحركة والألوان والخلفية المعتمة). اليمين لإدارة الأشياء (السور والملاحظات
   والعلامات)، واليسار للإعدادات والميزات.
-  تُغلق بزرّ ✕، وبالنقر خارجها، وبسحبها نحو اليسار (إصبعًا أو فأرة)، وبـEsc، وبزرّ الرجوع في أندرويد
+  تُغلق بزر ✕، وبالنقر خارجها، وبسحبها نحو اليسار (إصبعًا أو فأرة)، وبـEsc، وبزر الرجوع في أندرويد
   (فتحها يضيف خطوة إلى سجل المتصفح — App.jsx).
   «عن التطبيق» و«وضع القراءة» و«النسخة الاحتياطية» صفحات فرعية داخل اللوحة نفسها بسهم رجوع (SubPage أدناه)؛ وفي صفحة
-  «وضع القراءة» شرحه وزرّ يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
+  «وضع القراءة» شرحه وزر يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
   و«النسخة الاحتياطية» (٢٠٢٦-١١-١٦) سطر واحد يفتح صفحة فرعية فيها خياراها: حفظ نسخة، واستعادة من نسخة.
 
   ترتيب الإعدادات (٢٠٢٦-١٢-١٨، بقرار صاحب المشروع قبل النشر؛ وكان من ٢٠٢٦-١١-٢٠ سطر «الإعدادات التخصيصية» يفتح
-  صفحة فيها الرواية ومفتاحا القراءة والنسخ الاحتياطي، والأسطر الأخيرة ملتصقة بأسفل اللوحة): صفحة واحدة تُمرَّر —
+  صفحة فيها الرواية ومفتاحا القراءة والنسخ الاحتياطي، والأسطر الأخيرة ملتصقة بأسفل اللوحة): صفحة واحدة تُمرر —
   المظهر، ثم المصحف (الرواية)، ثم القراءة (الوضعان ومفتاحا القراءة)، ثم «بياناتي» (النسخ الاحتياطي)، ثم بعدها
-  مباشرة في مجرى الصفحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زرّ «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيّم التطبيق
+  مباشرة في مجرى الصفحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زر «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيم التطبيق
   (في التطبيق الأصلي وحده)، وشارك التطبيق (src/lib/feedback.js). (الاسم والترتيب ٢٠٢٦-١١-٢١ بقرار صاحب المشروع؛
   كان «تواصل معنا» آخرها)
-  الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزرّ الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
+  الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزر الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
 
   إضافة إعداد أو ميزة جديدة: سطر في قسمه بأحد الأسطر الجاهزة أدناه
   (SegmentRow للاختيار من خيارات، SwatchRow للاختيار من ألوان، SwitchRow للتشغيل والإيقاف،
@@ -51,7 +51,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   const [weeks, setWeeks] = useState(readWeeksTint);
   const [rubAlert, setRubAlertOn] = useState(readRubAlert);
   const sub = page !== 'main';
-  // الرواية (٢٠٢٦-١١-١٥): يتبدّل المصحف كله فورًا على الصفحة نفسها (App.jsx)
+  // الرواية (٢٠٢٦-١١-١٥): يتبدل المصحف كله فورًا على الصفحة نفسها (App.jsx)
   const riwayah = useRiwayah() ?? 'hafs';
   const lang = useLang();
 
@@ -59,7 +59,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   useLayer(() => (sub ? onPage(settingsParent(page)) : onClose()), open);
   const back = () => onPage(settingsParent(page));
 
-  // المظهر يُطبَّق فورًا ويُحفظ محليًّا (src/lib/appearance.js)
+  // المظهر يُطبق فورًا ويُحفظ محليًا (src/lib/appearance.js)
   const chooseBackground = (id) => setLook(setBackground(id));
   const chooseAccent = (id) => setLook(setAccent(id));
   // دوائر «لون التطبيق» بالدرجة التي ستظهر فعلًا على الخلفية المختارة
@@ -79,7 +79,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   const share = async () => {
     const result = await shareText(shareMessage());
     if (result === 'copied') onToast?.(t('نُسخ رابط التطبيق'));
-    else if (result === 'failed') onToast?.(t('تعذّرت المشاركة'));
+    else if (result === 'failed') onToast?.(t('تعذرت المشاركة'));
   };
 
   const card = useDragToClose(onClose, open);
@@ -116,7 +116,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
                 label={t('لون التطبيق')}
                 value={look.accent}
                 options={ACCENTS.map((a) =>
-                  // «بلا لون»: دائرة نصفها فاتح ونصفها غامق تميّزه عن الألوان، والصح فوقها بلون يعاكس ما تحته
+                  // «بلا لون»: دائرة نصفها فاتح ونصفها غامق تميزه عن الألوان، والصح فوقها بلون يعاكس ما تحته
                   a.ink
                     ? { value: a.id, label: t(a.name), color: 'linear-gradient(135deg, #fff 50%, #2b2b2e 50%)', split: true }
                     : { value: a.id, label: t(a.name), color: darkBg ? a.dark : a.light }
@@ -143,7 +143,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
             <Section foot>
               <LinkRow label={t('عن التطبيق')} onClick={() => onPage('about')} />
               <LinkRow label={t('المساعدة والتواصل')} onClick={() => onPage('contact')} />
-              {ratingAvailable() && <ActionRow label={t('قيّم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
+              {ratingAvailable() && <ActionRow label={t('قيم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
               <ActionRow label={t('شارك التطبيق')} icon={<ShareIcon />} onClick={share} />
             </Section>
           </div>
@@ -218,8 +218,8 @@ function SegmentRow({ label, value, options, onChange }) {
   );
 }
 
-// صفّ دوائر ملوّنة بلا أسماء مكتوبة (بطلب صاحب المشروع)؛ واسم كل لون لقارئ الشاشة وتلميح الفأرة. والمختارة بحلقة بلون التطبيق وعلامة صح؛ و`mark` لون علامة الصح
-// إن لم تكن بلون نص الزر الملوّن (في دوائر الخلفيات: بلون نص المصحف عليها)
+// صف دوائر ملونة بلا أسماء مكتوبة (بطلب صاحب المشروع)؛ واسم كل لون لقارئ الشاشة وتلميح الفأرة. والمختارة بحلقة بلون التطبيق وعلامة صح؛ و`mark` لون علامة الصح
+// إن لم تكن بلون نص الزر الملون (في دوائر الخلفيات: بلون نص المصحف عليها)
 function SwatchRow({ label, value, options, onChange }) {
   return (
     <div className="settings__row settings__row--stack">
@@ -275,7 +275,7 @@ function LinkRow({ label, onClick }) {
   );
 }
 
-// سطر يفعل شيئًا مباشرة (قيّم التطبيق، شارك التطبيق): أيقونته مكان سهم الفتح
+// سطر يفعل شيئًا مباشرة (قيم التطبيق، شارك التطبيق): أيقونته مكان سهم الفتح
 function ActionRow({ label, icon, onClick }) {
   return (
     <button type="button" className="settings__row settings__link" onClick={onClick}>
@@ -319,7 +319,7 @@ function CloseButton({ onClick }) {
   );
 }
 
-// سحب اللوحة نحو اليسار بالإصبع أو الفأرة: تتبع اليد، فإن جاوزت حدًّا أو نُفضت أُغلقت، وإلا عادت.
+// سحب اللوحة نحو اليسار بالإصبع أو الفأرة: تتبع اليد، فإن جاوزت حدًا أو نُفضت أُغلقت، وإلا عادت.
 // السحب الرأسي يبقى تمريرًا عاديًا (touch-action: pan-y)، والنقرة بعد سحب لا تُحسب ضغطًا على زر
 function useDragToClose(onClose, open) {
   const ref = useRef(null);

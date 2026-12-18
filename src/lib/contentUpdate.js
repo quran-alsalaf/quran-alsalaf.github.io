@@ -1,19 +1,19 @@
-// تحديث المحتوى تلقائيًّا في تطبيق أندرويد (٢٠٢٦-١٢-٠٤، بقرار صاحب المشروع قبل النشر): يضيف صاحب المشروع
-// محتوى جديدًا (معاني كلماته مكان «الميسّر» سورةً سورة، والعمل بالآيات، وتصحيح الفوائد)، فيصل إلى التطبيق
-// المثبَّت من الموقع المنشور بلا نسخة جديدة في المتجر. والموقع نفسه لا يحتاجه (يتحدّث وحده بعامل الخدمة).
+// تحديث المحتوى تلقائيًا في تطبيق أندرويد (٢٠٢٦-١٢-٠٤، بقرار صاحب المشروع قبل النشر): يضيف صاحب المشروع
+// محتوى جديدًا (معاني كلماته مكان «الميسر» سورةً سورة، والعمل بالآيات، وتصحيح الفوائد)، فيصل إلى التطبيق
+// المثبت من الموقع المنشور بلا نسخة جديدة في المتجر. والموقع نفسه لا يحتاجه (يتحدث وحده بعامل الخدمة).
 //
 //   • عند كل فتح للتطبيق (بعد استقرار المصحف بمهلة)، وعند الرجوع إليه إذا مضت RESUME_INTERVAL_MS منذ آخر سؤال:
-//     يُقرأ ملف البصمات من الموقع (data/content.json، scripts/content-manifest.mjs)، ويُنزَّل كل ملف تغيّرت
+//     يُقرأ ملف البصمات من الموقع (data/content.json، scripts/content-manifest.mjs)، ويُنزل كل ملف تغيرت
 //     بصمته وحده (src/data/contentFiles.js)، ويُفحص: بصمته كما في الملف، وبنيته سليمة (validContent).
-//     فإن صحّ حُفظ في ذاكرة مستقلة (Cache Storage باسم CONTENT_CACHE)، وإلا تُرك وبقي القديم.
+//     فإن صح حُفظ في ذاكرة مستقلة (Cache Storage باسم CONTENT_CACHE)، وإلا تُرك وبقي القديم.
 //   • يُعرض الجديد في الفتح التالي لا أثناء القراءة: ما يقرؤه التطبيق في هذا الفتح مأخوذ من السجل كما كان عند
-//     أول قراءة (snapshot)، فلا يتغيّر شيء أمام القارئ فجأة.
+//     أول قراءة (snapshot)، فلا يتغير شيء أمام القارئ فجأة.
 //   • صامت تمامًا: بلا رسائل. وبلا إنترنت، أو إذا فشل شيء، يبقى التطبيق على ما عنده.
-//   • إذا حُدِّث التطبيق من المتجر: ما نُزِّل على محتوى النسخة السابقة لا يُعرض (كلُّ ملفٍّ محفوظٌ معه بصمةُ
-//     المحتوى المبني الذي نُزِّل فوقه، base)، فيُعرض المبني مع التطبيق، ثم يُسأل الموقع من جديد.
-//   • الصيغة: لا يُقبل ملف بصمات صيغته غير CONTENT_FORMAT، فلا ينكسر التطبيق القديم إن تغيّرت بنية البيانات.
+//   • إذا حُدث التطبيق من المتجر: ما نُزل على محتوى النسخة السابقة لا يُعرض (كل ملفٍ محفوظٌ معه بصمةُ
+//     المحتوى المبني الذي نُزل فوقه، base)، فيُعرض المبني مع التطبيق، ثم يُسأل الموقع من جديد.
+//   • الصيغة: لا يُقبل ملف بصمات صيغته غير CONTENT_FORMAT، فلا ينكسر التطبيق القديم إن تغيرت بنية البيانات.
 //
-// السجل (localStorage «hq.content»): { files: { [المسار]: { hash: بصمة المنزَّل، base: بصمة المبني تحته } }, checked }
+// السجل (localStorage «hq.content»): { files: { [المسار]: { hash: بصمة المنزل، base: بصمة المبني تحته } }, checked }
 import { useEffect } from 'react';
 import { CONTENT_FILES, CONTENT_FORMAT, CONTENT_MANIFEST } from '../data/contentFiles.js';
 import { isNative, SITE_URL } from './native.js';
@@ -49,7 +49,7 @@ function writeRecord(r) {
 let snapshot = null;
 const startRecord = () => (snapshot ??= readRecord());
 
-// بصمات المحتوى المبني مع التطبيق (null إن تعذّر، فيُقرأ المبني كما هو)
+// بصمات المحتوى المبني مع التطبيق (null إن تعذر، فيُقرأ المبني كما هو)
 let bundled = null;
 export function bundledManifest() {
   bundled ??= fetch(`${BASE}data/${CONTENT_MANIFEST}`)
@@ -61,14 +61,14 @@ export function bundledManifest() {
 // رابط الملف في الموقع، ومفتاحه في الذاكرة: البصمة فيه، فلا يُعطى من ذاكرة الشبكة نسخة قديمة
 export const contentUrl = (name, hash) => `${SITE_URL}data/${name}?v=${hash}`;
 
-// بصمة ما يُعرض الآن لملف: المنزَّل إن نُزِّل فوق المبني الحالي نفسه، وإلا المبني
+// بصمة ما يُعرض الآن لملف: المنزل إن نُزل فوق المبني الحالي نفسه، وإلا المبني
 function shownHash(rec, man, name) {
   const e = rec.files[name];
   const b = man?.files?.[name]?.hash;
   return e && e.base === b ? e.hash : b;
 }
 
-// قراءة ملف محتوى: داخل التطبيق المنزَّلُ إن كان صالحًا لهذا الفتح، وإلا (وفي الموقع دائمًا) fetchBundled()
+// قراءة ملف محتوى: داخل التطبيق المنزلُ إن كان صالحًا لهذا الفتح، وإلا (وفي الموقع دائمًا) fetchBundled()
 export async function readContent(name, fetchBundled) {
   if (!isNative()) return fetchBundled();
   try {
@@ -140,7 +140,7 @@ async function hashOf(buf) {
 }
 
 // ---------- السؤال والتنزيل ----------
-// يرجع قائمة ما تغيّر ليُعرض في الفتح التالي، أو سببًا: 'offline' · 'no-bundled' · 'failed' · 'format'
+// يرجع قائمة ما تغير ليُعرض في الفتح التالي، أو سببًا: 'offline' · 'no-bundled' · 'failed' · 'format'
 async function run() {
   startRecord();
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
@@ -165,14 +165,14 @@ async function run() {
   for (const name of CONTENT_FILES) {
     const want = remote.files[name]?.hash;
     const base = man.files[name]?.hash;
-    // نُزِّل على محتوى نسخة سابقة من التطبيق، والموقع الآن على غيره: يُترك
+    // نُزل على محتوى نسخة سابقة من التطبيق، والموقع الآن على غيره: يُترك
     const old = rec.files[name];
     if (old && old.base !== base && old.hash !== want) {
       delete rec.files[name];
       writeRecord(rec);
     }
     if (typeof want !== 'string' || !base || want === shownHash(rec, man, name)) continue;
-    // رجع الموقع إلى المبني مع التطبيق: يُترك المنزَّل
+    // رجع الموقع إلى المبني مع التطبيق: يُترك المنزل
     if (want === base) {
       delete rec.files[name];
       writeRecord(rec);
@@ -181,7 +181,7 @@ async function run() {
     }
     const url = contentUrl(name, want);
     try {
-      // نُزِّل من قبل (على نسخة سابقة من التطبيق): يُعتمد فوق المبني الحالي بلا تنزيل
+      // نُزل من قبل (على نسخة سابقة من التطبيق): يُعتمد فوق المبني الحالي بلا تنزيل
       if (!(await cache.match(url))) {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) continue;
@@ -233,7 +233,7 @@ export function useContentUpdates(ready) {
     if (!isNative() || !ready) return undefined;
     let gone = false;
     let sub = null;
-    // مرة واحدة في الفتح (ولا يُلغى المؤقت إن أُعيد رسم المكوّن قبله)
+    // مرة واحدة في الفتح (ولا يُلغى المؤقت إن أُعيد رسم المكون قبله)
     if (!launched) {
       launched = true;
       setTimeout(() => checkContentUpdates(), CHECK_DELAY_MS);
