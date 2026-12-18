@@ -12,6 +12,8 @@ import UserNotifications
 ///   • قارئ واحد في كل مرة، وما يُطلب بعده «بالانتظار» يبدأ وحده بعده، والسجلّ محفوظ (book.json) بجاريه ومنتظريه.
 ///   • يُسلَّم للنظام دفعات (BATCH ملف): آلاف المهام دفعة واحدة تُثقله، وكل دفعة تكتمل والتطبيق في الخلفية يوقظه
 ///     النظام ليُعطيه التالية.
+///   • إن رفض النظام ملفات جلسة الخلفية كلها بخطأ منها هي قبل أن يكتمل ملف (-1 أو -997؛ وهو حال المحاكي)، يكمل
+///     بجلسة عادية والتطبيق مفتوح، ويعود إلى جلسة الخلفية عند فتحه من جديد (٢٠٢٦-١٢-١٨).
 ///   • انقطاع الاتصال لا يوقفه: النظام ينتظر رجوعه ويكمل وحده. ومحاولتان أُخريان لكل ملف يفشل، ثم يتوقف القارئ.
 ///   • يتوقف القارئ ومن ينتظر إذا قلّت المساحة الفارغة عن ٥٠ ميغا.
 ///   • لا إشعار بنسبة التقدّم (الآيفون لا يقبله)؛ والتقدّم في قائمة القرّاء. وعند النهاية إشعار واحد والتطبيق ليس
@@ -67,6 +69,13 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
 
     private let book: DownloadBook
     private var session: URLSession!
+    /// إن تعطّلت جلسة الخلفية (يرفض النظام كل ملف بخطأ قبل أن يكتمل واحد — كما في المحاكي، وقد يحدث على الجهاز:
+    /// «انقطعت الصلة بخدمة التحميل في الخلفية»)، يكمل التحميل بجلسة عادية والتطبيق مفتوح، ويعود إلى جلسة الخلفية
+    /// عند فتح التطبيق من جديد.
+    private var foreground: URLSession?
+    private var backgroundOk = false
+    private var backgroundErrors = 0
+    private var current: URLSession { foreground ?? session }
     /// ما سُلِّم للنظام من ملفات الجاري ولم ينته بعد.
     private var outstanding = Set<String>()
     /// ما بقي من ملفات الجاري لم يُسلَّم بعد (يُؤخذ من آخره).
@@ -123,6 +132,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
         d["outstanding"] = outstanding.count
         d["remaining"] = remaining.count
         d["reconciling"] = reconciling
+        d["mode"] = foreground == nil ? "background" : "foreground"
         if let free = QuranDownloads.freeMB() { d["freeMB"] = Int(free) }
         o["detail"] = d
         return o
@@ -187,7 +197,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
         if !force && outstanding.count > QuranDownloads.topUp { return }
         while outstanding.count < QuranDownloads.batch, let url = remaining.popLast() {
             guard let u = URL(string: url) else { continue }
-            let t = session.downloadTask(with: u)
+            let t = current.downloadTask(with: u)
             t.taskDescription = id + "\n" + url
             outstanding.insert(url)
             t.resume()
@@ -198,8 +208,10 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
         outstanding.removeAll()
         remaining.removeAll()
         stored.removeAll()
-        session.getAllTasks { tasks in
-            for t in tasks where QuranDownloads.parse(t.taskDescription)?.id == id { t.cancel() }
+        for s in [session, foreground].compactMap({ $0 }) {
+            s.getAllTasks { tasks in
+                for t in tasks where QuranDownloads.parse(t.taskDescription)?.id == id { t.cancel() }
+            }
         }
     }
 
@@ -221,6 +233,8 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
 
     // ---------- أحداث الجلسة ----------
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        // بعد ترك جلسة الخلفية: ما يصل منها لا يُحسب (أُعيد تسليمه للجلسة العادية)
+        if foreground != nil && session === self.session { return }
         // يُنقل الملف قبل الرجوع من هنا (يحذفه النظام بعده)
         guard let p = QuranDownloads.parse(downloadTask.taskDescription) else { return }
         if let h = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(h.statusCode) {
@@ -231,6 +245,7 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if foreground != nil && session === self.session { return }
         guard let p = QuranDownloads.parse(task.taskDescription) else { return }
         let id = p.id
         let url = p.url
@@ -242,6 +257,15 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
         if !ok && !forceQuit && ns?.domain == NSURLErrorDomain && ns?.code == NSURLErrorCancelled { return }
         // ما ليس من الجاري، أو لم يُحسب له (من جولة سابقة): لا شيء
         guard id == book.active, outstanding.remove(url) != nil else { return }
+        if ok && session === self.session { backgroundOk = true }
+        if !ok && !forceQuit && session === self.session && !backgroundOk, let ns, QuranDownloads.backgroundBroken(ns) {
+            backgroundErrors += 1
+            diag["error"] = "\(ns.domain) \(ns.code) \(ns.localizedDescription) \(url)"
+            if backgroundErrors >= 3 {
+                useForeground(id)
+                return
+            }
+        }
         if ok {
             saved += 1
             book.progress(id, saved, total)
@@ -275,6 +299,23 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
             return
         }
         topUp()
+    }
+
+    /// خطأ من جلسة الخلفية نفسها لا من الملف: «خطأ غير معروف» (-1)، أو انقطعت الصلة بخدمة التحميل في الخلفية (-997).
+    static func backgroundBroken(_ e: NSError) -> Bool {
+        e.domain == NSURLErrorDomain && (e.code == NSURLErrorUnknown || e.code == NSURLErrorBackgroundSessionWasDisconnected)
+    }
+
+    /// يترك جلسة الخلفية المعطّلة: يُلغى ما عندها، ويُسلَّم ما بقي لجلسة عادية (والتطبيق مفتوح).
+    private func useForeground(_ id: String) {
+        diag["mode"] = "foreground"
+        let config = URLSessionConfiguration.default
+        config.httpMaximumConnectionsPerHost = 4
+        foreground = URLSession(configuration: config, delegate: self, delegateQueue: OperationQueue.main)
+        session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
+        outstanding.removeAll()
+        stored.removeAll()
+        run(id)
     }
 
     func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {

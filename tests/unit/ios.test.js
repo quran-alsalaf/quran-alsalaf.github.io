@@ -260,6 +260,10 @@ describe('مشروع الآيفون (ios/)', () => {
     const app = read('ios/App/App/AppDelegate.swift');
     expect(app).toContain('handleEventsForBackgroundURLSession');
     expect(app).toContain('QuranDownloads.shared.backgroundCompletion = completionHandler');
+    // جلسة الخلفية المعطّلة (خطأ منها قبل أن يكتمل ملف، كما في المحاكي): يكمل بجلسة عادية والتطبيق مفتوح
+    expect(d).toContain('NSURLErrorUnknown || e.code == NSURLErrorBackgroundSessionWasDisconnected');
+    expect(d).toMatch(/backgroundErrors >= 3 \{\s*useForeground\(id\)/);
+    expect(d).toContain('URLSessionConfiguration.default');
     // المشغّل يقرأ المحفوظ قبل البثّ
     expect(read('ios/App/App/Audio/AudioEngine.swift')).toContain('AudioFiles.saved(QuranDownloads.root, s)');
   });
