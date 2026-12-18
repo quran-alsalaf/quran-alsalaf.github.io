@@ -75,7 +75,10 @@ final class QuranDownloads: NSObject, URLSessionDownloadDelegate {
     private var foreground: URLSession?
     private var backgroundOk = false
     private var backgroundErrors = 0
-    private var current: URLSession { foreground ?? session }
+    private var current: URLSession {
+        if let foreground { return foreground }
+        return session
+    }
     /// ما سُلِّم للنظام من ملفات الجاري ولم ينته بعد.
     private var outstanding = Set<String>()
     /// ما بقي من ملفات الجاري لم يُسلَّم بعد (يُؤخذ من آخره).
