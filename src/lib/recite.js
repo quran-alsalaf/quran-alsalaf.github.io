@@ -3,7 +3,7 @@
 //
 // حال الكشف: { رقم الصفحة: عدد الكلمات المكشوفة من أولها }. فالمكشوف دائمًا أول الصفحة متصلًا، وما بعده مخفي.
 // و«الكلمة» رمز من خط الصفحة (src/lib/qcfFonts.js)، لا كلمة من نص الآية: الرمز هو ما يُرسم ويُخفى.
-// ورؤوس الآيات ليست كلمات: لا تُعدّ ولا تُخفى أبدًا.
+// ورؤوس الآيات ليست كلمات: لا تُعد ولا تُخفى أبدًا.
 import { createBookmark, placeBookmark, readBookmarks } from './userdata.js';
 import { hafsKey, hafsOf } from './verseMap.js';
 
@@ -26,7 +26,7 @@ export function pageWords(quran, page) {
 }
 
 // رموز سطر من أسطر الآيات: [آية، رمزها، ترتيب الكلمة في الصفحة أو null لرأس الآية]. ورأس الآية آخر رمز
-// لآيته في السطر الذي تنتهي فيه (كما يرسمه MushafPage). ويُعطى أول ترتيب في السطر (start) ليُكمل العدّ عليه
+// لآيته في السطر الذي تنتهي فيه (كما يرسمه MushafPage). ويُعطى أول ترتيب في السطر (start) ليُكمل العد عليه
 export function lineGlyphs(quran, line, glyphs, start = 0) {
   const ends = new Set(line.g.filter(([v, , to]) => to === quran.verses[v].t.length - 1).map(([v]) => v));
   const last = new Map();
@@ -37,8 +37,8 @@ export function lineGlyphs(quran, line, glyphs, start = 0) {
 
 const shownCount = (state, page) => state?.[page] ?? 0;
 
-// التسميع على آيات معيّنة (ختمة الحفظ، ٢٠٢٦-١١-١٦: ورد اليوم والمراجعتان): scope مجموعة آياتها، فلا يُخفى
-// ولا يُعدّ إلا كلماتها، وبقية آيات الصفحة ظاهرة كما هي. وبلا scope فالكلمات كلها (وضع التسميع العام)
+// التسميع على آيات معينة (ختمة الحفظ، ٢٠٢٦-١١-١٦: ورد اليوم والمراجعتان): scope مجموعة آياتها، فلا يُخفى
+// ولا يُعد إلا كلماتها، وبقية آيات الصفحة ظاهرة كما هي. وبلا scope فالكلمات كلها (وضع التسميع العام)
 export const scopedWords = (quran, page, scope) => {
   const words = pageWords(quran, page);
   return scope ? words.filter((v) => scope.has(v)) : words;
@@ -65,7 +65,7 @@ export const allRevealed = (quran, pages, state, scope = null) =>
   pages.every((p) => shownCount(state, p) >= scopedWords(quran, p, scope).length);
 
 // لمس كلمة مكشوفة (ترتيبها wi في صفحتها page): تُخفى هي وما بعدها في الصفحات الظاهرة. فإن كانت في
-// اليمنى من الزوج أُخفيت اليسرى كلها معها. ولمس كلمة مخفية لا يغيّر شيئًا (النتيجة null)
+// اليمنى من الزوج أُخفيت اليسرى كلها معها. ولمس كلمة مخفية لا يغير شيئًا (النتيجة null)
 export function hideFrom(state, pages, page, wi) {
   if (wi >= shownCount(state, page)) return null;
   const next = { ...state, [page]: wi };
@@ -101,7 +101,7 @@ export function addMistake(quran, v) {
   if (inMistakes(quran, v, list)) return 'already';
   const b = mistakesBookmark(list);
   if (b) {
-    // كانت متنقّلة (أنشأها المستخدم بيده بهذا الاسم): تبقى كما هي، فتنتقل إلى الآية
+    // كانت متنقلة (أنشأها المستخدم بيده بهذا الاسم): تبقى كما هي، فتنتقل إلى الآية
     placeBookmark(b.id, hafsKey(quran, v));
   } else createBookmark({ name: MISTAKES_NAME, multi: true }, hafsKey(quran, v));
   return 'added';

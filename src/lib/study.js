@@ -1,7 +1,7 @@
 // بيانات صفحات المحتوى (تفسير · معاني الكلمات · العمل بالآيات) لنطاق من الآيات.
 //
-// التفاسير المبنية مع التطبيق تُحمَّل عند أول فتح لها لا عند فتح التطبيق، وعامل الخدمة يحفظها مسبقًا،
-// فتعمل بلا إنترنت. والتفاسير الكبيرة تُحمَّل بزرّ ثم تُقرأ من ذاكرتها (src/lib/tafsirDownload.js).
+// التفاسير المبنية مع التطبيق تُحمل عند أول فتح لها لا عند فتح التطبيق، وعامل الخدمة يحفظها مسبقًا،
+// فتعمل بلا إنترنت. والتفاسير الكبيرة تُحمل بزر ثم تُقرأ من ذاكرتها (src/lib/tafsirDownload.js).
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { availableIn, baseOf, tafsirInfo } from '../data/tafsirs.js';
 import { isTafsirReady, readDownloadedTafsir, subscribeTafsirDownloads, tafsirDownloads } from './tafsirDownload.js';
@@ -11,25 +11,25 @@ import { getLang, num, useLang } from './i18n.js';
 
 // (import.meta.env غائب خارج Vite، كاختبارات المتصفح التي تستورد paragraphs)
 const BASE = import.meta.env?.BASE_URL ?? '/';
-// مصادر التفسير (المبنية مع التطبيق، وما يُحمَّل بزرّ، والمترجمة) في src/data/tafsirs.js
+// مصادر التفسير (المبنية مع التطبيق، وما يُحمل بزر، والمترجمة) في src/data/tafsirs.js
 export { TAFSIR_SOURCES, tafsirInfo, tafsirSourcesFor } from '../data/tafsirs.js';
 
-// الاختيار محفوظ لكل لغة (٢٠٢٦-١٢-١١، «اللغات» الجلسة ٣أ): في العربية الافتراضي الميسّر (٢٠٢٦-١١-١٤، كان المختصر)،
-// وفي الإنجليزية المختصر الإنجليزي (بقرار صاحب المشروع)؛ فلا يرث مستخدم الإنجليزية اختيارًا عربيًّا ولا العكس.
+// الاختيار محفوظ لكل لغة (٢٠٢٦-١٢-١١، «اللغات» الجلسة ٣أ): في العربية الافتراضي الميسر (٢٠٢٦-١١-١٤، كان المختصر)،
+// وفي الإنجليزية المختصر الإنجليزي (بقرار صاحب المشروع)؛ فلا يرث مستخدم الإنجليزية اختيارًا عربيًا ولا العكس.
 export const TAFSIR_KEYS = { ar: 'hq.tafsir', en: 'hq.tafsir.en' };
 export const DEFAULT_TAFSIRS = { ar: 'muyassar', en: 'mukhtasar-en' };
 const keyOf = (lang) => TAFSIR_KEYS[lang] ?? TAFSIR_KEYS.ar;
 const defaultOf = (lang) => DEFAULT_TAFSIRS[lang] ?? DEFAULT_TAFSIRS.ar;
 
-// الاختيار في الجلسة إن تعذّر التخزين (لكل لغة)، ومن يتابعه (صفحات المحتوى وبطاقة الآية معًا)
+// الاختيار في الجلسة إن تعذر التخزين (لكل لغة)، ومن يتابعه (صفحات المحتوى وبطاقة الآية معًا)
 const sessionChoice = {};
 const listeners = new Set();
 
-// مصدر يصلح في اللغة: متاح فيها، ومكتمل التحميل إن كان يُحمَّل بزرّ؛ وإلا الافتراضي
+// مصدر يصلح في اللغة: متاح فيها، ومكتمل التحميل إن كان يُحمل بزر؛ وإلا الافتراضي
 const usable = (id, lang) => (availableIn(id, lang) && isTafsirReady(id) ? id : defaultOf(lang));
 
 // مصدر التفسير المختار في لغة الواجهة: يُحفظ ويبقى في كل فتح لاحق.
-// وتفسير يُحمَّل بزرّ ولم يكتمل تحميله (أو مسح المتصفح ملفاته) يُعرض مكانه الافتراضي
+// وتفسير يُحمل بزر ولم يكتمل تحميله (أو مسح المتصفح ملفاته) يُعرض مكانه الافتراضي
 export function readTafsirSource(lang = getLang()) {
   let id = sessionChoice[lang] ?? null;
   try {
@@ -59,7 +59,7 @@ export function useTafsirSource() {
     listeners.add(f);
     return () => listeners.delete(f);
   }, []);
-  // يُعاد الحساب إذا تغيّرت حالة التحميل
+  // يُعاد الحساب إذا تغيرت حالة التحميل
   useSyncExternalStore(subscribeTafsirDownloads, tafsirDownloads);
   return [readTafsirSource(lang), (id) => saveTafsirSource(id, lang)];
 }
@@ -67,21 +67,21 @@ export function useTafsirSource() {
 // هل المصدر مختصرٌ (عربي أو مترجم)؟ له «من مقاصد السورة» و«من فوائد الآيات» وروابط المذكرات
 export const isMukhtasar = (id) => baseOf(id) === 'mukhtasar';
 
-// آيات لم يُفرد لها المفسّر كلامًا (السعدي والبغوي وابن كثير والطبري يفسّرون الآيات مجموعاتٍ، فتأتي آية منها أحيانًا بلا
+// آيات لم يُفرد لها المفسر كلامًا (السعدي والبغوي وابن كثير والطبري يفسرون الآيات مجموعاتٍ، فتأتي آية منها أحيانًا بلا
 // كلام خاص بها): نص التنبيه بحسب التفسير
 export const sharedNote = (id) => tafsirInfo(id)?.shared ?? '';
 export const SAADI_SHARED = sharedNote('saadi');
 
-// تقسيم نص التفسير فقرات للقراءة (٢٠٢٦-١١-١٤): التفسير الطويل (السعدي خاصة) كتلة واحدة يصعب تتبّعها،
+// تقسيم نص التفسير فقرات للقراءة (٢٠٢٦-١١-١٤): التفسير الطويل (السعدي خاصة) كتلة واحدة يصعب تتبعها،
 // فيبدأ سطر جديد عند نهاية جملة («.» أو «؟» أو «!» ثم مسافة، لا داخل اقتباس ﴿…﴾ ولا في «...») متى بلغت
-// الفقرة نحو target حرفًا (وإن طالت بلا نهاية جملة فعند «؛» بعد ضعفيه، ثم «،» بعد ثلاثة أمثاله)، وعند كل بند مرقّم («1 - …» في المختصر)، وتبقى فقرات الأصل (السطر الجديد) كما هي.
-// والفقرة الأخيرة القصيرة جدًّا تُضمّ إلى ما قبلها. النص نفسه لا يتغير، فقط مواضع الأسطر.
-// ويبدأ سطر جديد أيضًا عند انتقال المفسّر إلى جزء آخر من الآية يشرحه، بعد نهاية جملة (٢٠٢٦-١١-١٦، كتطبيق «آية»):
+// الفقرة نحو target حرفًا (وإن طالت بلا نهاية جملة فعند «؛» بعد ضعفيه، ثم «،» بعد ثلاثة أمثاله)، وعند كل بند مرقم («1 - …» في المختصر)، وتبقى فقرات الأصل (السطر الجديد) كما هي.
+// والفقرة الأخيرة القصيرة جدًا تُضم إلى ما قبلها. النص نفسه لا يتغير، فقط مواضع الأسطر.
+// ويبدأ سطر جديد أيضًا عند انتقال المفسر إلى جزء آخر من الآية يشرحه، بعد نهاية جملة (٢٠٢٦-١١-١٦، كتطبيق «آية»):
 // «… للعمل. ثم قال: ﴿وبالآخرة هم يوقنون﴾ …»، «وقوله: ﴿…﴾»، «قوله تعالى: ﴿…﴾» (وعند البغوي «(…)»).
 const VERSE_LEAD = /^(?:ثم قال|وقوله|قوله)(?: تعالى| عز وجل| سبحانه| جل وعلا)?:? ?[﴿(]/;
 const VERSE_START = new RegExp(`(?<=[.؟!] )(?=${VERSE_LEAD.source.slice(1)})`);
 
-// البنود المرقّمة («1 - …» في المختصر)، لا رقمَي آيتين في عزو بين معقوفين («[الأعلى: 1 - 5]» عند ابن كثير)
+// البنود المرقمة («1 - …» في المختصر)، لا رقمَي آيتين في عزو بين معقوفين («[الأعلى: 1 - 5]» عند ابن كثير)
 function splitItems(block) {
   const out = [];
   let from = 0;
@@ -110,7 +110,7 @@ export function paragraphs(text, target = 260) {
         else if (
           depth === 0 &&
           part[i + 1] === ' ' &&
-          // نهاية جملة؛ فإن طالت الفقرة جدًّا بلا نهاية جملة (السعدي يصل جمله بالفواصل) فعند «؛» ثم «،»
+          // نهاية جملة؛ فإن طالت الفقرة جدًا بلا نهاية جملة (السعدي يصل جمله بالفواصل) فعند «؛» ثم «،»
           ((('.؟!'.includes(c) && part[i - 1] !== '.') && cur.trim().length >= target) ||
             (c === '؛' && cur.trim().length >= target * 2) ||
             (c === '،' && cur.trim().length >= target * 3))
@@ -121,7 +121,7 @@ export function paragraphs(text, target = 260) {
       }
       if (cur.trim()) out.push(cur.trim());
     }
-    // ذيل قصير جدًّا من الكتلة نفسها يُضمّ إلى ما قبله (إلا بندًا مرقّمًا أو فقرة تبدأ بجزء من الآية)
+    // ذيل قصير جدًا من الكتلة نفسها يُضم إلى ما قبله (إلا بندًا مرقمًا أو فقرة تبدأ بجزء من الآية)
     if (out.length - start > 1 && out.at(-1).length < 60 && !/^[\d٠-٩]{1,2} - /.test(out.at(-1)) && !VERSE_LEAD.test(out.at(-1))) {
       const tail = out.pop();
       out[out.length - 1] += ` ${tail}`;
@@ -130,7 +130,7 @@ export function paragraphs(text, target = 260) {
   return out.filter(Boolean);
 }
 
-// نص تفسير الآية v من المصدر id (البيانات t)، نصًّا عاديًّا؛ '' إن لم يكن لها كلام خاص بها
+// نص تفسير الآية v من المصدر id (البيانات t)، نصًا عاديًا؛ '' إن لم يكن لها كلام خاص بها
 export function tafsirText(id, t, v) {
   const raw = t.verses[v] ?? '';
   return baseOf(id) === 'muyassar' ? muyassarPlain(raw, t.quote) : raw;
@@ -193,7 +193,7 @@ export function memoIndex(quran) {
     meaningsOf.get(v).push({ word, meaning, mushaf, src });
   };
   for (const [v, word, meaning, , from, to] of meanings) addMeaning(v, word, meaning, from, to, 'memos');
-  // معاني الميسّر (٢٠٢٦-١١-٢٥) لسور لا معاني لها في المذكرات: تُغطّى آيات هذه السور كلها، وما فيه مذكرات لا يُمسّ
+  // معاني الميسر (٢٠٢٦-١١-٢٥) لسور لا معاني لها في المذكرات: تُغطى آيات هذه السور كلها، وما فيه مذكرات لا يُمس
   const gharibSuras = new Set(quran.gharib?.suras ?? []);
   const gharibOf = new Uint8Array(n);
   quran.verses.forEach((verse, v) => {
@@ -202,7 +202,7 @@ export function memoIndex(quran) {
   for (const [v, word, meaning, from, to] of quran.gharib?.meanings ?? []) {
     if (gharibOf[v]) addMeaning(v, word, meaning, from, to, 'muyassar');
   }
-  // الآيات التي لها مصدر معانٍ (المذكرات أو الميسّر)، وإن لم تُذكر فيها كلمة
+  // الآيات التي لها مصدر معانٍ (المذكرات أو الميسر)، وإن لم تُذكر فيها كلمة
   const meaningsCovered = new Uint8Array(n);
   for (let v = 0; v < n; v++) meaningsCovered[v] = sectionOf.m[v] >= 0 || gharibOf[v] ? 1 : 0;
   const actionsOf = new Map();
@@ -217,7 +217,7 @@ export function memoIndex(quran) {
   return idx;
 }
 
-// أقسام نوعٍ ما (t/m/a) التي تمسّ النطاق، بترتيب أول ظهورها، لعرض روابطها
+// أقسام نوعٍ ما (t/m/a) التي تمس النطاق، بترتيب أول ظهورها، لعرض روابطها
 export function sectionsInRange(quran, kind, verses) {
   const { sectionOf } = memoIndex(quran);
   const seen = [];
@@ -228,7 +228,7 @@ export function sectionsInRange(quran, kind, verses) {
   return seen;
 }
 
-// التوجيهات العملية التي تمسّ النطاق: كل توجيه مرة واحدة، كاملًا ولو تجاوزت آياته النطاق
+// التوجيهات العملية التي تمس النطاق: كل توجيه مرة واحدة، كاملًا ولو تجاوزت آياته النطاق
 export function actionsInRange(quran, verses) {
   const { actionsOf } = memoIndex(quran);
   const seen = new Set();
@@ -322,7 +322,7 @@ export function copyContent(quran, title, blocks) {
 }
 
 // كتل التفسير: الآيات المتتالية ذات التفسير الواحد (يجمع المختصر أحيانًا آيتين) تُكتب معًا ثم تفسيرها مرة.
-// والآية التي لا كلام خاصًّا بها (نص فارغ، في السعدي) تُكتب مع الآيات التي قبلها، أو التي بعدها إن كانت أول المقدار
+// والآية التي لا كلام خاصًا بها (نص فارغ، في السعدي) تُكتب مع الآيات التي قبلها، أو التي بعدها إن كانت أول المقدار
 export function tafsirBlocks(verses, textOf) {
   const out = [];
   let waiting = [];
@@ -340,5 +340,5 @@ export function tafsirBlocks(verses, textOf) {
   return out;
 }
 
-// نص الميسّر: علامتا الاقتباس فيه رمزان خاصان بخط المصحف، فيُكتبان قوسين عاديين
+// نص الميسر: علامتا الاقتباس فيه رمزان خاصان بخط المصحف، فيُكتبان قوسين عاديين
 export const muyassarPlain = (text, quote) => text.split(quote[0]).join('﴿').split(quote[1]).join('﴾');

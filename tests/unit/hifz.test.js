@@ -1,6 +1,6 @@
 // ختمة الحفظ (٢٠٢٦-١١-١٦): الأسطر، وتقسيم الأوراد في الاتجاهين، والمحفوظ وما قبل البداية، والمراجعتان،
 // واقتراح المراجعة البعيدة والتنبيه على إهمالها، والإتمام والتعديل، واجتماعها مع ختمة الورد — src/lib/hifz.js
-// ومعها التسميع على آيات معيّنة — src/lib/recite.js
+// ومعها التسميع على آيات معينة — src/lib/recite.js
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as H from '../../src/lib/hifz.js';
@@ -18,7 +18,7 @@ const wordsOf = (a, b) => b - a + 1;
 
 beforeEach(() => localStorage.clear());
 
-// ختمة محفوظة كما ينشئها startHifz، بما يُمرَّر
+// ختمة محفوظة كما ينشئها startHifz، بما يُمرر
 const make = (over = {}) => ({
   type: 'hifz',
   created: '2026-11-16',
@@ -195,7 +195,7 @@ describe('المراجعة البعيدة', () => {
   // المثال الذي ذكره صاحب المشروع: يحفظ من الناس، والدرس الآن يوسف ٥٠
   const yusuf = make({ dir: 'reverse', start: suraFirst(114), end: suraLast(1), next: at(12, 50), far: 'juz' });
 
-  it('تبدأ من أول المحفوظ في اتجاه الخطة: جزء عمّ ثم تبارك، وكل جزء من أوله', () => {
+  it('تبدأ من أول المحفوظ في اتجاه الخطة: جزء عم ثم تبارك، وكل جزء من أوله', () => {
     const r = H.farReview(Q, yusuf);
     expect(r.name).toBe('الجزء ٣٠');
     expect(r.ranges.map(([a, b]) => [label(a), label(b)])).toEqual([['78:1', '114:6']]);
@@ -212,7 +212,7 @@ describe('المراجعة البعيدة', () => {
     const r12 = H.farReview(Q, { ...yusuf, farNext: j12 });
     expect(r12.name).toBe('الجزء ١٢');
     expect(r12.ranges.map(([a, b]) => [label(a), label(b)])).toEqual([['12:1', '12:49']]);
-    // بعد الجزء ١٢ لا محفوظ: تعود إلى جزء عمّ
+    // بعد الجزء ١٢ لا محفوظ: تعود إلى جزء عم
     const back = H.farReview(Q, { ...yusuf, farNext: j12 - 1 });
     expect(back.name).toBe('الجزء ٣٠');
     expect(back.wrapped).toBe(true);
@@ -248,7 +248,7 @@ describe('المراجعة البعيدة', () => {
     expect(H.suggestFar(Q, [[0, at(19, 1)]])).toBe('juz');
   });
 
-  it('إتمامها ينقلها إلى الوحدة التالية، ويُسجَّل لليوم وحده', () => {
+  it('إتمامها ينقلها إلى الوحدة التالية، ويُسجل لليوم وحده', () => {
     H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-16');
     let s = H.hifzState(Q, H.readHifz(), '2026-11-16');
     expect(s.far.name).toBe('الحزب ١');
@@ -261,7 +261,7 @@ describe('المراجعة البعيدة', () => {
   });
 });
 
-describe('الإتمام والتقدّم والتعديل', () => {
+describe('الإتمام والتقدم والتعديل', () => {
   it('حفظ الورد ينقل الموضع إلى الورد التالي، ويُبقي آخر الأوراد للمراجعة القريبة', () => {
     H.startHifz({ dir: 'reverse', start: suraFirst(114), end: suraLast(1), known: true, lines: 7.5, near: 2, far: 'hizb' }, '2026-11-16');
     const first = H.hifzState(Q, H.readHifz(), '2026-11-16').current;
@@ -291,7 +291,7 @@ describe('الإتمام والتقدّم والتعديل', () => {
     expect(K.readDoneCount('wird')).toBe(0);
   });
 
-  it('التأخر والتقدّم بالإنجاز لا بالتاريخ', () => {
+  it('التأخر والتقدم بالإنجاز لا بالتاريخ', () => {
     H.startHifz({ dir: 'forward', start: 0, end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-10');
     expect(H.hifzState(Q, H.readHifz(), '2026-11-16').behind).toBe(6);
     for (let d = 10; d <= 16; d++) H.completeHifz(Q, `2026-11-${d}`);
@@ -359,8 +359,8 @@ describe('اجتماع الختمتين', () => {
   });
 });
 
-describe('التسميع على آيات معيّنة', () => {
-  it('لا يُكشف ولا يُعدّ إلا كلمات آيات النطاق، وتبقى بقية الصفحة', () => {
+describe('التسميع على آيات معينة', () => {
+  it('لا يُكشف ولا يُعد إلا كلمات آيات النطاق، وتبقى بقية الصفحة', () => {
     // صفحة ٦٠٤: الإخلاص والفلق والناس، والنطاق الفلق والناس
     const scope = new Set(Array.from({ length: wordsOf(suraFirst(113), LAST) }, (_, i) => suraFirst(113) + i));
     const all = scopedWords(Q, 604, null);
@@ -392,12 +392,12 @@ describe('طريقة التحديد: «أختم في مدة» (٢٠٢٦-١٢-٠�
   });
 
   it('الحفظ اليومي من المدة: يختم في أيامها أو قبلها، وأقل منه لا يكفي', () => {
-    const [from, end] = [at(78, 1), LAST]; // جزء عمّ
+    const [from, end] = [at(78, 1), LAST]; // جزء عم
     const days = H.durationDays('2026-12-09', 3);
     const t = H.linesForDays(Q, 'forward', from, end, days);
     expect(H.splitHifz(Q, 'forward', from, end, t).length).toBeLessThanOrEqual(days);
     expect(H.splitHifz(Q, 'forward', from, end, t * 0.9).length).toBeGreaterThan(days);
-    // جزء عمّ نحو ٣٠٠ سطر في ٩٠ يوما: نحو ٣ أسطر
+    // جزء عم نحو ٣٠٠ سطر في ٩٠ يوما: نحو ٣ أسطر
     expect(H.approxLinesText(t)).toMatch(/^نحو (٣|٤) أسطر$/);
   });
 

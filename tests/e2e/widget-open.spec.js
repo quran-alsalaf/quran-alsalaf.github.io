@@ -1,5 +1,5 @@
 // ويدجت لكل الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩): الضغط على إشعار ختمة أو سطرها في ويدجت «ختمتي اليوم» يفتح صفحة مهمة
-// يومها، أو تبويب «الختمة» إن أتمّها أو لا ختمة (openTarget في src/lib/reminders.js). في المتصفح يُحاكى الضغط
+// يومها، أو تبويب «الختمة» إن أتمها أو لا ختمة (openTarget في src/lib/reminders.js). في المتصفح يُحاكى الضغط
 // بحدث 'hq:open' نفسه الذي يرسله أندرويد
 import { expect, test } from '@playwright/test';
 import { QURAN, openApp } from './helpers.js';
@@ -43,7 +43,7 @@ test('الورد: صفحة ورد اليوم', async ({ page }) => {
   await expect(page.locator('.kpage__title')).toContainText('ورد اليوم');
 });
 
-test('الورد وقد أتمّه اليوم: تبويب الختمة لا صفحة الورد', async ({ page }) => {
+test('الورد وقد أتمه اليوم: تبويب الختمة لا صفحة الورد', async ({ page }) => {
   await open(page, [wird({ done: 1, lastDone: '2026-11-16' })]);
   await tap(page, 'wird');
   await expectTab(page);
@@ -57,14 +57,14 @@ test('الحفظ: صفحة حفظ ورد اليوم', async ({ page }) => {
   await expect(page.locator('.hpage .kpage__title h2')).toHaveText('حفظ الورد');
 });
 
-test('التدبر: صفحة يومه (العمل بالآيات)، وقد أتمّه: تبويب الختمة', async ({ page }) => {
+test('التدبر: صفحة يومه (العمل بالآيات)، وقد أتمه: تبويب الختمة', async ({ page }) => {
   await open(page, [wird(), tadabbur()]);
   await tap(page, 'tadabbur');
   await expect(page.locator('.tpage')).toBeVisible();
   await expect(page.locator('.tpage')).toContainText('العمل بالآيات');
 });
 
-test('التدبر وقد أتمّ يومه: تبويب الختمة', async ({ page }) => {
+test('التدبر وقد أتم يومه: تبويب الختمة', async ({ page }) => {
   await open(page, [tadabbur({ lastDone: '2026-11-16' })]);
   await tap(page, 'tadabbur');
   await expectTab(page);

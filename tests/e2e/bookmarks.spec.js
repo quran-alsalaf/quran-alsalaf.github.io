@@ -1,4 +1,4 @@
-// العلامات المرجعية بلا حدّ (٢٠٢٦-١١-١٤): اسم ولون من ٤٠ لونًا ونوع (متنقّلة أو متعددة)، وتظليل الآية
+// العلامات المرجعية بلا حد (٢٠٢٦-١١-١٤): اسم ولون من ٤٠ لونًا ونوع (متنقلة أو متعددة)، وتظليل الآية
 // بلون آخر علامة وُضعت عليها، ونافذة «علامة» في مربع الآية، وداخل كل علامة في القائمة الجانبية
 import { test, expect } from '@playwright/test';
 import { QURAN, clickTopbar, longPress, openApp, shownPages, stored } from './helpers.js';
@@ -7,7 +7,7 @@ const side = (page) => page.locator('.sidemenu');
 const RED = '#c0392b';
 const BLUE = '#2e7bc4';
 
-// لون تظليل الآية في الصفحة الظاهرة (من كل كلماتها)، أو null إن لم تكن معلّمة
+// لون تظليل الآية في الصفحة الظاهرة (من كل كلماتها)، أو null إن لم تكن معلمة
 const shadeOf = (page, v) =>
   page.locator(`.sheet--current .w[data-v="${v}"]`).evaluateAll((els) => {
     const marks = els.map((el) => (el.classList.contains('w--mark') ? el.style.getPropertyValue('--mark') : null));
@@ -22,14 +22,14 @@ async function openBookmarkWindow(page, v) {
   return box;
 }
 
-test('علامة جديدة من مربع الآية: الاسم والنوع واللون والمعاينة، ثم تُظلَّل الآية بلونها', async ({ page }) => {
+test('علامة جديدة من مربع الآية: الاسم والنوع واللون والمعاينة، ثم تُظلل الآية بلونها', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   const box = await openBookmarkWindow(page, 2);
   await box.getByRole('button', { name: 'علامة جديدة' }).click();
 
-  // الافتراضي: «علامة ١»، متنقّلة، وأول لون أساسي (أحمر)
+  // الافتراضي: «علامة ١»، متنقلة، وأول لون أساسي (أحمر)
   await expect(box.getByLabel('اسم العلامة')).toHaveValue('علامة ١');
-  await expect(box.getByRole('radio', { name: /متنقّلة/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(box.getByRole('radio', { name: /متنقلة/ })).toHaveAttribute('aria-checked', 'true');
   const palette = box.locator('.bmform__palette [role="radio"]');
   await expect(palette).toHaveCount(40);
   await expect(box.getByRole('radio', { name: 'أحمر', exact: true })).toHaveAttribute('aria-checked', 'true');
@@ -42,12 +42,12 @@ test('علامة جديدة من مربع الآية: الاسم والنوع و
   await expect(preview).toHaveAttribute('style', new RegExp(BLUE));
   expect(await preview.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 
-  await box.getByRole('button', { name: 'إنشاء ووضعها على الآية' }).click();
+  await box.getByRole('button', { name: 'إنشاء العلامة ووضعها على الآية' }).click();
   await expect(page.locator('.toast')).toHaveText('وُضعت علامة «أخطائي»');
   await expect(page.locator('.vmenu')).toHaveCount(0);
   const [b] = await stored(page, 'hq.bookmarks');
   expect([b.name, b.color, b.multi, b.verses.map((x) => x.v)]).toEqual(['أخطائي', BLUE, true, [2]]);
-  // كلمات الآية كلها مظلَّلة بلونها، ولا شريطة
+  // كلمات الآية كلها مظللة بلونها، ولا شريطة
   await expect.poll(() => shadeOf(page, 2)).toBe(BLUE);
   expect(await page.locator('.sheet--current .w[data-v="2"]').first().evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   await expect(page.locator('.w__ribbon')).toHaveCount(0);
@@ -64,7 +64,7 @@ test('علامة جديدة من مربع الآية: الاسم والنوع و
   await expect.poll(() => shadeOf(page, 3)).toBe(null);
 });
 
-test('المتنقّلة: وضعها على آية أخرى ينقلها إليها ويزيلها من الأولى', async ({ page }) => {
+test('المتنقلة: وضعها على آية أخرى ينقلها إليها ويزيلها من الأولى', async ({ page }) => {
   await openApp(page, {
     'hq.page': '1',
     'hq.bookmarks': [{ id: 1, name: 'وصلت هنا', color: RED, multi: false, verses: [{ v: 1, at: 1 }] }],
@@ -89,7 +89,7 @@ test('علامتان على آية واحدة: لون الأحدث، وبإزا�
   await expect.poll(() => shadeOf(page, 3)).toBe(BLUE);
   const box = await openBookmarkWindow(page, 3);
   const here = box.getByRole('region', { name: 'على هذه الآية' });
-  await expect(here.locator('.vmark__name')).toHaveText(['وصلت هنامتنقّلة', 'أخطائيمتعددة']);
+  await expect(here.locator('.vmark__name')).toHaveText(['وصلت هنامتنقلة', 'أخطائيمتعددة']);
   // الإزالة بتأكيد: «لا» تبقيها، و«نعم» تزيلها
   await here.getByRole('button', { name: 'إزالة «وصلت هنا» عن الآية' }).click();
   await expect(here.getByRole('alert')).toHaveText(/إزالة «وصلت هنا» عن الآية؟/);
@@ -101,18 +101,18 @@ test('علامتان على آية واحدة: لون الأحدث، وبإزا�
   await expect(page.locator('.toast')).toHaveText('أُزيلت علامة «وصلت هنا» عن الآية');
   await expect(here.locator('.vmark__name')).toHaveText(['أخطائيمتعددة']);
   // «وصلت هنا» صارت في «علاماتك الأخرى» بلا آيات
-  await expect(box.locator('.vmark__pick', { hasText: 'وصلت هنا' })).toContainText('متنقّلة · بلا آيات');
+  await expect(box.locator('.vmark__pick', { hasText: 'وصلت هنا' })).toContainText('متنقلة · بلا آيات');
   await expect.poll(() => shadeOf(page, 3)).toBe(RED);
 });
 
-test('بلا حدّ: تُنشأ علامة بعد عشرين علامة', async ({ page }) => {
+test('بلا حد: تُنشأ علامة بعد عشرين علامة', async ({ page }) => {
   const twenty = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `ع${i}`, color: RED, multi: false, verses: [{ v: 100 + i, at: i + 1 }] }));
   await openApp(page, { 'hq.page': '1', 'hq.bookmarks': twenty });
   const box = await openBookmarkWindow(page, 1);
   await expect(box.locator('.vmark__pick')).toHaveCount(20);
   await box.getByRole('button', { name: 'علامة جديدة' }).click();
   await expect(box.getByLabel('اسم العلامة')).toHaveValue('علامة ٢١');
-  await box.getByRole('button', { name: 'إنشاء ووضعها على الآية' }).click();
+  await box.getByRole('button', { name: 'إنشاء العلامة ووضعها على الآية' }).click();
   await expect(page.locator('.toast')).toHaveText('وُضعت علامة «علامة ٢١»');
   expect(await stored(page, 'hq.bookmarks')).toHaveLength(21);
 });
@@ -142,7 +142,7 @@ test('داخل العلامة في القائمة الجانبية: آياتها
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('أخطائي');
   await expect(rows.first()).toContainText('متعددة · ٣ آيات');
-  await expect(rows.nth(1)).toContainText('متنقّلة · الفاتحة ٧');
+  await expect(rows.nth(1)).toContainText('متنقلة · الفاتحة ٧');
 
   // الدخول في العلامة: آياتها بترتيب المصحف
   await rows.first().locator('.sidemenu__rowMain').click();
@@ -171,9 +171,9 @@ test('داخل العلامة في القائمة الجانبية: آياتها
   expect([b.name, b.color]).toEqual(['مراجعة', '#1e5e1e']);
   await expect(side(page).locator('.bmdetail__name')).toContainText('مراجعة');
 
-  // المتعددة إلى متنقّلة: تأكيد، ثم تبقى آخر آية وُضعت (الفاتحة ٣)
+  // المتعددة إلى متنقلة: تأكيد، ثم تبقى آخر آية وُضعت (الفاتحة ٣)
   await side(page).getByRole('button', { name: 'إعدادات العلامة' }).click();
-  await settings.getByRole('radio', { name: /متنقّلة/ }).click();
+  await settings.getByRole('radio', { name: /متنقلة/ }).click();
   await settings.getByRole('button', { name: 'حفظ' }).click();
   await expect(settings.getByRole('alert')).toContainText('اضغط «حفظ» مرة أخرى للتأكيد');
   expect((await stored(page, 'hq.bookmarks'))[0].multi).toBe(true);
@@ -215,13 +215,13 @@ test('الانتقال من داخل العلامة إلى آية في صفحة 
   await expect.poll(() => shadeOf(page, kahf10)).toBe(RED);
 });
 
-test('العلامات القديمة تبقى بعد التحديث: متنقّلة باسمها ولونها وآيتها', async ({ page }) => {
+test('العلامات القديمة تبقى بعد التحديث: متنقلة باسمها ولونها وآيتها', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.bookmarks': [{ id: 7, v: 2, color: 3, name: 'الفاصل الأزرق' }] });
   await expect.poll(() => shadeOf(page, 2)).toBe(BLUE);
   await clickTopbar(page, 'القائمة');
   await side(page).getByRole('tab', { name: 'العلامات' }).click();
   await expect(side(page).locator('.sidemenu__row')).toContainText('الفاصل الأزرق');
-  await expect(side(page).locator('.sidemenu__row')).toContainText('متنقّلة · الفاتحة ٣');
+  await expect(side(page).locator('.sidemenu__row')).toContainText('متنقلة · الفاتحة ٣');
 });
 
 test('لا علامات: رسالة القائمة الجانبية، ونافذة «علامة» فيها «علامة جديدة» وحدها', async ({ page }) => {

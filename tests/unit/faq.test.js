@@ -36,7 +36,7 @@ describe('الأسئلة الشائعة', () => {
   it('خمسة أقسام بالترتيب المعتمد و٢٣ سؤالًا، بلا سؤال مصادر المحتوى', () => {
     expect(FAQ.map((s) => s.title)).toEqual(['القراءة والمصحف', 'الاستماع', 'الختمة والحفظ', 'بياناتي', 'عامة']);
     expect(all).toHaveLength(23);
-    expect(all.map((i) => i.a).join(' ')).not.toMatch(/الميسّر في غريب|مصدر/);
+    expect(all.map((i) => i.a).join(' ')).not.toMatch(/الميسر في غريب|مصدر/);
     expect(all.some((i) => i.q.includes('من أين المحتوى'))).toBe(false);
     expect(new Set(all.map((i) => i.q)).size).toBe(all.length);
     for (const i of all) {
@@ -45,7 +45,7 @@ describe('الأسئلة الشائعة', () => {
     }
   });
 
-  it('سؤال المحتوى الجديد: يصل تلقائيًّا بلا تحديث التطبيق، بلا عدد', () => {
+  it('سؤال المحتوى الجديد: يصل تلقائيًا بلا تحديث التطبيق، بلا عدد', () => {
     const i = all.find((x) => x.q === 'هل يُضاف إلى التطبيق محتوى جديد؟');
     expect(i.a).not.toMatch(/[0-9٠-٩]/);
     expect(all.some((x) => x.q.includes('يُضاف شيئًا فشيئًا'))).toBe(false);
@@ -53,14 +53,14 @@ describe('الأسئلة الشائعة', () => {
 
   it('كل اسم مكان في الأجوبة موجود في واجهة التطبيق حرفًا بحرف', () => {
     const names = all.flatMap((i) => places(i.a));
-    expect(names).toEqual(expect.arrayContaining(['الإعدادات التخصيصية', 'الرواية', 'النسخ الاحتياطي', 'دليل التطبيق', 'تعديل الخطة']));
+    expect(names).toEqual(expect.arrayContaining(['الرواية', 'النسخ الاحتياطي', 'دليل التطبيق', 'تعديل الخطة']));
     for (const n of names) expect(ui, n).toContain(n);
   });
 
   it('أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده', () => {
     const qs = (native) => faqFor(native).flatMap((s) => s.items.map((i) => i.q));
     for (const q of [
-      'كيف أضبط تذكيرًا يوميًّا بالورد؟',
+      'كيف أضبط تذكيرًا يوميًا لختمتي؟',
       'هل تستمر التلاوة إذا أقفلت الشاشة؟',
       'كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟',
     ]) {

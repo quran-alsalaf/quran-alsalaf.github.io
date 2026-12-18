@@ -1,7 +1,7 @@
 // ختمة التدبر (٢٠٢٦-١٢-٠٩، الجلسة ٤أ): ظهورها في شاشة «ختمة جديدة»، والإنشاء خطوات (الاتجاه، والنطاق على حدود
 // المقررات، والطريقة، وعدد المقررات أو المدة)، وأيام الدورة الثلاثة بصفحاتها (التفسير ومعاني الكلمات، ثم الفوائد، ثم
-// العمل بالآيات)، و«إنهاء» تسميع المعاني يسجّل سطرها، والدائرة مع «تراجع»، وتعديل الخطة، والختم ثم «ابدأ ختمة تدبر
-// جديدة»، والدورة بلا فوائد يومان، وأن مقدار «التدبّر» المحفوظ لا يتغيّر، وورش
+// العمل بالآيات)، و«إنهاء» تسميع المعاني يسجل سطرها، والدائرة مع «تراجع»، وتعديل الخطة، والختم ثم «ابدأ ختمة تدبر
+// جديدة»، والدورة بلا فوائد يومان، وأن مقدار «التدبر» المحفوظ لا يتغير، وورش
 import { expect, test } from '@playwright/test';
 import { QURAN, clickTopbar, openApp, pickVerse, stored } from './helpers.js';
 
@@ -77,7 +77,7 @@ async function finishRecite(page) {
 test('ختمة التدبر في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(choice(page, 'ختمة التدبر')).toContainText('تتدبر ما تحفظه: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.');
+  await expect(choice(page, 'ختمة التدبر')).toContainText('تتدبر القرآن مقدارا مقدارا: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.');
   await choose(page, 'ختمة التدبر');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة تدبر جديدة');
   // في الموقع خمس خطوات (لا تذكير)
@@ -181,8 +181,8 @@ test('أيام الدورة بصفحاتها: التفسير ومعاني الك
   await expect(task(page, 'التفسير')).toHaveClass(/task--done/);
   await expect(card(page).locator('.tdb__day')).toHaveText('اليوم ١ من ٣، التفسير ومعاني الكلمات');
 
-  // معاني الكلمات: الجدول وتسميعه على كلمات المقدار، و«إنهاء» بعد آخر مجموعة يسجّل السطر
-  await openDay(page, 'معاني الكلمات', 'سمع');
+  // معاني الكلمات: الجدول وتسميعه على كلمات المقدار، و«إنهاء» بعد آخر مجموعة يسجل السطر
+  await openDay(page, 'معاني الكلمات', 'تسميع');
   await expect(tpage(page).locator('.kpage__title h2')).toHaveText('معاني الكلمات');
   await expect(tpage(page).locator('.study__words th').first()).toBeVisible();
   const words = await tpage(page).locator('.study__words th').count();
@@ -212,7 +212,7 @@ test('أيام الدورة بصفحاتها: التفسير ومعاني الك
   const done = side(page).locator('.khatma__card--done.tadabbur-card');
   await expect(done.locator('.khatma__title')).toHaveText('أتممت ختمة التدبر');
   expect((await stored(page, 'hq.khatmasDone')).tadabbur).toBe(1);
-  // مقدار «التدبّر» المحفوظ لم يتغيّر بصفحات الختمة
+  // مقدار «التدبر» المحفوظ لم يتغير بصفحات الختمة
   expect(await stored(page, 'hq.contentRange')).toBeNull();
 
   await done.getByRole('button', { name: 'ابدأ ختمة تدبر جديدة' }).click();
@@ -248,12 +248,12 @@ test('الدائرة تسجّل ومعها «تراجع»، وتعديل الخ�
   await side(page).getByRole('button', { name: 'ابدأ ختمة التدبر' }).click();
   await expect(card(page)).toContainText('الدورة ١ من ٥١٣');
 
-  await task(page, 'التفسير').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+  await task(page, 'التفسير').getByRole('button', { name: /سجل أنك أتممت/ }).click();
   await expect(toast(page)).toContainText('أحسنت، بقيت معاني الكلمات');
   await expect(task(page, 'التفسير')).toHaveClass(/task--done/);
   await toast(page).getByRole('button', { name: 'تراجع' }).click();
   await expect(task(page, 'التفسير')).not.toHaveClass(/task--done/);
-  await task(page, 'التفسير').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+  await task(page, 'التفسير').getByRole('button', { name: /سجل أنك أتممت/ }).click();
   await expect(task(page, 'التفسير')).toHaveClass(/task--done/);
 
   // تعديل الخطة في وسط الدورة: تكمل الحالية كما هي
@@ -288,8 +288,8 @@ test('دورة بلا فوائد يومان: «لا فوائد في هذا ال�
   await openTab(page);
   await expect(card(page).locator('.tdb__day')).toHaveText('اليوم ١ من ٢، التفسير ومعاني الكلمات');
   await expect(card(page).locator('.tdb__note')).toHaveText('لا فوائد في هذا المقدار');
-  await task(page, 'التفسير').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
-  await task(page, 'معاني الكلمات').getByRole('button', { name: /سجّل أنك أتممت/ }).click();
+  await task(page, 'التفسير').getByRole('button', { name: /سجل أنك أتممت/ }).click();
+  await task(page, 'معاني الكلمات').getByRole('button', { name: /سجل أنك أتممت/ }).click();
   await expect(card(page).locator('.tdb__day')).toHaveText('التالي: اليوم ٢ من ٢، العمل بالآيات');
 });
 

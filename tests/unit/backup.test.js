@@ -112,7 +112,7 @@ describe('الحفظ ثم الاستعادة على جهاز آخر', () => {
     expect(localStorage.getItem('hq.offline')).not.toBeNull();
   });
 
-  it('الاستعادة لا تغيّر تاريخ آخر نسخة على هذا الجهاز', () => {
+  it('الاستعادة لا تغير تاريخ آخر نسخة على هذا الجهاز', () => {
     markBackup(new Date('2026-11-01T10:00:00Z'));
     seed();
     restoreBackup(parseBackup(backupText(buildBackup())).backup);
@@ -150,7 +150,7 @@ describe('التحقق من الملف', () => {
     expect(r.backup.data).toEqual({ 'hq.page': 5 });
   });
 
-  it('الملف الفاسد لا يمسّ البيانات الحالية', () => {
+  it('الملف الفاسد لا يمس البيانات الحالية', () => {
     seed();
     const before = snapshotKeys();
     expect(parse('{').ok).toBe(false);
@@ -158,7 +158,7 @@ describe('التحقق من الملف', () => {
   });
 });
 
-describe('ملخّص النسخة', () => {
+describe('ملخص النسخة', () => {
   it('التاريخ والرواية والأعداد', () => {
     seed();
     const s = summarizeBackup(buildBackup(new Date(2026, 10, 16, 12)));

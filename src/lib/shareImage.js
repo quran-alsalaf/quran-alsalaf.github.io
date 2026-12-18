@@ -1,5 +1,5 @@
 // رسم صور المشاركة (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): مواصفة المحتوى (src/lib/shareContent.js) ⇐ صور PNG
-// بمقاس ١٠٨٠×١٣٥٠ (طولية، تناسب واتساب والحالات)، مرتّبة بـ src/lib/shareLayout.js.
+// بمقاس ١٠٨٠×١٣٥٠ (طولية، تناسب واتساب والحالات)، مرتبة بـ src/lib/shareLayout.js.
 //
 // شكل الصورة:
 //   • الألوان من مظهر المستخدم نفسه (خلفية القراءة ولون التطبيق، بقرار صاحب المشروع)، فالداكن يُخرج صورًا داكنة.
@@ -256,7 +256,7 @@ const toBlob = (canvas) =>
 /*
   buildShareImages(spec, { warsh }) ⇐ { images: [Blob], truncated, shown?, partial? }
   (shown: مجموعات صفحات المحتوى المشارَكة كاملة، وpartial إن قُطعت الأولى — src/lib/shareLayout.js)
-  warsh: نص الآيات برسم ورش (خطّه)
+  warsh: نص الآيات برسم ورش (خطه)
 */
 export async function buildShareImages(spec, { warsh = false } = {}) {
   const quran = warsh ? 'warsh' : 'hafs';

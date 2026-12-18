@@ -1,20 +1,20 @@
-// الاستماع (الفصل ٦): مشغّل واحد للتطبيق كله، بعنصر صوت واحد.
-//   • «تشغيل» فوري: بثّ مباشر آيةً آية بلا انتظار، كما في المصحف المطبوع — يحتاج اتصالًا
-//     مستمرًا، وينقطع الصوت إن انقطع الاتصال (بقرار صاحب المشروع ٢٠٢٦-٠٩-٢٢، بعد أن تبيّن أن
-//     تحميل المقدار كاملًا قبل التشغيل يؤخره كثيرًا خصوصًا لقرّاء ملف السورة)
-//   • «تنزيل» منفصل واختياري: يُحمَّل صوت المقدار كاملًا (بشريط تقدّم)، وبعده يشغَّل من نسخة
+// الاستماع (الفصل ٦): مشغل واحد للتطبيق كله، بعنصر صوت واحد.
+//   • «تشغيل» فوري: بث مباشر آيةً آية بلا انتظار، كما في المصحف المطبوع — يحتاج اتصالًا
+//     مستمرًا، وينقطع الصوت إن انقطع الاتصال (بقرار صاحب المشروع ٢٠٢٦-٠٩-٢٢، بعد أن تبين أن
+//     تحميل المقدار كاملًا قبل التشغيل يؤخره كثيرًا خصوصًا لقراء ملف السورة)
+//   • «تنزيل» منفصل واختياري: يُحمل صوت المقدار كاملًا (بشريط تقدم)، وبعده يشغل من نسخة
 //     محلية بلا حاجة لاتصال، ولو قُفل الجهاز أو قُطع الإنترنت — لأن التشغيل يستعمل تلقائيًا
-//     أي ملف محمَّل سلفًا بدل بثّه من الشبكة. وداخل التطبيق يُحفظ في ملفات الجهاز حفظًا دائمًا (الجلسة ٢ ب)
+//     أي ملف محمل سلفًا بدل بثه من الشبكة. وداخل التطبيق يُحفظ في ملفات الجهاز حفظًا دائمًا (الجلسة ٢ ب)
 //   • كل قارئ ملف مستقل لكل آية (src/lib/reciters.js)
 //   • قبل الآية الأولى من كل سورة (عدا الفاتحة والتوبة) تُقرأ البسملة: وهي آية الفاتحة الأولى
-//     بصوت القارئ نفسه (ولقرّاء ورش ملف بسملة لكل سورة: basmalaFile في src/lib/reciters.js)
-//   • قرّاء ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣): في مصحف ورش لا يُقرأ إلا بقرّاء ورش، ولكل رواية قارئها
+//     بصوت القارئ نفسه (ولقراء ورش ملف بسملة لكل سورة: basmalaFile في src/lib/reciters.js)
+//   • قراء ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣): في مصحف ورش لا يُقرأ إلا بقراء ورش، ولكل رواية قارئها
 //     المختار (settings.reciter لحفص، settings.warshReciter لورش). والمقدار يُقرأ «مقاطع»: آيات الملف الواحد
-//     معًا (verseFiles): آيتان في ملف واحد تُقرآن مرة وتُظلَّلان معًا (state.vs)، وآية في ملفين يُقرآن متتاليين
+//     معًا (verseFiles): آيتان في ملف واحد تُقرآن مرة وتُظللان معًا (state.vs)، وآية في ملفين يُقرآن متتاليين
 //   • التشغيل في الخلفية وأزرار شاشة القفل عبر Media Session
-//   • القارئ المحمَّل على الجهاز (src/lib/offline.js): تُقرأ كل آية من ملفه المحفوظ إن وُجد، وإلا بُثّت
-//   • مؤقّت التلاوة (٢٠٢٦-١١-١٦): تقف التلاوة بعد مدة بالدقائق، عند نهاية الآية الجارية — setTimer()
-//   • داخل تطبيق أندرويد (٢٠٢٦-١١-١٨): يتلو مشغّل أندرويد نفسه لا عنصر الصوت (src/lib/nativeAudio.js)، والواجهة
+//   • القارئ المحمل على الجهاز (src/lib/offline.js): تُقرأ كل آية من ملفه المحفوظ إن وُجد، وإلا بُثت
+//   • مؤقت التلاوة (٢٠٢٦-١١-١٦): تقف التلاوة بعد مدة بالدقائق، عند نهاية الآية الجارية — setTimer()
+//   • داخل تطبيق أندرويد (٢٠٢٦-١١-١٨): يتلو مشغل أندرويد نفسه لا عنصر الصوت (src/lib/nativeAudio.js)، والواجهة
 //     هنا كما هي: play وretarget وpause وresume وstop وsetSettings وsetTimer ترسل إليه، وحالته تصل إلى state
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { basmalaFile, covers, DEFAULT_RECITER, reciterById, reciterFor, reciterTitle, riwayahOf, verseFiles } from './reciters.js';
@@ -48,9 +48,9 @@ function readSettings() {
 // ---------- الحالة المعلنة لواجهة التطبيق ----------
 // status: 'idle' | 'loading' | 'playing' | 'paused' — v: الآية الجاري تلاوتها (أول آيات المقطع)، vs: آيات المقطع كلها
 // n: يُزاد عند بدء كل مقطع (آية أو بسملة أو إعادتها)، فيُعرف به بدء الآية التالية ولو كانت هي نفسها
-// download: null أو { active, done, fileIndex, fileCount, pct } — تقدّم التنزيل المنفصل
-// timer: null أو { minutes, left: ما بقي (ملي ثانية) عند آخر تجميد، endsAt: موعد انتهائه ما دام يعدّ (وإلا null) } — مؤقّت التلاوة
-// notice: { text, n } رسالة إعلامية للواجهة (انتهاء المؤقّت)
+// download: null أو { active, done, fileIndex, fileCount, pct } — تقدم التنزيل المنفصل
+// timer: null أو { minutes, left: ما بقي (ملي ثانية) عند آخر تجميد، endsAt: موعد انتهائه ما دام يعد (وإلا null) } — مؤقت التلاوة
+// notice: { text, n } رسالة إعلامية للواجهة (انتهاء المؤقت)
 let state = { status: 'idle', v: null, vs: null, n: 0, settings: readSettings(), error: null, download: null, preview: null, timer: null, notice: null };
 const listeners = new Set();
 function set(patch) {
@@ -66,7 +66,7 @@ export const usePlayer = () => useSyncExternalStore(subscribe, () => state);
 // الحالة الحالية خارج React (للاختبارات)
 export const playerState = () => state;
 
-// ---------- المحرّك ----------
+// ---------- المحرك ----------
 let audio = null;
 let quran = null;
 let list = []; // آيات النطاق (أرقامها في المصحف)
@@ -79,7 +79,7 @@ let seg = null; // الملف الجاري: { unit, part } (الملف part من
 let gen = 0; // يُزاد عند كل تشغيل أو إيقاف جديد، فيُهمل ما تأخر من طلبات تشغيل سابقة
 let dlToken = 0; // يُزاد عند كل تنزيل أو إلغاء، مستقل عن gen، فلا يقطع أحدهما الآخر
 
-// ---------- ذاكرة الملفات المنزَّلة (رابط الشبكة ⇐ رابط محلي) ----------
+// ---------- ذاكرة الملفات المنزلة (رابط الشبكة ⇐ رابط محلي) ----------
 // تُستعمل تلقائيًا في التشغيل إن وُجدت (فيعمل بلا اتصال)، وتبقى طوال الجلسة وحدها لا أكثر.
 const blobUrls = new Map();
 const MAX_CACHED_FILES = 24;
@@ -94,9 +94,9 @@ function cacheBlob(url, blob) {
 const resolveUrl = (remote) => blobUrls.get(remote) || remote;
 
 const reciter = () => chosenReciter(quran);
-// مقاطع الآيات verses بالقارئ r: آيات متتالية يبدأ ملف ثانيتها بآخر ملف الأولى تُضمّ في مقطع واحد.
-// vs آيات المقطع من verses، وshown ما يُظلَّل: هي ومعها ما جاورها خارج verses وصوته كله في ملفات المقطع
-// (تشغيل الملك ٩ وحدها يُسمع معها ١٠ لأنهما في ملف واحد، فتُظلَّلان معًا)
+// مقاطع الآيات verses بالقارئ r: آيات متتالية يبدأ ملف ثانيتها بآخر ملف الأولى تُضم في مقطع واحد.
+// vs آيات المقطع من verses، وshown ما يُظلل: هي ومعها ما جاورها خارج verses وصوته كله في ملفات المقطع
+// (تشغيل الملك ٩ وحدها يُسمع معها ١٠ لأنهما في ملف واحد، فتُظللان معًا)
 export function unitsOf(q, r, verses) {
   const units = [];
   for (const v of verses) {
@@ -131,7 +131,7 @@ function ensureAudio() {
   audio.addEventListener('error', () => {
     if (state.status === 'idle' || !audio.getAttribute('src')) return;
     stop();
-    set({ error: { text: 'تعذّر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزِّل مسبقًا).', n: Date.now() } });
+    set({ error: { text: 'تعذر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزل مسبقًا).', n: Date.now() } });
   });
   setupMediaSession();
   return audio;
@@ -149,7 +149,7 @@ function resourcesFor(verses) {
   return [...files];
 }
 
-// يُنزّل ملفًا مع تبليغ نسبة تقدّمه (إن عُرف حجمه من الخادم)
+// يُنزل ملفًا مع تبليغ نسبة تقدمه (إن عُرف حجمه من الخادم)
 async function fetchBlob(url, onProgress) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(String(res.status));
@@ -173,12 +173,12 @@ async function fetchBlob(url, onProgress) {
   return new Blob(chunks, { type: 'audio/mpeg' });
 }
 
-// هل يُعرض «تنزيل للاستماع بلا إنترنت»؟ في الموقع وأندرويد والآيفون (آيفون ٢ ب) نعم. ولا يُعرض حيث التلاوة أصلية
-// بلا تحميل أصلي، لأن المشغّل الأصلي لا يقرأ ما ينزّله الموقع
+// هل يُعرض «تحميل للاستماع بلا إنترنت»؟ في الموقع وأندرويد والآيفون (آيفون ٢ ب) نعم. ولا يُعرض حيث التلاوة أصلية
+// بلا تحميل أصلي، لأن المشغل الأصلي لا يقرأ ما ينزله الموقع
 export const rangeDownloadAvailable = () => !useNativeAudio() || nativeSaving();
 
-// ينزّل صوت verses بالقارئ الحالي، ليُشغَّل لاحقًا بلا إنترنت. النتيجة:
-// 'unsupported' (القارئ لا يشمل هذا الموضع) · 'failed' (تعذّر التنزيل) · 'cancelled' · 'ok'
+// ينزل صوت verses بالقارئ الحالي، ليُشغل لاحقًا بلا إنترنت. النتيجة:
+// 'unsupported' (القارئ لا يشمل هذا الموضع) · 'failed' (تعذر التنزيل) · 'cancelled' · 'ok'
 // وداخل التطبيق أيضًا 'nospace' (لا تكفي المساحة على الجهاز)
 export async function downloadRange(q, verses) {
   quran = q;
@@ -211,7 +211,7 @@ export async function downloadRange(q, verses) {
 }
 
 // داخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠): يُحفظ المقدار في ملفات الجهاز حفظًا دائمًا، في مجلد القارئ نفسه
-// (src/lib/nativeFiles.js)، فيقرؤه مشغّل أندرويد بلا إنترنت ولو أُغلق التطبيق، ولا يُعاد تحميل ما حُفظ.
+// (src/lib/nativeFiles.js)، فيقرؤه مشغل أندرويد بلا إنترنت ولو أُغلق التطبيق، ولا يُعاد تحميل ما حُفظ.
 // النتيجة كما في downloadRange، ومعها 'nospace'
 async function downloadNative(files, myToken) {
   const result = await saveFiles(files, (saved, total) => {
@@ -232,22 +232,22 @@ export function cancelDownload() {
   if (nativeSaving()) cancelFiles();
 }
 
-// هل مقدار verses منزَّل كاملًا بالقارئ الحالي؟ (لعرض «تم التنزيل» بدل زرّه)
+// هل مقدار verses منزل كاملًا بالقارئ الحالي؟ (لعرض «تم التنزيل» بدل زره)
 // وداخل التطبيق وعدٌ (Promise): يُسأل أندرويد هل ملفاته كلها محفوظة على الجهاز
 export function isDownloaded(q, verses) {
   quran = q;
   const r = reciter();
   if (!covers(r, suraList(verses))) return false;
-  // القارئ محمَّل كاملًا على الجهاز: كل مقدار يعمل بلا إنترنت
+  // القارئ محمل كاملًا على الجهاز: كل مقدار يعمل بلا إنترنت
   if (isOfflineComplete(r.id)) return true;
   if (nativeSaving()) return missingFiles(resourcesFor(verses)).then((n) => n === 0);
   if (!rangeDownloadAvailable()) return false;
   return resourcesFor(verses).every((f) => blobUrls.has(f));
 }
 
-// يبدأ الاستماع لآيات verses فورًا: من ملف منزَّل إن وُجد، وإلا بثًّا مباشرًا. النتيجة:
+// يبدأ الاستماع لآيات verses فورًا: من ملف منزل إن وُجد، وإلا بثًا مباشرًا. النتيجة:
 // 'unsupported' (القارئ المختار لا يشمل تسجيلُه موضعها، كما في downloadRange) · 'playing'
-// cont: استماع متتابع بلا مقدار (verses من أول الصفحة الظاهرة إلى آخر المصحف): لا يُكرَّر، ويقف في آخره
+// cont: استماع متتابع بلا مقدار (verses من أول الصفحة الظاهرة إلى آخر المصحف): لا يُكرر، ويقف في آخره
 export function play(q, verses, cont = false) {
   quran = q;
   const r = reciter();
@@ -270,11 +270,11 @@ export function play(q, verses, cont = false) {
 }
 
 // تعديل المقدار أثناء التشغيل (عند إغلاق نافذة الاستماع بعد تعديله): إن بقيت الآية الجارية داخل
-// المقدار الجديد أكمل منها بلا انقطاع وانتهى عند نهايته الجديدة، بعدّاد التكرار نفسه؛ وإلا بدأ من
-// أول آية فيه بعدّاد تكرار جديد. النتيجة كـplay()، أو 'continued' إن أكمل من حيث هو
+// المقدار الجديد أكمل منها بلا انقطاع وانتهى عند نهايته الجديدة، بعداد التكرار نفسه؛ وإلا بدأ من
+// أول آية فيه بعداد تكرار جديد. النتيجة كـplay()، أو 'continued' إن أكمل من حيث هو
 export function retarget(q, verses, cont = false) {
   if (state.status === 'idle') return 'idle';
-  // في التطبيق: الآية الجارية من حالة المشغّل الأصلي (فقد تُفتح الصفحة من جديد والتلاوة جارية)
+  // في التطبيق: الآية الجارية من حالة المشغل الأصلي (فقد تُفتح الصفحة من جديد والتلاوة جارية)
   const current = useNativeAudio() ? state.v : queue[pos].vs[0];
   if (!verses.includes(current)) return play(q, verses, cont);
   quran = q;
@@ -293,16 +293,16 @@ export function retarget(q, verses, cont = false) {
   return 'continued';
 }
 
-// ---------- مؤقّت التلاوة (٢٠٢٦-١١-١٦) ----------
-// يُختار من نافذة الاستماع بالدقائق. يعدّ ما دامت التلاوة تعمل (أو تتحمّل)، ويتجمّد في الإيقاف المؤقت،
+// ---------- مؤقت التلاوة (٢٠٢٦-١١-١٦) ----------
+// يُختار من نافذة الاستماع بالدقائق. يعد ما دامت التلاوة تعمل (أو تتحمل)، ويتجمد في الإيقاف المؤقت،
 // ولا يبدأ قبل التشغيل. وإذا انتهى الوقت أكملت الآية الجارية ثم وقفت التلاوة — يُفحص عند نهاية كل
-// آية، فيصح ولو قُفلت الشاشة (المؤقّتات العادية تتأخر في الخلفية، ونهاية الآية تصل دائمًا).
+// آية، فيصح ولو قُفلت الشاشة (المؤقتات العادية تتأخر في الخلفية، ونهاية الآية تصل دائمًا).
 // وبعد أن يوقفها يرجع إلى «بلا مؤقت»، وكذا الإيقاف التام وانتهاء التلاوة
 export const TIMER_OPTIONS = [15, 30, 45, 60, 90];
 export const TIMER_MAX = 360;
 const counting = () => state.status === 'playing' || state.status === 'loading';
 
-// يبدأ العدّ أو يجمّده بحسب حالة التشغيل (يُستدعى عند كل تغيّر في status)
+// يبدأ العد أو يجمده بحسب حالة التشغيل (يُستدعى عند كل تغير في status)
 function syncTimer() {
   const t = state.timer;
   if (!t) return;
@@ -311,13 +311,13 @@ function syncTimer() {
   else if (!counting() && t.endsAt != null) state = { ...state, timer: { ...t, left: Math.max(0, t.endsAt - now), endsAt: null } };
 }
 
-// ما بقي من المؤقّت بالملي ثانية (null بلا مؤقّت)
+// ما بقي من المؤقت بالملي ثانية (null بلا مؤقت)
 export function timerLeft(t = state.timer, now = Date.now()) {
   if (!t) return null;
   return Math.max(0, t.endsAt != null ? t.endsAt - now : t.left);
 }
 
-// يضبط المؤقّت بالدقائق (أو يلغيه بـnull). أثناء التشغيل يبدأ العدّ من الآن، وقبله ينتظر التشغيل
+// يضبط المؤقت بالدقائق (أو يلغيه بـnull). أثناء التشغيل يبدأ العد من الآن، وقبله ينتظر التشغيل
 export function setTimer(minutes) {
   if (!minutes) {
     set({ timer: null });
@@ -340,7 +340,7 @@ export function parseMinutes(text) {
   return n >= 1 && n <= TIMER_MAX ? n : null;
 }
 
-// يعيد رسم المكوّن كل ثانية ما دام المؤقّت يعدّ (لعرض ما بقي منه)
+// يعيد رسم المكون كل ثانية ما دام المؤقت يعد (لعرض ما بقي منه)
 export function useTimerTick() {
   const { timer } = usePlayer();
   const [, tick] = useState(0);
@@ -353,7 +353,7 @@ export function useTimerTick() {
   return timer ? timerLeft(timer) : null;
 }
 
-// ما بقي من المؤقّت مختصرًا للعرض («٢٨ د»)، وبعد انتهاء الوقت تكمل الآية الجارية: «بعد الآية»
+// ما بقي من المؤقت مختصرًا للعرض («٢٨ د»)، وبعد انتهاء الوقت تكمل الآية الجارية: «بعد الآية»
 export const timerShort = (ms) => (ms > 0 ? t('{n} د', { n: toArabicDigits(Math.ceil(ms / 60000)) }) : t('بعد الآية'));
 
 const timerExpired = () => state.timer != null && timerLeft() <= 0;
@@ -375,16 +375,16 @@ function playSegment(next) {
   updateMetadata();
   const remote = next.basmala || next.unit.files[next.part];
   const local = resolveUrl(remote);
-  // القارئ محمَّل على الجهاز (كله أو بعضه): يُقرأ ملف الآية المحفوظ إن وُجد، وإلا بُثّ
+  // القارئ محمل على الجهاز (كله أو بعضه): يُقرأ ملف الآية المحفوظ إن وُجد، وإلا بُث
   if (local === remote && hasOfflineFiles(r.id)) {
     localAudioUrl(r.id, remote).then((url) => {
-      if (seg !== next) return; // تغيّر المقطع أو توقف التشغيل أثناء البحث
+      if (seg !== next) return; // تغير المقطع أو توقف التشغيل أثناء البحث
       el.src = url || remote;
       if (state.status !== 'paused') el.play().catch(onPlayError);
     });
     return;
   }
-  // ملف منزَّل مسبقًا فيُشغَّل مباشرة، وإلا فبثّ مباشر من الشبكة
+  // ملف منزل مسبقًا فيُشغل مباشرة، وإلا فبث مباشر من الشبكة
   el.src = local;
   el.play().catch(onPlayError);
 }
@@ -397,7 +397,7 @@ function onPlayError(e) {
     return;
   }
   stop();
-  set({ error: { text: 'تعذّر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزِّل مسبقًا).', n: Date.now() } });
+  set({ error: { text: 'تعذر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزل مسبقًا).', n: Date.now() } });
 }
 
 function segmentDone() {
@@ -408,10 +408,10 @@ function segmentDone() {
   if (done.basmala) return startVerse(false);
   // ملف المقطع التالي إن بقي له ملف (آية ورش في ملفين من ملفات حفص)
   if (done.part + 1 < done.unit.files.length) return playSegment({ unit: done.unit, part: done.part + 1 });
-  // انتهى مؤقّت التلاوة: تقف بعد الآية الجارية (ولو بقي من تكرارها)
+  // انتهى مؤقت التلاوة: تقف بعد الآية الجارية (ولو بقي من تكرارها)
   if (timerExpired()) {
     stop();
-    set({ notice: { text: t('انتهى مؤقّت التلاوة'), n: Date.now() } });
+    set({ notice: { text: t('انتهى مؤقت التلاوة'), n: Date.now() } });
     return;
   }
   const { verseRepeat, rangeRepeat } = state.settings;
@@ -450,7 +450,7 @@ export function resume() {
 export function stop() {
   gen++;
   seg = null;
-  // الإيقاف التام وانتهاء التلاوة يلغيان المؤقّت (لا قبل التشغيل: المؤقّت المختار حينها ينتظر «تشغيل»)
+  // الإيقاف التام وانتهاء التلاوة يلغيان المؤقت (لا قبل التشغيل: المؤقت المختار حينها ينتظر «تشغيل»)
   if (state.status !== 'idle') state = { ...state, timer: null };
   if (useNativeAudio()) {
     set({ status: 'idle', v: null, vs: null });
@@ -510,19 +510,19 @@ export function setSettings(patch) {
   return true;
 }
 
-// ---------- المشغّل الأصلي داخل التطبيق (src/lib/nativeAudio.js) ----------
-// يحمّل مقاطع المقدار الحالي (queue) في المشغّل الأصلي بإعدادات الاستماع، من المقطع at
+// ---------- المشغل الأصلي داخل التطبيق (src/lib/nativeAudio.js) ----------
+// يحمل مقاطع المقدار الحالي (queue) في المشغل الأصلي بإعدادات الاستماع، من المقطع at
 function nativeLoad(mode, at, extra = {}) {
   const r = reciter();
   const { verseRepeat, rangeRepeat } = state.settings;
   send('loadRange', { mode, items: nativeItems(quran, r, queue), pos: at, verseRepeat, rangeRepeat, continuous, artist: reciterTitle(r), ...extra });
 }
 
-// آخر ملف بلّغ به المشغّل: { segment، basmala } (null والمشغّل متوقف)
+// آخر ملف بلغ به المشغل: { segment، basmala } (null والمشغل متوقف)
 let nativeSeg = null;
-const PLAY_ERROR = 'تعذّر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزِّل مسبقًا).';
+const PLAY_ERROR = 'تعذر تشغيل الصوت. الاستماع يحتاج اتصالًا بالإنترنت (إلا ما نُزل مسبقًا).';
 
-// حالة المشغّل الأصلي ⇐ حالة الواجهة. وما سبق آخر أوامر الصفحة يُهمل (رقم cmd)
+// حالة المشغل الأصلي ⇐ حالة الواجهة. وما سبق آخر أوامر الصفحة يُهمل (رقم cmd)
 export function applyNativeState(e) {
   if (!e || !e.status) return;
   if (e.cmd != null && e.cmd < latestCmd()) return;
@@ -531,17 +531,17 @@ export function applyNativeState(e) {
     nativeSeg = null;
     const patch = { status: 'idle', v: null, vs: null };
     if (state.status !== 'idle') patch.timer = null;
-    if (e.reason === 'timer') patch.notice = { text: t('انتهى مؤقّت التلاوة'), n: Date.now() };
+    if (e.reason === 'timer') patch.notice = { text: t('انتهى مؤقت التلاوة'), n: Date.now() };
     if (e.reason === 'error') patch.error = { text: PLAY_ERROR, n: Date.now() };
     if (state.status === 'idle' && !patch.notice && !patch.error) return;
     set(patch);
     return;
   }
   const patch = { status: e.status };
-  // ملف جديد (آية أو بسملة أو إعادتها): كبدء المقطع في الموقع، فيُظلَّل ويقلّب المصحف إليه
+  // ملف جديد (آية أو بسملة أو إعادتها): كبدء المقطع في الموقع، فيُظلل ويقلب المصحف إليه
   if (!nativeSeg || nativeSeg.segment !== e.segment) Object.assign(patch, { v: e.v, vs: e.shown, n: state.n + 1 });
   nativeSeg = { segment: e.segment, basmala: !!e.basmala };
-  // مؤقّت التلاوة: ما بقي منه عند المشغّل هو المعتمد
+  // مؤقت التلاوة: ما بقي منه عند المشغل هو المعتمد
   if (e.timerLeft == null) patch.timer = null;
   else {
     const minutes = state.timer?.minutes ?? Math.max(1, Math.ceil(e.timerLeft / 60000));
@@ -588,13 +588,13 @@ function updateMetadata() {
 
 // ---------- معاينة صوت القارئ (٢٠٢٦-١١-١٣) ----------
 // من قائمة اختيار القارئ: تُسمِع «الحمد لله رب العالمين» (الفاتحة ٢) بصوت القارئ، بعنصر صوت مستقل عن
-// التلاوة، فلا تغيّر القارئ المختار ولا المقدار ولا الإعدادات. ومعاينة واحدة في كل مرة.
-// إن كانت التلاوة شغّالة توقفت مؤقتًا أثناءها، ثم تُكمل من حيث وقفت عند انتهاء المعاينة أو إيقافها.
+// التلاوة، فلا تغير القارئ المختار ولا المقدار ولا الإعدادات. ومعاينة واحدة في كل مرة.
+// إن كانت التلاوة شغالة توقفت مؤقتًا أثناءها، ثم تُكمل من حيث وقفت عند انتهاء المعاينة أو إيقافها.
 // state.preview: null أو { id, status: 'loading' | 'playing' }
 export const PREVIEW_AYAH = { s: 1, a: 2 };
-// مقطع المعاينة مبني مع التطبيق (public/audio/preview، scripts/data/09-previews.mjs) ويخزّنه عامل الخدمة
+// مقطع المعاينة مبني مع التطبيق (public/audio/preview، scripts/data/09-previews.mjs) ويخزنه عامل الخدمة
 // مسبقًا، فتعمل المعاينة بلا إنترنت (٢٠٢٦-١١-١٤)؛ لا يُطلب من موقع الصوت
-// ولقرّاء ورش: public/audio/preview/warsh/<id>.mp3 (الفاتحة ١ في ورش، scripts/data/14-warsh-reciters.mjs)
+// ولقراء ورش: public/audio/preview/warsh/<id>.mp3 (الفاتحة ١ في ورش، scripts/data/14-warsh-reciters.mjs)
 export const previewUrl = (r) =>
   riwayahOf(r) === 'warsh'
     ? `${import.meta.env.BASE_URL}audio/preview/warsh/${r.id}.mp3`
@@ -610,7 +610,7 @@ function ensurePreviewEl() {
   previewEl.preload = 'auto';
   previewEl.addEventListener('ended', () => endPreview());
   previewEl.addEventListener('playing', () => state.preview && set({ preview: { ...state.preview, status: 'playing' } }));
-  // (إنهاء المعاينة يصفّر state.preview قبل أن يصل أي حدث من تفريغ العنصر، فلا يُعدّ خطأ)
+  // (إنهاء المعاينة يصفر state.preview قبل أن يصل أي حدث من تفريغ العنصر، فلا يُعد خطأ)
   previewEl.addEventListener('error', () => state.preview && failPreview());
   return previewEl;
 }
@@ -621,7 +621,7 @@ function failPreview() {
   fail?.();
 }
 
-// يبدأ معاينة القارئ id (ويوقف أي معاينة قبلها). onFail: يُستدعى إن تعذّر التشغيل
+// يبدأ معاينة القارئ id (ويوقف أي معاينة قبلها). onFail: يُستدعى إن تعذر التشغيل
 export function previewReciter(id, onFail) {
   const el = ensurePreviewEl();
   const token = ++previewToken;

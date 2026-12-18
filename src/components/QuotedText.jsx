@@ -1,5 +1,5 @@
 // نص بين علامتين (كالآية بين ﴿ ﴾ في توجيهات «العمل بالآيات») بتنسيق مميز. في ملف مستقل (٢٠٢٦-١٢-٠٩) ليستعمله
-// «سجل العمل» (AmalLog.jsx) دون تحميل صفحات المحتوى كلها؛ ويُصدَّر من StudySheet.jsx أيضًا كما كان
+// «سجل العمل» (AmalLog.jsx) دون تحميل صفحات المحتوى كلها؛ ويُصدر من StudySheet.jsx أيضًا كما كان
 export function QuotedText({ text, open, close, keepMarks, className = 'study__quote' }) {
   const parts = [];
   let rest = text;

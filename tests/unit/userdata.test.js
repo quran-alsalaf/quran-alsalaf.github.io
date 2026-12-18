@@ -35,7 +35,7 @@ describe('الملاحظات', () => {
     expect(U.readNotes()).toEqual({ 9: 'ثانية' });
   });
 
-  it('إدراج الآية في الملاحظة (٢٠٢٦-١١-١٥): يُحفظ معها، وتبقى بالآية وحدها بلا تعليق، وتُزال فتعود نصًّا', () => {
+  it('إدراج الآية في الملاحظة (٢٠٢٦-١١-١٥): يُحفظ معها، وتبقى بالآية وحدها بلا تعليق، وتُزال فتعود نصًا', () => {
     U.setNote(5, 'تعليق', true);
     expect(raw('hq.notes')).toEqual({ 5: { text: 'تعليق', verse: true } });
     expect(U.noteOf(U.readNotes(), 5)).toEqual({ text: 'تعليق', verse: true });
@@ -73,11 +73,11 @@ describe('الملاحظات', () => {
   });
 });
 
-describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)', () => {
+describe('العلامات المرجعية (بلا حد، ٢٠٢٦-١١-١٤)', () => {
   const at = (id) => U.readBookmarks().find((b) => b.id === id);
   const verses = (id) => at(id).verses.map((x) => x.v);
 
-  it('٤٠ لونًا: عشرة أساسية لكلٍّ أربع درجات، كلها مختلفة', () => {
+  it('٤٠ لونًا: عشرة أساسية لكلٍ أربع درجات، كلها مختلفة', () => {
     const all = U.BOOKMARK_HUES.flatMap((h) => h.shades);
     expect(all).toHaveLength(40);
     expect(new Set(all).size).toBe(40);
@@ -85,7 +85,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
     expect(U.colorName(0, U.BASE_SHADE)).toBe('أحمر');
   });
 
-  it('بلا حدّ لعددها: عشرون علامة وأكثر', () => {
+  it('بلا حد لعددها: عشرون علامة وأكثر', () => {
     for (let i = 0; i < 25; i++) U.createBookmark({ name: `ع${i}` }, i);
     expect(U.readBookmarks()).toHaveLength(25);
     expect(new Set(U.readBookmarks().map((b) => b.id)).size).toBe(25);
@@ -101,7 +101,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
     expect(U.defaultBookmarkColor()).toBe(U.BOOKMARK_HUES[1].shades[U.BASE_SHADE]);
   });
 
-  it('المتنقّلة: في آية واحدة، ووضعها على أخرى ينقلها', () => {
+  it('المتنقلة: في آية واحدة، ووضعها على أخرى ينقلها', () => {
     const id = U.createBookmark({ name: 'وصلت هنا', multi: false }, 10);
     expect(U.placeBookmark(id, 10)).toBe('placed');
     expect(U.placeBookmark(id, 20)).toBe('moved');
@@ -119,7 +119,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
     expect(verses(id)).not.toContain(5);
   });
 
-  it('علامتان على آية واحدة: يُظلَّل لون الأحدث، وبإزالتها يعود لون الأخرى', () => {
+  it('علامتان على آية واحدة: يُظلل لون الأحدث، وبإزالتها يعود لون الأخرى', () => {
     const red = '#c0392b';
     const blue = '#2e7bc4';
     const errors = U.createBookmark({ name: 'أخطائي', color: red, multi: true }, 7);
@@ -141,7 +141,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
     expect(U.bookmarkShades(U.readBookmarks()).get(8)).toBe(red);
   });
 
-  it('تعديل الاسم واللون والنوع (والاسم الفارغ يبقي القديم)، والمتعددة إلى متنقّلة تبقي آخر آية', () => {
+  it('تعديل الاسم واللون والنوع (والاسم الفارغ يبقي القديم)، والمتعددة إلى متنقلة تبقي آخر آية', () => {
     const id = U.createBookmark({ name: 'مراجعة', multi: true }, 50);
     U.placeBookmark(id, 10);
     U.placeBookmark(id, 90);
@@ -157,7 +157,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
     expect(U.readBookmarks()).toEqual([]);
   });
 
-  it('العلامات القديمة (عشر بأرقام ألوان) تبقى متنقّلة باسمها ولونها وآيتها', () => {
+  it('العلامات القديمة (عشر بأرقام ألوان) تبقى متنقلة باسمها ولونها وآيتها', () => {
     localStorage.setItem(
       'hq.bookmarks',
       JSON.stringify([
@@ -184,7 +184,7 @@ describe('العلامات المرجعية (بلا حدّ، ٢٠٢٦-١١-١٤)
 });
 
 describe('المقداران المستقلان', () => {
-  it('مقدار الاستماع ومقدار صفحات المحتوى بمفتاحين مستقلين، ويُلغى كلٌّ وحده', () => {
+  it('مقدار الاستماع ومقدار صفحات المحتوى بمفتاحين مستقلين، ويُلغى كلٌ وحده', () => {
     U.saveRange([1, 5]);
     U.saveContentRange([10, 20]);
     expect(raw('hq.range')).toEqual([1, 5]);
@@ -224,7 +224,7 @@ describe('إعدادات أخرى', () => {
     expect(readReadingSpeed()).toBe(READ_SPEED_DEFAULT);
   });
 
-  it('شريط السرعة متدرّج: أبطؤه ٢ وأسرعه ٦٠، ونصفه البطيء للسرعات ٢–١٥', () => {
+  it('شريط السرعة متدرج: أبطؤه ٢ وأسرعه ٦٠، ونصفه البطيء للسرعات ٢–١٥', () => {
     expect(READ_SPEED_MIN).toBe(2);
     expect(READ_SPEED_MAX).toBe(60);
     expect(ratioToSpeed(0)).toBe(2);
@@ -256,14 +256,14 @@ describe('إعدادات أخرى', () => {
     expect(stepSpeed(60, 1)).toBe(60);
   });
 
-  it('تمييز مقررات الأسابيع ملغى افتراضيًّا ويُحفظ', () => {
+  it('تمييز مقررات الأسابيع ملغى افتراضيًا ويُحفظ', () => {
     expect(readWeeksTint()).toBe(false);
     setWeeksTint(true);
     expect(readWeeksTint()).toBe(true);
     expect(document.documentElement.getAttribute('data-weeks')).toBe('on');
   });
 
-  it('التنبيه ببداية الربع ملغى افتراضيًّا، وتفعيله وإلغاؤه يُحفظان', () => {
+  it('التنبيه ببداية الربع ملغى افتراضيًا، وتفعيله وإلغاؤه يُحفظان', () => {
     expect(readRubAlert()).toBe(false);
     setRubAlert(true);
     expect(readRubAlert()).toBe(true);
@@ -275,14 +275,14 @@ describe('إعدادات أخرى', () => {
     expect(readRubAlert()).toBe(true);
   });
 
-  it('مصدر التفسير: الميسّر افتراضيًّا، والمختصر يُحفظ، والمعرّف المجهول يرجع إلى الافتراضي', () => {
+  it('مصدر التفسير: الميسر افتراضيًا، والمختصر يُحفظ، والمعرّف المجهول يرجع إلى الافتراضي', () => {
     expect(readTafsirSource()).toBe('muyassar');
     saveTafsirSource('mukhtasar');
     expect(readTafsirSource()).toBe('mukhtasar');
     expect(localStorage.getItem('hq.tafsir')).toBe('mukhtasar');
     localStorage.setItem('hq.tafsir', 'unknown');
     expect(readTafsirSource()).toBe('muyassar');
-    // السعدي يُحمَّل بزرّ (٢٠٢٦-١١-١٥): قبل تحميله يُعرض الميسّر مكانه (tests/unit/tafsir-download.test.js)
+    // السعدي يُحمل بزر (٢٠٢٦-١١-١٥): قبل تحميله يُعرض الميسر مكانه (tests/unit/tafsir-download.test.js)
     localStorage.setItem('hq.tafsir', 'saadi');
     expect(readTafsirSource()).toBe('muyassar');
   });

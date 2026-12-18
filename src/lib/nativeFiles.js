@@ -1,12 +1,12 @@
 // حفظ الصوت على الجهاز داخل تطبيق أندرويد (الجلسة ٢ ب من التطبيق الأصلي، ٢٠٢٦-١١-٢٠).
-// مشغّل التلاوة الأصلي (src/lib/nativeAudio.js) لا يقرأ ذاكرة المتصفح (Cache Storage)، فداخل التطبيق يُحفظ الصوت
+// مشغل التلاوة الأصلي (src/lib/nativeAudio.js) لا يقرأ ذاكرة المتصفح (Cache Storage)، فداخل التطبيق يُحفظ الصوت
 // في ملفات الجهاز نفسها (ذاكرة التطبيق الداخلية) بإضافة QuranDownloads
-// (android/app/src/main/java/com/quranalsalaf/app/audio/QuranDownloadsPlugin.java)، ويقرؤه المشغّل منها بلا إنترنت:
+// (android/app/src/main/java/com/quranalsalaf/app/audio/QuranDownloadsPlugin.java)، ويقرؤه المشغل منها بلا إنترنت:
 //   • تحميل قارئ لكامل القرآن يقوم به أندرويد نفسه (بقرار صاحب المشروع): يستمر والشاشة مقفلة وبعد إغلاق
-//     التطبيق، بإشعار فيه تقدّمه وزرّ «إيقاف». قارئ واحد في كل مرة، وما يُطلب بعده «بالانتظار» يبدأ وحده بعده.
+//     التطبيق، بإشعار فيه تقدمه وزر «إيقاف». قارئ واحد في كل مرة، وما يُطلب بعده «بالانتظار» يبدأ وحده بعده.
 //     وانقطاع الاتصال يوقفه ويكمل وحده إذا رجع (waiting).
 //   • «تنزيل» المقدار يُحفظ حفظًا دائمًا في مجلد القارئ نفسه (بقرار صاحب المشروع)، فلا يُعاد تحميله.
-//   • ما حُمِّل في الموقع أو في نسخ التجربة السابقة (ذاكرة المتصفح) لا يراه المشغّل، فيُحمَّل من جديد.
+//   • ما حُمل في الموقع أو في نسخ التجربة السابقة (ذاكرة المتصفح) لا يراه المشغل، فيُحمل من جديد.
 // والموقع كما كان (src/lib/downloader.js).
 import { useSyncExternalStore } from 'react';
 import { registerPlugin } from '@capacitor/core';
@@ -18,7 +18,7 @@ const P = () => (plugin ??= registerPlugin('QuranDownloads'));
 const EMPTY = { items: {}, active: null, queue: [] };
 
 /*
-  تحميل القرّاء لكامل القرآن بالواجهة نفسها لمحرّك الموقع (createDownloader في src/lib/downloader.js):
+  تحميل القراء لكامل القرآن بالواجهة نفسها لمحرك الموقع (createDownloader في src/lib/downloader.js):
   getState · subscribe · useDownloads · start · pause · verify · hasFiles · isComplete
   والحالة: { items: { [id]: { status: 'downloading' | 'queued' | 'paused' | 'done', count, total, waiting? } }, active, queue }
   urlsOf(id): روابط ملفات القارئ · nameOf(id): اسمه في الإشعار · messages[result](id): نص الرسالة · notify(text)
@@ -50,7 +50,7 @@ export function createNativeDownloads({ urlsOf, nameOf, messages, notify }) {
       })
     ).catch(() => {});
     refresh();
-    // الرجوع إلى التطبيق بعد مدة: قد يكون التحميل تقدّم أو اكتمل والصفحة موقوفة
+    // الرجوع إلى التطبيق بعد مدة: قد يكون التحميل تقدم أو اكتمل والصفحة موقوفة
     import('@capacitor/app')
       .then(({ App }) => App.addListener('resume', refresh))
       .catch(() => {});
@@ -98,7 +98,7 @@ export function createNativeDownloads({ urlsOf, nameOf, messages, notify }) {
       connect();
       return refresh();
     },
-    // المشغّل الأصلي يقرأ الملفات المحفوظة بنفسه، فلا يبحث مشغّل الصفحة فيها
+    // المشغل الأصلي يقرأ الملفات المحفوظة بنفسه، فلا يبحث مشغل الصفحة فيها
     hasFiles: () => false,
     isComplete: (id) => state.items[id]?.status === 'done',
   };
@@ -125,7 +125,7 @@ export function cancelFiles() {
   return Promise.resolve(P().cancelFiles()).catch(() => {});
 }
 
-// كم ملفًّا من urls لم يُحفظ على الجهاز بعد؟
+// كم ملفًا من urls لم يُحفظ على الجهاز بعد؟
 export async function missingFiles(urls) {
   try {
     const { count } = await P().missing({ urls });

@@ -76,7 +76,7 @@ describe('الأسئلة الشائعة بالإنجليزية', () => {
 
   it('كل اسم مكان في الأجوبة موجود في الواجهة الإنجليزية', () => {
     const names = FAQ.flatMap((s) => s.items.flatMap((i) => [...places(en[i.a]), ...places(en[i.q])]));
-    expect(names).toEqual(expect.arrayContaining(['Preferences', 'Riwayah', 'Backup', 'App guide', 'Edit plan', 'Reflection', 'Listen']));
+    expect(names).toEqual(expect.arrayContaining(['Riwayah', 'Backup', 'App guide', 'Edit plan', 'Reflection', 'Listen']));
     for (const n of names) expect(UI.has(n) || WIDGETS.has(n), n).toBe(true);
   });
 
@@ -90,18 +90,15 @@ describe('الأسئلة الشائعة بالإنجليزية', () => {
 });
 
 describe('التواصل والمشاركة بالإنجليزية', () => {
-  const info = { native: true, version: '1.0', manufacturer: 'Samsung', model: 'SM-S918B', android: '14', riwayah: 'warsh' };
-
-  it('بالعربية كما كان', () => {
-    expect(F.contactInfo(info)).toBe('قرآن السلف 1.0 (أندرويد 14 · Samsung SM-S918B) · رواية ورش');
-    expect(F.contactMessage({ native: false })).toBe('السلام عليكم،\n\n\n—\nقرآن السلف (الموقع) · رواية حفص');
+  // الرسالة الجاهزة «السلام عليكم،» وحدها منذ ٢٠٢٦-١٢-١٨ (بلا سطر الجهاز والنسخة والرواية)
+  it('بالعربية', () => {
+    expect(F.contactMessage()).toBe('السلام عليكم،');
   });
 
-  it('الرسالة الجاهزة وسطر المعلومات بالإنجليزية، والرقم نفسه', () => {
+  it('الرسالة الجاهزة بالإنجليزية، والرقم نفسه', () => {
     setLang('en');
-    expect(F.contactInfo(info)).toBe('Quran AlSalaf 1.0 (Android 14 · Samsung SM-S918B) · Riwayah: Warsh');
-    const msg = F.contactMessage({ native: false });
-    expect(msg).toBe('Assalamu alaikum,\n\n\n—\nQuran AlSalaf (Website) · Riwayah: Hafs');
+    const msg = F.contactMessage();
+    expect(msg).toBe('Assalamu alaikum,');
     expect(ARABIC.test(msg)).toBe(false);
     expect(F.whatsappUrl(msg)).toMatch(/^https:\/\/wa\.me\/966548470724\?text=/);
   });

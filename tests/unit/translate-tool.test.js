@@ -26,7 +26,7 @@ describe('وحدات المختصر', () => {
     expect(covered).toEqual(MUKH.verses.map((_, v) => v));
   });
 
-  it('معرّف وحدة الآية أول آياتها، ونصها نص المختصر نفسه', () => {
+  it('معرف وحدة الآية أول آياتها، ونصها نص المختصر نفسه', () => {
     const u = units.find((x) => x.id === `v${at(2, 255)}`);
     expect(u.ar).toBe(MUKH.verses[at(2, 255)]);
     expect(u.verses).toContain(at(2, 255));
@@ -85,7 +85,7 @@ describe('التوجيه والطلبات', () => {
     expect(r.params.system[0].text).toMatch(/\[creed\]/);
   });
 
-  it('عيّنة المراجعة ثابتة ونحو النسبة المطلوبة', () => {
+  it('عينة المراجعة ثابتة ونحو النسبة المطلوبة', () => {
     const ids = L.mukhtasarUnits(MUKH).map((u) => u.id);
     const picked = ids.filter((id) => L.inSample(id, 0.1));
     expect(picked.length / ids.length).toBeGreaterThan(0.08);
@@ -108,7 +108,7 @@ describe('الفحص الآلي لكل ترجمة', () => {
     expect(L.checkTranslation('قال موسى عليه السلام لقومه: اتقوا الله واعبدوه وحده لا شريك له، فهو ربكم ورب آبائكم الأولين.', 'Moses (عليه السلام) said to his people, “Fear Allah and worship Him alone, with no partner; He is your Lord and the Lord of your forefathers.”')).toEqual([]);
   });
 
-  it('تُكشف: الفراغ، وبقاء العربية، ونقص البنود المرقّمة أو الاقتباسات، والطول الشاذ، و«God» اسمًا لله', () => {
+  it('تُكشف: الفراغ، وبقاء العربية، ونقص البنود المرقمة أو الاقتباسات، والطول الشاذ، و«God» اسمًا لله', () => {
     expect(L.checkTranslation(ar, '')).toEqual(['empty translation']);
     expect(L.checkTranslation(ar, good.replace('(Allah)', '(الله)')).join()).toMatch(/Arabic text/);
     expect(L.checkTranslation(ar, good.replace('2 - ', '')).join()).toMatch(/numbered points/);

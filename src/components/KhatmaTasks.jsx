@@ -7,16 +7,16 @@ const n = toArabicDigits;
 
 /*
   أجزاء بطاقة الختمة (تنسيق تبويب الختمة، الجزء ١، ٢٠٢٦-١١-٢٠ بقرار صاحب المشروع): كل ختمة بطاقة مختصرة ومهامها تحتها.
-  • Task: سطر مهمة — دائرة ○ تُضغط فتسجّل المهمة وتصير ✓ (لمن قرأ من مصحف ورقي أو سمّع على شيخ)، واسمها وما
-    فيها، وزرّ واحد يفتح صفحتها. ولا يُلغى الإتمام بالضغط على ✓ (لئلا يُلغى بلمسة خاطئة)، بل بـ«تراجع».
-  • withUndo: يسجّل المهمة ثم رسالة فيها «تراجع» (خمس ثوانٍ) يعيد الختمات كما كانت قبل الضغط.
+  • Task: سطر مهمة — دائرة ○ تُضغط فتسجل المهمة وتصير ✓ (لمن قرأ من مصحف ورقي أو سمع على شيخ)، واسمها وما
+    فيها، وزر واحد يفتح صفحتها. ولا يُلغى الإتمام بالضغط على ✓ (لئلا يُلغى بلمسة خاطئة)، بل بـ«تراجع».
+  • withUndo: يسجل المهمة ثم رسالة فيها «تراجع» (خمس ثوانٍ) يعيد الختمات كما كانت قبل الضغط.
   • Details: «التفاصيل» مطوية في كل فتح (الختم المتوقع، والتذكير، وعدد الختمات، وتعديل الخطة وحذفها).
 */
 export function Task({ title, detail, sub, done, action, onCheck, note }) {
   return (
     <li className={`task${done ? ' task--done' : ''}`}>
       {onCheck && !done ? (
-        <button type="button" className="task__check" onClick={onCheck} aria-label={t('سجّل أنك أتممت: {title}', { title })} />
+        <button type="button" className="task__check" onClick={onCheck} aria-label={t('سجل أنك أتممت: {title}', { title })} />
       ) : (
         <span className={`task__check${onCheck || done ? '' : ' task__check--off'}`} aria-hidden="true">
           {done ? '✓' : ''}
@@ -40,7 +40,7 @@ export function Task({ title, detail, sub, done, action, onCheck, note }) {
   );
 }
 
-// يسجّل المهمة (record يستقبل دالة الرسالة) ومعها «تراجع»
+// يسجل المهمة (record يستقبل دالة الرسالة) ومعها «تراجع»
 export function withUndo(onToast, record) {
   const snap = snapshotKhatmas();
   const undo = {
@@ -81,7 +81,7 @@ function indexText(noun, index, total) {
   return ar ? INDEX_TEXTS[ar](v) : t('{noun} {i} من {total}', { ...v, noun: t(noun) });
 }
 
-// رأس بطاقة الختمة: الاسم ورقم الورد، ثم شريط التقدّم وتحته النسبة والحالة
+// رأس بطاقة الختمة: الاسم ورقم الورد، ثم شريط التقدم وتحته النسبة والحالة
 // (noun: «الورد»، أو «المراجعة» في ختمة المراجعة)
 export function CardHead({ title, index, total, percent, label, status, extra, noun = 'الورد' }) {
   return (

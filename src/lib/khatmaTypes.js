@@ -26,9 +26,9 @@ export const TYPE_NAMES = {
 // سطر الشرح تحت اسم الختمة في شاشة الاختيار (بلا تشكيل، كنصوص الختمة كلها)
 export const TYPE_HINTS = {
   wird: 'تقرأ القرآن كله بورد كل يوم حتى تختمه.',
-  hifz: 'تحفظ كل يوم وردا جديدا، وتسمعه وتراجع محفوظك.',
+  hifz: 'تحفظ كل يوم وردا جديدا، مع التسميع ومراجعة محفوظك.',
   hifzTadabbur: 'تحفظ مقدار كل أسبوع وتتدبره: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات، وتراجع محفوظك.',
-  tadabbur: 'تتدبر ما تحفظه: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.',
+  tadabbur: 'تتدبر القرآن مقدارا مقدارا: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.',
   review: 'تراجع محفوظك بالتسميع حتى تختمه.',
 };
 
@@ -63,8 +63,8 @@ export function availability(type, khatmas = []) {
   return blocker ? { ok: false, reason: tr(REASONS[`${type}:${blocker}`]) } : { ok: true, reason: null };
 }
 
-// الختمات التي في الشاشة، ولكلٍّ حالتها
+// الختمات التي في الشاشة، ولكلٍ حالتها
 export const choices = (khatmas = [], ready = READY) => ready.map((type) => ({ type, ...availability(type, khatmas) }));
 
-// هل بقيت ختمة تُضاف؟ (وإلا لا يظهر زرّ «إضافة ختمة»)
+// هل بقيت ختمة تُضاف؟ (وإلا لا يظهر زر «إضافة ختمة»)
 export const canAdd = (khatmas = [], ready = READY) => choices(khatmas, ready).some((c) => c.ok);

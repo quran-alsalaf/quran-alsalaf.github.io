@@ -1,5 +1,5 @@
-// تحميل صوت قارئ لكامل القرآن (src/lib/offline.js): الحفظ الدائم، والتقدّم، والإيقاف والاستئناف،
-// وانقطاع الاتصال وامتلاء المساحة، والحذف، وقراءة المشغّل من الملفات المحفوظة — بذاكرة وشبكة محاكاتين
+// تحميل صوت قارئ لكامل القرآن (src/lib/offline.js): الحفظ الدائم، والتقدم، والإيقاف والاستئناف،
+// وانقطاع الاتصال وامتلاء المساحة، والحذف، وقراءة المشغل من الملفات المحفوظة — بذاكرة وشبكة محاكاتين
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,7 +84,7 @@ describe('ملفات القارئ', () => {
 });
 
 describe('التحميل', () => {
-  it('يحمّل الملفات كلها ويحفظها، ويسجّل القارئ محمَّلًا ويبلّغ باكتماله', async () => {
+  it('يحمل الملفات كلها ويحفظها، ويسجل القارئ محملًا ويبلغ باكتماله', async () => {
     const notes = [];
     O.onOfflineNotice((t) => notes.push(t));
     const result = await O.startDownload('shuraym');
@@ -98,7 +98,7 @@ describe('التحميل', () => {
     expect(notes[0]).toMatch(/اكتمل تحميل تلاوة سعود الشريم/);
   });
 
-  it('الاستئناف يحمّل الناقص وحده', async () => {
+  it('الاستئناف يحمل الناقص وحده', async () => {
     const cache = await C.open('reciter-audio-shuraym');
     const { reciterById } = await import('../../src/lib/reciters.js');
     const urls = O.reciterUrls(reciterById('shuraym'));
@@ -108,7 +108,7 @@ describe('التحميل', () => {
     expect(fetched[0]).toBe(urls[6000]);
   });
 
-  it('الإيقاف المؤقت يُبقي ما حُمِّل، ويُستأنف من حيث وقف', async () => {
+  it('الإيقاف المؤقت يُبقي ما حُمل، ويُستأنف من حيث وقف', async () => {
     let n = 0;
     let release;
     const gate = new Promise((r) => {
@@ -162,7 +162,7 @@ describe('التحميل', () => {
     expect(await running).toBe('done');
   });
 
-  it('انقطاع الاتصال يوقفه ويبلّغ، ويُستأنف وحده إذا رجع', async () => {
+  it('انقطاع الاتصال يوقفه ويبلغ، ويُستأنف وحده إذا رجع', async () => {
     const notes = [];
     O.onOfflineNotice((t) => notes.push(t));
     let n = 0;
@@ -192,7 +192,7 @@ describe('التحميل', () => {
     expect(notes.at(-1)).toMatch(/لا تكفي المساحة/);
   });
 
-  it('لا حذف لما حُمِّل (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): لا دالة حذف، وتبدأ محاولة تحميله من جديد «مكتمل» بلا تنزيل', async () => {
+  it('لا حذف لما حُمل (٢٠٢٦-١١-١٥، بطلب صاحب المشروع): لا دالة حذف، وتبدأ محاولة تحميله من جديد «مكتمل» بلا تنزيل', async () => {
     await O.startDownload('shuraym');
     expect(O.deleteDownload).toBeUndefined();
     fetched = [];
@@ -201,7 +201,7 @@ describe('التحميل', () => {
     expect(C.store.get('reciter-audio-shuraym').size).toBe(6236);
   });
 
-  it('قارئ سُجِّل محمَّلًا ثم مسح المتصفح ملفاته يرجع «لم يُحمَّل»', async () => {
+  it('قارئ سُجل محملًا ثم مسح المتصفح ملفاته يرجع «لم يُحمل»', async () => {
     localStorage.setItem('hq.offline', JSON.stringify({ afasy: { status: 'done', count: 6236, total: 6236 } }));
     vi.resetModules();
     O = await import('../../src/lib/offline.js');
@@ -255,7 +255,7 @@ describe('التشغيل من الملفات المحفوظة', () => {
     await cache.put(`${shuraym}001002.mp3`, new Response('b'));
     localStorage.setItem('hq.offline', JSON.stringify({ shuraym: { status: 'paused', count: 2, total: 6236 } }));
     vi.resetModules();
-    // المشغّل والتحميل من نسخة واحدة بعد إعادة التحميل
+    // المشغل والتحميل من نسخة واحدة بعد إعادة التحميل
     const O2 = await import('../../src/lib/offline.js');
     const P2 = await import('../../src/lib/player.js');
     expect(O2.hasOfflineFiles('shuraym')).toBe(true);
@@ -271,7 +271,7 @@ describe('التشغيل من الملفات المحفوظة', () => {
     P2.stop();
   });
 
-  it('القارئ المحمَّل كاملًا: كل مقدار يُعدّ منزَّلًا بلا تنزيل جديد', async () => {
+  it('القارئ المحمل كاملًا: كل مقدار يُعد منزَّلًا بلا تنزيل جديد', async () => {
     globalThis.Audio = FakeAudio;
     window.Audio = FakeAudio;
     localStorage.setItem('hq.offline', JSON.stringify({ shuraym: { status: 'done', count: 6236, total: 6236 } }));

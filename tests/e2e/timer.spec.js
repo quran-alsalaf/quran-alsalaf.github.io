@@ -1,13 +1,13 @@
-// مؤقّت التلاوة (٢٠٢٦-١١-١٦): سطر «مؤقّت التلاوة» في نافذة الاستماع، وما بقي منه في زرّ الإعدادات أسفل
+// مؤقت التلاوة (٢٠٢٦-١١-١٦): سطر «مؤقت التلاوة» في نافذة الاستماع، وما بقي منه في زر الإعدادات أسفل
 // الشاشة، والإيقاف عند نهاية الآية الجارية بعد انتهاء الوقت، والرجوع إلى «بلا مؤقت» — بصوت محاكى
 // وساعة محاكاة (page.clock) لتقديم الوقت بلا انتظار
 import { test, expect } from '@playwright/test';
 import { clickDock, openApp, showChrome } from './helpers.js';
 
 const listen = (page) => page.getByRole('dialog', { name: 'الاستماع للآيات' });
-const timerSelect = (page) => listen(page).getByRole('combobox', { name: /مؤقّت التلاوة/ });
+const timerSelect = (page) => listen(page).getByRole('combobox', { name: /مؤقت التلاوة/ });
 const dock = (page) => page.locator('.dock');
-const timerButton = (page) => dock(page).getByRole('button', { name: /مؤقّت التلاوة/ });
+const timerButton = (page) => dock(page).getByRole('button', { name: /مؤقت التلاوة/ });
 const end = (page) => page.evaluate(() => window.__audio.end());
 const srcCount = (page) => page.evaluate(() => window.__audio.srcs.length);
 
@@ -30,7 +30,7 @@ test('يقف بعد انتهاء الوقت عند نهاية الآية الج�
   await listen(page).getByRole('button', { name: 'تشغيل' }).click();
   await page.keyboard.press('Escape');
   await showChrome(page);
-  // ما بقي في زرّ الإعدادات أسفل الشاشة
+  // ما بقي في زر الإعدادات أسفل الشاشة
   await expect(timerButton(page)).toContainText('١٥ د');
   await page.clock.fastForward('05:00');
   await showChrome(page);
@@ -47,14 +47,14 @@ test('يقف بعد انتهاء الوقت عند نهاية الآية الج�
   await end(page);
   await expect(page.locator('.w--playing')).toHaveCount(0);
   expect(await srcCount(page)).toBe(before);
-  await expect(page.locator('.toast')).toHaveText('انتهى مؤقّت التلاوة');
+  await expect(page.locator('.toast')).toHaveText('انتهى مؤقت التلاوة');
   // رجع إلى «بلا مؤقت»
   await showChrome(page);
   await clickDock(page, 'الاستماع للآيات');
   await expect(timerSelect(page)).toHaveValue('');
 });
 
-test('الإيقاف المؤقت يجمّد العدّ', async ({ page }) => {
+test('الإيقاف المؤقت يجمّد العد', async ({ page }) => {
   await open(page);
   await timerSelect(page).selectOption('30');
   await listen(page).getByRole('button', { name: 'تشغيل' }).click();
@@ -71,11 +71,11 @@ test('الإيقاف المؤقت يجمّد العدّ', async ({ page }) => {
   await expect(timerButton(page)).toContainText('٢٠ د');
 });
 
-test('تغييره أثناء التشغيل يُطبَّق عند الإغلاق ويبدأ العدّ من جديد، و«بلا مؤقت» يلغيه', async ({ page }) => {
+test('تغييره أثناء التشغيل يُطبق عند الإغلاق ويبدأ العد من جديد، و«بلا مؤقت» يلغيه', async ({ page }) => {
   await open(page);
   await listen(page).getByRole('button', { name: 'تشغيل' }).click();
   await timerSelect(page).selectOption('45');
-  // قبل الإغلاق لم يُطبَّق
+  // قبل الإغلاق لم يُطبق
   await expect(listen(page)).toBeVisible();
   await listen(page).getByRole('button', { name: 'تم', exact: true }).click();
   await showChrome(page);
@@ -122,7 +122,7 @@ test('«وقت آخر…»: يقبل ١–٣٦٠ دقيقة بالأرقام ا�
   await expect(timerButton(page)).toContainText('٧ د');
 });
 
-test('الإيقاف التام ✕ يلغي المؤقّت', async ({ page }) => {
+test('الإيقاف التام ✕ يلغي المؤقت', async ({ page }) => {
   await open(page);
   await timerSelect(page).selectOption('60');
   await listen(page).getByRole('button', { name: 'تشغيل' }).click();

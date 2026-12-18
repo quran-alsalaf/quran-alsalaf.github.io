@@ -1,6 +1,6 @@
-// خطوط صفحات المجمع (الإصدار الرابع): لكل صفحة خطّها، وكل كلمة فيه رمز واحد مرسوم
-// بيد الخطّاط. تُنزَّل الصفحة عند أول فتح لها ويحفظها عامل الخدمة، فتعمل بعدها بلا إنترنت.
-// ولا تُنزَّل الـ٦٠٤ كلها عند التثبيت (نحو ٤٨ ميغابايت).
+// خطوط صفحات المجمع (الإصدار الرابع): لكل صفحة خطها، وكل كلمة فيه رمز واحد مرسوم
+// بيد الخطاط. تُنزل الصفحة عند أول فتح لها ويحفظها عامل الخدمة، فتعمل بعدها بلا إنترنت.
+// ولا تُنزل الـ٦٠٤ كلها عند التثبيت (نحو ٤٨ ميغابايت).
 //
 // ولمصحف ورش (٢٠٢٦-١١-١٥) خطوط صفحاته (public/fonts/qcf4-warsh، تبنيها scripts/data/12-warsh.mjs)، بالطريقة
 // نفسها. فكل دالة هنا تأخذ الرواية (quran.riwayah: 'warsh'، أو لا شيء لحفص)، ولكل رواية أسماء خطوطها وأصنافها.
@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 const BASE = import.meta.env.BASE_URL;
 const loading = new Map(); // «رواية:صفحة» → وعد التحميل
 const ready = new Set(); // «رواية:صفحة»
-const readyHafs = new Set(); // صفحات حفص المحمّلة (لقواعد ألوانها)
+const readyHafs = new Set(); // صفحات حفص المحملة (لقواعد ألوانها)
 let styleEl = null;
 let warshStyleEl = null;
 
@@ -41,7 +41,7 @@ function rulesFor(page, c) {
     `12 ${c.fill}`,
     '14 transparent',
   ].join(', ');
-  // لوحة ثانية كلها بلون التطبيق: تُلوَّن بها علامة الربع ۞ الأصلية عند الوصول إلى صفحتها (MushafPage)
+  // لوحة ثانية كلها بلون التطبيق: تُلون بها علامة الربع ۞ الأصلية عند الوصول إلى صفحتها (MushafPage)
   const accent = Array.from({ length: 16 }, (_, i) => `${i} ${c.ornament}`).join(', ');
   return `@font-palette-values --qcf${page} { font-family: '${family}'; override-colors: ${slots}; }
 @font-palette-values --qcf${page}a { font-family: '${family}'; override-colors: ${accent}; }
@@ -57,7 +57,7 @@ function writeRules() {
   styleEl.textContent = [...readyHafs].map((p) => rulesFor(p, c)).join('');
 }
 
-// تغيير الخلفية أو اللون من الإعدادات: تُعاد كتابة ألوان كل الصفحات المحمّلة
+// تغيير الخلفية أو اللون من الإعدادات: تُعاد كتابة ألوان كل الصفحات المحملة
 window.addEventListener('hq:appearance', writeRules);
 
 // خطوط ورش: صنف كل صفحة باسم خطها وحده
@@ -91,13 +91,13 @@ export function loadPageFont(page, r) {
   return pending;
 }
 
-// تنزيل مسبق لخطوط الصفحات المجاورة، ليكون القلب إليها فوريًّا
+// تنزيل مسبق لخطوط الصفحات المجاورة، ليكون القلب إليها فوريًا
 export function prefetchPageFonts(pages, r) {
   for (const p of pages) if (p >= 1 && p <= 604 && !ready.has(keyOf(p, r))) loadPageFont(p, r).catch(() => {});
 }
 
-// حال خط الصفحة: 'ready' | 'loading' | 'failed' (لا اتصال والصفحة لم تُنزَّل من قبل).
-// وإن فشل أُعيدت المحاولة تلقائيًّا متى عاد الاتصال.
+// حال خط الصفحة: 'ready' | 'loading' | 'failed' (لا اتصال والصفحة لم تُنزل من قبل).
+// وإن فشل أُعيدت المحاولة تلقائيًا متى عاد الاتصال.
 export function usePageFont(page, r) {
   const key = keyOf(page, r);
   const [state, setState] = useState(() => (ready.has(key) ? 'ready' : 'loading'));

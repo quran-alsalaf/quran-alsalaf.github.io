@@ -1,31 +1,31 @@
 // جولة لقطات الآيفون في GitHub (الآيفون ١، ٢٠٢٦-١٢-١٦): صاحب المشروع لا يملك آيفون، فيبني فحص «تطبيق
 // الآيفون» (.github/workflows/ios.yml) نسخة خاصة بالمحاكي فيها هذا الملف وحده (IOS_SHOTS=1 ← __IOS_SHOTS__ في
-// vite.config.js)، ثم يفتح فيها الشاشات واحدة واحدة ويصوّرها (scripts/ios/shots.sh). ولا يدخل في نسخة النشر.
+// vite.config.js)، ثم يفتح فيها الشاشات واحدة واحدة ويصورها (scripts/ios/shots.sh). ولا يدخل في نسخة النشر.
 //
 // الصلة بالمحاكي ملفان في مجلد مستندات التطبيق (Documents): يكتب السكربت اسم الخطوة في shot-cmd.txt، فيقرؤه
-// التطبيق ويحذفه وينفّذ الخطوة ثم يكتب shot-done.txt، فيصوّر السكربت. (كان برابط quranalsalaf://، فصار iOS 26 يسأل
+// التطبيق ويحذفه وينفذ الخطوة ثم يكتب shot-done.txt، فيصور السكربت. (كان برابط quranalsalaf://، فصار iOS 26 يسأل
 // «فتح في قرآن السلف؟» قبل كل رابط)
 //
 // الخطوات بالترتيب الذي يطلبه السكربت:
 //   (حال البداية يكتبها src/main.jsx قبل الرسم: بلا الدليل الترحيبي، الصفحة ٣، لون أزرق)
-//   bg?v=gray|beige          خلفية القراءة، ثم يعيد السكربت فتح التطبيق فتُطبَّق
+//   bg?v=gray|beige          خلفية القراءة، ثم يعيد السكربت فتح التطبيق فتُطبق
 //   home                     يغلق كل ما فوق المصحف
 //   chrome                   يُظهر الأزرار العائمة (كلمسة على المصحف)
 //   settings · contact       الإعدادات، و«المساعدة والتواصل» فيها (الواتساب، وما يُخفى في الآيفون)
-//   study                    التدبّر (صفحة المحتوى)
-//   verse                    ضغط مطوّل على أول آية في الصفحة (مربع الآية)
-//   share                    معاينة مشاركة صورة تفسير الآية (زرّ «حفظ في الصور» مخفي في الآيفون)
+//   study                    التدبر (صفحة المحتوى)
+//   verse                    ضغط مطول على أول آية في الصفحة (مربع الآية)
+//   share                    معاينة مشاركة صورة تفسير الآية (زر «حفظ في الصور» مخفي في الآيفون)
 //   sharesheet               قائمة المشاركة في الآيفون نفسه (بعد share)
-//   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٨ ثوانٍ ليُصوَّر السهم (لقطة المحاكي بطيئة)، ثم يُرفع فتُغلق
-//   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغّل الآيفون الأصلي (ios/App/App/Audio/)
-//   state                    يكتب حال المشغّل (playerState في src/lib/player.js) في shot-state.txt، فيطبعها السكربت في السجل
+//   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٨ ثوانٍ ليُصور السهم (لقطة المحاكي بطيئة)، ثم يُرفع فتُغلق
+//   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغل الآيفون الأصلي (ios/App/App/Audio/)
+//   state                    يكتب حال المشغل (playerState في src/lib/player.js) في shot-state.txt، فيطبعها السكربت في السجل
 //   pause                    يوقف التلاوة
-//   dlrange                  (آيفون ٢ ب) نافذة الاستماع ← «تنزيل للاستماع بلا إنترنت» (إضافة QuranDownloads الأصلية)
-//   dlwait                   ينتظر «تم تنزيله» حتى ٦٠ ثانية، ويكتب النتيجة في shot-state.txt
-//   reciter                  قائمة القرّاء ← زرّ تحميل أول قارئ ← «تحميل» في نافذة التأكيد (يسأل الآيفون عن الإشعارات)
-//   picker                   قائمة القرّاء وحدها (لتُرى حلقة التقدّم)
-//   dlstate                  يكتب حال تحميل القرّاء (getState في الإضافة) في shot-state.txt
-//   dlpause                  يوقف تحميل القارئ مؤقتًا بزرّه في القائمة
+//   dlrange                  (آيفون ٢ ب) نافذة الاستماع ← «تحميل للاستماع بلا إنترنت» (إضافة QuranDownloads الأصلية)
+//   dlwait                   ينتظر «تم تحميله» حتى ٦٠ ثانية، ويكتب النتيجة في shot-state.txt
+//   reciter                  قائمة القراء ← زر تحميل أول قارئ ← «تحميل» في نافذة التأكيد (يسأل الآيفون عن الإشعارات)
+//   picker                   قائمة القراء وحدها (لتُرى حلقة التقدم)
+//   dlstate                  يكتب حال تحميل القراء (getState في الإضافة) في shot-state.txt
+//   dlpause                  يوقف تحميل القارئ مؤقتًا بزره في القائمة
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
@@ -40,7 +40,7 @@ async function closeAll() {
   }
 }
 
-// زرّ بنصّه أو بوصفه داخل حاوية
+// زر بنصه أو بوصفه داخل حاوية
 function button(root, name) {
   const all = [...(typeof root === 'string' ? document.querySelectorAll(`${root} button`) : root.querySelectorAll('button'))];
   return all.find((b) => b.getAttribute('aria-label') === name || b.textContent.trim() === name);
@@ -136,7 +136,7 @@ const STEPS = {
     await closeAll();
     showChrome();
     await wait(500);
-    button('.dock', 'التدبّر')?.click();
+    button('.dock', 'التدبر')?.click();
   },
   async verse() {
     await closeAll();
@@ -148,7 +148,7 @@ const STEPS = {
     await wait(300);
     await longPressFirstVerse();
     await wait(700);
-    // مربع الآية ← «تفسير» ← زرّ المشاركة في بطاقته: معاينة الصورة قبل المشاركة
+    // مربع الآية ← «تفسير» ← زر المشاركة في بطاقته: معاينة الصورة قبل المشاركة
     [...document.querySelectorAll('.vmenu__action')].find((b) => b.textContent.trim() === 'تفسير')?.click();
     await wait(1200);
     button('.vmenu', 'مشاركة')?.click();
@@ -166,7 +166,7 @@ const STEPS = {
   },
   async state() {
     const { status, v, vs, n, error } = playerState();
-    // ومعها حال المشغّل الأصلي نفسه وتفاصيله (لتشخيص ما يعطّل التلاوة على المحاكي)
+    // ومعها حال المشغل الأصلي نفسه وتفاصيله (لتشخيص ما يعطل التلاوة على المحاكي)
     const native = await registerPlugin('QuranAudio').getState().catch((e) => ({ failed: String(e) }));
     return JSON.stringify({ status, v, vs, n, error, page: document.querySelector('.sheet--current [data-page]')?.dataset.page ?? null, native });
   },

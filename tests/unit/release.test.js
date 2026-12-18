@@ -88,7 +88,12 @@ describe('سير عمل النشر', () => {
     expect(wf).toContain("packageName: com.quranalsalaf.app");
   });
 
-  it('سجلّ النشر فيه النسخة الحالية', () => {
+  it('يرفعه مسودة، فلا يفشل أول رفع ولا يُنشر إلا بيد صاحب المشروع', () => {
+    expect(wf).toContain('status: draft');
+    expect(wf).not.toContain('status: completed');
+  });
+
+  it('سجل النشر فيه النسخة الحالية', () => {
     expect(read('store/RELEASES.md')).toContain(`| ${readVersion()} | \`${tagFor(readVersion())}\``);
   });
 });

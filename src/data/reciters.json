@@ -5,9 +5,9 @@
     "quranpedia": "https://files.quranpedia.net/recitations/{folder}/{sura}{ayah}.mp3"
   },
   "groups": [
-    { "id": "mujawwad", "title": "مجوّد", "suffix": "مجوّد" },
-    { "id": "muallim", "title": "معلّم", "suffix": "المعلّم" },
-    { "id": "murattal", "title": "مرتّل" }
+    { "id": "mujawwad", "title": "مجود", "suffix": "مجود" },
+    { "id": "muallim", "title": "معلم", "suffix": "المعلم" },
+    { "id": "murattal", "title": "مرتل" }
   ],
   "reciters": [
     { "id": "shuraym", "name": "سعود الشريم", "source": "everyayah", "folder": "Saood_ash-Shuraym_128kbps", "group": "murattal", "mb": 1048 },

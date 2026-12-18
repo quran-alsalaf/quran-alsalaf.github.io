@@ -1,6 +1,6 @@
 // أزرار النسخ: «نسخ المحتوى» في صفحات المحتوى (آية ثم محتواها)، ومربع «نسخ» للآية، وبطاقات التفسير والمعاني
 // والعمل (المحتوى وحده)، والملاحظة (مشاركة بدل النسخ منذ ٢٠٢٦-١١-١٥).
-// الحافظة محاكاة (helpers.js): يُقرأ ما نسخه التطبيق نصًّا كما سيُلصق
+// الحافظة محاكاة (helpers.js): يُقرأ ما نسخه التطبيق نصًا كما سيُلصق
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { QURAN, clickDock, copied, downloadedTafsir, isLaptop, longPress, openApp, pageVerses, tafsirData, toArabic } from './helpers.js';
@@ -45,10 +45,10 @@ test.beforeEach(async ({ page }) => {
 const ref = (list) => (list.length === 1 ? oneVerse(list[0]) : versesText(list));
 
 test('صفحات المحتوى: زر واحد «نسخ المحتوى» في كل تبويب، ولا «نسخ الآيات»', async ({ page }) => {
-  await clickDock(page, 'التدبّر');
-  for (const tab of ['تفسير', 'معاني الكلمات', 'العمل بالآيات']) {
+  await clickDock(page, 'التدبر');
+  for (const tab of ['التفسير', 'معاني الكلمات', 'العمل بالآيات']) {
     await study(page).getByRole('tab', { name: tab }).click();
-    // وفي وسط صفّ «معاني الكلمات» زرّ «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
+    // وفي وسط صف «معاني الكلمات» زر «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
     const middle = tab === 'معاني الكلمات' ? ['تسميع المعاني'] : [];
     await expect(study(page).locator('.study__copy > button')).toHaveText(['نسخ المحتوى', ...middle, 'مشاركة']);
     await expect(study(page).getByRole('button', { name: 'نسخ الآيات' })).toHaveCount(0);
@@ -56,25 +56,25 @@ test('صفحات المحتوى: زر واحد «نسخ المحتوى» في ك
 });
 
 test('صفحات المحتوى: نسخ التفسير اسمه ثم كل آية وتفسيرها، للصفحة الظاهرة', async ({ page }, testInfo) => {
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
   const shown = isLaptop(testInfo) ? [...pageVerses(1), ...pageVerses(2)] : pageVerses(1);
   const text = await copied(page);
-  // الميسّر افتراضيًّا
-  expect(text).toBe(['التفسير الميسّر', ...shown.map((v) => `${oneVerse(v)}\n${para(muyassar(v))}`)].join('\n\n'));
+  // الميسر افتراضيًا
+  expect(text).toBe(['التفسير الميسر', ...shown.map((v) => `${oneVerse(v)}\n${para(muyassar(v))}`)].join('\n\n'));
   // علامة الآية الخاصة بخط المصحف لا تُنسخ
   for (const v of shown) expect(text).not.toContain(QURAN.verses[v].t.at(-1));
 });
 
-test('صفحات المحتوى: نسخ التفسير (الميسّر والمختصر والسعدي) والمعاني والعمل للمقدار المحدد، آيةً ثم محتواها', async ({ page }) => {
+test('صفحات المحتوى: نسخ التفسير (الميسر والمختصر والسعدي) والمعاني والعمل للمقدار المحدد، آيةً ثم محتواها', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.contentRange', '[1,3]'));
   await downloadedTafsir(page, 'saadi');
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
 
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
-  expect(await copied(page)).toBe(['التفسير الميسّر', ...[1, 2, 3].map((v) => `${oneVerse(v)}\n${para(muyassar(v))}`)].join('\n\n'));
+  expect(await copied(page)).toBe(['التفسير الميسر', ...[1, 2, 3].map((v) => `${oneVerse(v)}\n${para(muyassar(v))}`)].join('\n\n'));
 
   // المختصر: الآيات المتتالية ذات التفسير الواحد تُكتب معًا ثم تفسيرها مرة
   await chooseTafsir(study(page), 'المختصر');
@@ -109,7 +109,7 @@ test('صفحات المحتوى: نسخ التفسير (الميسّر والم�
   expect(await copied(page)).toMatch(/^العمل بالآيات\n\n﴿.+﴾ \[الفاتحة: .+\]\n• داوِم على حمد الله/);
 });
 
-test('صفحات المحتوى: آية السعدي التي لا كلام خاصًّا بها تُكتب مع الآية التي قبلها ثم تفسيرهما', async ({ page }) => {
+test('صفحات المحتوى: آية السعدي التي لا كلام خاصًا بها تُكتب مع الآية التي قبلها ثم تفسيرهما', async ({ page }) => {
   const v = (s, a) => QURAN.verses.findIndex((x) => x.s === s && x.a === a);
   const [a, b, c] = [v(4, 60), v(4, 61), v(4, 62)];
   expect(SAADI.verses[b] ?? '').toBe('');
@@ -118,7 +118,7 @@ test('صفحات المحتوى: آية السعدي التي لا كلام خا
     localStorage.setItem('hq.tafsir', 'saadi');
   }, [a, c]);
   await downloadedTafsir(page, 'saadi');
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   expect(await copied(page)).toBe(
     ['تيسير الكريم الرحمن في تفسير كلام المنان (تفسير السعدي)', `${versesText([a, b])}\n${para(SAADI.verses[a])}`, `${oneVerse(c)}\n${para(SAADI.verses[c])}`].join('\n\n')
@@ -130,7 +130,7 @@ test('صفحات المحتوى: آية السعدي التي لا كلام خا
 test('مقدار بلا عمل بالآيات: زر نسخ المحتوى معطّل', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hq.contentRange', '[0,0]'));
   await page.reload();
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await study(page).getByRole('tab', { name: 'العمل بالآيات' }).click();
   await expect(study(page).getByRole('button', { name: 'نسخ المحتوى' })).toBeDisabled();
 });
@@ -143,12 +143,12 @@ test('مربع «نسخ» في مربع الآية: ينسخ الآية ﴿…�
   expect(await copied(page)).toBe(oneVerse(2));
 });
 
-test('بطاقة الآية: نسخ التفسير المختار والمعاني والعمل، كلٌّ وحده بلا الآية', async ({ page }) => {
+test('بطاقة الآية: نسخ التفسير المختار والمعاني والعمل، كلٌ وحده بلا الآية', async ({ page }) => {
   await downloadedTafsir(page, 'saadi');
   await longPress(page, 1);
   await page.getByRole('menuitem', { name: 'تفسير' }).click();
   const card = page.getByRole('dialog', { name: 'التفسير' });
-  // زرّ نسخ واحد في رأس البطاقة بلا «نسخ الآية» (للآية مربع «نسخ» خاص بها)، وبجانبه «مشاركة» صورًا
+  // زر نسخ واحد في رأس البطاقة بلا «نسخ الآية» (للآية مربع «نسخ» خاص بها)، وبجانبه «مشاركة» صورًا
   // (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١، بقرار صاحب المشروع؛ وكانت ملغاة منذ ٢٠٢٦-١١-١٤ — share-images.spec.js)
   await expect(card.getByRole('button', { name: 'نسخ الآية' })).toHaveCount(0);
   await expect(card.getByRole('button', { name: 'مشاركة' })).toHaveCount(1);
@@ -175,14 +175,14 @@ test('بطاقة الآية: نسخ التفسير المختار والمعان
   expect(await copied(page)).toMatch(/^• داوِم على حمد الله/);
 });
 
-// بطاقة الملاحظة (٢٠٢٦-١١-١٥، «تطوير الملاحظات»): لا زرّ نسخ فيها، والمشاركة بدله (notes.spec.js)،
+// بطاقة الملاحظة (٢٠٢٦-١١-١٥، «تطوير الملاحظات»): لا زر نسخ فيها، والمشاركة بدله (notes.spec.js)،
 // وحيث لا مشاركة في المتصفح يُنسخ نص المشاركة
 test('بطاقة الملاحظة: «مشاركة» بدل النسخ، وبلا مشاركة في المتصفح يُنسخ نصها', async ({ page }) => {
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
   await longPress(page, 2);
   await page.getByRole('menuitem', { name: 'ملاحظة' }).click();
   const note = page.getByRole('dialog', { name: 'ملاحظة' });
-  // لا زرّ مشاركة قبل الكتابة، ولا زرّ نسخ أبدًا
+  // لا زر مشاركة قبل الكتابة، ولا زر نسخ أبدًا
   await expect(note.getByRole('button', { name: 'مشاركة' })).toHaveCount(0);
   await page.locator('.vcard__textarea').fill('تأمل هذه الآية');
   await expect(note.getByRole('button', { name: 'نسخ' })).toHaveCount(0);
@@ -191,16 +191,16 @@ test('بطاقة الملاحظة: «مشاركة» بدل النسخ، وبلا
   expect(await copied(page)).toBe('تأمل هذه الآية\n\nتطبيق قرآن السلف\nhttps://quran-alsalaf.github.io/');
 });
 
-test('بلا واجهة الحافظة: يُنسخ بالطريقة البديلة، وإن تعذّر ظهرت «تعذّر النسخ»', async ({ page }) => {
+test('بلا واجهة الحافظة: يُنسخ بالطريقة البديلة، وإن تعذر ظهرت «تعذر النسخ»', async ({ page }) => {
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
     window.__execOk = true;
     document.execCommand = (cmd) => cmd === 'copy' && window.__execOk;
   });
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
   await expect(toast(page)).toHaveText('نُسخ النص');
   await page.evaluate(() => (window.__execOk = false));
   await study(page).getByRole('button', { name: 'نسخ المحتوى' }).click();
-  await expect(toast(page)).toHaveText('تعذّر النسخ');
+  await expect(toast(page)).toHaveText('تعذر النسخ');
 });

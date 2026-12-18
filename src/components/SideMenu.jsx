@@ -209,7 +209,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">{t('لا توجد ملاحظات بعد. اضغط ضغطًا مطوّلًا على أي آية لإضافة واحدة.')}</p>
+              <p className="sidemenu__empty">{t('لا توجد ملاحظات بعد. اضغط ضغطًا مطولًا على آية ثم «ملاحظة».')}</p>
             ))}
 
           {tab === 'bookmarks' &&
@@ -228,11 +228,11 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
                 ))}
               </ul>
             ) : (
-              <p className="sidemenu__empty">{t('لا توجد علامات مرجعية بعد. اضغط ضغطًا مطوّلًا على آية ثم «علامة».')}</p>
+              <p className="sidemenu__empty">{t('لا توجد علامات بعد. اضغط ضغطًا مطولًا على آية ثم «علامة».')}</p>
             ))}
         </div>
 
-        {/* شريط التبويبات أسفل القائمة (بطلب صاحب المشروع)، فيُبدَّل بينها بالإبهام */}
+        {/* شريط التبويبات أسفل القائمة (بطلب صاحب المشروع)، فيُبدل بينها بالإبهام */}
         <nav className="sidemenu__tabs" role="tablist" aria-label={t('أقسام القائمة')}>
           {TABS.map((x) => (
             <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>
@@ -248,7 +248,7 @@ export default function SideMenu({ quran, hafs, open, onGoto, onClose, onReadWir
   );
 }
 
-// صفّ ملاحظة: يُنقل بالضغط على نصّها، وتُعدَّل بزرّ القلم وتُحذف بزرّ السلة
+// صف ملاحظة: يُنقل بالضغط على نصها، وتُعدل بزر القلم وتُحذف بزر السلة
 // سطر الملاحظة (٢٠٢٦-١١-١٥، «تطوير الملاحظات»): اسم الآية وبداية التعليق، وعلامة «الآية مُدرجة» إن
 // أُدرجت، ثم مشاركة وتعديل وحذف. والتعديل يفتح بطاقة الملاحظة نفسها (بدل خانة داخل القائمة)
 // vs: آيات المصحف المعروض المقابلة لآية الملاحظة (واحدة، أو اثنتان في ورش حيث تنقسم آية حفص)، noteKey: آية حفص
@@ -256,7 +256,7 @@ function NoteRow({ quran, vs, noteKey, note, onGoto, onEdit, onToast }) {
   const share = async () => {
     const result = await shareText(noteShareText(quran, vs, note));
     if (result === 'copied') onToast(t('نُسخت الملاحظة'));
-    else if (result === 'failed') onToast(t('تعذّرت المشاركة'));
+    else if (result === 'failed') onToast(t('تعذرت المشاركة'));
   };
   return (
     <li className="sidemenu__row">
@@ -282,8 +282,8 @@ function NoteRow({ quran, vs, noteKey, note, onGoto, onEdit, onToast }) {
   );
 }
 
-// داخل العلامة (٢٠٢٦-١١-١٤): اسمها ولونها، وزرّ إعداداتها (الاسم واللون والنوع والحذف)، ثم آياتها
-// بترتيب المصحف: الضغط على الآية ينقل إليها، وزرّ ✕ يزيلها من العلامة بعد تأكيد (بطلب صاحب المشروع)
+// داخل العلامة (٢٠٢٦-١١-١٤): اسمها ولونها، وزر إعداداتها (الاسم واللون والنوع والحذف)، ثم آياتها
+// بترتيب المصحف: الضغط على الآية ينقل إليها، وزر ✕ يزيلها من العلامة بعد تأكيد (بطلب صاحب المشروع)
 function BookmarkDetail({ quran, b, onBack, onGoto }) {
   const [settings, setSettings] = useState(false);
   const [confirm, setConfirm] = useState(null);
@@ -291,7 +291,7 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
   const verses = useMemo(() => b.verses.map((x) => x.v).sort((x, y) => x - y), [b.verses]);
 
   const save = (values) => {
-    // تحويل المتعددة إلى متنقّلة وفيها أكثر من آية: تأكيد، ثم تبقى آخر آية وُضعت وحدها
+    // تحويل المتعددة إلى متنقلة وفيها أكثر من آية: تأكيد، ثم تبقى آخر آية وُضعت وحدها
     if (!values.multi && b.multi && b.verses.length > 1 && confirm?.kind !== 'single') {
       setConfirm({ kind: 'single', values });
       return;
@@ -343,7 +343,7 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
           <BookmarkForm key={b.id} initial={b} submitLabel={t('حفظ')} onSubmit={save} onCancel={() => (setSettings(false), setConfirm(null))}>
             {confirm?.kind === 'single' && (
               <p className="bmdetail__confirm" role="alert">
-                {t('ستصير العلامة متنقّلة، فتبقى آخر آية وُضعت عليها وحدها وتُزال {n} من آياتها. اضغط «حفظ» مرة أخرى للتأكيد.', {
+                {t('ستصير العلامة متنقلة، فتبقى آخر آية وُضعت عليها وحدها وتُزال {n} من آياتها. اضغط «حفظ» مرة أخرى للتأكيد.', {
                   n: toArabicDigits(b.verses.length - 1),
                 })}
               </p>
@@ -407,7 +407,7 @@ function BookmarkDetail({ quran, b, onBack, onGoto }) {
           ))}
         </ul>
       ) : (
-        <p className="sidemenu__empty">{t('لا آيات في هذه العلامة. اضغط ضغطًا مطوّلًا على آية ثم «علامة» لتضعها عليها.')}</p>
+        <p className="sidemenu__empty">{t('لا آيات في هذه العلامة. اضغط ضغطًا مطولًا على آية ثم «علامة» لتضعها عليها.')}</p>
       )}
     </div>
   );

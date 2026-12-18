@@ -1,4 +1,4 @@
-// معاني الكلمات من «الميسّر في غريب القرآن الكريم» للسور التي لا معاني لها في المذكرات (٢٠٢٦-١١-٢٥):
+// معاني الكلمات من «الميسر في غريب القرآن الكريم» للسور التي لا معاني لها في المذكرات (٢٠٢٦-١١-٢٥):
 // بناؤها (scripts/data/20-muyassar-gharib.mjs) ودمجها في فهرس المعاني (src/lib/study.js ← memoIndex)
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ const W = { ...load('warsh/quran'), memos: load('warsh/memos'), gharib: load('wa
 const at = (q, s, a) => q.verses.findIndex((v) => v.s === s && v.a === a);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-describe('بناء معاني الميسّر', () => {
+describe('بناء معاني الميسر', () => {
   it('السور: ما لا معاني له في المذكرات، الأعراف إلى التحريم', () => {
     expect(gharibSuras(H, H.memos)).toEqual(range(7, 66));
     expect(H.gharib.suras).toEqual(range(7, 66));
@@ -29,7 +29,7 @@ describe('بناء معاني الميسّر', () => {
     expect(data.meanings.length).toBe(7600);
   });
 
-  it('كل كلمة في سورة من سور الميسّر', () => {
+  it('كل كلمة في سورة من سور الميسر', () => {
     const suras = new Set(H.gharib.suras);
     for (const [v] of H.gharib.meanings) expect(suras.has(H.verses[v].s)).toBe(true);
   });
@@ -84,14 +84,14 @@ describe('بناء معاني الميسّر', () => {
   });
 });
 
-describe('فهرس المعاني مع الميسّر', () => {
+describe('فهرس المعاني مع الميسر', () => {
   const ih = memoIndex(H);
 
   it('كل آيات المصحف لها مصدر معانٍ', () => {
     expect(H.verses.every((_, v) => ih.meaningsCovered[v] === 1)).toBe(true);
   });
 
-  it('سور الميسّر: معانيه بلفظ المصحف، وسور المذكرات كما هي', () => {
+  it('سور الميسر: معانيه بلفظ المصحف، وسور المذكرات كما هي', () => {
     const a = at(H, 7, 26);
     expect(ih.gharibOf[a]).toBe(1);
     const words = ih.meaningsOf.get(a);
@@ -108,13 +108,13 @@ describe('فهرس المعاني مع الميسّر', () => {
     }
   });
 
-  it('بلا ملف الميسّر يبقى الفهرس كما كان', () => {
+  it('بلا ملف الميسر يبقى الفهرس كما كان', () => {
     const plain = memoIndex({ ...H, gharib: undefined });
     expect(plain.meaningsCovered[at(H, 7, 26)]).toBe(0);
     expect(plain.meaningsCovered[at(H, 2, 2)]).toBe(1);
   });
 
-  it('ورش: معاني الميسّر على الآيات المقابلة، وكل آياته مغطّاة', () => {
+  it('ورش: معاني الميسر على الآيات المقابلة، وكل آياته مغطّاة', () => {
     const iw = memoIndex(W);
     expect(W.verses.every((_, v) => iw.meaningsCovered[v] === 1)).toBe(true);
     const words = iw.meaningsOf.get(at(W, 7, 26)) ?? [];

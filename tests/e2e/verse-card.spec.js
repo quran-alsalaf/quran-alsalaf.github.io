@@ -1,4 +1,4 @@
-// الضغط المطوّل على آية وبطاقتها وكل خيار فيها
+// الضغط المطول على آية وبطاقتها وكل خيار فيها
 import { test, expect } from '@playwright/test';
 import { clickDock, copied, downloadedTafsir, longPress, openApp, stored, word } from './helpers.js';
 
@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
 });
 
-test('الضغط المطوّل يفتح مربعًا كبيرًا بمربعاته الثمانية ويظلّل الآية', async ({ page }) => {
+test('الضغط المطول يفتح مربعًا كبيرًا بمربعاته الثمانية ويظلّل الآية', async ({ page }) => {
   await longPress(page, 2);
   const box = page.getByRole('dialog', { name: 'الفاتحة: ٣' });
   await expect(box.locator('.vbox__head')).toContainText('الفاتحة: ٣');
@@ -40,7 +40,7 @@ test('الضغط المطوّل يفتح مربعًا كبيرًا بمربعا�
   // النقر خارجه يغلقه
   await page.locator('.vmenu__backdrop').click({ position: { x: 5, y: 5 } });
   await expect(page.locator('.vmenu')).toHaveCount(0);
-  // وزرّ ✕ يغلقه
+  // وزر ✕ يغلقه
   await longPress(page, 2);
   await page.locator('.vbox').getByRole('button', { name: 'إغلاق' }).click();
   await expect(page.locator('.vmenu')).toHaveCount(0);
@@ -85,16 +85,16 @@ test('تفسير: التفسير المختار وحده للآية، والتب
   await page.getByRole('menuitem', { name: 'تفسير' }).click();
   const card = page.getByRole('dialog', { name: 'التفسير' });
   await expect(card.locator('.vcard__head')).toContainText('الفاتحة: ٢');
-  // الميسّر افتراضيًّا، تفسير واحد
-  await expect(card.locator('.tpick__btn')).toHaveText('الميسّر');
-  await expect(card.locator('.vcard__credit')).toHaveText('التفسير الميسّر');
+  // الميسر افتراضيًا، تفسير واحد
+  await expect(card.locator('.tpick__btn')).toHaveText('الميسر');
+  await expect(card.locator('.vcard__credit')).toHaveText('التفسير الميسر');
   await expect(card).not.toContainText('المختصر في تفسير القرآن الكريم');
 
   await card.locator('.tpick__btn').click();
   await card.getByRole('option', { name: /السعدي/ }).click();
   await expect(card.locator('.tpick__btn')).toHaveText('السعدي');
   await expect(card.locator('.vcard__content')).toContainText('الثناء على الله');
-  await expect(card).not.toContainText('التفسير الميسّر');
+  await expect(card).not.toContainText('التفسير الميسر');
 
   // Esc يغلق القائمة وحدها أولًا
   await card.locator('.tpick__btn').click();
@@ -105,7 +105,7 @@ test('تفسير: التفسير المختار وحده للآية، والتب
   await expect(page.locator('.vmenu')).toHaveCount(0);
 
   // الاختيار نفسه في صفحات المحتوى، والمرة القادمة تُفتح البطاقة عليه
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await expect(page.locator('section.study .tpick__btn')).toHaveText('السعدي');
 });
 
@@ -124,10 +124,10 @@ test('معاني الكلمات والعمل بالآيات (متوفران لل
   await expect(page.locator('.vmenu')).toHaveCount(0);
 });
 
-// خارج نطاق المذكرات (٢٠٢٦-١١-٢٥): المعاني من الميسّر ومصدره تحتها، والعمل بالآيات برسالة عدم التوفر.
+// خارج نطاق المذكرات (٢٠٢٦-١١-٢٥): المعاني من الميسر ومصدره تحتها، والعمل بالآيات برسالة عدم التوفر.
 // و«العمل بالآيات» صار للمصحف كله (٢٠٢٦-١٢-٠٧، أقسامه o: 'amal' في memos.json)، فلا آية بلا قسم «عمل» إلا إذا
 // خلا منها الملف: تُحذف هنا أقسامه المضافة وتوجيهاتها، فتبقى رسالة عدم التوفر مختبَرة
-test('خارج نطاق المذكرات: معاني الميسّر، والعمل بالآيات غير متوفر', async ({ page }) => {
+test('خارج نطاق المذكرات: معاني الميسر، والعمل بالآيات غير متوفر', async ({ page }) => {
   await page.route('**/data/memos.json', async (route) => {
     const memos = await (await route.fetch()).json();
     memos.sections = memos.sections.filter((s) => s.o !== 'amal');
@@ -192,7 +192,7 @@ test('تفسير ومعاني وعمل: البطاقة بالمحتوى وحده
   }
 });
 
-test('فوائد (٢٠٢٦-١١-٢٢): فوائد الآية وحدها وزرّ نسخها، بلا الفوائد العامة عن السورة ولا وسم الموضوع', async ({ page }) => {
+test('فوائد (٢٠٢٦-١١-٢٢): فوائد الآية وحدها وزر نسخها، بلا الفوائد العامة عن السورة ولا وسم الموضوع', async ({ page }) => {
   await longPress(page, 4);
   await page.getByRole('menuitem', { name: 'فوائد' }).click();
   const card = page.getByRole('dialog', { name: 'الفوائد' });
@@ -207,7 +207,7 @@ test('فوائد (٢٠٢٦-١١-٢٢): فوائد الآية وحدها وزرّ
   await expect(card.locator('.study__box--verse')).toHaveCount(0);
   await card.getByRole('button', { name: 'نسخ' }).click();
   const text = await copied(page);
-  // فائدة الختمة الأولى أولًا (صورة السعدي)، والكلمات الملوّنة فيها بلا علامتيها
+  // فائدة الختمة الأولى أولًا (صورة السعدي)، والكلمات الملونة فيها بلا علامتيها
   expect(text.startsWith('أي: نخصّك وحدك بالعبادة والاستعانة')).toBe(true);
   expect(text).not.toMatch(/[⸨⸩]/);
   expect(text).toContain('\n\nقال السعدي رحمه الله:\nذَكر الاستعانة');

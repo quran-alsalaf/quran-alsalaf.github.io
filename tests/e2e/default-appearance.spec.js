@@ -1,4 +1,4 @@
-// المظهر الافتراضي عند أول فتح: «بيج» و«ذهبي عنبري» أيًّا كان وضع الجهاز
+// المظهر الافتراضي عند أول فتح: «بيج» و«ذهبي عنبري» أيًا كان وضع الجهاز
 import { test, expect } from '@playwright/test';
 import { clickTopbar, prepare, waitMushaf } from './helpers.js';
 

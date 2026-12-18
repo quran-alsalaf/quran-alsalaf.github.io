@@ -1,5 +1,5 @@
 // بيانات المستخدم على جهازه وحده (الفصل ٧): الملاحظات، والعلامات المرجعية، والنطاق المحدد.
-// بلا حسابات ولا خادم. وكل تغيير يُعلَن بحدث واحد، فيتحدّث كل ما يعرضها (useUserData).
+// بلا حسابات ولا خادم. وكل تغيير يُعلَن بحدث واحد، فيتحدث كل ما يعرضها (useUserData).
 import { useEffect, useState } from 'react';
 import { isNative, shareText as nativeShareText } from './native.js';
 import { num, t } from './i18n.js';
@@ -29,7 +29,7 @@ function write(key, value) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-// ---------- الملاحظات: واحدة لكل آية، بلا حدّ لعددها ----------
+// ---------- الملاحظات: واحدة لكل آية، بلا حد لعددها ----------
 // الشكل المحفوظ: { آية: نص } — أو { آية: { text, verse: true } } إن أُدرجت الآية في الملاحظة
 // (٢٠٢٦-١١-١٥، «تطوير الملاحظات»). والملاحظات القديمة نصوص فتُقرأ كما هي بلا آية مُدرجة.
 export const readNotes = () => read(NOTES_KEY, {});
@@ -51,14 +51,14 @@ export function setNote(v, text, verse = false) {
   write(NOTES_KEY, notes);
 }
 
-// ---------- العلامات المرجعية: بلا حدّ لعددها (٢٠٢٦-١١-١٤) ----------
+// ---------- العلامات المرجعية: بلا حد لعددها (٢٠٢٦-١١-١٤) ----------
 // لكل علامة اسم يختاره المستخدم، ولون من ٤٠ لونًا جاهزًا، ونوع من اثنين:
-//   • متنقّلة (multi: false): في آية واحدة من المصحف كله؛ وضعها على آية أخرى ينقلها إليها.
-//   • متعددة (multi: true): في أي عدد من الآيات، ولا يزول منها شيء تلقائيًّا.
-// وتجتمع العلامات على الآية الواحدة، وتُظلَّل الآية بلون آخر علامة وُضعت عليها (at: ترتيب الوضع).
+//   • متنقلة (multi: false): في آية واحدة من المصحف كله؛ وضعها على آية أخرى ينقلها إليها.
+//   • متعددة (multi: true): في أي عدد من الآيات، ولا يزول منها شيء تلقائيًا.
+// وتجتمع العلامات على الآية الواحدة، وتُظلل الآية بلون آخر علامة وُضعت عليها (at: ترتيب الوضع).
 // الشكل المحفوظ: [{ id, name, color: '#rrggbb', multi, verses: [{ v, at }] }]
 
-// عشرة ألوان أساسية، لكلٍّ أربع درجات من الفاتح إلى الغامق؛ والثالثة هي ألوان العلامات القديمة نفسها
+// عشرة ألوان أساسية، لكلٍ أربع درجات من الفاتح إلى الغامق؛ والثالثة هي ألوان العلامات القديمة نفسها
 export const BOOKMARK_HUES = [
   { name: 'أحمر', shades: ['#f1948a', '#e74c3c', '#c0392b', '#922b21'] },
   { name: 'برتقالي', shades: ['#f8c471', '#eb984e', '#e67e22', '#ba4a00'] },
@@ -84,7 +84,7 @@ export const colorName = (hue, shade) =>
 // ألوان العلامات القديمة (حتى ٢٠٢٦-١١-١٤) برقمها، لتحويلها إلى الشكل الجديد
 const OLD_COLORS = ['#c0392b', '#d4a017', '#3f8f3f', '#2e7bc4', '#8e44ad', '#e67e22', '#16a085', '#d35486', '#6d4c41', '#607d8b'];
 
-// العلامة القديمة { id, v, color: رقم, name } تصير متنقّلة باسمها ولونها وآيتها
+// العلامة القديمة { id, v, color: رقم, name } تصير متنقلة باسمها ولونها وآيتها
 function upgrade(b, i) {
   if (Array.isArray(b?.verses)) return b;
   return {
@@ -136,7 +136,7 @@ export function createBookmark({ name, color, multi }, v) {
   return b.id;
 }
 
-// وضع علامة على آية: المتنقّلة تنتقل إليها، والمتعددة تُضاف إليها الآية.
+// وضع علامة على آية: المتنقلة تنتقل إليها، والمتعددة تُضاف إليها الآية.
 // وإن كانت عليها أصلًا صارت آخر علامة وُضعت عليها (فيظهر لونها). النتيجة: 'placed' | 'moved'
 export function placeBookmark(id, v) {
   const list = readBookmarks();
@@ -159,7 +159,7 @@ export function unplaceBookmark(id, v) {
 }
 
 // تعديل اسم العلامة أو لونها أو نوعها. والاسم الفارغ يُبقي القديم.
-// وتحويل المتعددة إلى متنقّلة يُبقي آخر آية وُضعت فقط
+// وتحويل المتعددة إلى متنقلة يُبقي آخر آية وُضعت فقط
 export function updateBookmark(id, { name, color, multi }) {
   const list = readBookmarks();
   const b = list.find((x) => x.id === id);
@@ -186,7 +186,7 @@ export function bookmarksAt(list, v) {
     .map((x) => x.b);
 }
 
-// لون تظليل كل آية معلّمة: لون آخر علامة وُضعت عليها. Map { آية ⇐ لون }، تُحسب مرة لكل قائمة
+// لون تظليل كل آية معلمة: لون آخر علامة وُضعت عليها. Map { آية ⇐ لون }، تُحسب مرة لكل قائمة
 const shadesCache = new WeakMap();
 export function bookmarkShades(list) {
   if (!list) return new Map();
@@ -207,8 +207,8 @@ export function bookmarkShades(list) {
 // ---------- المقداران المحددان: [أول آية، آخر آية] أو بدايته وحدها ----------
 // مقداران مستقلان تمامًا (٢٠٢٦-١١-١٠): مقدار الاستماع، ومقدار صفحات المحتوى (التفسير ومعاني
 // الكلمات والعمل بالآيات، ويتبعه منذ ٢٠٢٦-١١-١١ إخفات ما خارجه في المصحف ولو أثناء الاستماع).
-// ويبقى كلٌّ حتى يُلغى بـ✕.
-// ومفتاح مقدار الاستماع هو مفتاح المقدار القديم، فيبقى ما حدّده المستخدم من قبل.
+// ويبقى كلٌ حتى يُلغى بـ✕.
+// ومفتاح مقدار الاستماع هو مفتاح المقدار القديم، فيبقى ما حدده المستخدم من قبل.
 export const readRange = () => read(RANGE_KEY, null);
 export const saveRange = (range) => write(RANGE_KEY, range);
 export const readContentRange = () => read(CONTENT_RANGE_KEY, null);
@@ -216,7 +216,7 @@ export const saveContentRange = (range) => write(CONTENT_RANGE_KEY, range);
 
 const snapshot = () => ({ notes: readNotes(), bookmarks: readBookmarks(), range: readRange(), contentRange: readContentRange() });
 
-// تتحدّث عند أي تغيير في بيانات المستخدم
+// تتحدث عند أي تغيير في بيانات المستخدم
 export function useUserData() {
   const [data, setData] = useState(snapshot);
   useEffect(() => {
@@ -227,7 +227,7 @@ export function useUserData() {
   return data;
 }
 
-// نسخ نصّ للمشاركة، مع بديل للمتصفحات التي لا تتيح واجهة الحافظة
+// نسخ نص للمشاركة، مع بديل للمتصفحات التي لا تتيح واجهة الحافظة
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -252,7 +252,7 @@ export async function shareText(text) {
     try {
       return await nativeShareText(text);
     } catch {
-      // تعذّرت المشاركة: يُنسخ النص بدلها
+      // تعذرت المشاركة: يُنسخ النص بدلها
     }
   } else if (typeof navigator !== 'undefined' && navigator.share) {
     try {

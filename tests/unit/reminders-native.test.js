@@ -1,6 +1,6 @@
-// تذكير الختمة داخل تطبيق أندرويد (الجلسة ٣ أ): «التذكير اليومي» في نموذج الختمة ملغى افتراضيًّا، وتفعيله يطلب
-// إذن الإشعارات ثم يظهر منتقي الوقت، ورفض الإذن يبقيه ملغى مع زرّ إعدادات الجهاز؛ والإشعارات تُرسل إلى أندرويد
-// عند تغيّر الختمة وحده — src/lib/reminders.js، src/components/ReminderField.jsx
+// تذكير الختمة داخل تطبيق أندرويد (الجلسة ٣ أ): «التذكير اليومي» في نموذج الختمة ملغى افتراضيًا، وتفعيله يطلب
+// إذن الإشعارات ثم يظهر منتقي الوقت، ورفض الإذن يبقيه ملغى مع زر إعدادات الجهاز؛ والإشعارات تُرسل إلى أندرويد
+// عند تغير الختمة وحده — src/lib/reminders.js، src/components/ReminderField.jsx
 import React, { createElement as h, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ beforeEach(async () => {
 });
 
 describe('الإرسال إلى أندرويد', () => {
-  it('يُرسل إشعارات الأنواع الخمسة، ولا يعيد إرسال الجدول نفسه، ويعيده إذا تغيّر', () => {
+  it('يُرسل إشعارات الأنواع الخمسة، ولا يعيد إرسال الجدول نفسه، ويعيده إذا تغير', () => {
     const now = new Date(2026, 10, 20, 9, 0);
     const wird = K.startWird('days', 30, '2026-11-20', '20:00');
     R.syncReminders({ wird, hifz: null, hafs: Q, now });
@@ -60,7 +60,7 @@ describe('الإرسال إلى أندرويد', () => {
     expect(sets()[4].items).toEqual([]); // وبلا ختمة «الحفظ والتدبر»
     R.syncReminders({ wird, hifz: null, hafs: Q, now });
     expect(sets()).toHaveLength(5);
-    // أتمّ ورده: يُعاد إرسال الورد من الغد، ويُزال إشعار اليوم إن كان ظاهرًا
+    // أتم ورده: يُعاد إرسال الورد من الغد، ويُزال إشعار اليوم إن كان ظاهرًا
     K.completeWird('2026-11-20');
     R.syncReminders({ wird: K.readWird(), hifz: null, hafs: Q, now });
     expect(sets()).toHaveLength(6);
@@ -118,7 +118,7 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
-  it('ملغى افتراضيًّا، وتفعيله يطلب الإذن ثم يظهر منتقي الوقت على ٨ م، والختمة تُحفظ بالوقت المختار', async () => {
+  it('ملغى افتراضيًا، وتفعيله يطلب الإذن ثم يظهر منتقي الوقت على ٨ م، والختمة تُحفظ بالوقت المختار', async () => {
     await render();
     // داخل التطبيق: خطوة التذكير بين العدد والملخص، فالخطوات أربع
     expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٤');
@@ -154,7 +154,7 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
     expect(el.textContent).toContain('التذكير اليومي: ٥:٣٠ ص');
   });
 
-  it('رفض الإذن: يبقى «بلا تذكير» ومعه شرح وزرّ إعدادات الجهاز', async () => {
+  it('رفض الإذن: يبقى «بلا تذكير» ومعه شرح وزر إعدادات الجهاز', async () => {
     fake.granted = false;
     await render();
     await nextUntil('reminder');
@@ -189,7 +189,7 @@ describe('«التذكير اليومي» في نموذج الختمة', () => {
     await render();
     await act(() => button('إضافة ختمة').click());
     await act(() => el.querySelector('.chooser__item[data-type="hifz"]').click());
-    // خطوات الحفظ ثمان (منها طريقة التحديد والتذكير)، وشاشة الاختيار قبلها لا تُعدّ
+    // خطوات الحفظ ثمان (منها طريقة التحديد والتذكير)، وشاشة الاختيار قبلها لا تُعد
     expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ١ من ٨');
     await nextUntil('reminder');
     expect(el.querySelector('.steps__count').textContent).toBe('الخطوة ٧ من ٨');

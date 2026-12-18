@@ -18,7 +18,7 @@ async function open(page, storage = {}) {
 }
 
 // دائرة المهمة في البطاقة («ورد اليوم» أو «الورد التالي»)، و«التفاصيل» المطوية
-const check = (card) => card.getByRole('button', { name: /سجّل أنك أتممت/ });
+const check = (card) => card.getByRole('button', { name: /سجل أنك أتممت/ });
 const details = (card) => card.getByRole('button', { name: 'التفاصيل' }).click();
 // نموذج الإنشاء خطوات (الجزء ٢): الخطوة الظاهرة، و«التالي» و«رجوع»
 const stepOf = (page) => side(page).locator('.steps');
@@ -270,7 +270,7 @@ test('إتمام الورد من البطاقة، والتأخر والتقدم 
   await expect(card).toContainText('الجمعة ١١ ديسمبر ٢٠٢٦م');
   for (let i = 0; i < 3; i++) await check(card).click();
   await expect(card).toContainText('أتممت ورد اليوم');
-  // ورد اليوم ✓ بصفحاته، وتحته «الورد التالي» لمن يتقدّم
+  // ورد اليوم ✓ بصفحاته، وتحته «الورد التالي» لمن يتقدم
   await expect(card.locator('.task--done')).toContainText('من الصفحة ٤١ إلى ٦٠');
   await expect(card.locator('.task').last()).toContainText('الورد التالي');
   await expect(card.locator('.task').last()).toContainText('من الصفحة ٦١ إلى ٨٠');
@@ -375,7 +375,7 @@ test('الدائرة تسجّل الورد، و«تراجع» يعيده كما 
   await open(page, { 'hq.sideTab': 'khatma', 'hq.khatmas': wird() });
   await clickTopbar(page, 'القائمة');
   const card = side(page).locator('.khatma__card');
-  // مهمة واحدة بزرّ واحد، و«التفاصيل» مطوية
+  // مهمة واحدة بزر واحد، و«التفاصيل» مطوية
   await expect(card.locator('.task')).toHaveCount(1);
   await expect(card.locator('.task').getByRole('button')).toHaveCount(2); // الدائرة و«اقرأ»
   await expect(card.getByRole('button', { name: 'التفاصيل' })).toHaveAttribute('aria-expanded', 'false');
@@ -417,7 +417,7 @@ test('خطوات الإنشاء: «رجوع» يبقي ما اختير، وسط�
   await nextTo(page, 'count');
   await expect(side(page).getByRole('radio', { name: '٧ أيام' })).toHaveAttribute('aria-checked', 'true');
 
-  // من الملخص: الخطوة بزرّ «العودة إلى الملخص» وبلا «رجوع»
+  // من الملخص: الخطوة بزر «العودة إلى الملخص» وبلا «رجوع»
   await next(page);
   await side(page).locator('.steps__row').filter({ hasText: 'عدد الأيام' }).click();
   await expect(stepOf(page)).toHaveAttribute('data-step', 'count');

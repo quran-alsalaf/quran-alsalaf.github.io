@@ -2,7 +2,7 @@
 // المحتوى ومقدارها، والعلامات والملاحظات مشتركة بين الروايتين (محفوظة بترقيم حفص)
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { QURAN, clickDock, clickTopbar, closeSettingsPanel, openApp, openCustomSettings, stored, toArabic } from './helpers.js';
+import { QURAN, clickDock, clickTopbar, closeSettingsPanel, openApp, openSettingsPanel, stored, toArabic } from './helpers.js';
 import { muyassarPlain } from '../../src/lib/study.js';
 
 const W = JSON.parse(readFileSync(new URL('../../public/data/warsh/quran.json', import.meta.url), 'utf8'));
@@ -15,7 +15,7 @@ const wword = (page, v) => page.locator(`.sheet--current .mushaf-page--warsh .w[
 const hword = (page, v) => page.locator(`.sheet--current .mushaf-page:not(.mushaf-page--warsh) .w[data-v="${v}"]`).first();
 const toast = (page) => page.locator('.toast');
 const side = (page) => page.locator('.sidemenu');
-const study = (page) => page.getByRole('dialog', { name: 'التدبّر' });
+const study = (page) => page.getByRole('dialog', { name: 'التدبر' });
 
 async function openWarsh(page, storage = {}) {
   await openApp(page, { 'hq.riwayah': 'warsh', 'hq.page': '1', ...storage });
@@ -45,7 +45,7 @@ async function pickWarsh(page, s, a) {
 }
 
 async function switchTo(page, name) {
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await page.getByRole('radiogroup', { name: 'الرواية' }).getByRole('radio', { name }).click();
   await closeSettingsPanel(page);
 }
@@ -80,7 +80,7 @@ test('علامة وملاحظة من ورش تُحفظان بترقيم حفص �
   await longPressWarsh(page, w(1, 3));
   await page.getByRole('menuitem', { name: 'علامة' }).click();
   await page.locator('.vbox').getByRole('button', { name: 'علامة جديدة' }).click();
-  await page.locator('.vbox').getByRole('button', { name: 'إنشاء ووضعها على الآية' }).click();
+  await page.locator('.vbox').getByRole('button', { name: 'إنشاء العلامة ووضعها على الآية' }).click();
   await expect(toast(page)).toHaveText('وُضعت علامة «علامة ١»');
   expect((await stored(page, 'hq.bookmarks'))[0].verses.map((x) => x.v)).toEqual([h(1, 4)]);
   await expect(wword(page, w(1, 3))).toHaveClass(/w--mark/);
@@ -116,7 +116,7 @@ test('آية ورش تقابل آيتين من حفص: ملاحظتاهما تظ
   await card.getByRole('button', { name: 'حفظ' }).click();
   expect(await stored(page, 'hq.notes')).toEqual({ [h(2, 1)]: 'الأولى معدّلة', [h(2, 2)]: 'الثانية' });
 
-  // ومن القائمة: كلٌّ منهما بسطره، والتعديل يفتح ملاحظته هو
+  // ومن القائمة: كلٌ منهما بسطره، والتعديل يفتح ملاحظته هو
   await clickTopbar(page, 'القائمة');
   await side(page).getByRole('tab', { name: 'الملاحظات' }).click();
   await expect(side(page).locator('.sidemenu__row')).toHaveCount(2);
@@ -127,7 +127,7 @@ test('آية ورش تقابل آيتين من حفص: ملاحظتاهما تظ
 
 test('التفسير والمعاني والعمل في مربع الآية بترقيم ورش', async ({ page }) => {
   await openWarsh(page);
-  // الفاتحة ١ في ورش: تفسير البسملة ثم «الحمد لله» (الميسّر، الافتراضي)
+  // الفاتحة ١ في ورش: تفسير البسملة ثم «الحمد لله» (الميسر، الافتراضي)
   await longPressWarsh(page, w(1, 1));
   const box = page.getByRole('dialog', { name: 'الفاتحة: ١' });
   await box.getByRole('menuitem', { name: 'تفسير' }).click();
@@ -154,7 +154,7 @@ test('التفسير والمعاني والعمل في مربع الآية بت
 
 test('صفحات المحتوى في ورش: آيات الصفحة بنص ورش، والمقدار يُحفظ بترقيم حفص ويُخفت ما خارجه', async ({ page }) => {
   await openWarsh(page);
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await expect(study(page)).toBeVisible();
   const items = study(page).locator('.study__item');
   await expect(items.first().locator('.study__box--verse')).toHaveText(W.verses[w(1, 1)].t.join(' '));

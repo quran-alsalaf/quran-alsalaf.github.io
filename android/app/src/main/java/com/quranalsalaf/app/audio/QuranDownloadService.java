@@ -281,7 +281,7 @@ public class QuranDownloadService extends Service {
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, tr("إيقاف", "Pause"), pausePi);
+            .addAction(0, tr("إيقاف مؤقت", "Pause"), pausePi);
         if (waiting) {
             b.setSmallIcon(android.R.drawable.stat_sys_warning);
             b.setContentText(tr("متوقف لانقطاع الاتصال، ويُستأنف وحده إذا رجع", "Paused: no connection. It resumes by itself when you're back online"));

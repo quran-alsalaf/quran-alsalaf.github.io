@@ -39,7 +39,7 @@ beforeEach(async () => {
 
 describe('المشاركة', () => {
   it('النص المعتمد، ورابط المتجر داخل التطبيق ورابط الموقع في الموقع', () => {
-    expect(F.SHARE_TEXT).toBe('قرآن السلف — المصحف على نهج السلف في تلقّي القرآن.');
+    expect(F.SHARE_TEXT).toBe('قرآن السلف — المصحف على نهج السلف في تلقي القرآن.');
     expect(F.shareMessage(true)).toBe(`${F.SHARE_TEXT}\nhttps://play.google.com/store/apps/details?id=com.quranalsalaf.app`);
     expect(F.shareMessage(false)).toBe(`${F.SHARE_TEXT}\nhttps://quran-alsalaf.github.io/`);
   });
@@ -48,23 +48,16 @@ describe('المشاركة', () => {
 describe('التواصل', () => {
   it('رسالة التنبيه والرقم كما اعتُمدا', () => {
     expect(F.CONTACT_NOTE).toBe(
-      'هذا التطبيق تم إنشاؤه بمساعدة الذكاء الاصطناعي، فإذا وجدت أي أخطاء أو كانت لديك اقتراحات فتواصل معنا من فضلك.'
+      'تمت برمجة هذا التطبيق بمساعدة الذكاء الاصطناعي. أما نص المصحف والتفاسير فمن مصادرها المعتمدة. فإن وجدت خطأ أو كان لديك اقتراح فتواصل معنا.'
     );
     expect(F.WHATSAPP_SHOWN).toBe('0548470724');
   });
 
-  it('سطر المعلومات: نسخة التطبيق والجهاز والرواية، وفي الموقع «الموقع»', () => {
-    expect(F.contactInfo({ native: true, version: '1.0', manufacturer: 'samsung', model: 'SM-A546E', android: '14', riwayah: 'warsh' })).toBe(
-      'قرآن السلف 1.0 (أندرويد 14 · samsung SM-A546E) · رواية ورش'
-    );
-    expect(F.contactInfo({ native: true, riwayah: 'hafs' })).toBe('قرآن السلف (أندرويد) · رواية حفص');
-    expect(F.contactInfo({ native: false, riwayah: null })).toBe('قرآن السلف (الموقع) · رواية حفص');
-  });
-
   it('رابط واتساب بالرقم الدولي والرسالة الجاهزة', () => {
-    const text = F.contactMessage({ native: false, riwayah: 'hafs' });
-    expect(text.startsWith('السلام عليكم،')).toBe(true);
-    expect(text.endsWith('قرآن السلف (الموقع) · رواية حفص')).toBe(true);
+    // «السلام عليكم،» وحدها، بلا سطر الجهاز والنسخة والرواية (٢٠٢٦-١٢-١٨، بقرار صاحب المشروع)
+    const text = F.contactMessage();
+    expect(text).toBe('السلام عليكم،');
+    expect(F.contactInfo).toBeUndefined();
     const url = new URL(F.whatsappUrl(text));
     expect(url.origin + url.pathname).toBe('https://wa.me/966548470724');
     expect(url.searchParams.get('text')).toBe(text);
@@ -103,7 +96,7 @@ describe('موعد نافذة التقييم', () => {
     expect(F.rateDue({ first: now, asked: true }, { now: now + 30 * DAY })).toBe(false);
     expect(F.rateDue({ first: now, asked: true }, { now, task: true })).toBe(false);
   });
-  it('أول استعمال يُسجَّل مرة ولا يتغيّر بعدها', () => {
+  it('أول استعمال يُسجل مرة ولا يتغير بعدها', () => {
     F.noteFirstUse(now);
     F.noteFirstUse(now + DAY);
     expect(F.readRate()).toEqual({ first: now });
@@ -157,7 +150,7 @@ describe('useRatePrompt', () => {
   const wait = (ms) => act(() => vi.advanceTimersByTime(ms));
   const reviews = () => fake.calls.filter((c) => c === 'requestReview').length;
 
-  it('أول فتح: يُسجَّل أول استعمال ولا نافذة', async () => {
+  it('أول فتح: يُسجل أول استعمال ولا نافذة', async () => {
     await render();
     await wait(60_000);
     expect(reviews()).toBe(0);

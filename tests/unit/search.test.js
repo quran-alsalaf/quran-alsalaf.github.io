@@ -19,7 +19,7 @@ describe('البحث بالأرقام', () => {
     expect(parseNumber('')).toBeNull();
   });
 
-  it('٣: الصفحة ثم السورة (آل عمران) ثم الجزء، كلٌّ بصفحته', () => {
+  it('٣: الصفحة ثم السورة (آل عمران) ثم الجزء، كلٌ بصفحته', () => {
     const r = search(index, '٣');
     expect(r.numbers).toEqual([
       { kind: 'page', n: 3, page: 3 },
@@ -52,7 +52,7 @@ describe('البحث بالأرقام', () => {
     expect(search(index, '0').numbers).toEqual([]);
   });
 
-  it('الرقم مع كلمات يبقى بحثًا نصيًّا', () => {
+  it('الرقم مع كلمات يبقى بحثًا نصيًا', () => {
     expect(search(index, 'البقرة 255').numbers).toBeUndefined();
     expect(search(index, 'البقرة').suras).toEqual([2]);
   });
@@ -113,7 +113,7 @@ describe('البحث بالسورة ورقم الآية', () => {
     expect(search(index, '114:6').refs[0].i).toBe(QURAN.verses.length - 1);
   });
 
-  it('ما لا سورة له يبقى كما كان: بحثًا نصيًّا', () => {
+  it('ما لا سورة له يبقى كما كان: بحثًا نصيًا', () => {
     expect(search(index, 'قل هو الله 1').refs).toBeUndefined();
     expect(search(index, '115:1').refs).toBeUndefined();
     expect(search(index, 'الحمد لله').refs).toBeUndefined();

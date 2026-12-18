@@ -53,9 +53,9 @@ import './Khatma.css';
   • HifzForm: الإنشاء خطوات (الجزء ٢، PlanSteps.jsx: الاتجاه، والبداية والنهاية و«لا أراجع ما قبل البداية»،
     وطريقة التحديد (٢٠٢٦-١٢-٠٩: «مقدار كل يوم» أو «أختم في مدة»)، والحفظ اليومي بالأسطر أو المدة بالأشهر،
     والمراجعتان، والتذكير، ثم الملخص) وتعديل الخطة شاشة واحدة (طريقة التحديد والحفظ اليومي والمراجعتان وحدها).
-  • HifzCard: التقدّم والمحفوظ، وخطوات اليوم الثلاث أسطرًا: المراجعة البعيدة، والمراجعة القريبة، وحفظ الورد. لكل
-    خطوة زرّ يفتح صفحتها (HifzPage) ودائرة تسجّلها لمن سمّع على شيخ أو من مصحف ورقي (ومعها «تراجع»)، و✓ إذا
-    أُتمّت اليوم؛ ثم «التفاصيل» المطوية (KhatmaTasks.jsx).
+  • HifzCard: التقدم والمحفوظ، وخطوات اليوم الثلاث أسطرًا: المراجعة البعيدة، والمراجعة القريبة، وحفظ الورد. لكل
+    خطوة زر يفتح صفحتها (HifzPage) ودائرة تسجلها لمن سمع على شيخ أو من مصحف ورقي (ومعها «تراجع»)، و✓ إذا
+    أُتمت اليوم؛ ثم «التفاصيل» المطوية (KhatmaTasks.jsx).
   • HifzFinished: بعد الختم.
   الخطة بترقيم حفص (hafs)، وتُعرض بترقيم المصحف المعروض (quran) — في ورش بما يقابلها.
 */
@@ -165,7 +165,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel }) {
     setMode(m);
     setModeChanged(true);
   };
-  // الحقول: كلٌّ خطوة في الإنشاء، وتجتمع في «تعديل الخطة». و«label» اسم الحقل (null في الخطوة: سؤالها اسمه)
+  // الحقول: كلٌ خطوة في الإنشاء، وتجتمع في «تعديل الخطة». و«label» اسم الحقل (null في الخطوة: سؤالها اسمه)
   const dirField = (
     <div className="khatma__segment" role="radiogroup" aria-label={t('الاتجاه')}>
       <button type="button" role="radio" aria-checked={dir === 'forward'} onClick={() => switchDir('forward')}>
@@ -425,7 +425,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel }) {
       question: t('بأي اتجاه تحفظ؟'),
       hint: t('اختر ترتيب السور في حفظك.'),
       body: dirField,
-      // تغيير الاتجاه يعيد البداية والنهاية، فمن الملخص تمرّ بهما قبل الرجوع إليه
+      // تغيير الاتجاه يعيد البداية والنهاية، فمن الملخص تمر بهما قبل الرجوع إليه
       primary: { label: steps.nextLabel(dirChanged), onClick: () => (setDirChanged(false), steps.next(dirChanged)) },
     },
     range: {
@@ -438,7 +438,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel }) {
       question: t('كيف تحدد حفظك؟'),
       hint: t('بمقدار تحفظه كل يوم، أو بمدة تختم فيها فيحسب لك حفظ كل يوم.'),
       body: modeField,
-      // تغيير الطريقة يغيّر الخطوة التالية (الأسطر أو المدة)، فمن الملخص تمرّ بها قبل الرجوع إليه
+      // تغيير الطريقة يغير الخطوة التالية (الأسطر أو المدة)، فمن الملخص تمر بها قبل الرجوع إليه
       primary: { label: steps.nextLabel(modeChanged), onClick: () => (setModeChanged(false), steps.next(modeChanged)) },
     },
     lines:
@@ -544,7 +544,7 @@ export function HifzForm({ quran, hafs, k, onDone, onCancel }) {
 }
 
 // إتمام حفظ الورد (من البطاقة أو من صفحته)، ومعه التنبيه إن بقيت مراجعة اليوم (بطلب صاحب المشروع:
-// من يهمل المراجعة ويكتفي بتسجيل الحفظ يُنبَّه إلى أهميتها)
+// من يهمل المراجعة ويكتفي بتسجيل الحفظ يُنبه إلى أهميتها)
 export function finishHifz(hafs, onToast) {
   const k = readState(hafs);
   const result = completeHifz(hafs);
@@ -566,8 +566,8 @@ export function finishReview(hafs, kind, onToast) {
 }
 
 // ---------- أثناء الختمة ----------
-// البطاقة (تنسيق ٢٠٢٦-١١-٢٠): الرأس (التقدّم والحالة والمحفوظ)، ثم التنبيهات، ثم خطوات اليوم الثلاث أسطرًا — لكلٍّ
-// دائرة تسجّلها (ومعها «تراجع») وزرّ يفتح صفحتها — ثم «التفاصيل» المطوية
+// البطاقة (تنسيق ٢٠٢٦-١١-٢٠): الرأس (التقدم والحالة والمحفوظ)، ثم التنبيهات، ثم خطوات اليوم الثلاث أسطرًا — لكلٍ
+// دائرة تسجلها (ومعها «تراجع») وزر يفتح صفحتها — ثم «التفاصيل» المطوية
 export function HifzCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount }) {
   const today = dayKey();
   const s = hifzState(hafs, k, today);
@@ -646,7 +646,7 @@ export function HifzCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount })
                     : t('تبدأ بعد أول ورد تحفظه')
               }
               sub={s.nearDone ? null : nearLabel}
-              action={s.near.length ? { label: t('سمع'), onClick: () => onOpen('near') } : null}
+              action={s.near.length ? { label: t('تسميع'), onClick: () => onOpen('near') } : null}
               onCheck={s.near.length ? record((toast) => finishReview(hafs, 'near', toast)) : null}
             />
           )}

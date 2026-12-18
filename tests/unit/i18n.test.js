@@ -45,7 +45,7 @@ describe('t: الترجمة', () => {
     expect(t('يتبقى {time}', { time: '٣ د' })).toBe('يتبقى ٣ د');
   });
 
-  it('بالإنجليزية يترجم، ويعوّض المتغيرات، وما لا ترجمة له يبقى عربيًّا', () => {
+  it('بالإنجليزية يترجم، ويعوّض المتغيرات، وما لا ترجمة له يبقى عربيًا', () => {
     setLang('en');
     expect(t('الإعدادات')).toBe('Settings');
     expect(t('يتبقى {time}', { time: '3 min' })).toBe('3 min left');
@@ -153,7 +153,7 @@ describe('البحث بالحروف اللاتينية', () => {
     expect(ref('an-nas 1')).toMatchObject({ s: 114, a: 1 });
   });
 
-  it('اسم السورة وحده يجد سورته، والقصير جدًّا لا شيء', () => {
+  it('اسم السورة وحده يجد سورته، والقصير جدًا لا شيء', () => {
     expect(search(index, 'kahf').suras).toEqual([18]);
     expect(search(index, 'Surah Yasin').suras).toEqual([36]);
     expect(search(index, 'fatiha').suras).toEqual([1]);

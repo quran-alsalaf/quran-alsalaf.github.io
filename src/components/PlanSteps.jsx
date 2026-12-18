@@ -5,9 +5,9 @@ import { t } from '../lib/i18n.js';
 
 /*
   نموذج إنشاء الختمة خطوات (تنسيق تبويب الختمة، الجزء ٢، ٢٠٢٦-١١-٢٠) — المنطق في src/lib/planSteps.js.
-  • useSteps: الخطوة الحالية، و«التالي» و«رجوع»، وفتح خطوة من الملخص (فيعود إليه زرّها).
-  • StepCard: بطاقة الخطوة — العنوان ومؤشر الخطوات، والسؤال وجملة شرحه، ثم المحتوى، ثم الزرّان.
-  • SummaryRows: أسطر الملخص، كلٌّ يفتح خطوته.
+  • useSteps: الخطوة الحالية، و«التالي» و«رجوع»، وفتح خطوة من الملخص (فيعود إليه زرها).
+  • StepCard: بطاقة الخطوة — العنوان ومؤشر الخطوات، والسؤال وجملة شرحه، ثم المحتوى، ثم الزران.
+  • SummaryRows: أسطر الملخص، كلٌ يفتح خطوته.
   (ونوع الختمة يُختار قبل الخطوات في شاشة «ختمة جديدة»، KhatmaChooser.jsx، ٢٠٢٦-١٢-٠٩.)
   تستعملها ختمة الورد (KhatmaTab.jsx) وختمة الحفظ (HifzTab.jsx).
 */
@@ -23,10 +23,10 @@ export function useSteps(steps, onCancel) {
     index: steps.indexOf(id),
     total: steps.length,
     fromSummary,
-    // reset: الخطوة غيّرت ما بعدها، فمن الملخص تمرّ به قبل الرجوع إليه
+    // reset: الخطوة غيرت ما بعدها، فمن الملخص تمر به قبل الرجوع إليه
     next: (reset = false) => go(nextStep(steps, id, { fromSummary, reset })),
     nextLabel: (reset = false) => nextLabel(steps, id, { fromSummary, reset }),
-    // «رجوع» في الأولى يلغي الإنشاء (إن كان له إلغاء)، ولا رجوع لمن جاء من الملخص (زرّه يعود إليه)
+    // «رجوع» في الأولى يلغي الإنشاء (إن كان له إلغاء)، ولا رجوع لمن جاء من الملخص (زره يعود إليه)
     canBack: !fromSummary && (prevStep(steps, id) !== null || !!onCancel),
     back: () => {
       const p = prevStep(steps, id);
@@ -40,7 +40,7 @@ export function useSteps(steps, onCancel) {
 export function StepCard({ title, steps, question, hint, children, primary, after, className = '' }) {
   const questionRef = useRef(null);
   const first = useRef(true);
-  // عند تغيّر الخطوة يُنقل التركيز إلى سؤالها (لا عند أول فتح، فلا يُسرق التركيز)
+  // عند تغير الخطوة يُنقل التركيز إلى سؤالها (لا عند أول فتح، فلا يُسرق التركيز)
   useEffect(() => {
     if (first.current) {
       first.current = false;

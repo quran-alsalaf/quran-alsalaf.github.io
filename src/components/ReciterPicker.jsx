@@ -17,21 +17,21 @@ export function sizeText(mb) {
 const pctOf = (it) => (it.total ? Math.floor((it.count / it.total) * 100) : 0);
 
 /*
-  قائمة اختيار القارئ (الفصل ٦): صفحة كاملة تنزلق من الأسفل، بقائمة قرّاء ودائرة اختيار
-  أمام كلٍّ (على نسق تطبيق «آية»)، بدل قائمة منسدلة صغيرة. مقسَّمة إلى مجموعات بعناوين (مجوّد، معلّم،
-  مرتّل) بحسب حقل group في src/data/reciters.json، فلا يُكتب تحت الاسم شيء. ويُخفى منها القارئ الذي لا
+  قائمة اختيار القارئ (الفصل ٦): صفحة كاملة تنزلق من الأسفل، بقائمة قراء ودائرة اختيار
+  أمام كلٍ (على نسق تطبيق «آية»)، بدل قائمة منسدلة صغيرة. مقسمة إلى مجموعات بعناوين (مجود، معلم،
+  مرتل) بحسب حقل group في src/data/reciters.json، فلا يُكتب تحت الاسم شيء. ويُخفى منها القارئ الذي لا
   يشمل تسجيله المقدار الحالي.
-  وفي كل صف زرّ معاينة (٢٠٢٦-١١-١٣) بين الاسم ودائرة الاختيار: يُسمِع «الحمد لله رب العالمين» بصوت
+  وفي كل صف زر معاينة (٢٠٢٦-١١-١٣) بين الاسم ودائرة الاختيار: يُسمِع «الحمد لله رب العالمين» بصوت
   القارئ (previewReciter في src/lib/player.js) ولا يختاره ولا يغلق القائمة؛ وإغلاق القائمة أو اختيار قارئ
-  يوقف المعاينة. أزرار الصف (المعاينة، والتحميل) في .rcpick__tools فوق زرّ الاختيار.
-  وزرّ التحميل (٢٠٢٦-١١-١٤) يحمّل صوت القارئ لكامل القرآن على الجهاز (src/lib/offline.js) بعد تأكيد
-  يذكر حجمه: أثناءه دائرة تقدّم يوقفه الضغط عليها مؤقتًا، ومتوقفًا يُستأنف بالضغط، ومكتملًا علامة ✓
-  لا تُضغط (٢٠٢٦-١١-١٥، بطلب صاحب المشروع: لا حذف لما حُمِّل؛ وكان الضغط عليها يحذفه بعد تأكيد).
+  يوقف المعاينة. أزرار الصف (المعاينة، والتحميل) في .rcpick__tools فوق زر الاختيار.
+  وزر التحميل (٢٠٢٦-١١-١٤) يحمل صوت القارئ لكامل القرآن على الجهاز (src/lib/offline.js) بعد تأكيد
+  يذكر حجمه: أثناءه دائرة تقدم يوقفه الضغط عليها مؤقتًا، ومتوقفًا يُستأنف بالضغط، ومكتملًا علامة ✓
+  لا تُضغط (٢٠٢٦-١١-١٥، بطلب صاحب المشروع: لا حذف لما حُمل؛ وكان الضغط عليها يحذفه بعد تأكيد).
   وحالته مكتوبة تحت الاسم.
-  ولا يظهر فيها إلا قرّاء رواية المصحف المعروض riwayah (٢٠٢٦-١١-١٥، بقرار صاحب المشروع): في ورش قرّاء ورش وحدهم.
-  وداخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠) يحمّل أندرويد نفسه (src/lib/nativeFiles.js)، فيستمر والشاشة مقفلة
+  ولا يظهر فيها إلا قراء رواية المصحف المعروض riwayah (٢٠٢٦-١١-١٥، بقرار صاحب المشروع): في ورش قراء ورش وحدهم.
+  وداخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠) يحمل أندرويد نفسه (src/lib/nativeFiles.js)، فيستمر والشاشة مقفلة
   والتطبيق مغلق، والتأكيد لا يطلب إبقاء التطبيق مفتوحًا. وتحميل قارئ أثناء تحميل غيره يضعه «بالانتظار» (لا
-  «أوقفه أولًا»)، فيبدأ وحده بعد الجاري؛ والضغط على زرّه يخرجه من الانتظار. و«ينتظر الاتصال» إذا انقطع.
+  «أوقفه أولًا»)، فيبدأ وحده بعد الجاري؛ والضغط على زره يخرجه من الانتظار. و«ينتظر الاتصال» إذا انقطع.
 */
 export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick, onClose, onToast }) {
   useLayer(onClose);
@@ -47,19 +47,19 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
   const download = async (id) => {
     const active = offline.active;
     const result = await startDownload(id);
-    if (result === 'busy') onToast?.(t('يُحمَّل الآن {name}؛ أوقفه أولًا ثم حمّل غيره', { name: reciterTitle(reciterById(offline.active)) }));
+    if (result === 'busy') onToast?.(t('يُحمل الآن {name}؛ أوقفه أولًا ثم حمل غيره', { name: reciterTitle(reciterById(offline.active)) }));
     else if (result === 'unsupported') onToast?.(t('هذا المتصفح لا يتيح حفظ الصوت على الجهاز'));
     else if (result === 'queued')
       onToast?.(t('{name} بالانتظار: يبدأ تحميله وحده بعد {active}', { name: reciterTitle(reciterById(id)), active: active ? reciterTitle(reciterById(active)) : t('الجاري') }));
-    else if (result === 'failed' && queues) onToast?.(t('تعذّر بدء تحميل {name}', { name: reciterTitle(reciterById(id)) }));
+    else if (result === 'failed' && queues) onToast?.(t('تعذر بدء تحميل {name}', { name: reciterTitle(reciterById(id)) }));
   };
 
   const onSaveButton = async (r) => {
     const it = offline.items[r.id];
     if (it?.status === 'downloading' || it?.status === 'queued') return pauseDownload(r.id);
-    if (it?.status === 'done') return undefined; // محمَّل: لا حذف
+    if (it?.status === 'done') return undefined; // محمل: لا حذف
     if (!queues && offline.active && offline.active !== r.id) {
-      onToast?.(t('يُحمَّل الآن {name}؛ أوقفه أولًا ثم حمّل غيره', { name: reciterTitle(reciterById(offline.active)) }));
+      onToast?.(t('يُحمل الآن {name}؛ أوقفه أولًا ثم حمل غيره', { name: reciterTitle(reciterById(offline.active)) }));
       return undefined;
     }
     if (it?.status === 'paused') return download(r.id);
@@ -71,7 +71,7 @@ export default function ReciterPicker({ chosen, riwayah = 'hafs', suras, onPick,
 
   const togglePreview = (r) => {
     if (preview?.id === r.id) stopPreview();
-    else previewReciter(r.id, () => onToast?.(t('تعذّر تشغيل المعاينة')));
+    else previewReciter(r.id, () => onToast?.(t('تعذر تشغيل المعاينة')));
   };
 
   return (
@@ -157,7 +157,7 @@ function SaveStatus({ id, item }) {
   if (item.status === 'done')
     return (
       <span id={id} className="rcpick__status rcpick__status--done">
-        {t('محمَّل على الجهاز')}
+        {t('محمل على الجهاز')}
       </span>
     );
   const text =
@@ -166,7 +166,7 @@ function SaveStatus({ id, item }) {
       : item.status === 'downloading'
         ? item.waiting
           ? t('ينتظر الاتصال… {p}٪', { p: pct })
-          : t('يُحمَّل… {p}٪', { p: pct })
+          : t('يُحمل… {p}٪', { p: pct })
         : t('متوقف عند {p}٪', { p: pct });
   return (
     <span id={id} className="rcpick__status">
@@ -175,15 +175,15 @@ function SaveStatus({ id, item }) {
   );
 }
 
-// زرّ التحميل: سهم (لم يُحمَّل) · دائرة تقدّم بعلامة إيقاف (يُحمَّل) · دائرة تقدّم بسهم (متوقف) ·
-// دائرة تقدّم بساعة (بالانتظار، داخل التطبيق: الضغط يخرجه من الانتظار).
-// والمحمَّل علامة ✓ لا تُضغط (لا حذف لما حُمِّل)
+// زر التحميل: سهم (لم يُحمل) · دائرة تقدم بعلامة إيقاف (يُحمل) · دائرة تقدم بسهم (متوقف) ·
+// دائرة تقدم بساعة (بالانتظار، داخل التطبيق: الضغط يخرجه من الانتظار).
+// والمحمل علامة ✓ لا تُضغط (لا حذف لما حُمل)
 function SaveButton({ r, item, onClick }) {
   const name = reciterTitle(r);
   const status = item?.status;
   if (status === 'done')
     return (
-      <span className="rcpick__save rcpick__save--done" role="img" aria-label={`${name}: ${t('محمَّل على الجهاز')}`} title={t('محمَّل على الجهاز')}>
+      <span className="rcpick__save rcpick__save--done" role="img" aria-label={`${name}: ${t('محمل على الجهاز')}`} title={t('محمل على الجهاز')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -252,12 +252,12 @@ function Confirm({ ask, native, onClose, onConfirm }) {
           {size ? t('لكامل القرآن، نحو {size}. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.', { size }) : t('لكامل القرآن. يُحفظ على الجهاز فيعمل الاستماع بصوته بلا إنترنت.')}
         </p>
         {native && isIOS() ? (
-          // الآيفون (آيفون ٢ ب): يحمّل النظام نفسه في الخلفية، ويتوقف بسحب التطبيق من قائمة التطبيقات المفتوحة، ولا إشعار بالتقدّم
-          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر، ويظهر تقدّمه هنا. وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقّف، ثم يكمل عند فتحه.')}</p>
+          // الآيفون (آيفون ٢ ب): يحمل النظام نفسه في الخلفية، ويتوقف بسحب التطبيق من قائمة التطبيقات المفتوحة، ولا إشعار بالتقدم
+          <p className="rcpick__hint">{t('يُفضل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر، ويظهر تقدمه هنا. وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقف، ثم يكمل عند فتحه.')}</p>
         ) : native ? (
-          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدّمه في الإشعارات.')}</p>
+          <p className="rcpick__hint">{t('يُفضل الاتصال بشبكة Wi‑Fi. يستمر التحميل ولو قُفلت الشاشة أو أُغلق التطبيق، ويظهر تقدمه في الإشعارات.')}</p>
         ) : (
-          <p className="rcpick__hint">{t('يُفضَّل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زرّ الاستئناف.')}</p>
+          <p className="rcpick__hint">{t('يُفضل الاتصال بشبكة Wi‑Fi، وإبقاء التطبيق مفتوحًا حتى يكتمل؛ وإن أُغلق أكمله زر الاستئناف.')}</p>
         )}
         {tight && (
           <p className="rcpick__warn">

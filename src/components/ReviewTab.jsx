@@ -36,8 +36,8 @@ import './Khatma.css';
   ختمة المراجعة في تبويب «الختمة» (٢٠٢٦-١٢-٠٩، الجلسة ٢ب) — المنطق في src/lib/review.js.
   • ReviewForm: الإنشاء خطوات (الاتجاه، والبداية والنهاية، وطريقة التحديد، والمقدار بوحدات المصحف أو المدة
     بالأيام، والتذكير، ثم الملخص)، و«تعديل الخطة» شاشة واحدة (الطريقة والمقدار أو المدة والتذكير).
-  • ReviewCard: التقدّم، و«مراجعة اليوم» سطرًا بزرّ «سمع» يفتح التسميع على مقدارها وحده (HifzPage) ودائرة
-    تسجّلها لمن سمّع على شيخ أو من مصحف ورقي (ومعها «تراجع»)، ثم «التفاصيل».
+  • ReviewCard: التقدم، و«مراجعة اليوم» سطرًا بزر «سمع» يفتح التسميع على مقدارها وحده (HifzPage) ودائرة
+    تسجلها لمن سمع على شيخ أو من مصحف ورقي (ومعها «تراجع»)، ثم «التفاصيل».
   • ReviewFinished: تهنئة وعدد ختمات المراجعة، و«ابدأ ختمة مراجعة جديدة» بالإعدادات نفسها.
   الخطة بترقيم حفص (hafs)، وتُعرض بترقيم المصحف المعروض (quran).
 */
@@ -55,7 +55,7 @@ export function ReviewForm({ quran, hafs, k, onDone, onCancel }) {
   const last = hafs.verses.length - 1;
   const nasStart = hafs.verses.findIndex((v) => v.s === 114);
   const fatihaEnd = hafs.verses.findIndex((v) => v.s === 2) - 1;
-  // الافتراضي من الناس إلى الفاتحة: أكثر الحفاظ يبدؤون من جزء عمّ
+  // الافتراضي من الناس إلى الفاتحة: أكثر الحفاظ يبدؤون من جزء عم
   const [dir, setDir] = useState(k?.dir ?? 'reverse');
   const [start, setStart] = useState(k?.start ?? nasStart);
   const [end, setEnd] = useState(k?.end ?? fatihaEnd);
@@ -401,7 +401,7 @@ export function ReviewCard({ quran, hafs, k, onOpen, onEdit, onToast, doneCount 
                   ? t('{range}، {pages} تقريبا', { range: rangesLabel(quran, c.ranges), pages: pagesText(pages, n, true) })
                   : t('{pages} تقريبا', { pages: pagesText(pages, n, true) })
               }
-              action={{ label: t('سمع'), onClick: () => onOpen('review') }}
+              action={{ label: t('تسميع'), onClick: () => onOpen('review') }}
               onCheck={() => withUndo(onToast, (toast) => finishReviewDay(hafs, toast))}
             />
           )}

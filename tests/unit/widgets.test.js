@@ -1,5 +1,5 @@
 // ويدجت «ختمتي اليوم» (تطبيق أندرويد، الجلسة ٣ ج ١): حال كل يوم من الأيام المرسلة — سطر الورد وشريطه وعلامة
-// إتمامه، وخطوات الحفظ وما أُتمّ منها، وبلا ختمة — والإرسال إلى أندرويد وحده — src/lib/widgets.js
+// إتمامه، وخطوات الحفظ وما أُتم منها، وبلا ختمة — والإرسال إلى أندرويد وحده — src/lib/widgets.js
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as H from '../../src/lib/hifz.js';
@@ -44,7 +44,7 @@ describe('ختمة الورد', () => {
     expect(new Set(days.map((d) => d.wird.line)).size).toBe(1);
   });
 
-  it('أتمّ ورد اليوم: اليوم بالورد الذي أتمّه وعلامته، والغد بالورد التالي', () => {
+  it('أتم ورد اليوم: اليوم بالورد الذي أتمه وعلامته، والغد بالورد التالي', () => {
     K.startWird('days', 30, '2026-11-21');
     K.completeWird('2026-11-21');
     const days = W.widgetDays({ wird: K.readWird(), hifz: null, quran: Q, now: now(22) });
@@ -78,7 +78,7 @@ describe('ختمة الحفظ', () => {
     });
   });
 
-  it('ما أُتمّ اليوم بعلامته، والغد بخطواته كلها غير متمّة', () => {
+  it('ما أُتم اليوم بعلامته، والغد بخطواته كلها غير متمّة', () => {
     start();
     H.completeHifz(Q, '2026-11-21');
     const days = W.widgetDays({ wird: null, hifz: H.readHifz(), quran: Q, now: now(12) });
@@ -91,7 +91,7 @@ describe('ختمة الحفظ', () => {
     expect(days[1].hifz.steps.every((s) => !s.done)).toBe(true);
   });
 
-  it('أتمّ الخطوات كلها: علامة الختمة', () => {
+  it('أتم الخطوات كلها: علامة الختمة', () => {
     start();
     H.completeReview(Q, 'far', '2026-11-21');
     H.completeHifz(Q, '2026-11-21');
@@ -160,11 +160,11 @@ describe('الإرسال إلى أندرويد', () => {
     N.syncWidgets({ wird, hifz: null, hafs: null, now: now(), theme });
     expect(calls).toHaveLength(1);
 
-    // تغيّر لون التطبيق: يُرسل من جديد
+    // تغير لون التطبيق: يُرسل من جديد
     N.syncWidgets({ wird, hifz: null, hafs: null, now: now(), theme: { ...theme, accent: '#2A7350' } });
     expect(calls).toHaveLength(2);
 
-    // ختمة حفظ ومصحف حفص لم يُحمَّل بعد: ينتظره
+    // ختمة حفظ ومصحف حفص لم يُحمل بعد: ينتظره
     const hifz = H2.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-21');
     N.syncWidgets({ wird, hifz, hafs: null, now: now(), theme });
     expect(calls).toHaveLength(2);
@@ -222,7 +222,7 @@ describe('ختمة التدبر', () => {
     expect(W.tadabburDay(QM, T.readTadabbur(), '2026-11-21').done).toBe(false);
   });
 
-  it('أتمّ يومه: «أتممت تدبر اليوم»، والغد باليوم التالي', () => {
+  it('أتم يومه: «أتممت تدبر اليوم»، والغد باليوم التالي', () => {
     tadabbur();
     T.completeTadabbur(QM, 'tafsir', '2026-11-21');
     T.completeTadabbur(QM, 'meanings', '2026-11-21');
@@ -256,7 +256,7 @@ describe('ختمة الحفظ والتدبر', () => {
 });
 
 describe('ثلاث ختمات معًا', () => {
-  it('الورد والحفظ والتدبر: كلٌّ بسطره في اليوم نفسه', () => {
+  it('الورد والحفظ والتدبر: كلٌ بسطره في اليوم نفسه', () => {
     const wird = K.startWird('days', 30, '2026-11-21');
     const hifz = H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-21');
     const tadabbur = T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1 }, '2026-11-21');

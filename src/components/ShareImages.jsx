@@ -9,7 +9,7 @@ import { t } from '../lib/i18n.js';
 
 /*
   معاينة صور المشاركة (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١، بقرار صاحب المشروع: معاينة أولًا):
-  تُصنع الصور (build ⇐ { images: [Blob], truncated, note? }) ثم تظهر في نافذة تُقلَّب فيها بالسحب، وتحتها زرّان:
+  تُصنع الصور (build ⇐ { images: [Blob], truncated, note? }) ثم تظهر في نافذة تُقلب فيها بالسحب، وتحتها زران:
   «مشاركة» (قائمة مشاركة الجهاز بالصور وسطر «من تطبيق قرآن السلف» ورابطه) و«حفظ في الصور».
   name: أول اسم الملف (quran-alsalaf-tafsir-2-255)
   note: تنبيه المقدار المقطوع في صفحات المحتوى («شُورك من البقرة ١ إلى ٣ من أصل ١٠ آيات…»)، بدل التنبيه العام
@@ -61,17 +61,17 @@ export default function ShareImages({ build, name, onClose, onToast }) {
     setBusy(true);
     const result = await shareImages(images, names, shareCaption(shareLink()));
     setBusy(false);
-    if (result === 'downloaded') onToast(plural ? t('نُزّلت الصور') : t('نُزّلت الصورة'));
-    else if (result === 'failed') onToast(t('تعذّرت المشاركة'));
+    if (result === 'downloaded') onToast(plural ? t('نُزلت الصور') : t('نُزلت الصورة'));
+    else if (result === 'failed') onToast(t('تعذرت المشاركة'));
   };
   const save = async () => {
     setBusy(true);
     const result = await saveImages(images, names);
     setBusy(false);
     if (result === 'saved') onToast(plural ? t('حُفظت الصور في معرض الجوال') : t('حُفظت الصورة في معرض الجوال'));
-    else if (result === 'downloaded') onToast(plural ? t('نُزّلت الصور') : t('نُزّلت الصورة'));
+    else if (result === 'downloaded') onToast(plural ? t('نُزلت الصور') : t('نُزلت الصورة'));
     else if (result === 'denied') onToast(t('لم يُسمح للتطبيق بحفظ الصور'));
-    else onToast(t('تعذّر حفظ الصور'));
+    else onToast(t('تعذر حفظ الصور'));
   };
 
   return (
@@ -88,7 +88,7 @@ export default function ShareImages({ build, name, onClose, onToast }) {
         </header>
 
         {state.status === 'building' && <p className="shareimg__note shareimg__wait">{t('جارٍ إعداد الصور…')}</p>}
-        {state.status === 'failed' && <p className="shareimg__note">{t('تعذّر إعداد الصور.')}</p>}
+        {state.status === 'failed' && <p className="shareimg__note">{t('تعذر إعداد الصور.')}</p>}
         {state.status === 'ready' && (
           <>
             <div className="shareimg__strip" ref={strip} onScroll={onScroll}>

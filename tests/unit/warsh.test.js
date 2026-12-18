@@ -1,5 +1,5 @@
 // مصحف ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ١): بياناته المبنية (scripts/data/12-warsh.mjs)، وتبديل الرواية
-// (src/lib/riwayah.js)، وما يعمل عليه من منطق التطبيق: الحجم والأسطر الموسّطة، والبحث، والنسخ
+// (src/lib/riwayah.js)، وما يعمل عليه من منطق التطبيق: الحجم والأسطر الموسطة، والبحث، والنسخ
 import { beforeEach, describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { plain, splitWords } from '../../scripts/data/12-warsh.mjs';
@@ -17,14 +17,14 @@ const ar = (n) => String(n).replace(/\d/g, (d) => AR[d]);
 const textLines = (p) => W.pages[p - 1].map((l, i) => [l, W.qcf.pages[p - 1][i]]).filter(([l]) => l.g);
 
 describe('بيانات مصحف ورش', () => {
-  it('٦٠٤ صفحات بأسطر المطبوع (٨ في الأوليين و١٥ في غيرهما)، و٦٢١٤ آية بعدّ المدني الأول', () => {
+  it('٦٠٤ صفحات بأسطر المطبوع (٨ في الأوليين و١٥ في غيرهما)، و٦٢١٤ آية بعد المدني الأول', () => {
     expect(W.riwayah).toBe('warsh');
     expect(W.pages).toHaveLength(604);
     W.pages.forEach((lines, i) => expect(lines.length).toBe(i < 2 ? 8 : 15));
     expect(W.verses).toHaveLength(6214);
     expect(W.suras).toHaveLength(114);
     expect(W.suras.reduce((n, s) => n + s.count, 0)).toBe(6214);
-    // من فروق العدّ بين ورش وحفص
+    // من فروق العد بين ورش وحفص
     expect(W.suras[0].count).toBe(7);
     expect(W.suras[1].count).toBe(285);
     expect(W.suras[35].count).toBe(82);
@@ -84,7 +84,7 @@ describe('بيانات مصحف ورش', () => {
     }
   });
 
-  it('أسطر الخطّاط الكاملة في كل صفحة متساوية العرض (فلو انزاح رمز إلى غير سطره لظهر)', () => {
+  it('أسطر الخطاط الكاملة في كل صفحة متساوية العرض (فلو انزاح رمز إلى غير سطره لظهر)', () => {
     for (let p = 3; p <= 604; p++) {
       const ws = textLines(p).map(([, q]) => q.w);
       const max = Math.max(...ws);
@@ -96,7 +96,7 @@ describe('بيانات مصحف ورش', () => {
     }
   });
 
-  it('لكل صفحة خطّها، ولبسملة ورش خطّها', () => {
+  it('لكل صفحة خطها، ولبسملة ورش خطها', () => {
     for (let p = 1; p <= 604; p++) expect(existsSync(`public/fonts/qcf4-warsh/p${p}.woff2`), `صفحة ${p}`).toBe(true);
     expect(existsSync('public/fonts/warsh-basmala.woff2')).toBe(true);
   });
@@ -124,13 +124,13 @@ describe('قراءة ملف الوورد', () => {
 });
 
 describe('ما يعمل على مصحف ورش', () => {
-  it('الحجم من أعرض سطر في ورش، والأسطر الموسّطة لكل مصحف على حدة', () => {
+  it('الحجم من أعرض سطر في ورش، والأسطر الموسطة لكل مصحف على حدة', () => {
     const area = { w: 384, h: 814 };
     const w = pageLayout(W, 3, area);
     const h = pageLayout(H, 3, area);
     expect(w.fontSize * W.qcf.widest).toBeLessThanOrEqual(area.w);
     expect(w.fontSize).toBeLessThan(h.fontSize);
-    // الأسطر الموسّطة: آخر الفاتحة في حفص وورش مختلفة الأسطر، فلا تختلط
+    // الأسطر الموسطة: آخر الفاتحة في حفص وورش مختلفة الأسطر، فلا تختلط
     expect(pageLayout(W, 1, area).shortLines).not.toBe(pageLayout(H, 1, area).shortLines);
     // آخر سطر في الحجر قبل النحل (٢٦٧): ليس في الصفحة سطر موسّط إلا ما قصر حقًّا
     for (const i of pageLayout(W, 50, area).shortLines) expect(W.qcf.pages[49][i].w).toBeLessThan(0.93 * W.qcf.widest);

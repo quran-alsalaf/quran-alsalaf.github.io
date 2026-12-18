@@ -1,8 +1,8 @@
-// الضغط المطوّل المتكرر (٢٠٢٦-١١-٢٤): «كشف كلمة» في وضع التسميع، بساعة محاكاة
+// الضغط المطول المتكرر (٢٠٢٦-١١-٢٤): «كشف كلمة» في وضع التسميع، بساعة محاكاة
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_DELAY, HOLD_EVERY, createHold } from '../../src/lib/hold.js';
 
-describe('الضغط المطوّل على «كشف كلمة»', () => {
+describe('الضغط المطول على «كشف كلمة»', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

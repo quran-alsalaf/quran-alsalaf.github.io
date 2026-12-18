@@ -1,5 +1,5 @@
 // الطبقات المفتوحة فوق المصحف (صفحة سفلية، قائمة، بطاقة) — للإغلاق بمفتاح Esc ولمعرفة
-// هل المصحف ظاهر يستقبل مفاتيح التقليب. كل طبقة مفتوحة تُسجَّل في كومة، وEsc يغلق آخرها
+// هل المصحف ظاهر يستقبل مفاتيح التقليب. كل طبقة مفتوحة تُسجل في كومة، وEsc يغلق آخرها
 // فتحًا وحده (كقائمة القارئ فوق بطاقة الاستماع).
 import { useEffect, useRef } from 'react';
 
@@ -13,7 +13,7 @@ function onKey(e) {
 }
 
 export const hasOpenLayer = () => stack.length > 0;
-// يغلق آخر طبقة فُتحت (كمفتاح Esc) — لزرّ الرجوع في التطبيق الأصلي (src/lib/native.js).
+// يغلق آخر طبقة فُتحت (كمفتاح Esc) — لزر الرجوع في التطبيق الأصلي (src/lib/native.js).
 // يُرجع true إن كانت طبقة مفتوحة
 export function closeTopLayer() {
   if (!stack.length) return false;
@@ -24,7 +24,7 @@ export function closeTopLayer() {
 // التقليب ما دامت طبقته في الأعلى
 export const isTopLayer = (entry) => stack.length > 0 && stack[stack.length - 1] === entry;
 
-// onClose: ما يُغلق الطبقة. open: أهي مفتوحة الآن (الافتراضي نعم: المكوّن لا يُرسم إلا مفتوحًا)
+// onClose: ما يُغلق الطبقة. open: أهي مفتوحة الآن (الافتراضي نعم: المكون لا يُرسم إلا مفتوحًا)
 // وتُرجع مدخل الطبقة في الكومة (لـ isTopLayer)
 export function useLayer(onClose, open = true) {
   const ref = useRef(onClose);

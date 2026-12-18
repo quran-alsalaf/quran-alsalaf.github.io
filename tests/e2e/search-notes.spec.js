@@ -125,7 +125,7 @@ test('البحث بالسورة ورقم الآية: «البقرة ٢٥٥» أ�
   await results.first().click();
   await expect(page.locator('.searchov')).toHaveCount(0);
   await expect.poll(() => shownPages(page)).toContain(42);
-  // الآية وحدها مظلَّلة، ثم يزول تظليلها وحده بعد ثوانٍ
+  // الآية وحدها مظللة، ثم يزول تظليلها وحده بعد ثوانٍ
   const kursi = at(2, 255);
   await expect(flashed(page).first()).toBeVisible();
   expect(await flashed(page).evaluateAll((els) => [...new Set(els.map((el) => Number(el.dataset.v)))])).toEqual([kursi]);
@@ -160,7 +160,7 @@ test('البحث بالسورة ورقم أكبر من آياتها: السور�
   await expect(page.locator('.w--flash')).toHaveCount(0);
 });
 
-test('نتيجة آية في البحث بالكلمات تُميَّز كذلك في صفحتها', async ({ page }) => {
+test('نتيجة آية في البحث بالكلمات تُميز كذلك في صفحتها', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await clickTopbar(page, 'بحث في المصحف');
   await page.getByPlaceholder('ابحث في المصحف بالكلمات والأرقام').fill('اصحاب الكهف والرقيم');
@@ -173,7 +173,7 @@ test('نتيجة آية في البحث بالكلمات تُميَّز كذلك
 test.describe('الجوال الأفقي', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
-  test('الآية المميَّزة أسفل الصفحة تُحضر إلى منظر العين', async ({ page }, testInfo) => {
+  test('الآية المميزة أسفل الصفحة تُحضر إلى منظر العين', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'مقاس واحد يكفي');
     await openApp(page, { 'hq.page': '1' });
     await clickTopbar(page, 'بحث في المصحف');
@@ -185,7 +185,7 @@ test.describe('الجوال الأفقي', () => {
   });
 });
 
-test('الملاحظات في القائمة الجانبية: تظهر بترتيب المصحف، وتُعدَّل وتُحذف', async ({ page }) => {
+test('الملاحظات في القائمة الجانبية: تظهر بترتيب المصحف، وتُعدل وتُحذف', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.notes': { 5: 'ثانية', 1: 'أولى' } });
   await expect(page.locator('.sheet--current .w__notebook')).toHaveCount(2);
   await clickTopbar(page, 'القائمة');

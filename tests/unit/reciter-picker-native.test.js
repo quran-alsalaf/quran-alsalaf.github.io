@@ -1,5 +1,5 @@
 // صفحة اختيار القارئ داخل تطبيق أندرويد (الجلسة ٢ ب، ٢٠٢٦-١١-٢٠): التأكيد لا يطلب إبقاء التطبيق مفتوحًا،
-// وتحميل قارئ أثناء تحميل غيره يضعه «بالانتظار»، والضغط على زرّه يخرجه منه، و«ينتظر الاتصال» إذا انقطع
+// وتحميل قارئ أثناء تحميل غيره يضعه «بالانتظار»، والضغط على زره يخرجه منه، و«ينتظر الاتصال» إذا انقطع
 import React, { createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
@@ -87,14 +87,14 @@ describe('التحميل داخل التطبيق', () => {
     expect(fake.calls.at(-1)).toMatchObject({ method: 'start', id: 'husary', lang: 'ar' });
   });
 
-  it('الآيفون (آيفون ٢ ب): التأكيد يذكر الاستمرار في الخلفية والتوقف بسحب التطبيق، بلا إشعار بالتقدّم', async () => {
+  it('الآيفون (آيفون ٢ ب): التأكيد يذكر الاستمرار في الخلفية والتوقف بسحب التطبيق، بلا إشعار بالتقدم', async () => {
     fake.platform = 'ios';
     await mount();
     await act(() => button('تحميل محمود خليل الحصري لكامل القرآن').click());
     await tick();
     const dlg = el.querySelector('.rcpick__confirm');
     expect(dlg.textContent).toContain('يستمر التحميل ولو قُفلت الشاشة أو انتقلت إلى تطبيق آخر');
-    expect(dlg.textContent).toContain('وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقّف، ثم يكمل عند فتحه');
+    expect(dlg.textContent).toContain('وإن سحبت التطبيق من قائمة التطبيقات المفتوحة توقف، ثم يكمل عند فتحه');
     expect(dlg.textContent).not.toContain('في الإشعارات');
     expect(dlg.textContent).toContain('المساحة المتاحة على الجهاز');
     await act(() => dlg.querySelector('.rcpick__btn--primary').click());
@@ -104,7 +104,7 @@ describe('التحميل داخل التطبيق', () => {
 
   it('قارئ آخر أثناء التحميل: بالانتظار، لا «أوقفه أولًا»', async () => {
     await fire('state', { items: { husary: { status: 'downloading', count: 624, total: 6236 } }, active: 'husary', queue: [] });
-    expect(el.textContent).toContain('يُحمَّل… ١٠٪');
+    expect(el.textContent).toContain('يُحمل… ١٠٪');
     fake.startResult = 'queued';
     await act(() => button('تحميل مشاري العفاسي لكامل القرآن').click());
     await tick();
@@ -121,7 +121,7 @@ describe('التحميل داخل التطبيق', () => {
     });
     expect(el.textContent).toContain('ينتظر الاتصال… ١٠٪');
     expect(el.textContent).toContain('بالانتظار');
-    // الضغط على زرّ المنتظر يخرجه من الانتظار
+    // الضغط على زر المنتظر يخرجه من الانتظار
     await act(() => button('إلغاء انتظار تحميل مشاري العفاسي').click());
     await tick();
     expect(fake.calls.at(-1)).toMatchObject({ method: 'pause', id: 'afasy' });

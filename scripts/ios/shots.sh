@@ -2,7 +2,7 @@
 # لقطات تطبيق الآيفون على المحاكي (الآيفون ١، ٢٠٢٦-١٢-١٦): يشغّله فحص «تطبيق الآيفون» (.github/workflows/ios.yml)
 # بعد بناء نسخة المحاكي (فيها جولة src/lib/iosShots.js). صاحب المشروع لا يملك آيفون، فيرى التطبيق من هذه اللقطات.
 #   bash scripts/ios/shots.sh <ملف App.app> <مجلد اللقطات>
-# لكل جهاز (آيفون وآيباد): محاكٍ جديد بالعربية، يُثبَّت فيه التطبيق ويُفتح، ثم تُطلب كل شاشة بكتابة اسمها في
+# لكل جهاز (آيفون وآيباد): محاكٍ جديد بالعربية، يُثبت فيه التطبيق ويُفتح، ثم تُطلب كل شاشة بكتابة اسمها في
 # Documents/shot-cmd.txt داخل مجلد التطبيق، فينفّذها ويكتب shot-done.txt، فتُصوَّر. وفي الآيفون فيديو لسحب الرجوع.
 # والآيباد بالطول ثم بالعرض.
 set -uo pipefail
@@ -23,7 +23,7 @@ echo "النظام: $RUNTIME"
 
 # وقت كل خطوة في سجل الفحص (لمعرفة ما أبطأ إن طال)
 log() { echo "$(date -u +%H:%M:%S) $*"; }
-# يشغّل أمرًا ويقطعه بعد s ثانية: قد يعلق أمر للمحاكي على الجهاز السحابي البطيء فيستنفد وقت الفحص كله (٢٠٢٦-١٢-١٧:
+# يشغل أمرًا ويقطعه بعد s ثانية: قد يعلق أمر للمحاكي على الجهاز السحابي البطيء فيستنفد وقت الفحص كله (٢٠٢٦-١٢-١٧:
 # علق إغلاق التطبيق ٣٥ دقيقة). ولا يوقف ما بعده
 limit() {
   local s="$1"; shift
@@ -57,8 +57,8 @@ relaunch() {
   go home 4
 }
 
-# حال مشغّل التلاوة في السجل (آيفون ٢ أ): الحالة والآية الجارية وعدد الانتقالات
-state() { go state 1; local f; f="$(docs)/shot-state.txt"; cat "$f" 2>/dev/null > "$OUT/$1.json"; log "  حال المشغّل ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
+# حال مشغل التلاوة في السجل (آيفون ٢ أ): الحالة والآية الجارية وعدد الانتقالات
+state() { go state 1; local f; f="$(docs)/shot-state.txt"; cat "$f" 2>/dev/null > "$OUT/$1.json"; log "  حال المشغل ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
 field() { sed -n "s/.*\"$2\":\([^,}]*\).*/\1/p" "$OUT/$1.json" 2>/dev/null; }
 
 # أمر من قائمة Device في تطبيق Simulator (كالقفل والشاشة الرئيسية). قد يرفضه الجهاز السحابي، فلا يوقف ما بعده
@@ -72,7 +72,7 @@ rotate() {
   osascript -e 'tell application "Simulator" to activate' \
     -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$1\" of menu \"Device\" of menu bar 1" >/dev/null 2>&1 \
     && sleep 6 && return 0
-  echo "  (تعذّر تدوير المحاكي)"
+  echo "  (تعذر تدوير المحاكي)"
   return 1
 }
 
@@ -120,29 +120,29 @@ send swipe
 sleep 1.5; shot iphone-swipe-arrow
 done_wait swipe; sleep 2; shot iphone-swipe-done
 kill -INT "$REC"; wait "$REC" 2>/dev/null
-# التلاوة بمشغّل الآيفون (آيفون ٢ أ): تبدأ، ثم تنتقل من آية إلى آية والتظليل معها. ولا يوقف الفحصَ ما لا يُرى
+# التلاوة بمشغل الآيفون (آيفون ٢ أ): تبدأ، ثم تنتقل من آية إلى آية والتظليل معها. ولا يوقف الفحصَ ما لا يُرى
 # على المحاكي (لا سمّاعة في الجهاز السحابي، والبثّ من الإنترنت): يُكتب في السجل وحده
 # «تنزيل» المقدار أولًا (آيفون ٢ ب): يحفظه الآيفون على الجهاز، فتكون التلاوة بعده من ملف الجهاز (file://) لا من الإنترنت
 go dlrange 2; shot iphone-download-range
 go dlwait 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/download-range.json"; log "  تنزيل المقدار: $(cat "$OUT/download-range.json" 2>/dev/null)"
 shot iphone-download-range-done
-if grep -q '"downloaded":true' "$OUT/download-range.json" 2>/dev/null; then log "  ✓ نُزّل المقدار على الجهاز"; else log "  ✗ لم يظهر «تم تنزيله»"; fi
+if grep -q '"downloaded":true' "$OUT/download-range.json" 2>/dev/null; then log "  ✓ نُزل المقدار على الجهاز"; else log "  ✗ لم يظهر «تم تنزيله»"; fi
 go listen 3; shot iphone-listen-sheet
 go home 8; shot iphone-listen-playing
 state listen-1
 if grep -q '"url":"file://' "$OUT/listen-1.json" 2>/dev/null; then log "  ✓ التلاوة من ملف الجهاز"; else log "  ✗ التلاوة ليست من ملف الجهاز"; fi
 sleep 25
 state listen-2; shot iphone-listen-later
-# سجل النظام للتطبيق في هذه المدة (المشغّل وجلسة الصوت والشبكة)، للتشخيص
+# سجل النظام للتطبيق في هذه المدة (المشغل وجلسة الصوت والشبكة)، للتشخيص
 xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App" AND (subsystem BEGINSWITH "com.apple.coremedia" OR subsystem BEGINSWITH "com.apple.avfaudio" OR subsystem BEGINSWITH "com.apple.network" OR eventMessage CONTAINS "QuranAudio")' 2>/dev/null | tail -60 > "$OUT/listen-syslog.txt" || true
 log "  سجل النظام للتلاوة: $(wc -l < "$OUT/listen-syslog.txt" 2>/dev/null) سطرًا"; tail -60 "$OUT/listen-syslog.txt" 2>/dev/null
 S1=$(field listen-1 status); N1=$(field listen-1 n); S2=$(field listen-2 status); N2=$(field listen-2 n)
 if [ "$S2" = '"playing"' ] && [ "${N2:-0}" -gt "${N1:-0}" ] 2>/dev/null; then
-  log "  ✓ التلاوة بمشغّل الآيفون تعمل وتنتقل بين الآيات ($N1 ← $N2)"
+  log "  ✓ التلاوة بمشغل الآيفون تعمل وتنتقل بين الآيات ($N1 ← $N2)"
 else
   log "  ✗ التلاوة لم تنتقل بين الآيات على المحاكي: $S1/$N1 ← $S2/$N2"
 fi
-# شاشة القفل والتلاوة جارية (بطاقة «يُشغَّل الآن») إن أتاحها المحاكي، ثم رجوع إلى التطبيق
+# شاشة القفل والتلاوة جارية (بطاقة «يُشغل الآن») إن أتاحها المحاكي، ثم رجوع إلى التطبيق
 if menu "Lock"; then
   sleep 4; shot iphone-lockscreen; state listen-locked
 fi
@@ -150,7 +150,7 @@ go pause 1; state listen-paused
 # «Home» لا يفتح قفل المحاكي (iOS 26)، فيبقى مقفلًا وما بعده خلف القفل (٢٠٢٦-١٢-١٧): إعادة فتح التطبيق تُظهره
 relaunch
 # تحميل قارئ لكامل القرآن (آيفون ٢ ب): يبدأ (ويسأل الآيفون عن الإشعارات أول مرة)، ويتقدّم عدد ملفاته، ثم يُوقف
-# مؤقتًا بعد ثوانٍ (لا يُحمَّل القارئ كله في كل فحص: ٦٢٣٦ ملفًّا)، ويبقى متوقفًا بما حُمِّل بعد إعادة فتح التطبيق.
+# مؤقتًا بعد ثوانٍ (لا يُحمل القارئ كله في كل فحص: ٦٢٣٦ ملفًا)، ويبقى متوقفًا بما حُمل بعد إعادة فتح التطبيق.
 # والمحاكي لا يدعم التحميل في الخلفية، فيكمل فيه بالجلسة العادية ("mode":"foreground")
 dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
 go reciter 2; shot iphone-reciter-start
@@ -161,16 +161,16 @@ dl reciter-2
 go picker 2; shot iphone-reciter-progress
 C1=$(field reciter-1 count); C2=$(field reciter-2 count)
 if [ "${C2:-0}" -gt "${C1:-0}" ] 2>/dev/null && grep -q '"status":"downloading"' "$OUT/reciter-2.json" 2>/dev/null; then
-  log "  ✓ تحميل القارئ يتقدّم ($C1 ← $C2)"
+  log "  ✓ تحميل القارئ يتقدم ($C1 ← $C2)"
 else
-  log "  ✗ تحميل القارئ لم يتقدّم: $C1 ← $C2"
+  log "  ✗ تحميل القارئ لم يتقدم: $C1 ← $C2"
 fi
 go dlpause 3; dl reciter-paused; shot iphone-reciter-paused
 if grep -q '"active":null' "$OUT/reciter-paused.json" 2>/dev/null && grep -q 'paused [0-9]' "$OUT/reciter-paused.json" 2>/dev/null; then log "  ✓ أُوقف التحميل مؤقتًا"; else log "  ✗ لم يُوقف التحميل"; fi
 relaunch
 dl reciter-restored
 CP=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-paused.json"); CR=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-restored.json")
-if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمِّل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
+if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark
@@ -198,7 +198,7 @@ fi
 xcrun simctl shutdown "$UDID"
 
 ls -1 "$OUT"
-# لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعدّ ناجحًا بلا صور)
+# لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعد ناجحًا بلا صور)
 for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait; do
   [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
 done

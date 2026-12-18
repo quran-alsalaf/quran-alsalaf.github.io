@@ -1,9 +1,9 @@
 // مصحف ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ١): اختيار الرواية عند أول فتح ومن الإعدادات، وعرض مصحف ورش،
-// والضغط المطوّل فيه. والاستماع بقرّاء ورش (الجلسة ٣) بمحاكاة الصوت.
+// والضغط المطول فيه. والاستماع بقراء ورش (الجلسة ٣) بمحاكاة الصوت.
 // وما يعمل بالربط (المحتوى والعلامات والملاحظات والمقادير) في warsh-map.spec.js، والأثمان في warsh-athman.spec.js
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { clickTopbar, closeSettingsPanel, copied, isLaptop, openApp, openCustomSettings, prepare, savedPage, showChrome, shownPages, waitMushaf } from './helpers.js';
+import { clickTopbar, closeSettingsPanel, copied, isLaptop, openApp, openSettingsPanel, prepare, savedPage, showChrome, shownPages, waitMushaf } from './helpers.js';
 
 const W = JSON.parse(readFileSync(new URL('../../public/data/warsh/quran.json', import.meta.url), 'utf8'));
 const at = (s, a) => W.verses.findIndex((v) => v.s === s && v.a === a);
@@ -60,7 +60,7 @@ test.describe('اختيار الرواية عند أول فتح', () => {
 test('التبديل من الإعدادات: المصحف كله على الصفحة نفسها، ثم الرجوع إلى حفص', async ({ page }, testInfo) => {
   await openApp(page, { 'hq.page': '263' });
   const before = await shownPages(page);
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   const row = page.getByRole('radiogroup', { name: 'الرواية' });
   await expect(row.getByRole('radio', { name: 'حفص' })).toHaveAttribute('aria-checked', 'true');
   await row.getByRole('radio', { name: 'ورش' }).click();
@@ -70,7 +70,7 @@ test('التبديل من الإعدادات: المصحف كله على الص�
   expect(await shownPages(page)).toEqual(before);
   expect(await page.locator('.sheet--current .mushaf-page--warsh').count()).toBe(isLaptop(testInfo) ? 2 : 1);
   // أول الحجر في الصفحة ٢٦٢، فالصفحة ٢٦٣ تبدأ بآية من الحجر بترقيم ورش
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await page.getByRole('radiogroup', { name: 'الرواية' }).getByRole('radio', { name: 'حفص' }).click();
   await closeSettingsPanel(page);
   await waitMushaf(page);
@@ -94,7 +94,7 @@ test.describe('مصحف ورش', () => {
     await expect(sheet.locator('.w--aya')).toHaveCount(4);
   });
 
-  test('الضغط المطوّل: اسم الآية بترقيم ورش، والمربعات كلها متاحة، والنسخ بنصّها', async ({ page }) => {
+  test('الضغط المطول: اسم الآية بترقيم ورش، والمربعات كلها متاحة، والنسخ بنصّها', async ({ page }) => {
     const v = at(2, 4);
     await longPressWarsh(page, v);
     const box = page.getByRole('dialog', { name: 'البقرة: ٤' });
@@ -112,14 +112,14 @@ test.describe('مصحف ورش', () => {
     expect(await copied(page)).toBe(`﴿${text}﴾ [البقرة: ٤]`);
   });
 
-  // قرّاء ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣)
+  // قراء ورش (٢٠٢٦-١١-١٥، «الروايات» الجلسة ٣)
   test('الاستماع: الحصري قارئه الافتراضي، وقرّاء ورش الخمسة وحدهم، والبسملة ثم الآيات بترقيم ورش وتظليلها', async ({ page }, testInfo) => {
     await showChrome(page);
     await page.locator('.dock').getByRole('button', { name: 'الاستماع للآيات' }).click();
     await expect(listen(page)).toBeVisible();
     await expect(listen(page).locator('.listen__value').first()).toContainText('محمود خليل الحصري');
     await listen(page).getByRole('button', { name: /القارئ/ }).click();
-    await expect(picker(page).locator('.rcpick__group-title')).toHaveText(['مرتّل']);
+    await expect(picker(page).locator('.rcpick__group-title')).toHaveText(['مرتل']);
     await expect(picker(page).getByRole('radio')).toHaveText(WARSH_NAMES);
     await expect(picker(page).getByRole('radio', { name: 'محمود خليل الحصري' })).toHaveAttribute('aria-checked', 'true');
     // التحميل لكامل القرآن بحجمه (ثم إلغاء)
@@ -142,7 +142,7 @@ test.describe('مصحف ورش', () => {
     await expect(wword(page, at(s, 1))).not.toHaveClass(/w--playing/);
   });
 
-  test('قارئ ورش المختار لا يغيّر قارئ حفص، وفي مصحف حفص لا يظهر قرّاء ورش', async ({ page }) => {
+  test('قارئ ورش المختار لا يغير قارئ حفص، وفي مصحف حفص لا يظهر قراء ورش', async ({ page }) => {
     await showChrome(page);
     await page.locator('.dock').getByRole('button', { name: 'الاستماع للآيات' }).click();
     await listen(page).getByRole('button', { name: /القارئ/ }).click();
@@ -152,7 +152,7 @@ test.describe('مصحف ورش', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hq.listen')).reciter ?? 'shuraym')).toBe('shuraym');
     await listen(page).getByRole('button', { name: 'إغلاق' }).click();
     // إلى حفص
-    await openCustomSettings(page);
+    await openSettingsPanel(page);
     await page.getByRole('radiogroup', { name: 'الرواية' }).getByRole('radio', { name: 'حفص' }).click();
     await closeSettingsPanel(page);
     await waitMushaf(page);
@@ -164,7 +164,7 @@ test.describe('مصحف ورش', () => {
     for (const name of ['العيون الكوشي', 'ياسين الجزائري', 'إبراهيم الدوسري']) await expect(picker(page).getByRole('radio', { name })).toHaveCount(0);
   });
 
-  test('تشغيل آية من مربعها: آيتا الملك ٩ و١٠ في ملف واحد تُظلَّلان معًا', async ({ page }) => {
+  test('تشغيل آية من مربعها: آيتا الملك ٩ و١٠ في ملف واحد تُظللان معًا', async ({ page }) => {
     const v9 = at(67, 9);
     await page.evaluate((p) => localStorage.setItem('hq.page', String(p)), W.verses[v9].p);
     await page.reload();

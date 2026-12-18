@@ -49,11 +49,11 @@ describe('صيغ النسخ', () => {
   });
 
   it('نسخ المحتوى: العنوان، ثم كل آية ومحتواها بالتناوب', () => {
-    const text = copyContent(quran, 'التفسير الميسّر', [
+    const text = copyContent(quran, 'التفسير الميسر', [
       { verses: [v(1, 2)], text: 'تفسير ٢' },
       { verses: [v(1, 3)], text: 'تفسير ٣' },
     ]);
-    expect(text).toBe(`التفسير الميسّر\n\n${copyVerse(quran, v(1, 2))}\nتفسير ٢\n\n${copyVerse(quran, v(1, 3))}\nتفسير ٣`);
+    expect(text).toBe(`التفسير الميسر\n\n${copyVerse(quran, v(1, 2))}\nتفسير ٢\n\n${copyVerse(quran, v(1, 3))}\nتفسير ٣`);
   });
 
   it('نسخ المحتوى: الكتل المتتالية بالآيات نفسها تُجمع تحتها، وأكثر من آية بصيغة المقدار', () => {
@@ -100,7 +100,7 @@ describe('صيغ النسخ', () => {
     expect(tafsirText('saadi', { verses: ['أ\nب', ''] }, 1)).toBe('');
   });
 
-  it('فقرات التفسير: سطر جديد عند نهاية جملة بعد نحو ٢٦٠ حرفًا، وعند البنود المرقّمة، والنص نفسه لا يتغير', () => {
+  it('فقرات التفسير: سطر جديد عند نهاية جملة بعد نحو ٢٦٠ حرفًا، وعند البنود المرقمة، والنص نفسه لا يتغير', () => {
     const s = (n, end = '.') => 'كلمة '.repeat(n).trim() + end;
     // قصير: فقرة واحدة
     expect(paragraphs(`${s(10)} ${s(10)}`)).toEqual([`${s(10)} ${s(10)}`]);
@@ -112,18 +112,18 @@ describe('صيغ النسخ', () => {
     // لا قطع داخل اقتباس الآية، ولا عند «...»
     const quoted = `${s(60, '')} ﴿آية. آية﴾ وبعدها... ثم ${s(5)}`;
     expect(paragraphs(quoted)).toEqual([quoted]);
-    // البنود المرقّمة (المختصر)، وفقرات الأصل
+    // البنود المرقمة (المختصر)، وفقرات الأصل
     expect(paragraphs('وهي: 1 - (الله)؛ أي: المعبود. 2 - (الرحمن)؛ أي: ذو الرحمة.')).toEqual([
       'وهي:',
       '1 - (الله)؛ أي: المعبود.',
       '2 - (الرحمن)؛ أي: ذو الرحمة.',
     ]);
     expect(paragraphs('أ.\nب.')).toEqual(['أ.', 'ب.']);
-    // الذيل القصير جدًّا يُضمّ إلى ما قبله
+    // الذيل القصير جدًا يُضم إلى ما قبله
     expect(paragraphs(`${s(60)} ${s(3)}`)).toEqual([`${s(60)} ${s(3)}`]);
   });
 
-  it('فقرات التفسير: سطر جديد عند انتقال المفسّر إلى جزء آخر من الآية (كتطبيق «آية»)، لا عند عزو بين معقوفين', () => {
+  it('فقرات التفسير: سطر جديد عند انتقال المفسر إلى جزء آخر من الآية (كتطبيق «آية»)، لا عند عزو بين معقوفين', () => {
     // السعدي في البقرة ٤ ثلاث فقرات كما في «آية»
     expect(paragraphs('ثم قال: ﴿والذين يؤمنون﴾ وهو القرآن. وقوله: ﴿وما أنزل من قبلك﴾ يشمل الكتب. ثم قال: ﴿وبالآخرة هم يوقنون﴾ والآخرة اسم.')).toEqual([
       'ثم قال: ﴿والذين يؤمنون﴾ وهو القرآن.',
@@ -134,7 +134,7 @@ describe('صيغ النسخ', () => {
     expect(paragraphs('أي أصله. قوله تعالى (هن أم الكتاب) أي أصله. قوله عز وجل: ﴿وأخر﴾ أي.')).toEqual(['أي أصله.', 'قوله تعالى (هن أم الكتاب) أي أصله.', 'قوله عز وجل: ﴿وأخر﴾ أي.']);
     // لا يُقطع وسط جملة («كما قال ﴿…﴾»)، ولا عند «قوله» بلا آية بعده
     expect(paragraphs('كما قال: ﴿آية﴾ وقوله: ﴿آية﴾ معا. وقوله هذا حسن.')).toEqual(['كما قال: ﴿آية﴾ وقوله: ﴿آية﴾ معا. وقوله هذا حسن.']);
-    // «[الأعلى: 1 - 5]» عزو آيات، لا بند مرقّم
+    // «[الأعلى: 1 - 5]» عزو آيات، لا بند مرقم
     expect(paragraphs('كما قال ﴿سبح اسم ربك﴾ [الأعلى: 1 - 5] وكما قال الشاعر.')).toEqual(['كما قال ﴿سبح اسم ربك﴾ [الأعلى: 1 - 5] وكما قال الشاعر.']);
   });
 
@@ -147,7 +147,7 @@ describe('صيغ النسخ', () => {
     }
   });
 
-  it('التفاسير بترتيب القائمة، ولكلٍّ اسم واسم كتاب', () => {
+  it('التفاسير بترتيب القائمة، ولكلٍ اسم واسم كتاب', () => {
     expect(TAFSIR_SOURCES.map((s) => s.id)).toEqual(['mukhtasar-en', 'muyassar', 'mukhtasar', 'saadi', 'baghawy', 'katheer', 'tabary']);
     expect(tafsirInfo('saadi').name).toBe('السعدي');
     expect(tafsirInfo('baghawy').name).toBe('البغوي');
@@ -157,7 +157,7 @@ describe('صيغ النسخ', () => {
     for (const s of TAFSIR_SOURCES) expect(s.title.length).toBeGreaterThan(s.name.length);
   });
 
-  it('علامتا الاقتباس في الميسّر تصيران ﴿﴾', () => {
+  it('علامتا الاقتباس في الميسر تصيران ﴿﴾', () => {
     expect(muyassarPlain('قال Aالحمد للهB هنا', ['A', 'B'])).toBe('قال ﴿الحمد لله﴾ هنا');
   });
 
@@ -181,7 +181,7 @@ describe('النسخ إلى الحافظة', () => {
     expect(writeText).toHaveBeenCalledWith('نص');
   });
 
-  it('وبالبديل إن رُفضت، ويُبلَّغ بالفشل إن تعذّر البديل', async () => {
+  it('وبالبديل إن رُفضت، ويُبلَّغ بالفشل إن تعذر البديل', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('x')) }, configurable: true });
     document.execCommand = vi.fn().mockReturnValue(true);
     expect(await copyText('نص')).toBe(true);
@@ -218,7 +218,7 @@ describe('النسخ إلى الحافظة', () => {
 });
 
 describe('مقررات الأسابيع', () => {
-  it('مقرر مظلَّل والذي بعده بلا تظليل بترتيب المصحف، وما خارج المقررات بلا تظليل', () => {
+  it('مقرر مظلل والذي بعده بلا تظليل بترتيب المصحف، وما خارج المقررات بلا تظليل', () => {
     const { shaded } = weekMap(quran);
     const weeks = quran.memos.weeks;
     // كل آيات المقرر الواحد على حال واحدة: الأول والثالث مظلَّلان، والثاني والرابع لا
@@ -226,7 +226,7 @@ describe('مقررات الأسابيع', () => {
       const [from, to] = weeks[i];
       for (let x = from; x <= to; x++) expect(shaded(x)).toBe(i % 2 === 0);
     }
-    // الحدّ بين مقررين: آخر آية في الأول مظلَّلة وأول آية في الثاني لا
+    // الحدّ بين مقررين: آخر آية في الأول مظللة وأول آية في الثاني لا
     expect(shaded(weeks[0][1])).toBe(true);
     expect(shaded(weeks[1][0])).toBe(false);
     // الكهف ١٠ كان خارج المقررات، وصار في مقرر الكهف ١–١٢ (٢٠٢٦-١٢-٠٨: المقررات للمصحف كله)
@@ -237,29 +237,29 @@ describe('مقررات الأسابيع', () => {
   });
 });
 
-describe('القرّاء', () => {
+describe('القراء', () => {
   it('رابط ملف الآية بثلاث خانات للسورة والآية', () => {
     expect(ayahUrl(reciterById('shuraym'), 2, 7)).toBe('https://everyayah.com/data/Saood_ash-Shuraym_128kbps/002007.mp3');
   });
   it('قارئ غير معروف يعود إلى الأول، والمجموعات بترتيبها بلا فارغة', () => {
     expect(reciterById('nobody')).toBe(RECITERS[0]);
     const groups = groupReciters(RECITERS);
-    expect(groups.map((g) => g.title)).toEqual(['مجوّد', 'معلّم', 'مرتّل']);
+    expect(groups.map((g) => g.title)).toEqual(['مجود', 'معلم', 'مرتل']);
     expect(groups.reduce((n, g) => n + g.reciters.length, 0)).toBe(RECITERS.length);
     expect(groupReciters(RECITERS.filter((r) => r.group === 'murattal')).map((g) => g.id)).toEqual(['murattal']);
   });
-  it('الإلحاق بجانب الاسم للمجوّد والمعلّم وحدهما', () => {
+  it('الإلحاق بجانب الاسم للمجوّد والمعلم وحدهما', () => {
     const mj = RECITERS.find((r) => r.group === 'mujawwad');
     const mt = RECITERS.find((r) => r.group === 'murattal');
-    expect(reciterTitle(mj)).toBe(`${mj.name} (مجوّد)`);
+    expect(reciterTitle(mj)).toBe(`${mj.name} (مجود)`);
     expect(reciterTitle(mt)).toBe(mt.name);
   });
-  it('كل القرّاء الحاليين كاملون، ومعرّفاتهم فريدة', () => {
+  it('كل القراء الحاليين كاملون، ومعرّفاتهم فريدة', () => {
     expect(RECITERS.every((r) => covers(r, [1, 2, 114]))).toBe(true);
     expect(covers({ missing: [5] }, [4, 5])).toBe(false);
     expect(new Set(RECITERS.map((r) => r.id)).size).toBe(RECITERS.length);
   });
-  it('القرّاء الثلاثة المضافون (٢٠٢٦-١١-١٤): العلاقمي وسهل ياسين وعزيز عليلي، مرتّلون من everyayah بحجم تحميلهم', () => {
+  it('القراء الثلاثة المضافون (٢٠٢٦-١١-١٤): العلاقمي وسهل ياسين وعزيز عليلي، مرتّلون من everyayah بحجم تحميلهم', () => {
     expect(RECITERS).toHaveLength(37);
     const added = [
       ['alaqmi', 'أكرم العلاقمي', 'Akram_AlAlaqimy_128kbps', 1617],
@@ -272,7 +272,7 @@ describe('القرّاء', () => {
       expect(reciterTitle(r)).toBe(name);
       expect(ayahUrl(r, 114, 6)).toBe(`https://everyayah.com/data/${folder}/114006.mp3`);
     }
-    // في مجموعة «مرتّل» آخرَها، بعد ياسر سلامة
+    // في مجموعة «مرتل» آخرَها، بعد ياسر سلامة
     const murattal = groupReciters(RECITERS).find((g) => g.id === 'murattal').reciters.map((r) => r.id);
     expect(murattal.slice(-4)).toEqual(['salamah', 'alaqmi', 'yassin', 'alili']);
   });

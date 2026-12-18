@@ -10,10 +10,10 @@ import { isNative, shareFile } from './native.js';
 const touchDevice = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 /*
-  يسلّم النص ملفًّا باسم name. النتيجة:
+  يسلم النص ملفًا باسم name. النتيجة:
     'shared'     — شاركه المستخدم من قائمة المشاركة
-    'cancelled'  — أغلق قائمة المشاركة بلا اختيار (لا تُعدّ نسخة)
-    'downloaded' — نُزِّل الملف
+    'cancelled'  — أغلق قائمة المشاركة بلا اختيار (لا تُعد نسخة)
+    'downloaded' — نُزل الملف
 */
 export async function deliverBackup(text, name) {
   if (isNative()) return shareFile(text, name);
@@ -26,7 +26,7 @@ export async function deliverBackup(text, name) {
         return 'shared';
       } catch (err) {
         if (err?.name === 'AbortError') return 'cancelled';
-        // رُفضت المشاركة لسبب آخر: يُنزَّل الملف بدلها
+        // رُفضت المشاركة لسبب آخر: يُنزل الملف بدلها
       }
     }
   }

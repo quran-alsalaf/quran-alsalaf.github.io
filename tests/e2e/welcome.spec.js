@@ -1,11 +1,11 @@
 // الشاشة الترحيبية «دليل التطبيق» (٢٠٢٦-١١-٢٣، بقرار صاحب المشروع): ست شرائح بلقطات من التطبيق نفسه، تظهر مرة
-// واحدة عند أول فتح للمستخدم الجديد (لا للقدامى)، ثم اختيار الرواية؛ وتُفتح من زرّ «دليل التطبيق» في «عن التطبيق»
+// واحدة عند أول فتح للمستخدم الجديد (لا للقدامى)، ثم اختيار الرواية؛ وتُفتح من زر «دليل التطبيق» في «عن التطبيق»
 import { test, expect } from '@playwright/test';
 import { clickTopbar, drag, isLaptop, openApp, prepare, waitMushaf } from './helpers.js';
 
 const guide = (page) => page.getByRole('dialog', { name: 'دليل التطبيق' });
 const slide = (page) => guide(page).locator('.welcome__slide:not([aria-hidden="true"])');
-const TITLES = ['أهلًا بك في قرآن السلف', 'الضغط المطوّل', 'التدبّر', 'القائمة اليمنى', 'الاستماع', 'الإعدادات'];
+const TITLES = ['أهلًا بك في قرآن السلف', 'الضغط المطول', 'التدبر', 'القائمة اليمنى', 'الاستماع', 'الإعدادات'];
 
 // مستخدم جديد حقًّا: لا مفتاح «hq.» عنده عند أول فتح (يُمحى ما جهّزه prepare مرة واحدة)
 async function openFresh(page, storage = {}) {
@@ -21,14 +21,14 @@ async function openFresh(page, storage = {}) {
   await page.getByRole('dialog', { name: 'اللغة · Language' }).getByRole('button', { name: /العربية/ }).click();
 }
 
-// الإعدادات ← «عن التطبيق» ← زرّ «دليل التطبيق»
+// الإعدادات ← «عن التطبيق» ← زر «دليل التطبيق»
 async function openGuide(page) {
   await clickTopbar(page, 'الإعدادات');
   await page.locator('.settings').getByRole('button', { name: 'عن التطبيق' }).click();
   await page.locator('.settings .about__body').getByRole('button', { name: 'دليل التطبيق' }).click();
 }
 
-test('مستخدم جديد: الدليل أول فتح، يُقلَّب حتى «ابدأ»، ثم اختيار الرواية، ولا يعود بعدها', async ({ page }) => {
+test('مستخدم جديد: الدليل أول فتح، يُقلب حتى «ابدأ»، ثم اختيار الرواية، ولا يعود بعدها', async ({ page }) => {
   await openFresh(page);
   await expect(guide(page)).toBeVisible();
   // اختيار الرواية بعد الدليل لا معه
@@ -40,7 +40,7 @@ test('مستخدم جديد: الدليل أول فتح، يُقلَّب حتى 
     await expect(guide(page).locator('.welcome__dot[aria-current]')).toHaveAttribute('aria-label', new RegExp(TITLES[i]));
     const last = i === TITLES.length - 1;
     await expect(guide(page).getByRole('button', { name: 'رجوع' })).toBeEnabled({ enabled: i > 0 });
-    await expect(guide(page).getByRole('button', { name: 'تخطٍّ' })).toHaveCount(last ? 0 : 1);
+    await expect(guide(page).getByRole('button', { name: 'تخط' })).toHaveCount(last ? 0 : 1);
     if (!last) await guide(page).getByRole('button', { name: 'التالي' }).click();
   }
   // الأخيرة: الإعدادات، وأن الدليل فيها
@@ -60,9 +60,9 @@ test('مستخدم جديد: الدليل أول فتح، يُقلَّب حتى 
   await expect(page.getByRole('dialog', { name: 'رواية المصحف' })).toHaveCount(0);
 });
 
-test('«تخطٍّ» يغلق الدليل فلا يعود عند الفتح التالي', async ({ page }) => {
+test('«تخط» يغلق الدليل فلا يعود عند الفتح التالي', async ({ page }) => {
   await openFresh(page);
-  await guide(page).getByRole('button', { name: 'تخطٍّ' }).click();
+  await guide(page).getByRole('button', { name: 'تخط' }).click();
   await expect(guide(page)).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'رواية المصحف' })).toBeVisible();
   await page.reload();
@@ -71,14 +71,14 @@ test('«تخطٍّ» يغلق الدليل فلا يعود عند الفتح ا�
   await expect(guide(page)).toHaveCount(0);
 });
 
-test('المستخدم القديم (عنده بيانات محفوظة): لا يظهر له الدليل تلقائيًّا', async ({ page }) => {
+test('المستخدم القديم (عنده بيانات محفوظة): لا يظهر له الدليل تلقائيًا', async ({ page }) => {
   await openApp(page, { 'hq.page': '50' });
   await page.waitForTimeout(400);
   await expect(guide(page)).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('hq.welcome'))).toBeNull();
 });
 
-test('زرّ «دليل التطبيق» في «عن التطبيق» يفتحه من أوله، وEsc يرجع شريحة ثم يغلقه من الأولى', async ({ page }) => {
+test('زر «دليل التطبيق» في «عن التطبيق» يفتحه من أوله، وEsc يرجع شريحة ثم يغلقه من الأولى', async ({ page }) => {
   await openApp(page, { 'hq.page': '3' });
   await openGuide(page);
   await expect(guide(page)).toBeVisible();
@@ -117,13 +117,13 @@ test('التقليب بالسحب والنقاط والأسهم، والمصحف
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(slide(page).getByRole('heading')).toHaveText(TITLES[2]);
-  await guide(page).getByRole('button', { name: 'تخطٍّ' }).click();
+  await guide(page).getByRole('button', { name: 'تخط' }).click();
   await page.getByRole('dialog', { name: 'رواية المصحف' }).getByRole('button', { name: /حفص عن عاصم/ }).click();
   await waitMushaf(page);
   expect(await page.evaluate(() => localStorage.getItem('hq.page') ?? '1')).toBe('1');
 });
 
-test('اللقطة بمقاس العرض ونوع الخلفية، وتُحمَّل', async ({ page }, testInfo) => {
+test('اللقطة بمقاس العرض ونوع الخلفية، وتُحمل', async ({ page }, testInfo) => {
   const size = isLaptop(testInfo) ? 'laptop' : 'mobile';
   await openApp(page, { 'hq.page': '3', 'hq.bg': 'gray' });
   await openGuide(page);
