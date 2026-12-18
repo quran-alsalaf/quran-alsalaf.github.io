@@ -87,6 +87,13 @@ boot() {
   open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$UDID" "$APP"
+  # إذن الإشعارات قبل أول فتح (آيفون ٣ أ): سؤال الإذن إن ظهر يبقى فوق التطبيق ولو أُعيد فتحه، فيحجب ما بعده،
+  # ولا يُضغط «السماح» في المحاكي. وبه يظهر إشعار التذكير (ولا يسأل تحميل القارئ عن الإشعارات في اللقطات)
+  if command -v applesimutils >/dev/null 2>&1; then
+    if limit 90 applesimutils --byId "$UDID" --bundle "$BUNDLE" --setPermissions notifications=YES >/dev/null 2>&1; then log "  أُذن بالإشعارات في المحاكي"; else log "  (تعذر الإذن بالإشعارات في المحاكي)"; fi
+  else
+    log "  (لا applesimutils: لا إذن بالإشعارات في المحاكي)"
+  fi
   launch
   # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
   shot "$3-launch"
@@ -171,6 +178,28 @@ relaunch
 dl reciter-restored
 CP=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-paused.json"); CR=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-restored.json")
 if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
+# تذكير الختمة (آيفون ٣ أ): ختمة ورد بتذكير بعد دقيقتين ونصف تقريبًا (والإذن بالإشعارات عند تثبيت التطبيق، boot)،
+# فبطاقتها بسطر «التذكير اليومي»، ثم يُقفل الجهاز ويُنتظر وقته: الإشعار على شاشة القفل. وإن لم يُقفل بقي التطبيق
+# مفتوحًا فيظهر الإشعار في أعلاه
+relaunch
+go remind 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/reminder.json"; log "  التذكير: $(cat "$OUT/reminder.json" 2>/dev/null)"
+relaunch
+go khatma 3; shot iphone-khatma-reminder
+AT=$(field reminder at)
+if [ "${AT:-0}" -gt 0 ] 2>/dev/null; then
+  if menu "Lock"; then
+    log "  أُقفل الجهاز، والتذكير $(field reminder time)"
+    for _ in $(seq 1 150); do [ "$(date +%s)" -ge $((AT + 15)) ] && break; sleep 2; done
+    shot iphone-reminder-lockscreen
+  else
+    for _ in $(seq 1 600); do [ "$(date +%s)" -ge $((AT + 1)) ] && break; sleep 0.5; done
+    shot iphone-reminder-banner
+    sleep 2; shot iphone-reminder-banner-2
+  fi
+  xcrun simctl spawn "$UDID" log show --last 5m --style compact --predicate 'subsystem == "com.apple.UserNotifications" OR process == "usernoted" OR (process == "App" AND eventMessage CONTAINS[c] "notification")' 2>/dev/null | tail -40 > "$OUT/reminder-syslog.txt" || true
+  log "  سجل النظام للإشعارات: $(wc -l < "$OUT/reminder-syslog.txt" 2>/dev/null) سطرًا"; tail -20 "$OUT/reminder-syslog.txt" 2>/dev/null
+  relaunch
+fi
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark

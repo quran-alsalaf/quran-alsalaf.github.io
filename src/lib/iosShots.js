@@ -26,9 +26,13 @@
 //   picker                   قائمة القراء وحدها (لتُرى حلقة التقدم)
 //   dlstate                  يكتب حال تحميل القراء (getState في الإضافة) في shot-state.txt
 //   dlpause                  يوقف تحميل القارئ مؤقتًا بزره في القائمة
+//   remind                   (آيفون ٣ أ) ختمة ورد بتذكير يومي بعد دقيقتين ونصف تقريبًا (على رأس دقيقة)، ويكتب وقته ولحظته
+//                            (at بالثواني) وإذن الإشعارات في shot-state.txt؛ ثم يعيد السكربت فتح التطبيق فتُرسل إلى الآيفون
+//   khatma                   القائمة ← تبويب «الختمة» ← «التفاصيل» في بطاقة الورد (فيها سطر «التذكير اليومي»)
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
+import { dayKey, startWird } from './khatma.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -78,6 +82,8 @@ async function openPicker() {
 }
 
 const downloads = () => registerPlugin('QuranDownloads');
+const reminders = () => registerPlugin('QuranReminders');
+const pad = (x) => String(x).padStart(2, '0');
 
 async function openSettings() {
   await closeAll();
@@ -206,6 +212,25 @@ const STEPS = {
     const it = active ? st.items?.[active] : null;
     const items = Object.fromEntries(Object.entries(st.items ?? {}).map(([k, v]) => [k, `${v.status} ${v.count}/${v.total}`]));
     return JSON.stringify({ active, status: it?.status ?? null, count: it?.count ?? 0, total: it?.total ?? 0, queue: st.queue ?? [], items, detail: st.detail ?? null });
+  },
+  async remind() {
+    // على رأس دقيقة بعد ١٥٠ ثانية على الأقل: وقت لإعادة الفتح ولقطة البطاقة وقفل الشاشة قبله
+    const at = new Date(Date.now() + 150000);
+    at.setSeconds(0, 0);
+    const time = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    startWird('days', 30, dayKey(), time);
+    const perm = await reminders().checkPermission().catch((e) => ({ failed: String(e) }));
+    return JSON.stringify({ time, at: Math.round(at.getTime() / 1000), perm });
+  },
+  async khatma() {
+    await closeAll();
+    await wait(300);
+    button('.topbar', 'القائمة')?.click();
+    await wait(900);
+    [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'الختمة')?.click();
+    await wait(700);
+    // «التفاصيل» في بطاقة الورد: فيها سطر «التذكير اليومي» (كأندرويد)
+    document.querySelector('.kdetails__toggle[aria-expanded="false"]')?.click();
   },
   async dlpause() {
     const b = document.querySelector('.rcpick__save--downloading');

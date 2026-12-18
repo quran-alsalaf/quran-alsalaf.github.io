@@ -26,7 +26,8 @@ jobs:
     # ماك بمعالج إنتل: أجهزة ماك بمعالجات آبل (arm64) في GitHub شحيحة هذه الأيام، فبقي الفحص عليها ينتظر ثم أُلغي
     # مرارًا (٢٠٢٦-١٢-١٦). والمحاكي يعمل على الاثنين
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    # ٢٠٢٦-١٢-١٨: جهاز ماك سحابي بطيء أخذ ١٣ دقيقة لتشغيل المحاكي وحده، فانقطعت اللقطات قبل الآيباد
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +52,11 @@ jobs:
         run: |
           swiftc ios/App/App/Audio/AudioFiles.swift ios/App/App/Audio/DownloadBook.swift ios/tests/downloads/main.swift -o dltest
           ./dltest
+      # تذكير الختمة (آيفون ٣ أ): اليوم والوقت المحليان، وحدّ الآيفون (أقرب ٦٤ إشعارًا من كل الختمات)
+      - name: اختبار تذكير الختمة (Swift)
+        run: |
+          swiftc ios/App/App/Reminders/ReminderPlan.swift ios/tests/reminders/main.swift -o remtest
+          ./remtest
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'
@@ -61,10 +67,25 @@ jobs:
           set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > xcodebuild.log 2>&1 || {
+            # سطور الخطأ نفسها (آخر ٤٠ سطرًا وحدها لا تُظهرها، ٢٠٢٦-١٢-١٨)
+            grep -E -A4 'error:' xcodebuild.log | head -80
+            tail -40 xcodebuild.log
+            exit 1
+          }
+          tail -40 xcodebuild.log
+      # إذن الإشعارات في المحاكي بلا ضغط على «السماح» (لقطة تذكير الختمة، آيفون ٣ أ). لا يوقف الفحص إن تعذّر
+      - name: أداة أذونات المحاكي (applesimutils)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          brew tap wix/brew
+          # Homebrew صار يرفض المصادر غير الرسمية حتى يُوثَق بها (٢٠٢٦-١٢-١٨)
+          brew trust wix/brew || true
+          brew install applesimutils
       - name: اللقطات على محاكيي الآيفون والآيباد
         # حدّ لهذه الخطوة وحدها: إن طالت رُفع ما التُقط وسجله في الخطوتين التاليتين
-        timeout-minutes: 55
+        timeout-minutes: 75
         run: bash scripts/ios/shots.sh ios/App/build/Build/Products/Debug-iphonesimulator/App.app ios-shots
       - uses: actions/upload-artifact@v4
         if: always()
