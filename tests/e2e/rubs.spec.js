@@ -1,13 +1,13 @@
 // أرباع الأحزاب (٢٠٢٦-١١-١٣): التنبيه عند الوصول إلى صفحة فيها بداية ربع (رسالة بنوعه ووميض علامة ۞
 // أو إطار السورة)، وفهرس «السور · الأجزاء · الأرباع» في تبويب السور بالقائمة اليمنى
 import { expect, test } from '@playwright/test';
-import { QURAN, clickTopbar, closeSettingsPanel, isLaptop, openApp, openCustomSettings, shownPages, waitMushaf } from './helpers.js';
+import { QURAN, clickTopbar, closeSettingsPanel, isLaptop, openApp, openSettingsPanel, shownPages, waitMushaf } from './helpers.js';
 
 const idx = (s, a) => QURAN.verses.findIndex((v) => v.s === s && v.a === a);
 const toast = (page) => page.locator('.toast');
 const side = (page) => page.locator('.sidemenu');
 
-// يقلّب إلى الأمام حتى تظهر الصفحة p
+// يقلب إلى الأمام حتى تظهر الصفحة p
 async function flipTo(page, p) {
   for (let i = 0; i < 4 && !(await shownPages(page)).includes(p); i++) {
     await page.keyboard.press('ArrowLeft');
@@ -73,20 +73,20 @@ test('بداية الحزب: الرسالة «بداية الحزب»، وصفح
   await expect(page.locator(`.sheet--current .w[data-v="${idx(2, 75)}"] .w__rub--flash`)).toHaveCount(1);
 });
 
-test('التنبيه ببداية الربع ملغى افتراضيًّا: لا رسالة ولا وميض، ومفتاحه في الإعدادات غير مفعَّل', async ({ page }, testInfo) => {
+test('التنبيه ببداية الربع ملغى افتراضيًا: لا رسالة ولا وميض، ومفتاحه في الإعدادات غير مفعَّل', async ({ page }, testInfo) => {
   await openApp(page, { 'hq.page': isLaptop(testInfo) ? '9' : '10' });
   // الحزب ٢ في صفحة ١١
   await flipTo(page, 11);
   await page.waitForTimeout(500);
   await expect(toast(page)).toHaveCount(0);
   await expect(page.locator('.w__rub--flash, .line--rubflash')).toHaveCount(0);
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await expect(page.locator('.settings').getByRole('switch', { name: 'التنبيه ببداية الربع' })).toHaveAttribute('aria-checked', 'false');
 });
 
 test('إلغاء التنبيه ببداية الربع من الإعدادات بعد تفعيله: لا رسالة ولا وميض، ويُحفظ، وإعادة تفعيله تعيده', async ({ page }, testInfo) => {
   await openApp(page, { 'hq.rubAlert': 'on', 'hq.page': isLaptop(testInfo) ? '9' : '10' });
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   const sw = () => page.locator('.settings').getByRole('switch', { name: 'التنبيه ببداية الربع' });
   await expect(sw()).toHaveAttribute('aria-checked', 'true');
   await sw().click();
@@ -102,7 +102,7 @@ test('إلغاء التنبيه ببداية الربع من الإعدادات 
   // يبقى ملغى بعد إعادة الفتح
   await page.reload();
   await waitMushaf(page);
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await expect(sw()).toHaveAttribute('aria-checked', 'false');
 
   // إعادة تفعيله: لا تنبيه بالصفحة الظاهرة، ثم ينبّه بالوصول إلى ربع جديد (البقرة ٧٥ ← ٩٢ ربع الحزب ٢، صفحة ١٤)
@@ -147,7 +147,7 @@ test('تبويب السور: شريط «السور · الأجزاء · الأر
   await expect(side(page).locator('.sidemenu__index').getByRole('radio').first()).toHaveAttribute('aria-checked', 'true');
 });
 
-test('الأرباع: ٢٤٠ ربعا تحت عناوين الأجزاء بأول كلماتها، والضغط ينقل إليه وينبّه', async ({ page }) => {
+test('الأرباع: ٢٤٠ ربعا تحت عناوين الأجزاء بأول كلماتها، والضغط ينقل إليه وينبه', async ({ page }) => {
   await openApp(page, { 'hq.rubAlert': 'on', 'hq.page': '300' });
   await clickTopbar(page, 'القائمة');
   await side(page).locator('.sidemenu__index').getByRole('radio', { name: 'الأرباع' }).click();

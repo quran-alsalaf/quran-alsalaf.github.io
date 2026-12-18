@@ -1,5 +1,5 @@
-// التطبيق الأصلي (أندرويد، Capacitor): زرّ الرجوع، وملفات الويب المنسوخة للتطبيق، وما يختلف داخله عن الموقع
-// (روابط التفاسير المحمَّلة، ومشاركة الملاحظة، وملف النسخة الاحتياطية)
+// التطبيق الأصلي (أندرويد، Capacitor): زر الرجوع، وملفات الويب المنسوخة للتطبيق، وما يختلف داخله عن الموقع
+// (روابط التفاسير المحملة، ومشاركة الملاحظة، وملف النسخة الاحتياطية)
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Capacitor.isNativePlatform يُتحكَّم فيه من الاختبار: false كالموقع، true كالتطبيق
@@ -41,7 +41,7 @@ beforeEach(() => {
   native.cancel = false;
 });
 
-describe('زرّ الرجوع في أندرويد', () => {
+describe('زر الرجوع في أندرويد', () => {
   function setup({ layers = 0, mode = false, chrome = false } = {}) {
     const state = { layers, mode, chrome, hints: 0, exits: 0, t: 0 };
     const back = createBackHandler({
@@ -121,7 +121,7 @@ describe('زرّ الرجوع في أندرويد', () => {
 });
 
 describe('ملفات الويب للتطبيق (scripts/native-web.mjs)', () => {
-  it('يُحذف عامل الخدمة والتفاسير المحمَّلة وصفحة المعاينة، ويبقى الباقي', () => {
+  it('يُحذف عامل الخدمة والتفاسير المحملة وصفحة المعاينة، ويبقى الباقي', () => {
     for (const p of ['sw.js', 'registerSW.js', 'sw-recover.js', 'manifest.webmanifest', 'workbox-63c18b4d.js', 'preview', 'preview/index.html', 'data/tafsir', 'data/tafsir/tabary/2.json']) {
       expect(keepInNative(p), p).toBe(false);
     }
@@ -145,7 +145,7 @@ describe('داخل التطبيق وفي الموقع', () => {
     native.on = false;
   });
 
-  it('التفاسير المحمَّلة: من الموقع المنشور داخل التطبيق، ومن الموقع نفسه في الموقع', () => {
+  it('التفاسير المحملة: من الموقع المنشور داخل التطبيق، ومن الموقع نفسه في الموقع', () => {
     expect(tafsirUrls('baghawy')[0]).not.toContain(SITE_URL);
     native.on = true;
     const urls = tafsirUrls('baghawy');
@@ -162,7 +162,7 @@ describe('داخل التطبيق وفي الموقع', () => {
     expect(await shareText('نص')).toBe('cancelled');
   });
 
-  it('ملف النسخة الاحتياطية داخل التطبيق: يُكتب ثم يُشارك، والإلغاء لا يُعدّ نسخة', async () => {
+  it('ملف النسخة الاحتياطية داخل التطبيق: يُكتب ثم يُشارك، والإلغاء لا يُعد نسخة', async () => {
     native.on = true;
     expect(await deliverBackup('{"a":1}', 'نسخة.json')).toBe('shared');
     expect(native.files).toEqual([{ path: 'نسخة.json', data: '{"a":1}', directory: 'CACHE', encoding: 'utf8' }]);

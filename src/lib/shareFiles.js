@@ -1,7 +1,7 @@
 // مشاركة صور المحتوى وحفظها (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١).
 //   • المشاركة: قائمة مشاركة الجهاز بالصور ومعها سطر «من تطبيق قرآن السلف» ورابطه (يظهر تحتها في واتساب
 //     وتليجرام). داخل التطبيق بقائمة أندرويد (@capacitor/share)، وفي الموقع بمشاركة المتصفح إن أتاحت الصور؛
-//     وحيث لا مشاركة (أكثر الحواسيب) تُنزَّل الصور ملفات.
+//     وحيث لا مشاركة (أكثر الحواسيب) تُنزل الصور ملفات.
 //   • الحفظ: داخل التطبيق في معرض الجوال (مجلد «قرآن السلف» في الصور) بإضافة QuranGallery
 //     (android/app/src/main/java/com/quranalsalaf/app/gallery/QuranGalleryPlugin.java)، وفي الموقع تنزيلًا.
 import { registerPlugin } from '@capacitor/core';
@@ -10,7 +10,7 @@ import { hasNative, isCancel, isNative } from './native.js';
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranGallery'));
 
-// هل يظهر زرّ «حفظ في الصور»؟ في الموقع (تنزيلًا) وفي أندرويد؛ ويُخفى في الآيفون حتى تُبنى إضافة الحفظ له
+// هل يظهر زر «حفظ في الصور»؟ في الموقع (تنزيلًا) وفي أندرويد؛ ويُخفى في الآيفون حتى تُبنى إضافة الحفظ له
 // (آيفون ٣)، وقائمة المشاركة فيه فيها «حفظ الصورة»
 export const saveAvailable = () => !isNative() || hasNative('gallery');
 
@@ -41,7 +41,7 @@ function download(blobs, names) {
   });
 }
 
-// المشاركة ⇐ 'shared' · 'cancelled' (أُغلقت القائمة بلا اختيار) · 'downloaded' (لا مشاركة: نُزّلت) · 'failed'
+// المشاركة ⇐ 'shared' · 'cancelled' (أُغلقت القائمة بلا اختيار) · 'downloaded' (لا مشاركة: نُزلت) · 'failed'
 export async function shareImages(blobs, names, text) {
   if (isNative()) {
     try {
@@ -69,7 +69,7 @@ export async function shareImages(blobs, names, text) {
       return 'shared';
     } catch (err) {
       if (err?.name === 'AbortError') return 'cancelled';
-      // رُفضت لسبب آخر: تُنزَّل بدلها
+      // رُفضت لسبب آخر: تُنزل بدلها
     }
   }
   try {
@@ -102,12 +102,12 @@ export async function saveImages(blobs, names) {
 
 // رسائل النتائج
 export const SHARE_MESSAGES = {
-  downloaded: 'نُزّلت الصور',
-  failed: 'تعذّرت المشاركة',
+  downloaded: 'نُزلت الصور',
+  failed: 'تعذرت المشاركة',
 };
 export const SAVE_MESSAGES = {
   saved: 'حُفظت الصور في معرض الجوال',
-  downloaded: 'نُزّلت الصور',
+  downloaded: 'نُزلت الصور',
   denied: 'لم يُسمح للتطبيق بحفظ الصور',
-  failed: 'تعذّر حفظ الصور',
+  failed: 'تعذر حفظ الصور',
 };

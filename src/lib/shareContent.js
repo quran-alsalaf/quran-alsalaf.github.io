@@ -1,12 +1,12 @@
-// محتوى صور المشاركة (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): يحوّل محتوى بطاقة الآية (تفسير · معاني · عمل · فوائد)
-// إلى مواصفة الصور (src/lib/shareLayout.js) بالشكل الذي يُعرض به في التطبيق: الآيات المقتبسة ﴿…﴾ والكلمات الملوّنة
-// في الفوائد بلون التطبيق، والبنود بنقطة، والتوجيه الدعوي بخطّ في أوله، والمصدر بخط أصغر.
+// محتوى صور المشاركة (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): يحول محتوى بطاقة الآية (تفسير · معاني · عمل · فوائد)
+// إلى مواصفة الصور (src/lib/shareLayout.js) بالشكل الذي يُعرض به في التطبيق: الآيات المقتبسة ﴿…﴾ والكلمات الملونة
+// في الفوائد بلون التطبيق، والبنود بنقطة، والتوجيه الدعوي بخط في أوله، والمصدر بخط أصغر.
 import { emphasisParts } from './fawaid.js';
 import { AYAT, countText } from './count.js';
 import { SIZES } from './shareLayout.js';
 import { paragraphs, verseLabel, verseText } from './study.js';
 
-// نصّ فيه اقتباسات ﴿…﴾ ⇐ أجزاء: المقتبس بنمط quote (بعلامتيه)، والباقي بنمط base
+// نص فيه اقتباسات ﴿…﴾ ⇐ أجزاء: المقتبس بنمط quote (بعلامتيه)، والباقي بنمط base
 export function quotedRuns(text, base = 'text') {
   const runs = [];
   let rest = text;
@@ -24,7 +24,7 @@ export function quotedRuns(text, base = 'text') {
   return runs;
 }
 
-// سطر فائدة: الكلمات الملوّنة ⸨…⸩ بلون التطبيق، وفي كلٍّ الآيات المقتبسة
+// سطر فائدة: الكلمات الملونة ⸨…⸩ بلون التطبيق، وفي كلٍ الآيات المقتبسة
 const faidaRuns = (line) => emphasisParts(line).flatMap(([em, part]) => (em ? quotedRuns(part, 'em').map((r) => ({ ...r, s: 'em' })) : quotedRuns(part)));
 
 const para = (runs, extra = {}) => ({ type: 'para', runs, ...extra });
@@ -94,7 +94,7 @@ export function cardSpec(quran, v, kind, { units, credit }) {
 //   [{ verses: [فهارس الآيات], head?: عنوان بدل الآيات (فوائد السورة العامة), units }]
 // والمجموعات المتتالية على الآيات نفسها تُجمع، وبين محتوياتها خط فاصل.
 
-// التفسير: كتل التفسير (tafsirBlocks)، كلٌّ بفقراتها
+// التفسير: كتل التفسير (tafsirBlocks)، كلٌ بفقراتها
 export const tafsirGroups = (blocks) => blocks.map((b) => ({ verses: b.verses, units: tafsirUnits(b.text) }));
 
 // معاني الكلمات: كل آية لها معانٍ، ثم معانيها
@@ -153,7 +153,7 @@ export function rangeNote(quran, spec, shown, total) {
   const name = (x) => quran.suras[x.s - 1].name;
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const end = a.s === b.s ? ar(b.a) : `${name(b)} ${ar(b.a)}`;
-  const what = lo === hi ? `فشُورك ${name(a)} ${ar(a.a)}` : `فشُورك من ${name(a)} ${ar(a.a)} إلى ${end}`;
+  const what = lo === hi ? `فتُشارَك الآية ${name(a)} ${ar(a.a)}` : `فتُشارَك الآيات من ${name(a)} ${ar(a.a)} إلى ${end}`;
   return `المقدار أطول من ٤ صور، ${what} من أصل ${countText(total, AYAT, ar)}، وفي آخر الأخيرة «التتمة في تطبيق قرآن السلف».`;
 }
 

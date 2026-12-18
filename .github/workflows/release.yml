@@ -146,7 +146,8 @@ jobs:
           releaseFiles: ${{ env.AAB }}
           releaseName: ${{ env.VERSION }}
           track: alpha
-          status: completed
+          # مسودة دائمًا: جوجل ترفض غيرها ما دام التطبيق لم يُراجَع أول مرة، ويضغط صاحب المشروع «نشر» في Play Console
+          status: draft
 
       - name: ملاحظة الرفع
         if: env.IS_TAG == 'true' && env.PLAY_JSON == ''

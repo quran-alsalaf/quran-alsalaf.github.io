@@ -1,5 +1,5 @@
 // التسميع بالكشف (٢٠٢٦-١١-١٦، «القائمة الثالثة» البند ٣): الدخول من الإعدادات، وإخفاء الآيات مع بقاء رؤوسها،
-// والكشف كلمةً كلمةً (والضغط المطوّل يتابعه) أو بقية الآية، وبقاء ما كُشف عند الرجوع، والإخفاء من كلمة ملموسة، و«أخطائي»، والخروج
+// والكشف كلمةً كلمةً (والضغط المطول يتابعه) أو بقية الآية، وبقاء ما كُشف عند الرجوع، والإخفاء من كلمة ملموسة، و«أخطائي»، والخروج
 import { test, expect } from '@playwright/test';
 import { QURAN, clickTopbar, isLaptop, openApp, pageVerses, stored } from './helpers.js';
 
@@ -76,7 +76,7 @@ test('الصفحة التالية مخفية، والرجوع يُبقي ما ك
   if (isLaptop(testInfo)) expect(await cur(page).count()).toBe(2);
 });
 
-test('لمس كلمة مكشوفة يخفيها وما بعدها، ولمس المخفي لا يفعل شيئًا، ولا ضغط مطوّل في التسميع', async ({ page }) => {
+test('لمس كلمة مكشوفة يخفيها وما بعدها، ولمس المخفي لا يفعل شيئًا، ولا ضغط مطول في التسميع', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await startRecite(page);
   for (let i = 0; i < 4; i++) await bar(page).getByRole('button', { name: 'كشف الآية' }).click();
@@ -91,7 +91,7 @@ test('لمس كلمة مكشوفة يخفيها وما بعدها، ولمس ا�
   // لمس الأولى يخفي الصفحة كلها
   await right.locator('.w[data-wi="0"]').click();
   await expect(shown(page)).toHaveCount(0);
-  // ضغط مطوّل على رأس آية: لا مربع آية
+  // ضغط مطول على رأس آية: لا مربع آية
   const head = page.locator('.sheet--current .w:not([data-wi])').first();
   const box = await head.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -102,7 +102,7 @@ test('لمس كلمة مكشوفة يخفيها وما بعدها، ولمس ا�
   await expect(bar(page)).toBeVisible();
 });
 
-test('اكتمال الصفحة: الضغط على زرّ الكشف يقلّب إلى التالية مخفية، وفي عرض الصفحتين يُكشف اليمنى ثم اليسرى', async ({ page }, testInfo) => {
+test('اكتمال الصفحة: الضغط على زر الكشف يقلب إلى التالية مخفية، وفي عرض الصفحتين يُكشف اليمنى ثم اليسرى', async ({ page }, testInfo) => {
   await openApp(page, { 'hq.page': '1' });
   await startRecite(page);
   const right = page.locator('.sheet--current .mushaf-page[data-page="1"] .w[data-wi]');
@@ -122,7 +122,7 @@ test('اكتمال الصفحة: الضغط على زرّ الكشف يقلّب 
     await expect(page.locator('.sheet--current .mushaf-page[data-page="2"] .w--hidden')).toHaveCount(0);
     next = 3;
   }
-  // الصفحة (أو الزوج) كلها مكشوفة: الضغط التالي يقلّب، والجديدة مخفية، والضغط بعده يكشف فيها
+  // الصفحة (أو الزوج) كلها مكشوفة: الضغط التالي يقلب، والجديدة مخفية، والضغط بعده يكشف فيها
   await bar(page).getByRole('button', { name: 'كشف كلمة' }).click();
   await expect(cur(page).first()).toHaveAttribute('data-page', String(next));
   await expect(shown(page)).toHaveCount(0);
@@ -142,7 +142,7 @@ test('آخر المصحف: بعد كشفه كله لا تقليب، ورسالة
   await expect(page.locator('.sheet--current .mushaf-page[data-page="604"]')).toBeVisible();
 });
 
-test('«أخطائي»: قائمة الآيات المكشوفة الأحدث أولًا، والاختيار يسجّلها في علامة «أخطائي» ويكمل التسميع', async ({ page }) => {
+test('«أخطائي»: قائمة الآيات المكشوفة الأحدث أولًا، والاختيار يسجلها في علامة «أخطائي» ويكمل التسميع', async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
   await startRecite(page);
   // قبل الكشف: لا آيات
@@ -163,7 +163,7 @@ test('«أخطائي»: قائمة الآيات المكشوفة الأحدث أ
   // الخطأ في الآية السابقة: تُختار هي
   await rows.nth(1).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('سُجّلت في أخطائي');
+  await expect(page.getByRole('status')).toHaveText('سُجلت في أخطائي');
   const list = await stored(page, 'hq.bookmarks');
   expect(list).toHaveLength(1);
   expect(list[0]).toMatchObject({ name: 'أخطائي', multi: true });
@@ -205,7 +205,7 @@ test('التسميع في مصحف ورش', async ({ page }) => {
   expect(QURAN.verses[list[0].verses[0].v]).toMatchObject({ s: 1, a: 2 });
 });
 
-// «كشف كلمة» بالضغط المطوّل (٢٠٢٦-١١-٢٤، بطلب صاحب المشروع): كلمة فورًا، ثم كلمة كل نصف ثانية عبر الآيات
+// «كشف كلمة» بالضغط المطول (٢٠٢٦-١١-٢٤، بطلب صاحب المشروع): كلمة فورًا، ثم كلمة كل نصف ثانية عبر الآيات
 // ما دام الزر مضغوطًا، ويقف برفع الإصبع وعند آخر الصفحة بلا تقليب. بساعة محاكاة (page.clock)
 // الساعة تمشي وحدها بعد install، فتُوقَف ليُقدَّم الوقت بيد الاختبار وحده
 const pauseClock = (page) => page.evaluate(() => Date.now()).then((t) => page.clock.pauseAt(t + 1000));
@@ -216,7 +216,7 @@ async function holdWord(page) {
   await page.mouse.down();
 }
 
-test('الضغط المطوّل على «كشف كلمة» يكشف كلمة كل نصف ثانية عبر الآيات، ويقف برفع الإصبع', async ({ page }) => {
+test('الضغط المطول على «كشف كلمة» يكشف كلمة كل نصف ثانية عبر الآيات، ويقف برفع الإصبع', async ({ page }) => {
   await page.clock.install();
   await openApp(page, { 'hq.page': '1' });
   await startRecite(page);
@@ -239,7 +239,7 @@ test('الضغط المطوّل على «كشف كلمة» يكشف كلمة ك�
   await expect(shown(page)).toHaveCount(8);
 });
 
-test('الضغط المطوّل يقف عند آخر الصفحة (أو الزوج) ولا يقلّبها، وخروج الإصبع من الزر يوقفه', async ({ page }, testInfo) => {
+test('الضغط المطول يقف عند آخر الصفحة (أو الزوج) ولا يقلبها، وخروج الإصبع من الزر يوقفه', async ({ page }, testInfo) => {
   await page.clock.install();
   await openApp(page, { 'hq.page': '1' });
   await startRecite(page);
@@ -251,7 +251,7 @@ test('الضغط المطوّل يقف عند آخر الصفحة (أو الزو
   await expect(cur(page).first()).toHaveAttribute('data-page', '1');
   await page.mouse.up();
   await expect(cur(page).first()).toHaveAttribute('data-page', '1');
-  // ضغطة جديدة تقلّب، والضغط المطوّل الذي قلّب لا يكشف في الجديدة حتى تُرفع الإصبع
+  // ضغطة جديدة تقلب، والضغط المطول الذي قلب لا يكشف في الجديدة حتى تُرفع الإصبع
   const next = isLaptop(testInfo) ? '3' : '2';
   await holdWord(page);
   await page.clock.runFor(1000);

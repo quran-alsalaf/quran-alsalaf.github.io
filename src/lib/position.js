@@ -20,6 +20,6 @@ export function saveLastPage(page) {
   try {
     localStorage.setItem(KEY, String(page));
   } catch {
-    // يبقى الموضع صحيحًا في هذه الجلسة ولو تعذّر حفظه
+    // يبقى الموضع صحيحًا في هذه الجلسة ولو تعذر حفظه
   }
 }

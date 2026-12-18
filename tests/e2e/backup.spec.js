@@ -2,7 +2,7 @@
 // (متصفح فارغ ببيانات مختلفة) بعد الملخّص والتأكيد، والإلغاء، والملف غير الصالح
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { clickTopbar, openApp, openCustomSettings, savedPage, shownPages, stored, waitMushaf } from './helpers.js';
+import { clickTopbar, openApp, openSettingsPanel, savedPage, shownPages, stored, waitMushaf } from './helpers.js';
 
 const settings = (page) => page.locator('.settings');
 const saveButton = (page) => settings(page).getByRole('button', { name: /حفظ نسخة احتياطية/ });
@@ -24,9 +24,9 @@ const DEVICE_A = {
   'hq.searchHistory': ['الصبر'],
 };
 
-// يفتح الإعدادات ثم «الإعدادات التخصيصية» ثم صفحة «النسخة الاحتياطية» الفرعية (سطر واحد فيها، وفيها خياراها)
+// يفتح الإعدادات ثم صفحة «النسخ الاحتياطي» الفرعية (سطر واحد فيها، وفيها خياراها)
 async function openSettings(page) {
-  await openCustomSettings(page);
+  await openSettingsPanel(page);
   await expect(settings(page)).toHaveClass(/settings--open/);
   await settings(page).getByRole('button', { name: 'النسخ الاحتياطي' }).click();
   await expect(saveButton(page)).toBeVisible();
@@ -38,28 +38,25 @@ async function saveBackup(page) {
   return { name: download.suggestedFilename(), text: await readFile(await download.path(), 'utf8') };
 }
 
-test('النسخة الاحتياطية سطر واحد في «الإعدادات التخصيصية» يفتح صفحة فيها خياراها، وسهم الرجوع يعيد إليها', async ({ page }) => {
+test('النسخ الاحتياطي سطر واحد في الإعدادات يفتح صفحة فيها خياراها، وسهم الرجوع يعيد إليها', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await clickTopbar(page, 'الإعدادات');
-  // ليست في الإعدادات نفسها
-  await expect(settings(page).locator('.settings__page').first().getByRole('button', { name: 'النسخ الاحتياطي' })).toHaveCount(0);
-  await settings(page).getByRole('button', { name: 'الإعدادات التخصيصية' }).click();
-  const row = settings(page).getByRole('button', { name: 'النسخ الاحتياطي' });
+  // في الإعدادات نفسها منذ ٢٠٢٦-١٢-١٨ (كان في «الإعدادات التخصيصية»)
+  const row = settings(page).locator('.settings__page').first().getByRole('button', { name: 'النسخ الاحتياطي' });
   await expect(row).toBeVisible();
   // الخياران داخل الصفحة الفرعية لا في الإعدادات نفسها
   await expect(saveButton(page)).not.toBeVisible();
   await expect(restoreButton(page)).not.toBeVisible();
   await row.click();
-  // الصفحة الأمامية (التخصيصية خلفها)
   const sub = settings(page).locator('.settings__page--in:not(.settings__page--behind)');
   await expect(sub.getByRole('heading', { name: 'النسخ الاحتياطي' })).toBeVisible();
   await expect(sub.getByRole('button', { name: /حفظ نسخة احتياطية/ })).toBeVisible();
   await expect(sub.getByRole('button', { name: 'استعادة من نسخة' })).toBeVisible();
   await sub.getByRole('button', { name: 'رجوع' }).click();
   await expect(row).toBeVisible();
-  await expect(settings(page).locator('.settings__page--in').getByRole('heading', { name: 'الإعدادات التخصيصية' })).toBeVisible();
+  await expect(settings(page).locator('.settings__page--in')).toHaveCount(0);
   await expect(saveButton(page)).not.toBeVisible();
-  // وEsc وزرّ الرجوع كذلك: من النسخة الاحتياطية إلى التخصيصية، ثم إلى الإعدادات
+  // وEsc وزر الرجوع كذلك: من النسخ الاحتياطي إلى الإعدادات، ثم الإغلاق
   await row.click();
   await expect(saveButton(page)).toBeVisible();
   await page.keyboard.press('Escape');
@@ -67,15 +64,13 @@ test('النسخة الاحتياطية سطر واحد في «الإعدادا�
   await row.click();
   await expect(saveButton(page)).toBeVisible();
   await page.goBack();
-  await expect(row).toBeVisible();
-  await page.goBack();
   await expect(settings(page).locator('.settings__page--in')).toHaveCount(0);
   await expect(settings(page)).toHaveClass(/settings--open/);
   await page.goBack();
   await expect(settings(page)).not.toHaveClass(/settings--open/);
 });
 
-test('حفظ نسخة: ملف فيه البيانات، وسطر «آخر نسخة» يتحدّث', async ({ page }) => {
+test('حفظ نسخة: ملف فيه البيانات، وسطر «آخر نسخة» يتحدث', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   await expect(saveButton(page)).toContainText('لم تحفظ نسخة بعد');
@@ -142,7 +137,7 @@ test('الاستعادة على جهاز آخر: الملخّص ثم التأك�
   await expect(saveButton(page)).toContainText('لم تحفظ نسخة بعد');
 });
 
-test('إلغاء الاستعادة لا يغيّر شيئًا', async ({ page }) => {
+test('إلغاء الاستعادة لا يغير شيئًا', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   const backup = { app: 'quran-alsalaf', version: 1, created: new Date().toISOString(), data: { 'hq.page': 9 } };
@@ -157,20 +152,20 @@ test('إلغاء الاستعادة لا يغيّر شيئًا', async ({ page }
   await expect(settings(page)).toHaveClass(/settings--open/);
 });
 
-test('ملف غير صالح: رسالة واضحة ولا يتغيّر شيء', async ({ page }) => {
+test('ملف غير صالح: رسالة واضحة ولا يتغير شيء', async ({ page }) => {
   await openApp(page, DEVICE_A);
   await openSettings(page);
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), restoreButton(page).click()]);
   await chooser.setFiles({ name: 'صورة.json', mimeType: 'application/json', buffer: Buffer.from('{"hello": 1}') });
-  await expect(dialog(page)).toContainText('تعذّرت الاستعادة');
+  await expect(dialog(page)).toContainText('تعذرت الاستعادة');
   await expect(dialog(page)).toContainText('ليس نسخة احتياطية من «قرآن السلف»');
   await dialog(page).getByRole('button', { name: 'حسنًا' }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect(await stored(page, 'hq.notes')).toEqual({ 300: 'تدبّر هذه الآية' });
 });
 
-// أجهزة اللمس: قائمة المشاركة بدل التنزيل (محاكاة المشاركة)، وإغلاقها بلا اختيار لا يُعدّ نسخة
-test('الجوال: الحفظ بقائمة المشاركة، وإغلاقها لا يُعدّ نسخة', async ({ page }) => {
+// أجهزة اللمس: قائمة المشاركة بدل التنزيل (محاكاة المشاركة)، وإغلاقها بلا اختيار لا يُعد نسخة
+test('الجوال: الحفظ بقائمة المشاركة، وإغلاقها لا يُعد نسخة', async ({ page }) => {
   await page.addInitScript(() => {
     window.__shared = [];
     window.__shareAbort = true;

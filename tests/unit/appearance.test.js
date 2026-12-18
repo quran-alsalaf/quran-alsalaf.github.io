@@ -1,4 +1,4 @@
-// اشتقاق الألوان والتباين: سكربت المظهر في index.html (يُشغَّل هنا كما في المتصفح) — والتبديل
+// اشتقاق الألوان والتباين: سكربت المظهر في index.html (يُشغل هنا كما في المتصفح) — والتبديل
 // من الإعدادات (src/lib/appearance.js)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ describe('أول فتح والانتقال من المفتاح القديم', ()
     expect(localStorage.getItem('hq.bg')).toBe('gray');
     expect(localStorage.getItem('hq.theme')).toBeNull();
   });
-  it('اختيار المستخدم يبقى ولو تغيّر إعداد النظام، وقيمة غير معروفة تعود للافتراضي', () => {
+  it('اختيار المستخدم يبقى ولو تغير إعداد النظام، وقيمة غير معروفة تعود للافتراضي', () => {
     localStorage.setItem('hq.bg', 'black');
     localStorage.setItem('hq.accent', 'nonexistent');
     boot({ dark: false });

@@ -180,7 +180,7 @@ export function announceTaskDone() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(TASK_DONE));
 }
 
-// «تراجع» بعد تسجيل مهمة من بطاقة الختمة (٢٠٢٦-١١-٢٠): صورة الختمات وعدد المتمّ قبل التسجيل، ثم إعادتها كما كانت
+// «تراجع» بعد تسجيل مهمة من بطاقة الختمة (٢٠٢٦-١١-٢٠): صورة الختمات وعدد المتم قبل التسجيل، ثم إعادتها كما كانت
 export const snapshotKhatmas = () => ({ list: readKhatmas(), done: read(DONE_KEY, {}) });
 export function restoreKhatmas(snap) {
   if (!snap) return;

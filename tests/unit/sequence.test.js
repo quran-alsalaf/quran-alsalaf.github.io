@@ -1,8 +1,8 @@
-// ترتيب التلاوة مشترك بين مشغّل الموقع (src/lib/player.js) ومشغّل أندرويد (Sequencer.java، ٢٠٢٦-١١-١٨):
-// حالات ثابتة في tests/fixtures/sequence.json — مقاطع المقدار كما تُرسل إلى المشغّل الأصلي (nativeItems) وما يُتلى
-// بالترتيب. هنا يُتحقق أن مشغّل الموقع يتلوها كذلك، وفي android/app/src/test (SequencerTest) أن Sequencer.java
+// ترتيب التلاوة مشترك بين مشغل الموقع (src/lib/player.js) ومشغّل أندرويد (Sequencer.java، ٢٠٢٦-١١-١٨):
+// حالات ثابتة في tests/fixtures/sequence.json — مقاطع المقدار كما تُرسل إلى المشغل الأصلي (nativeItems) وما يُتلى
+// بالترتيب. هنا يُتحقق أن مشغل الموقع يتلوها كذلك، وفي android/app/src/test (SequencerTest) أن Sequencer.java
 // يتلوها كذلك؛ فلا يختلف ترتيب التلاوة في التطبيق عن الموقع.
-// إن تغيّر منطق الترتيب عن قصد: UPDATE_FIXTURES=1 npx vitest run tests/unit/sequence.test.js ثم راجع الفرق.
+// إن تغير منطق الترتيب عن قصد: UPDATE_FIXTURES=1 npx vitest run tests/unit/sequence.test.js ثم راجع الفرق.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -83,7 +83,7 @@ beforeEach(async () => {
   NA = await import('../../src/lib/nativeAudio.js');
 });
 
-// ما يتلوه مشغّل الموقع في الحالة c
+// ما يتلوه مشغل الموقع في الحالة c
 function webSequence(c) {
   P.setSettings({ verseRepeat: c.verseRepeat ?? 1, rangeRepeat: c.rangeRepeat ?? 1 });
   P.play(q, c.verses, !!c.cont);
@@ -99,7 +99,7 @@ function webSequence(c) {
   return seq;
 }
 
-// المقاطع كما تُرسل إلى المشغّل الأصلي، بأسماء الملفات المختصرة
+// المقاطع كما تُرسل إلى المشغل الأصلي، بأسماء الملفات المختصرة
 function items(c) {
   const r = R.reciterById('shuraym');
   return NA.nativeItems(q, r, P.unitsOf(q, r, c.verses)).map((it) => ({ f: it.f.map(label), b: it.b && label(it.b) }));
@@ -121,8 +121,8 @@ function build() {
   };
 }
 
-describe('ترتيب التلاوة: حالات مشتركة مع مشغّل أندرويد', () => {
-  it('الحالات الثابتة تطابق مشغّل الموقع', () => {
+describe('ترتيب التلاوة: حالات مشتركة مع مشغل أندرويد', () => {
+  it('الحالات الثابتة تطابق مشغل الموقع', () => {
     const built = build();
     if (process.env.UPDATE_FIXTURES) writeFileSync(FIXTURE, `${JSON.stringify(built, null, 2)}\n`);
     const saved = JSON.parse(readFileSync(FIXTURE, 'utf8'));
@@ -135,7 +135,7 @@ describe('ترتيب التلاوة: حالات مشتركة مع مشغّل أ�
     expect(byName['البسملة قبل أول البقرة']).toEqual(['001007', '001001', '002001', '002002']);
     expect(byName['تكرار الآية لا يعيد البسملة وتكرار المقدار يعيدها']).toEqual(['001001', '002001', '002001', '001001', '002001', '002001']);
     // التالي أثناء البسملة إلى البقرة ٢ (لا بسملة)، والسابق منها إلى البقرة ١ ببسملتها، والسابق من البسملة إلى الفاتحة ٧
-    // بعدّاد تكرار جديد (تُقرأ مرتين)
+    // بعداد تكرار جديد (تُقرأ مرتين)
     expect(byName['التالي والسابق آيةً آية ومن البسملة']).toEqual([
       '001007', '001007', '001001', '002002', '001001', '001007', '001007', '001001', '002001', '002001', '002002', '002002',
     ]);

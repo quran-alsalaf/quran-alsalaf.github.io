@@ -1,5 +1,5 @@
-// تذكير الختمة اليومي (تطبيق أندرويد، الجلسة ٣ أ): أيام الإشعارات ونصوصها، وتخطّي يومٍ أُتمّ فيه ما عليه،
-// وأن تغيير التذكير لا يمسّ الخطة — src/lib/reminders.js
+// تذكير الختمة اليومي (تطبيق أندرويد، الجلسة ٣ أ): أيام الإشعارات ونصوصها، وتخطّي يومٍ أُتم فيه ما عليه،
+// وأن تغيير التذكير لا يمس الخطة — src/lib/reminders.js
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as H from '../../src/lib/hifz.js';
@@ -37,7 +37,7 @@ describe('الوقت', () => {
     expect(R.timeText('12:15')).toBe('١٢:١٥ م');
   });
 
-  it('ملغى افتراضيًّا: الختمة الجديدة بلا تذكير', () => {
+  it('ملغى افتراضيًا: الختمة الجديدة بلا تذكير', () => {
     expect(K.startWird('days', 30, '2026-11-20').reminder).toBe(null);
     expect(H.startHifz({ dir: 'forward', start: 0, end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, '2026-11-20').reminder).toBe(null);
   });
@@ -66,7 +66,7 @@ describe('ختمة الورد', () => {
     expect(R.reminderItems('wird', k, null, time(20, 29))[0].day).toBe('2026-11-20');
   });
 
-  it('أتمّ ورده قبل الوقت: لا إشعار اليوم، ومن الغد بالورد التالي', () => {
+  it('أتم ورده قبل الوقت: لا إشعار اليوم، ومن الغد بالورد التالي', () => {
     K.startWird('days', 30, '2026-11-20', '20:30');
     K.completeWird('2026-11-20');
     const k = K.readWird();
@@ -102,7 +102,7 @@ describe('ختمة الحفظ', () => {
     expect(items[0]).toEqual({ day: '2026-11-20', time: '17:00', title: 'حان وقت الحفظ', body: 'عليك اليوم: المراجعة البعيدة وحفظ الورد' });
   });
 
-  it('أتمّ بعض الخطوات: «بقي عليك اليوم» بما بقي، والغد بالخطوات كلها (ومعها المراجعة القريبة)', () => {
+  it('أتم بعض الخطوات: «بقي عليك اليوم» بما بقي، والغد بالخطوات كلها (ومعها المراجعة القريبة)', () => {
     start();
     H.completeHifz(Q, '2026-11-20');
     const items = R.reminderItems('hifz', H.readHifz(), Q, time(12));
@@ -111,7 +111,7 @@ describe('ختمة الحفظ', () => {
     expect(items[1].body).toBe('عليك اليوم: المراجعة البعيدة، والمراجعة القريبة، وحفظ الورد');
   });
 
-  it('أتمّ خطوات اليوم كلها: لا إشعار اليوم، ومن الغد', () => {
+  it('أتم خطوات اليوم كلها: لا إشعار اليوم، ومن الغد', () => {
     start();
     H.completeReview(Q, 'far', '2026-11-20');
     H.completeHifz(Q, '2026-11-20');
@@ -121,7 +121,7 @@ describe('ختمة الحفظ', () => {
     expect(R.reminderItems('hifz', k, Q, time(12))[0].day).toBe('2026-11-21');
   });
 
-  it('بلا مصحف حفص بعد (لم يُحمَّل): لا شيء', () => {
+  it('بلا مصحف حفص بعد (لم يُحمل): لا شيء', () => {
     expect(R.reminderItems('hifz', start(), null, time(9))).toEqual([]);
   });
 });
@@ -182,7 +182,7 @@ describe('ختمة التدبر', () => {
 });
 
 describe('تغيير التذكير', () => {
-  it('لا يمسّ خطة الورد ولا تقدّمها', () => {
+  it('لا يمس خطة الورد ولا تقدّمها', () => {
     K.startWird('days', 30, '2026-11-18');
     K.completeWird('2026-11-18');
     const before = K.readWird();
@@ -212,7 +212,7 @@ describe('ما يفتحه الضغط', () => {
   const QM = { ...Q, memos: load('memos') };
   const DAY = '2026-11-20';
 
-  it('الورد: صفحة الورد، وقد أتمّه أو لا ختمة: تبويب الختمة', () => {
+  it('الورد: صفحة الورد، وقد أتمه أو لا ختمة: تبويب الختمة', () => {
     const wird = K.startWird('days', 30, DAY);
     expect(R.openTarget('wird', { wird }, null, DAY)).toEqual({ page: 'wird' });
     K.completeWird(DAY);
@@ -221,7 +221,7 @@ describe('ما يفتحه الضغط', () => {
     expect(R.openTarget('wird', { wird: { ...wird, finished: DAY } }, null, DAY)).toBe(null);
   });
 
-  it('الحفظ: أول ما بقي — البعيدة ثم الحفظ (ثم القريبة لما حُفظ)، وقد أتمّها كلها: تبويب الختمة', () => {
+  it('الحفظ: أول ما بقي — البعيدة ثم الحفظ (ثم القريبة لما حُفظ)، وقد أتمها كلها: تبويب الختمة', () => {
     H.startHifz({ dir: 'forward', start: at(19, 1), end: LAST, known: true, lines: 15, near: 3, far: 'hizb' }, DAY);
     const t = () => R.openTarget('hifz', { hifz: H.readHifz() }, Q, DAY);
     expect(t()).toEqual({ page: 'hifz', kind: 'far' });
@@ -256,7 +256,7 @@ describe('ما يفتحه الضغط', () => {
     expect(R.openTarget('review', { review: V.readReview() }, Q, DAY)).toBe(null);
   });
 
-  it('التدبر: التفسير ثم المعاني في اليوم الأول، وقد أتمّه: تبويب الختمة', () => {
+  it('التدبر: التفسير ثم المعاني في اليوم الأول، وقد أتمه: تبويب الختمة', () => {
     T.startTadabbur(QM, { dir: 'reverse', start: at(114, 1), end: at(112, 1), mode: 'count', per: 1 }, DAY);
     const t = () => R.openTarget('tadabbur', { tadabbur: T.readTadabbur() }, QM, DAY);
     expect(t()).toEqual({ page: 'tadabbur', kind: 'tafsir' });
@@ -268,7 +268,7 @@ describe('ما يفتحه الضغط', () => {
     expect(R.openTarget('tadabbur', { tadabbur: T.readTadabbur() }, QM, '2026-11-21')).toEqual({ page: 'tadabbur', kind: 'fawaid' });
   });
 
-  it('الحفظ والتدبر: مهمة اليوم نفسها ثم الاستماع، وقد أتمّه: تبويب الختمة', () => {
+  it('الحفظ والتدبر: مهمة اليوم نفسها ثم الاستماع، وقد أتمه: تبويب الختمة', () => {
     HT.startHifzTadabbur(QM, { dir: 'forward', start: 0, end: LAST, mode: 'count', per: 1 }, DAY);
     const t = (day = DAY) => R.openTarget('hifzTadabbur', { hifzTadabbur: HT.readHifzTadabbur() }, QM, day);
     expect(t()).toEqual({ page: 'ht', part: 'hifz' });

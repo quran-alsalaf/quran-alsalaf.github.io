@@ -1,5 +1,5 @@
 // خطوات نموذج إنشاء الختمة (تنسيق تبويب الختمة، الجزء ٢): قائمة الخطوات بحسب ما يظهر منها، و«التالي» و«رجوع»،
-// والرجوع إلى الملخص، والخطوة التي تغيّر ما بعدها — src/lib/planSteps.js
+// والرجوع إلى الملخص، والخطوة التي تغير ما بعدها — src/lib/planSteps.js
 import { describe, expect, it } from 'vitest';
 import { nextLabel, nextStep, planSteps, prevStep } from '../../src/lib/planSteps.js';
 
@@ -53,7 +53,7 @@ describe('التنقّل', () => {
     expect(nextStep(wird, 'count', { fromSummary: true })).toEqual({ step: 'summary', fromSummary: false });
   });
 
-  it('خطوة تغيّر ما بعدها بلا ملخص: «التالي» عادي', () => {
+  it('خطوة تغير ما بعدها بلا ملخص: «التالي» عادي', () => {
     expect(nextStep(steps, 'dir', { reset: true })).toEqual({ step: 'range', fromSummary: false });
   });
 });

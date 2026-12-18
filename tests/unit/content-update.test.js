@@ -1,6 +1,6 @@
-// تحديث المحتوى تلقائيًّا في تطبيق أندرويد (٢٠٢٦-١٢-٠٤) — src/lib/contentUpdate.js:
-// بصمات الملفات وقت البناء، وتنزيل ما تغيّر وحده وفحصه، وعرضه في الفتح التالي لا في الفتح نفسه، والبقاء على
-// القديم عند أي خلل، وترك المنزَّل إذا حُدِّث التطبيق من المتجر — بذاكرة وشبكة محاكاتين
+// تحديث المحتوى تلقائيًا في تطبيق أندرويد (٢٠٢٦-١٢-٠٤) — src/lib/contentUpdate.js:
+// بصمات الملفات وقت البناء، وتنزيل ما تغير وحده وفحصه، وعرضه في الفتح التالي لا في الفتح نفسه، والبقاء على
+// القديم عند أي خلل، وترك المنزل إذا حُدث التطبيق من المتجر — بذاكرة وشبكة محاكاتين
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -152,7 +152,7 @@ describe('فحص البنية', () => {
     expect(M.validContent('muyassar.json', { ...gharib, suras: [115] })).toBe(false);
   });
 
-  it('معاني «الميسّر» قد تفرغ كلها (إذا كتب صاحب المشروع معاني السور كلها)', () => {
+  it('معاني «الميسر» قد تفرغ كلها (إذا كتب صاحب المشروع معاني السور كلها)', () => {
     const gharib = JSON.parse(BUNDLED['muyassar.json']);
     expect(M.validContent('muyassar.json', { ...gharib, suras: [], meanings: [] })).toBe(true);
   });
@@ -173,14 +173,14 @@ describe('في الموقع', () => {
 });
 
 describe('في التطبيق', () => {
-  it('لا شيء يتغيّر إن كان الموقع كالمبني', async () => {
+  it('لا شيء يتغير إن كان الموقع كالمبني', async () => {
     expect(await M.checkContentUpdates()).toEqual([]);
     expect(siteDownloads()).toEqual([]);
     expect(M.readRecord().files).toEqual({});
     expect(M.readRecord().checked).toBeGreaterThan(0);
   });
 
-  it('ينزّل الملف المتغيّر وحده، ويُعرض في الفتح التالي لا في الفتح نفسه', async () => {
+  it('ينزل الملف المتغيّر وحده، ويُعرض في الفتح التالي لا في الفتح نفسه', async () => {
     site['memos.json'] = memosWith('معنى جديد');
     const old = await M.readContent('memos.json', bundledRead('memos.json'));
     expect(await M.checkContentUpdates()).toEqual(['memos.json']);
@@ -194,13 +194,13 @@ describe('في التطبيق', () => {
     // الفتح التالي: الجديد
     await launch();
     expect((await M.readContent('memos.json', bundledRead('memos.json'))).meanings[0][2]).toBe('معنى جديد');
-    // وما لم يتغيّر يُقرأ من المبني
+    // وما لم يتغير يُقرأ من المبني
     const fetchFawaid = vi.fn(bundledRead('fawaid.json'));
     await M.readContent('fawaid.json', fetchFawaid);
     expect(fetchFawaid).toHaveBeenCalledOnce();
   });
 
-  it('لا يُنزَّل الملف مرة ثانية إذا سُئل الموقع ولم يتغيّر بعد', async () => {
+  it('لا يُنزل الملف مرة ثانية إذا سُئل الموقع ولم يتغير بعد', async () => {
     site['memos.json'] = memosWith('معنى جديد');
     await M.checkContentUpdates();
     await launch();
@@ -208,7 +208,7 @@ describe('في التطبيق', () => {
     expect(siteDownloads()).toHaveLength(1);
   });
 
-  it('المصحف والفوائد يُقرآن من المنزَّل (loadQuran وloadFawaid)', async () => {
+  it('المصحف والفوائد يُقرآن من المنزل (loadQuran وloadFawaid)', async () => {
     site['memos.json'] = memosWith('معنى من الموقع');
     const f = JSON.parse(BUNDLED['fawaid.json']);
     f.items[0] = { ...f.items[0], t: 'فائدة مصحَّحة' };
@@ -252,7 +252,7 @@ describe('في التطبيق', () => {
     expect(fetched.filter((u) => u.startsWith(SITE))).toEqual([]);
   });
 
-  it('تعذّر الوصول إلى الموقع: يبقى على ما عنده', async () => {
+  it('تعذر الوصول إلى الموقع: يبقى على ما عنده', async () => {
     globalThis.fetch = vi.fn(async (url) => {
       if (url === '/data/content.json') return new Response(JSON.stringify(manifestOf(bundled)));
       throw new TypeError('Failed to fetch');
@@ -261,14 +261,14 @@ describe('في التطبيق', () => {
     expect(M.readRecord().files).toEqual({});
   });
 
-  it('صيغة جديدة لا يفهمها التطبيق: لا يُنزَّل شيء', async () => {
+  it('صيغة جديدة لا يفهمها التطبيق: لا يُنزل شيء', async () => {
     site['memos.json'] = memosWith('بصيغة أحدث');
     siteManifest = manifestOf(site, CONTENT_FORMAT + 1);
     expect(await M.checkContentUpdates()).toBe('format');
     expect(siteDownloads()).toEqual([]);
   });
 
-  it('بعد تحديث التطبيق من المتجر: يُترك ما نُزِّل على النسخة السابقة ويُعرض المبني الجديد', async () => {
+  it('بعد تحديث التطبيق من المتجر: يُترك ما نُزل على النسخة السابقة ويُعرض المبني الجديد', async () => {
     site['memos.json'] = memosWith('من الموقع قديمًا');
     await M.checkContentUpdates();
     // نسخة المتجر الجديدة فيها محتوى أحدث، والموقع مثلها
@@ -278,11 +278,11 @@ describe('في التطبيق', () => {
     expect((await M.readContent('memos.json', bundledRead('memos.json'))).meanings[0][2]).toBe('في نسخة المتجر');
     expect(await M.checkContentUpdates()).toEqual([]);
     expect(M.readRecord().files).toEqual({});
-    // ويُحذف المنزَّل القديم من الذاكرة
+    // ويُحذف المنزل القديم من الذاكرة
     expect(C.store.get(M.CONTENT_CACHE).size).toBe(0);
   });
 
-  it('بعد تحديث المتجر والموقع أحدث منه بما نُزِّل من قبل: يُعتمد المنزَّل بلا تنزيل جديد', async () => {
+  it('بعد تحديث المتجر والموقع أحدث منه بما نُزل من قبل: يُعتمد المنزل بلا تنزيل جديد', async () => {
     site['memos.json'] = memosWith('أحدث من المتجر');
     await M.checkContentUpdates();
     bundled['fawaid.json'] = JSON.stringify({ items: JSON.parse(BUNDLED['fawaid.json']).items.slice(1) });
@@ -297,13 +297,13 @@ describe('في التطبيق', () => {
     expect((await M.readContent('memos.json', bundledRead('memos.json'))).meanings[0][2]).toBe('أحدث من المتجر');
   });
 
-  it('رجع الموقع إلى المبني: يُترك المنزَّل في الفتح التالي', async () => {
+  it('رجع الموقع إلى المبني: يُترك المنزل في الفتح التالي', async () => {
     site['memos.json'] = memosWith('معنى جديد');
     await M.checkContentUpdates();
     await launch();
     site['memos.json'] = BUNDLED['memos.json'];
     expect(await M.checkContentUpdates()).toEqual(['memos.json']);
-    // الفتح نفسه بقي على المنزَّل، فبقي في الذاكرة
+    // الفتح نفسه بقي على المنزل، فبقي في الذاكرة
     expect((await M.readContent('memos.json', bundledRead('memos.json'))).meanings[0][2]).toBe('معنى جديد');
     await launch();
     expect((await M.readContent('memos.json', bundledRead('memos.json'))).meanings[0][2]).toBe(

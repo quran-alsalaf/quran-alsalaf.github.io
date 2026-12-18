@@ -56,11 +56,11 @@ describe('جدول التقابل', () => {
   });
 
   it('مواضع معروفة: «الم» أول البقرة، وآية الكرسي، وطه، والموضع المتداخل في هود', () => {
-    // الكوفي يعدّ «الم» آية، والمدني لا يعدّها
+    // الكوفي يعد «الم» آية، والمدني لا يعدّها
     expect(toHafs(2, 1)).toEqual(['2:1', '2:2']);
     expect(toHafs(2, 2)).toEqual(['2:3']);
     expect(hafsKey(W, w(2, 1))).toBe(h(2, 1));
-    // المدني يعدّ ﴿الحي القيوم﴾ آية
+    // المدني يعد ﴿الحي القيوم﴾ آية
     expect(toWarsh(2, 255)).toEqual(['2:253', '2:254']);
     expect(toHafs(2, 255)).toEqual(['2:256']);
     expect(toHafs(20, 1)).toEqual(['20:1', '20:2']);
@@ -72,7 +72,7 @@ describe('جدول التقابل', () => {
     expect(toHafs(114, 6)).toEqual(['114:6']);
   });
 
-  it('أنواع المواضع: آية بآية أكثرها، وقليل منها يُضمّ أو يُقسم', () => {
+  it('أنواع المواضع: آية بآية أكثرها، وقليل منها يُضم أو يُقسم', () => {
     const k = mapKinds(W.hafs, H.verses.length);
     expect(k.same).toBeGreaterThan(6000);
     expect(k.merged.length).toBeGreaterThan(50);
@@ -145,7 +145,7 @@ describe('المحتوى في ورش', () => {
     expect(shownTafsirText('mukhtasar', tafsir, W, w(1, 7))).toBe(`تفسير ${h(1, 7)}`);
     const same = { verses: H.verses.map(() => 'تفسير واحد') };
     expect(shownTafsirText('mukhtasar', same, W, w(2, 1))).toBe('تفسير واحد');
-    // آية لم يُفرد لها المفسّر كلامًا: نص فارغ
+    // آية لم يُفرد لها المفسر كلامًا: نص فارغ
     expect(shownTafsirText('saadi', { verses: [] }, W, w(1, 1))).toBe('');
     // وفي حفص كما هو
     expect(shownTafsirText('mukhtasar', tafsir, H, h(1, 1))).toBe(`تفسير ${h(1, 1)}`);

@@ -11,7 +11,7 @@ import * as TBR from '../../scripts/data/16-tabary.mjs';
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const MY = load('tafsir-muyassar');
 const MK = load('tafsir-mukhtasar');
-// التفاسير التي تُحمَّل بزرّ: ملف لكل سورة (public/data/tafsir/{id}/{س}.json)، تُجمع بترتيب المصحف
+// التفاسير التي تُحمل بزر: ملف لكل سورة (public/data/tafsir/{id}/{س}.json)، تُجمع بترتيب المصحف
 const loadSplit = (id) => ({
   verses: Array.from({ length: 114 }, (_, i) => load(`tafsir/${id}/${i + 1}`).verses).flat(),
 });
@@ -29,7 +29,7 @@ const actions = ME.actions.map((a) => a.t);
 const balanced = (s) => [['(', ')'], ['﴿', '﴾'], ['«', '»'], ['[', ']']].every(([o, c]) => s.split(o).length === s.split(c).length);
 
 describe('قواعد التنظيف', () => {
-  it('الميسّر: رقم الآية والنقطة في أول النص، والترقيم المكرر، والمسافة بعد النقطة', () => {
+  it('الميسر: رقم الآية والنقطة في أول النص، والترقيم المكرر، والمسافة بعد النقطة', () => {
     expect(tidyMuyassar('99] وما أوقعنا')).toBe('وما أوقعنا');
     expect(tidyMuyassar('. واضمم يدك')).toBe('واضمم يدك');
     expect(tidyMuyassar('.والذين جحدوا')).toBe('والذين جحدوا');
@@ -56,7 +56,7 @@ describe('قواعد التنظيف', () => {
     expect(tidyAction('أَلِيمٌ ﴾ .')).toBe('أَلِيمٌ ﴾.');
   });
 
-  it('التنظيف لا يغيّر شيئًا إن أُعيد على البيانات', () => {
+  it('التنظيف لا يغير شيئًا إن أُعيد على البيانات', () => {
     expect(where(MY.verses, /./).filter((i) => tidyMuyassar(MY.verses[i]) !== MY.verses[i]).map(ref)).toEqual([]);
     expect(mkAll.filter((s) => tidyMukhtasar(s) !== s)).toEqual([]);
     expect(actions.filter((s) => tidyAction(s) !== s)).toEqual([]);
@@ -64,7 +64,7 @@ describe('قواعد التنظيف', () => {
 });
 
 describe('البيانات نظيفة', () => {
-  it('الميسّر: لا رقم آية في أول النص، ولا ترقيم مكرر أو لاتيني، ولا جملتان ملتصقتان', () => {
+  it('الميسر: لا رقم آية في أول النص، ولا ترقيم مكرر أو لاتيني، ولا جملتان ملتصقتان', () => {
     expect(where(MY.verses, /^\s*[\d٠-٩]+\]|^\./).map(ref)).toEqual([]);
     expect(where(MY.verses, /،[.،]|\.ً|,|(?<!\.)\.\.(?!\.)/).map(ref)).toEqual([]);
     expect(where(MY.verses, /[؀-ۿ]\.[؀-ۿ]/).map(ref)).toEqual([]);
@@ -114,7 +114,7 @@ describe('تفسير السعدي', () => {
     expect(SA.verses[0]).toMatch(/^﴿[^﴾]+﴾ أي: أبتدئ بكل اسم لله تعالى/);
   });
 
-  it('الآيات التي لا كلام خاصًّا بها قليلة ومعروفة (النساء ٦١ داخلة في تفسير ٦٠–٦٣)', () => {
+  it('الآيات التي لا كلام خاصًا بها قليلة ومعروفة (النساء ٦١ داخلة في تفسير ٦٠–٦٣)', () => {
     const empty = where(SA.verses, /^$/).map(ref);
     expect(empty.length).toBeLessThanOrEqual(50);
     expect(empty).toContain('4:61');
@@ -134,7 +134,7 @@ describe('تفسير البغوي', () => {
     expect(cleanBaghawy('x|||<p>قال:وقيل</p>')).toBe('قال: وقيل');
   });
 
-  it('إصلاحات الوسوم المكسورة في النسخة تجد نصّها', () => {
+  it('إصلاحات الوسوم المكسورة في النسخة تجد نصها', () => {
     expect(() => applyFixes('2:115', 'عزو [88-القصص} أي')).not.toThrow();
     expect(() => applyFixes('2:115', 'نص آخر')).toThrow();
     expect(applyFixes('1:1', 'كما هو')).toBe('كما هو');
@@ -192,7 +192,7 @@ describe('تفسير ابن كثير', () => {
     expect(clean('<p>﴿فجعلناها نكالا لما بين يديها﴾ [وما خلفها] ) قال</p>')).toBe('﴿فجعلناها نكالا لما بين يديها﴾ [وما خلفها] قال');
   });
 
-  it('إصلاحات أوائل السور تجد نصّها', () => {
+  it('إصلاحات أوائل السور تجد نصها', () => {
     expect(K.applyFixes('36:1', 'يس|||<p>وهي ] مكية .</p>')).toBe('يس|||<p>تفسير سورة يس</p><p>[وهي] مكية .</p>');
     expect(() => K.applyFixes('2:1', 'نص آخر')).toThrow();
   });
@@ -246,7 +246,7 @@ describe('تفسير الطبري', () => {
     expect(clean('<p>وتأويل <span class="t1">" وراءه "</span> في هذا الموضع <span class="t1">" سوى "</span>.</p>')).toBe('وتأويل "وراءه" في هذا الموضع "سوى".');
     expect(clean('<p>ومنه قول الله جل ثناؤه: وَاللَّهُ لا يَهْدِي الْقَوْمَ الظَّالِمِينَ في غير آية</p>')).toBe('ومنه قول الله جل ثناؤه: ﴿وَاللَّهُ لا يَهْدِي الْقَوْمَ الظَّالِمِينَ﴾ في غير آية');
     expect(clean('<p>ومعنى قوله: (اهدنا الصراط المستقيم)، في هذا</p>')).toBe('ومعنى قوله: ﴿اهدنا الصراط المستقيم﴾، في هذا');
-    // الشعر المشكول بالتطويل لا يُعدّ آية
+    // الشعر المشكول بالتطويل لا يُعد آية
     expect(clean('<p>أمــيرُ المــؤمنين عَـلَى صِـرَاطٍ</p>')).toBe('أمــيرُ المــؤمنين عَـلَى صِـرَاطٍ');
     expect(clean('<p>حَسِبْتُ بُغامَ رَاحِلَتِي عنَاقا ... ومَا هِيَ وَيْبَ غيرِكِ بالعْنَاقِ</p>')).toBe('حَسِبْتُ بُغامَ رَاحِلَتِي عنَاقا ... ومَا هِيَ وَيْبَ غيرِكِ بالعْنَاقِ');
   });
@@ -277,7 +277,7 @@ describe('تفسير الطبري', () => {
     expect(where(TB.verses, /[؀-ۿ] ?, ?[؀-ۿ]/).map(ref)).toEqual([]);
     // آيات لم يُفرد لها كلامًا (تظهر عندها رسالة التفسير المشترك)
     expect(where(TB.verses, /^$/).length).toBeLessThanOrEqual(25);
-    // ما قُطع عند حدّ التخزين في المصدر أُكمل من الشاملة إلى آخر كلامه على الآية
+    // ما قُطع عند حد التخزين في المصدر أُكمل من الشاملة إلى آخر كلامه على الآية
     const letters = (t) => t.replace(/[^ء-ي]/g, '');
     for (const [key, sup] of Object.entries(SUP)) {
       if (!sup.text) continue;

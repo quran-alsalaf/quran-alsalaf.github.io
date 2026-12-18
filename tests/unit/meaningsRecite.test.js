@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { collectWords, roundResult, shuffle, splitGroups, stagesFor, testMask, testRound } from '../../src/lib/meaningsRecite.js';
 
-// مولّد أرقام ثابت البذرة لاختبارات قابلة للتكرار
+// مولد أرقام ثابت البذرة لاختبارات قابلة للتكرار
 const seeded = (seed = 1) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
@@ -49,7 +49,7 @@ describe('الكلمات', () => {
 
 describe('المراحل', () => {
   it('ثلاث مراحل، والمجموعة ذات الكلمة الواحدة بلا ضبط', () => {
-    expect(stagesFor(5).map((s) => s.name)).toEqual(['التعرّف', 'الضبط', 'الاختبار']);
+    expect(stagesFor(5).map((s) => s.name)).toEqual(['التعرف', 'الضبط', 'الاختبار']);
     expect(stagesFor(1).map((s) => s.id)).toEqual([1, 3]);
   });
 });
@@ -71,13 +71,13 @@ describe('الترتيب العشوائي', () => {
     for (let i = 0; i < 50; i++) expect(shuffle([0, 1], rng, [0, 1])).toEqual([1, 0]);
   });
 
-  it('مولّد لا يغيّر شيئًا: يختلف الترتيب مع ذلك', () => {
+  it('مولد لا يغير شيئًا: يختلف الترتيب مع ذلك', () => {
     expect(shuffle([0, 1, 2], () => 0.999, [0, 1, 2])).not.toEqual([0, 1, 2]);
   });
 });
 
 describe('الاختبار', () => {
-  it('النوعان معًا في كل اختبار من صفّين فأكثر، ونصفان تقريبًا', () => {
+  it('النوعان معًا في كل اختبار من صفين فأكثر، ونصفان تقريبًا', () => {
     const rng = seeded(11);
     for (let n = 2; n <= 10; n++) {
       for (let i = 0; i < 30; i++) {
@@ -91,11 +91,11 @@ describe('الاختبار', () => {
     }
   });
 
-  it('صفّ واحد: إخفاء أحدهما', () => {
+  it('صف واحد: إخفاء أحدهما', () => {
     expect(['word', 'meaning']).toContain(testMask(1)[0]);
   });
 
-  it('الجولة: ترتيب جديد للصفوف المختارة وحدها، ولكلٍّ ما يُخفى', () => {
+  it('الجولة: ترتيب جديد للصفوف المختارة وحدها، ولكلٍ ما يُخفى', () => {
     const r = testRound([2, 5, 7], seeded(5), [2, 5, 7]);
     expect([...r.order].sort()).toEqual([2, 5, 7]);
     expect(r.order).not.toEqual([2, 5, 7]);
@@ -103,7 +103,7 @@ describe('الاختبار', () => {
     expect(new Set(Object.values(r.hide))).toEqual(new Set(['word', 'meaning']));
   });
 
-  it('النتيجة: تكتمل إذا قُيِّمت الصفوف كلها، وما لم يُعرف يُعاد', () => {
+  it('النتيجة: تكتمل إذا قُيمت الصفوف كلها، وما لم يُعرف يُعاد', () => {
     expect(roundResult([0, 1, 2], { 0: true })).toMatchObject({ done: false });
     expect(roundResult([0, 1, 2], { 0: true, 1: false, 2: true })).toEqual({ done: true, known: 2, total: 3, missed: [1] });
     expect(roundResult([4, 3], { 3: true, 4: true })).toEqual({ done: true, known: 2, total: 2, missed: [] });

@@ -1,5 +1,5 @@
 // العمل بلا إنترنت بعامل الخدمة الحقيقي (PWA): بعد أول فتح يعمل التطبيق والصفحات المفتوحة والتفسير
-// ومعاينة صوت القرّاء بلا اتصال، والصفحة التي لم تُفتح قط تُظهر رسالتها
+// ومعاينة صوت القراء بلا اتصال، والصفحة التي لم تُفتح قط تُظهر رسالتها
 import { test, expect } from '@playwright/test';
 import { clickDock, clickTopbar, prepare, savedPage, waitMushaf } from './helpers.js';
 
@@ -15,7 +15,7 @@ test('بعد أول فتح: يعمل بلا اتصال على آخر صفحة، 
   await page.reload();
   await waitMushaf(page);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await expect(page.locator('.study .study__item').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
@@ -23,11 +23,11 @@ test('بعد أول فتح: يعمل بلا اتصال على آخر صفحة، 
   await page.reload();
   await waitMushaf(page);
   expect(await savedPage(page)).toBe(10);
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await expect(page.locator('.study .study__item').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // مقاطع معاينة القرّاء مخزَّنة مسبقًا: تعمل بلا اتصال
+  // مقاطع معاينة القراء مخزَّنة مسبقًا: تعمل بلا اتصال
   const previews = await page.evaluate(async () =>
     Promise.all(
       ['MaherAlMuaiqly128kbps', 'Husary_128kbps', 'alnufais'].map(async (f) => {

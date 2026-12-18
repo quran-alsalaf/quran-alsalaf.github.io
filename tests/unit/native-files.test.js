@@ -46,7 +46,7 @@ vi.mock('@capacitor/core', async (orig) => {
       return Promise.resolve({ count: fake.missing });
     },
     freeSpace: () => Promise.resolve({ mb: fake.mb }),
-    // مشغّل التلاوة (QuranAudio): لا يُختبر هنا
+    // مشغل التلاوة (QuranAudio): لا يُختبر هنا
     loadRange: () => Promise.resolve(),
   };
   return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => plugin };
@@ -94,7 +94,7 @@ describe('تحميل القارئ لكامل القرآن داخل التطبي�
     expect(O.hasOfflineFiles('husary')).toBe(false);
   });
 
-  it('الحالة من أندرويد: التقدّم، والانتظار، وانتظار الاتصال، والاكتمال', async () => {
+  it('الحالة من أندرويد: التقدم، والانتظار، وانتظار الاتصال، والاكتمال', async () => {
     O.verifyDownloads();
     await flush();
     fire('state', { items: { husary: { status: 'downloading', count: 100, total: 6236 }, afs: { status: 'queued', count: 0, total: 6236 } }, active: 'husary', queue: ['afs'] });
@@ -135,7 +135,7 @@ describe('تحميل القارئ لكامل القرآن داخل التطبي�
     fire('notice', { id: 'husary', result: 'timeout' });
     expect(got[0]).toBe('اكتمل تحميل تلاوة محمود خليل الحصري — تعمل الآن بلا إنترنت');
     expect(got[1]).toContain('لا تكفي المساحة');
-    expect(got[2]).toContain('أكمله بزرّ الاستئناف');
+    expect(got[2]).toContain('أكمله بزر الاستئناف');
   });
 
   it('المساحة المتاحة من الجهاز نفسه', async () => {
@@ -144,7 +144,7 @@ describe('تحميل القارئ لكامل القرآن داخل التطبي�
 });
 
 describe('«تنزيل» المقدار داخل التطبيق', () => {
-  it('يحفظ ملفات المقدار في الجهاز، ويعرض تقدّمه، ثم «تم تنزيله»', async () => {
+  it('يحفظ ملفات المقدار في الجهاز، ويعرض تقدمه، ثم «تم تحميله»', async () => {
     const seen = [];
     fake.onSave = async () => {
       fire('files', { saved: 0, total: 2 });
@@ -189,7 +189,7 @@ describe('«تنزيل» المقدار داخل التطبيق', () => {
     expect(P.playerState().download).toBe(null);
   });
 
-  it('«تم تنزيله» إذا كانت ملفات المقدار كلها محفوظة على الجهاز (يُسأل أندرويد)', async () => {
+  it('«تم تحميله» إذا كانت ملفات المقدار كلها محفوظة على الجهاز (يُسأل أندرويد)', async () => {
     fake.missing = 1;
     expect(await P.isDownloaded(q, [idx(1, 1)])).toBe(false);
     expect(last('missing').urls).toEqual(['https://everyayah.com/data/Saood_ash-Shuraym_128kbps/001001.mp3']);
@@ -197,7 +197,7 @@ describe('«تنزيل» المقدار داخل التطبيق', () => {
     expect(await P.isDownloaded(q, [idx(1, 1)])).toBe(true);
   });
 
-  it('القارئ المحمَّل كاملًا: كل مقدار منزَّل بلا سؤال', async () => {
+  it('القارئ المحمل كاملًا: كل مقدار منزل بلا سؤال', async () => {
     O.verifyDownloads();
     await flush();
     fire('state', { items: { shuraym: { status: 'done', count: 6236, total: 6236 } }, active: null, queue: [] });

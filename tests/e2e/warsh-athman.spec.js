@@ -77,7 +77,7 @@ test('ثمن يبدأ بأول سورة: يومض إطار اسمها، والر
   await expect(page.locator('.sheet--current .line--rubflash').first()).toHaveAttribute('aria-label', 'سورة الانفطار');
 });
 
-test('التنبيه بالأثمان ملغى افتراضيًّا في ورش أيضًا: لا رسالة ولا وميض', async ({ page }) => {
+test('التنبيه بالأثمان ملغى افتراضيًا في ورش أيضًا: لا رسالة ولا وميض', async ({ page }) => {
   await openApp(page, { 'hq.riwayah': 'warsh', 'hq.page': '12' });
   await flipTo(page, 13);
   await page.waitForTimeout(500);

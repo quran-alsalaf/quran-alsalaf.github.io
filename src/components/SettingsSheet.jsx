@@ -17,18 +17,19 @@ import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
   الإعدادات (٢٠٢٦-١١-١١): لوحة جانبية تنزلق من الحافة اليسرى فوق المصحف، مقابل القائمة الجانبية
   في اليمين وعلى نسقها (الحركة والألوان والخلفية المعتمة). اليمين لإدارة الأشياء (السور والملاحظات
   والعلامات)، واليسار للإعدادات والميزات.
-  تُغلق بزرّ ✕، وبالنقر خارجها، وبسحبها نحو اليسار (إصبعًا أو فأرة)، وبـEsc، وبزرّ الرجوع في أندرويد
+  تُغلق بزر ✕، وبالنقر خارجها، وبسحبها نحو اليسار (إصبعًا أو فأرة)، وبـEsc، وبزر الرجوع في أندرويد
   (فتحها يضيف خطوة إلى سجل المتصفح — App.jsx).
   «عن التطبيق» و«وضع القراءة» و«النسخة الاحتياطية» صفحات فرعية داخل اللوحة نفسها بسهم رجوع (SubPage أدناه)؛ وفي صفحة
-  «وضع القراءة» شرحه وزرّ يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
+  «وضع القراءة» شرحه وزر يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
   و«النسخة الاحتياطية» (٢٠٢٦-١١-١٦) سطر واحد يفتح صفحة فرعية فيها خياراها: حفظ نسخة، واستعادة من نسخة.
 
-  ترتيب الإعدادات (٢٠٢٦-١١-٢٠، الجلسة ٣ ب، بقرار صاحب المشروع): المظهر والقراءة ثابتان في أولها، ثم سطر
-  «الإعدادات التخصيصية» يفتح صفحة فيها الرواية ومفتاحا القراءة والنسخة الاحتياطية (وهذه صفحة داخلها، سهمها
-  يرجع إليها)، ثم فراغ، وفي أسفل اللوحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زرّ «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيّم التطبيق
+  ترتيب الإعدادات (٢٠٢٦-١٢-١٨، بقرار صاحب المشروع قبل النشر؛ وكان من ٢٠٢٦-١١-٢٠ سطر «الإعدادات التخصيصية» يفتح
+  صفحة فيها الرواية ومفتاحا القراءة والنسخ الاحتياطي، والأسطر الأخيرة ملتصقة بأسفل اللوحة): صفحة واحدة تُمرر —
+  المظهر، ثم المصحف (الرواية)، ثم القراءة (الوضعان ومفتاحا القراءة)، ثم «بياناتي» (النسخ الاحتياطي)، ثم بعدها
+  مباشرة في مجرى الصفحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زر «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وقيم التطبيق
   (في التطبيق الأصلي وحده)، وشارك التطبيق (src/lib/feedback.js). (الاسم والترتيب ٢٠٢٦-١١-٢١ بقرار صاحب المشروع؛
   كان «تواصل معنا» آخرها)
-  الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزرّ الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
+  الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزر الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
 
   إضافة إعداد أو ميزة جديدة: سطر في قسمه بأحد الأسطر الجاهزة أدناه
   (SegmentRow للاختيار من خيارات، SwatchRow للاختيار من ألوان، SwitchRow للتشغيل والإيقاف،
@@ -42,7 +43,7 @@ const CLOSE_RATIO = 0.3;
 const FLING_SPEED = 0.5; // px/ms
 
 // أبو كل صفحة فرعية (وما لم يُذكر أبوه الإعدادات نفسها)
-export const PARENT = { backup: 'custom' };
+export const PARENT = {};
 export const settingsParent = (page) => (page === 'main' ? null : PARENT[page] ?? 'main');
 
 export default function SettingsSheet({ open, panel, page = 'main', onPage, onClose, onStartReading, onStartRecite, onToast, onGuide }) {
@@ -50,7 +51,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   const [weeks, setWeeks] = useState(readWeeksTint);
   const [rubAlert, setRubAlertOn] = useState(readRubAlert);
   const sub = page !== 'main';
-  // الرواية (٢٠٢٦-١١-١٥): يتبدّل المصحف كله فورًا على الصفحة نفسها (App.jsx)
+  // الرواية (٢٠٢٦-١١-١٥): يتبدل المصحف كله فورًا على الصفحة نفسها (App.jsx)
   const riwayah = useRiwayah() ?? 'hafs';
   const lang = useLang();
 
@@ -58,7 +59,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   useLayer(() => (sub ? onPage(settingsParent(page)) : onClose()), open);
   const back = () => onPage(settingsParent(page));
 
-  // المظهر يُطبَّق فورًا ويُحفظ محليًّا (src/lib/appearance.js)
+  // المظهر يُطبق فورًا ويُحفظ محليًا (src/lib/appearance.js)
   const chooseBackground = (id) => setLook(setBackground(id));
   const chooseAccent = (id) => setLook(setAccent(id));
   // دوائر «لون التطبيق» بالدرجة التي ستظهر فعلًا على الخلفية المختارة
@@ -78,7 +79,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
   const share = async () => {
     const result = await shareText(shareMessage());
     if (result === 'copied') onToast?.(t('نُسخ رابط التطبيق'));
-    else if (result === 'failed') onToast?.(t('تعذّرت المشاركة'));
+    else if (result === 'failed') onToast?.(t('تعذرت المشاركة'));
   };
 
   const card = useDragToClose(onClose, open);
@@ -98,6 +99,12 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
           </header>
 
           <div className="settings__body settings__body--main">
+            {/* الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فلا سطر للغة */}
+            {CHOOSE_LANG && (
+              <Section title={t('اللغة')}>
+                <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
+              </Section>
+            )}
             <Section title={t('المظهر')}>
               <SwatchRow
                 label={t('خلفية القراءة')}
@@ -109,7 +116,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
                 label={t('لون التطبيق')}
                 value={look.accent}
                 options={ACCENTS.map((a) =>
-                  // «بلا لون»: دائرة نصفها فاتح ونصفها غامق تميّزه عن الألوان، والصح فوقها بلون يعاكس ما تحته
+                  // «بلا لون»: دائرة نصفها فاتح ونصفها غامق تميزه عن الألوان، والصح فوقها بلون يعاكس ما تحته
                   a.ink
                     ? { value: a.id, label: t(a.name), color: 'linear-gradient(135deg, #fff 50%, #2b2b2e 50%)', split: true }
                     : { value: a.id, label: t(a.name), color: darkBg ? a.dark : a.light }
@@ -118,42 +125,30 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
               />
             </Section>
 
+            <Section title={t('المصحف')}>
+              <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
+            </Section>
+
             <Section title={t('القراءة')}>
               <LinkRow label={t('وضع القراءة')} onClick={() => onPage('reading')} />
               <LinkRow label={t('وضع التسميع')} onClick={() => onPage('recite')} />
+              <SwitchRow label={t('تمييز مقررات الأسابيع')} checked={weeks} onChange={toggleWeeks} />
+              <SwitchRow label={t('التنبيه ببداية الربع')} checked={rubAlert} onChange={toggleRubAlert} />
             </Section>
 
-            <Section>
-              <LinkRow label={t('الإعدادات التخصيصية')} onClick={() => onPage('custom')} />
+            <Section title={t('بياناتي')}>
+              <LinkRow label={t('النسخ الاحتياطي')} onClick={() => onPage('backup')} />
             </Section>
 
             <Section foot>
               <LinkRow label={t('عن التطبيق')} onClick={() => onPage('about')} />
               <LinkRow label={t('المساعدة والتواصل')} onClick={() => onPage('contact')} />
-              {ratingAvailable() && <ActionRow label={t('قيّم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
+              {ratingAvailable() && <ActionRow label={t('قيم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
               <ActionRow label={t('شارك التطبيق')} icon={<ShareIcon />} onClick={share} />
             </Section>
           </div>
         </div>
 
-        <SubPage title={t('الإعدادات التخصيصية')} shown={page === 'custom' || page === 'backup'} behind={page === 'backup'} onBack={back} onClose={onClose}>
-          {/* الإنجليزية مخفية حتى ما بعد النشر (src/data/languages.js)، فلا سطر للغة */}
-          {CHOOSE_LANG && (
-            <Section title={t('اللغة')}>
-              <SegmentRow label={t('لغة التطبيق')} value={lang} options={LANGS.map((l) => ({ value: l.id, label: l.name }))} onChange={setLang} />
-            </Section>
-          )}
-          <Section title={t('المصحف')}>
-            <SegmentRow label={t('الرواية')} value={riwayah} options={RIWAYAT.map((r) => ({ value: r.id, label: t(r.name) }))} onChange={setRiwayah} />
-          </Section>
-          <Section title={t('القراءة')}>
-            <SwitchRow label={t('تمييز مقررات الأسابيع')} checked={weeks} onChange={toggleWeeks} />
-            <SwitchRow label={t('التنبيه ببداية الربع')} checked={rubAlert} onChange={toggleRubAlert} />
-          </Section>
-          <Section>
-            <LinkRow label={t('النسخ الاحتياطي')} onClick={() => onPage('backup')} />
-          </Section>
-        </SubPage>
         <SubPage title={t('وضع القراءة')} shown={page === 'reading'} onBack={back} onClose={onClose}>
           <ReadingInfo onStart={onStartReading} />
         </SubPage>
@@ -167,7 +162,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
           <AboutContent onGuide={onGuide} />
         </SubPage>
         <SubPage title={t('المساعدة والتواصل')} shown={page === 'contact'} onBack={back} onClose={onClose}>
-          <ContactPage riwayah={riwayah} />
+          <ContactPage />
         </SubPage>
       </section>
     </div>
@@ -175,7 +170,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
 }
 
 // صفحة فرعية تدخل من اليسار فوق الإعدادات، وسهم الرجوع في أولها (يمينًا)
-// behind: صفحة فرعية فُتحت فوقها صفحة من داخلها (النسخة الاحتياطية فوق الإعدادات التخصيصية)
+// behind: صفحة فرعية فُتحت فوقها صفحة من داخلها (لا شيء الآن؛ بقي لصفحة فرعية داخل أخرى إن احتيج)
 function SubPage({ title, shown, behind = false, onBack, onClose, children }) {
   return (
     <div
@@ -198,7 +193,7 @@ function SubPage({ title, shown, behind = false, onBack, onClose, children }) {
 
 // ---------- لبنات الأقسام والأسطر ----------
 
-// foot: الأسطر الأخيرة بلا عنوان، ملتصقة بأسفل اللوحة (وفي الشاشة القصيرة تحت ما قبلها مباشرة)
+// foot: الأسطر الأخيرة بلا عنوان (عن التطبيق… شارك التطبيق)، في مجرى الصفحة بعد ما قبلها (لا ملتصقة بأسفل اللوحة منذ ٢٠٢٦-١٢-١٨)
 function Section({ title, foot = false, children }) {
   return (
     <section className={`settings__section${foot ? ' settings__section--foot' : ''}`}>
@@ -223,8 +218,8 @@ function SegmentRow({ label, value, options, onChange }) {
   );
 }
 
-// صفّ دوائر ملوّنة بلا أسماء مكتوبة (بطلب صاحب المشروع)؛ واسم كل لون لقارئ الشاشة وتلميح الفأرة. والمختارة بحلقة بلون التطبيق وعلامة صح؛ و`mark` لون علامة الصح
-// إن لم تكن بلون نص الزر الملوّن (في دوائر الخلفيات: بلون نص المصحف عليها)
+// صف دوائر ملونة بلا أسماء مكتوبة (بطلب صاحب المشروع)؛ واسم كل لون لقارئ الشاشة وتلميح الفأرة. والمختارة بحلقة بلون التطبيق وعلامة صح؛ و`mark` لون علامة الصح
+// إن لم تكن بلون نص الزر الملون (في دوائر الخلفيات: بلون نص المصحف عليها)
 function SwatchRow({ label, value, options, onChange }) {
   return (
     <div className="settings__row settings__row--stack">
@@ -280,7 +275,7 @@ function LinkRow({ label, onClick }) {
   );
 }
 
-// سطر يفعل شيئًا مباشرة (قيّم التطبيق، شارك التطبيق): أيقونته مكان سهم الفتح
+// سطر يفعل شيئًا مباشرة (قيم التطبيق، شارك التطبيق): أيقونته مكان سهم الفتح
 function ActionRow({ label, icon, onClick }) {
   return (
     <button type="button" className="settings__row settings__link" onClick={onClick}>
@@ -324,7 +319,7 @@ function CloseButton({ onClick }) {
   );
 }
 
-// سحب اللوحة نحو اليسار بالإصبع أو الفأرة: تتبع اليد، فإن جاوزت حدًّا أو نُفضت أُغلقت، وإلا عادت.
+// سحب اللوحة نحو اليسار بالإصبع أو الفأرة: تتبع اليد، فإن جاوزت حدًا أو نُفضت أُغلقت، وإلا عادت.
 // السحب الرأسي يبقى تمريرًا عاديًا (touch-action: pan-y)، والنقرة بعد سحب لا تُحسب ضغطًا على زر
 function useDragToClose(onClose, open) {
   const ref = useRef(null);

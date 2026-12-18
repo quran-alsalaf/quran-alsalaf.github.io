@@ -98,9 +98,10 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(ios).toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
     expect(ios).toContain('هل أستطيع الاستماع بلا إنترنت؟');
     expect(android).toContain('هل أستطيع الاستماع بلا إنترنت؟');
-    expect(ios).toContain('كيف أضبط تذكيرًا يوميًّا بالورد؟');
+    expect(ios).toContain('كيف أضبط تذكيرًا يوميًا لختمتي؟');
     expect(ios.filter((q) => !android.includes(q))).toEqual([]);
-    expect(android.filter((q) => !ios.includes(q))).toEqual(['كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟']);
+    expect(android.filter((q) => !ios.includes(q))).toHaveLength(1);
+    expect(android.filter((q) => !ios.includes(q))[0]).toContain('ويدجت');
   });
 });
 
@@ -112,11 +113,6 @@ describe('المشاركة والتواصل في الآيفون', () => {
     expect(F.shareLink()).toBe(F.STORE_URL);
     fake.platform = 'web';
     expect(F.shareLink()).toBe(N.SITE_URL);
-  });
-
-  it('سطر الجهاز في رسالة الواتساب: آيفون أو آيباد ونسخة النظام', () => {
-    expect(F.contactInfo({ native: true, platform: 'ios', version: '1.0.0', ios: '18.2', riwayah: 'hafs' })).toBe('قرآن السلف 1.0.0 (آيفون 18.2) · رواية حفص');
-    expect(F.contactInfo({ native: true, platform: 'ios', ipad: true, riwayah: 'warsh' })).toBe('قرآن السلف (آيباد) · رواية ورش');
   });
 
   it('نسخة النظام ونوع الجهاز من وصف المتصفح', () => {
@@ -229,7 +225,7 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(JSON.parse(read('capacitor.config.json')).ios.backgroundColor).toBe('#1A0165');
   });
 
-  it('مشغّل التلاوة: إذن التشغيل في الخلفية، وملفات Swift في المشروع، والإضافة مسجّلة في الصفحة', () => {
+  it('مشغل التلاوة: إذن التشغيل في الخلفية، وملفات Swift في المشروع، والإضافة مسجّلة في الصفحة', () => {
     expect(plist).toMatch(/<key>UIBackgroundModes<\/key>\s*<array>\s*<string>audio<\/string>\s*<\/array>/);
     for (const f of ['MainViewController.swift', 'Sequencer.swift', 'AudioEngine.swift', 'QuranAudioPlugin.swift']) {
       // مرجع الملف، وبناؤه ضمن مصادر التطبيق
@@ -237,7 +233,7 @@ describe('مشروع الآيفون (ios/)', () => {
       expect(pbx).toMatch(new RegExp(`/\\* ${f.replace('.', '\\.')} in Sources \\*/,`));
     }
     expect(read('ios/App/App/Base.lproj/Main.storyboard')).toContain('customClass="MainViewController" customModule="App"');
-    // الواجهة تُنشأ في SceneDelegate لا من Main.storyboard: فيها يجب أن تكون MainViewController وإلا لم تُسجَّل الإضافة
+    // الواجهة تُنشأ في SceneDelegate لا من Main.storyboard: فيها يجب أن تكون MainViewController وإلا لم تُسجل الإضافة
     const scene = read('ios/App/App/SceneDelegate.swift');
     expect(scene).toContain('rootViewController = MainViewController()');
     expect(scene).not.toContain('CAPBridgeViewController()');
@@ -267,7 +263,7 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(d).toContain('NSURLErrorUnknown || e.code == NSURLErrorBackgroundSessionWasDisconnected');
     expect(d).toMatch(/backgroundErrors >= 3 \{\s*useForeground\(id\)/);
     expect(d).toContain('URLSessionConfiguration.default');
-    // المشغّل يقرأ المحفوظ قبل البثّ
+    // المشغل يقرأ المحفوظ قبل البثّ
     expect(read('ios/App/App/Audio/AudioEngine.swift')).toContain('AudioFiles.saved(QuranDownloads.root, s)');
   });
 

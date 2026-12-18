@@ -27,7 +27,7 @@ export default function KhatmaPage({ quran, wird, next, onClose, onComplete, onL
   const count = b - a + 1;
   const shown = (spread ? [spreadStart(page), spreadStart(page) + 1] : [page]).filter((p) => p >= a && p <= b);
   const at = shown.map((p) => p - a + 1);
-  // التنبيه ببداية الربع (src/lib/rubs.js): وفتح الصفحة انتقال إلى أول الورد، فيُنبَّه به أيضًا
+  // التنبيه ببداية الربع (src/lib/rubs.js): وفتح الصفحة انتقال إلى أول الورد، فيُنبه به أيضًا
   const rubFlash = useRubAlert({ quran, pages: shown, initial: true, onToast });
   const pageMarks = useMemo(() => ({ ...marks, rubFlash }), [marks, rubFlash]);
   const atEnd = shown.includes(b);

@@ -26,9 +26,9 @@ test('٢ مربع الآية', async ({ page }) => {
   await page.screenshot({ path: OUT('2-verse') });
 });
 
-test('٣ التدبّر', async ({ page }) => {
+test('٣ التدبر', async ({ page }) => {
   await openApp(page, { ...LIGHT, 'hq.page': '3' });
-  await clickDock(page, 'التدبّر');
+  await clickDock(page, 'التدبر');
   await expect(page.locator('.study .study__item').first()).toBeVisible();
   await page.locator('.dock').evaluate((el) => el.classList.remove('dock--open'));
   await settle(page);
@@ -81,8 +81,8 @@ test.describe('صورة الواجهة', () => {
         <img src="icons/icon-512.png" style="width:220px;height:220px;border-radius:48px;box-shadow:0 12px 40px rgba(0,0,0,.35)">
         <div style="display:grid;gap:18px;max-width:640px">
           <div style="font-size:84px;font-weight:700;line-height:1.1">قرآن السلف</div>
-          <div style="font-size:30px;line-height:1.5;opacity:.92">المصحف كاملًا للقراءة والاستماع، مع ما يعين على تدبّره</div>
-          <div style="font-size:24px;opacity:.7">بلا إعلانات · يعمل بلا إنترنت</div>
+          <div style="font-size:30px;line-height:1.5;opacity:.92">المصحف كاملًا للقراءة والاستماع، مع ما يعين على تدبره</div>
+          <div style="font-size:24px;opacity:.7">بلا إعلانات · المصحف بلا إنترنت</div>
         </div>`;
       document.body.append(el);
     });

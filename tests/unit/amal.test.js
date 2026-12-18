@@ -56,7 +56,7 @@ describe('البناء في memos.json', () => {
     }
   });
 
-  it('لا يمسّ «العمل» في المذكرات: أقسامها خارج الأعراف…التحريم', () => {
+  it('لا يمس «العمل» في المذكرات: أقسامها خارج الأعراف…التحريم', () => {
     for (const s of MEMOS.sections.filter((s) => s.k === 'a' && s.o !== 'amal')) {
       for (const [a, b] of s.r) for (const v of [a, b]) expect(QURAN.verses[v].s < 7 || QURAN.verses[v].s > 66).toBe(true);
     }
