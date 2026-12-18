@@ -87,6 +87,13 @@ boot() {
   open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$UDID" "$APP"
+  # إذن الإشعارات قبل أول فتح (آيفون ٣ أ): سؤال الإذن إن ظهر يبقى فوق التطبيق ولو أُعيد فتحه، فيحجب ما بعده،
+  # ولا يُضغط «السماح» في المحاكي. وبه يظهر إشعار التذكير (ولا يسأل تحميل القارئ عن الإشعارات في اللقطات)
+  if command -v applesimutils >/dev/null 2>&1; then
+    if limit 90 applesimutils --byId "$UDID" --bundle "$BUNDLE" --setPermissions notifications=YES >/dev/null 2>&1; then log "  أُذن بالإشعارات في المحاكي"; else log "  (تعذّر الإذن بالإشعارات في المحاكي)"; fi
+  else
+    log "  (لا applesimutils: لا إذن بالإشعارات في المحاكي)"
+  fi
   launch
   # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
   shot "$3-launch"
@@ -171,14 +178,9 @@ relaunch
 dl reciter-restored
 CP=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-paused.json"); CR=$(sed -n 's/.*"paused \([0-9]*\)\/.*/\1/p' "$OUT/reciter-restored.json")
 if [ -n "$CR" ] && [ "${CR:-0}" -ge "${CP:-1}" ] 2>/dev/null; then log "  ✓ بقي متوقفًا بما حُمِّل بعد إعادة فتح التطبيق ($CP ← $CR)"; else log "  ✗ لم يبق التحميل المتوقف بعد إعادة الفتح: $CP ← $CR"; fi
-# تذكير الختمة (آيفون ٣ أ): يُؤذن بالإشعارات في المحاكي (applesimutils، بعد لقطة سؤال الإذن عند تحميل القارئ)، ثم ختمة
-# ورد بتذكير بعد دقيقتين ونصف تقريبًا، فبطاقتها بسطر «التذكير اليومي»، ثم يُقفل الجهاز ويُنتظر وقته: الإشعار على
-# شاشة القفل. وإن لم يُقفل بقي التطبيق مفتوحًا فيظهر الإشعار في أعلاه
-if command -v applesimutils >/dev/null 2>&1; then
-  if limit 90 applesimutils --byId "$UDID" --bundle "$BUNDLE" --setPermissions notifications=YES >/dev/null 2>&1; then log "  أُذن بالإشعارات في المحاكي"; else log "  (تعذّر الإذن بالإشعارات في المحاكي)"; fi
-else
-  log "  (لا applesimutils: لا إذن بالإشعارات في المحاكي)"
-fi
+# تذكير الختمة (آيفون ٣ أ): ختمة ورد بتذكير بعد دقيقتين ونصف تقريبًا (والإذن بالإشعارات عند تثبيت التطبيق، boot)،
+# فبطاقتها بسطر «التذكير اليومي»، ثم يُقفل الجهاز ويُنتظر وقته: الإشعار على شاشة القفل. وإن لم يُقفل بقي التطبيق
+# مفتوحًا فيظهر الإشعار في أعلاه
 relaunch
 go remind 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/reminder.json"; log "  التذكير: $(cat "$OUT/reminder.json" 2>/dev/null)"
 relaunch
