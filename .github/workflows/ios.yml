@@ -66,7 +66,13 @@ jobs:
           set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > xcodebuild.log 2>&1 || {
+            # سطور الخطأ نفسها (آخر ٤٠ سطرًا وحدها لا تُظهرها، ٢٠٢٦-١٢-١٨)
+            grep -E -A4 'error:' xcodebuild.log | head -80
+            tail -40 xcodebuild.log
+            exit 1
+          }
+          tail -40 xcodebuild.log
       # إذن الإشعارات في المحاكي بلا ضغط على «السماح» (لقطة تذكير الختمة، آيفون ٣ أ). لا يوقف الفحص إن تعذّر
       - name: أداة أذونات المحاكي (applesimutils)
         continue-on-error: true

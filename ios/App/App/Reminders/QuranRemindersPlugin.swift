@@ -73,7 +73,7 @@ public class QuranRemindersPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func openSettings(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let link: String
-            if #available(iOS 15.4, *) {
+            if #available(iOS 16.0, *) {
                 link = UIApplication.openNotificationSettingsURLString
             } else {
                 link = UIApplication.openSettingsURLString
