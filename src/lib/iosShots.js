@@ -28,7 +28,7 @@
 //   dlpause                  يوقف تحميل القارئ مؤقتًا بزرّه في القائمة
 //   remind                   (آيفون ٣ أ) ختمة ورد بتذكير يومي بعد دقيقتين ونصف تقريبًا (على رأس دقيقة)، ويكتب وقته ولحظته
 //                            (at بالثواني) وإذن الإشعارات في shot-state.txt؛ ثم يعيد السكربت فتح التطبيق فتُرسل إلى الآيفون
-//   khatma                   القائمة ← تبويب «الختمة» (بطاقة الورد وسطر «التذكير اليومي»)
+//   khatma                   القائمة ← تبويب «الختمة» ← «التفاصيل» في بطاقة الورد (فيها سطر «التذكير اليومي»)
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
@@ -228,6 +228,9 @@ const STEPS = {
     button('.topbar', 'القائمة')?.click();
     await wait(900);
     [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'الختمة')?.click();
+    await wait(700);
+    // «التفاصيل» في بطاقة الورد: فيها سطر «التذكير اليومي» (كأندرويد)
+    document.querySelector('.kdetails__toggle[aria-expanded="false"]')?.click();
   },
   async dlpause() {
     const b = document.querySelector('.rcpick__save--downloading');
