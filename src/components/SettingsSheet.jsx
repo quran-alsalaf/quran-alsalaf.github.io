@@ -4,7 +4,7 @@ import { readRubAlert, readWeeksTint, setRubAlert, setWeeksTint } from '../lib/s
 import AboutContent from './AboutPage.jsx';
 import BackupRows from './BackupRows.jsx';
 import ContactPage from './ContactPage.jsx';
-import { openStore, ratingAvailable, shareMessage } from '../lib/feedback.js';
+import { openStore, rateLineAvailable, shareMessage } from '../lib/feedback.js';
 import { shareText } from '../lib/userdata.js';
 import ReadingInfo from './ReadingInfo.jsx';
 import { ReciteInfo } from './Recite.jsx';
@@ -143,7 +143,7 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
             <Section foot>
               <LinkRow label={t('عن التطبيق')} onClick={() => onPage('about')} />
               <LinkRow label={t('المساعدة والتواصل')} onClick={() => onPage('contact')} />
-              {ratingAvailable() && <ActionRow label={t('تقييم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
+              {rateLineAvailable() && <ActionRow label={t('تقييم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
               <ActionRow label={t('شارك التطبيق')} icon={<ShareIcon />} onClick={share} />
             </Section>
           </div>

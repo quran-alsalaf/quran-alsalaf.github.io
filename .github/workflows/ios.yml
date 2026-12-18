@@ -57,6 +57,11 @@ jobs:
         run: |
           swiftc ios/App/App/Reminders/ReminderPlan.swift ios/tests/reminders/main.swift -o remtest
           ./remtest
+      # تنبيه التحديث (آيفون ٣ ب): رابط سؤال آب ستور عن آخر نسخة وقراءة جوابه
+      - name: اختبار سؤال آب ستور عن آخر نسخة (Swift)
+        run: |
+          swiftc ios/App/App/Update/StoreLookup.swift ios/tests/update/main.swift -o uptest
+          ./uptest
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'

@@ -10,6 +10,9 @@
 // إضافة QuranFeedback (android/app/src/main/java/com/quranalsalaf/app/feedback/QuranFeedbackPlugin.java):
 //   requestReview() ← نافذة التقييم · openStore() ← صفحة التطبيق في المتجر · openUrl({ url }) ← رابط خارجي
 //   (واتساب) · deviceInfo() ← { version, manufacturer, model, android }
+// وفي الآيفون (آيفون ٣ ب، ٢٠٢٦-١٢-١٨) إضافة QuranFeedback للآيفون (ios/App/App/Feedback/QuranFeedbackPlugin.swift)
+// بأمرين وحدهما: requestReview() ← نافذة نجوم آبل · openUrl({ url }) ← رابط آب ستور (التقييم وتنبيه التحديث).
+// وواتساب ومعلومات الجهاز في الآيفون كما كانا (لا 'feedback' في قائمة الآيفون في native.js).
 import { useEffect, useRef } from 'react';
 import { registerPlugin } from '@capacitor/core';
 import { TASK_DONE } from './khatma.js';
@@ -22,6 +25,12 @@ const P = () => (plugin ??= registerPlugin('QuranFeedback'));
 
 export const APP_ID = 'com.quranalsalaf.app';
 export const STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID}`;
+
+// رقم التطبيق في آب ستور: لا يوجد إلا بعد إنشائه في App Store Connect («آيفون ٥»)، فيُكتب هنا وحده، وبه يظهر
+// سطر «تقييم التطبيق» في الآيفون (بقرار صاحب المشروع ٢٠٢٦-١٢-١٨: مخفي حتى ذلك)
+export const APP_STORE_ID = '';
+// صفحة كتابة التقييم في آب ستور (تُفتح في تطبيق آب ستور نفسه)
+export const appStoreReviewUrl = (id = APP_STORE_ID) => `itms-apps://apps.apple.com/app/id${id}?action=write-review`;
 
 // ---------- المشاركة ----------
 export const SHARE_TEXT = 'قرآن السلف — المصحف على نهج السلف في تلقي القرآن.';
@@ -87,9 +96,22 @@ export async function openExternal(url) {
 }
 
 // ---------- التقييم ----------
+// نافذة التقييم التلقائية: أندرويد والآيفون
 export const ratingAvailable = () => hasNative('rating');
+// سطر «تقييم التطبيق» في الإعدادات: أندرويد، والآيفون متى كُتب رقمه في آب ستور (APP_STORE_ID)
+export const rateLineAvailable = (p = platform(), id = APP_STORE_ID) => hasNative('rating', p) && (p !== 'ios' || !!id);
+
+// يفتح رابطًا في آب ستور (الآيفون): التقييم، وصفحة التطبيق في تنبيه التحديث
+export async function openAppStore(url) {
+  try {
+    await P().openUrl({ url });
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
+}
 
 export async function openStore() {
+  if (platform() === 'ios') return openAppStore(appStoreReviewUrl());
   try {
     await P().openStore();
   } catch {
@@ -142,7 +164,8 @@ export function rateDue(r, { now = Date.now(), task = false } = {}) {
 
 export const markAsked = () => writeRate({ ...readRate(), asked: true });
 
-// يطلب نافذة جوجل ويسجل أنها طُلبت (جوجل لا تخبر هل ظهرت فعلًا، ولا تُطلب مرة ثانية من نفسها)
+// يطلب نافذة جوجل (أو آبل في الآيفون) ويسجل أنها طُلبت (لا تخبران هل ظهرت فعلًا، ولا تُطلب مرة ثانية من نفسها؛
+// وآبل تُظهرها ثلاث مرات في السنة على الأكثر، ولا تُظهرها في TestFlight)
 export async function requestReview() {
   markAsked();
   try {

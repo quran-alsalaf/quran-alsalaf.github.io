@@ -932,7 +932,8 @@ export default function App() {
     ready: splashDone && !!quran && !choosing && !guiding && !pickingLang,
     busy: player.status === 'playing' || player.status === 'loading' || reading || reciting,
   });
-  // تنبيه التحديث (src/lib/appUpdate.js): نافذة جوجل إن نُشرت نسخة أحدث، ثم شريط «التحديث جاهز»
+  // تنبيه التحديث (src/lib/appUpdate.js): نافذة جوجل إن نُشرت نسخة أحدث، ثم شريط «التحديث جاهز»؛ وفي الآيفون
+  // شريط «يتوفر تحديث جديد» يفتح آب ستور
   const update = useAppUpdate({
     ready: splashDone && !!quran && !choosing && !guiding && !pickingLang,
     busy: player.status === 'playing' || player.status === 'loading' || reading || reciting,
@@ -1211,6 +1212,17 @@ export default function App() {
             {t('تحديث الآن')}
           </button>
           <button type="button" className="update-bar__close" aria-label={t('إغلاق')} onClick={update.dismiss}>
+            ✕
+          </button>
+        </div>
+      )}
+      {update.offer && (
+        <div className="toast toast--action update-bar" role="status">
+          <span>{t('يتوفر تحديث جديد')}</span>
+          <button type="button" className="toast__action" onClick={update.open}>
+            {t('تحديث')}
+          </button>
+          <button type="button" className="update-bar__close" aria-label={t('إغلاق')} onClick={update.decline}>
             ✕
           </button>
         </div>

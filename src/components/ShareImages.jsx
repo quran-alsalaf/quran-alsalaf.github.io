@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toArabicDigits } from '../data/quran.js';
 import { useLayer } from '../lib/layers.js';
 import { MAX_IMAGES, shareCaption } from '../lib/shareLayout.js';
-import { imageNames, saveAvailable, saveImages, shareImages } from '../lib/shareFiles.js';
+import { imageNames, saveAvailable, saveImages, saveToast, shareImages } from '../lib/shareFiles.js';
 import { shareLink } from '../lib/feedback.js';
 import './ShareImages.css';
 import { t } from '../lib/i18n.js';
@@ -68,10 +68,8 @@ export default function ShareImages({ build, name, onClose, onToast }) {
     setBusy(true);
     const result = await saveImages(images, names);
     setBusy(false);
-    if (result === 'saved') onToast(plural ? t('حُفظت الصور في معرض الجوال') : t('حُفظت الصورة في معرض الجوال'));
-    else if (result === 'downloaded') onToast(plural ? t('نُزلت الصور') : t('نُزلت الصورة'));
-    else if (result === 'denied') onToast(t('لم يُسمح للتطبيق بحفظ الصور'));
-    else onToast(t('تعذر حفظ الصور'));
+    const { text, action } = saveToast(result, plural);
+    onToast(t(text), action ? { label: t(action.label), run: action.run } : null);
   };
 
   return (

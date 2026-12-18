@@ -3,18 +3,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const native = vi.hoisted(() => ({ on: false, shared: [], files: [], cancel: false, saved: [], saveResult: 'saved' }));
+const native = vi.hoisted(() => ({ on: false, platform: 'android', shared: [], files: [], cancel: false, saved: [], saveResult: 'saved', settings: 0 }));
 vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
   return {
     ...real,
-    Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on, getPlatform: () => (native.on ? 'android' : 'web') },
+    Capacitor: { ...real.Capacitor, isNativePlatform: () => native.on, getPlatform: () => (native.on ? native.platform : 'web') },
     registerPlugin: (name) =>
       name === 'QuranGallery'
         ? {
             save: async (opts) => {
               native.saved.push(opts);
               return { result: native.saveResult };
+            },
+            openSettings: async () => {
+              native.settings++;
             },
           }
         : real.registerPlugin(name),
@@ -42,7 +45,7 @@ const { MAX_IMAGES, SIZES, layoutShare, sentenceEnds, shareCaption, toWords } = 
 const { actionGroups, actionUnits, cardSpec, fawaidGroups, fawaidUnits, meaningUnits, quotedRuns, rangeFileName, rangeNote, rangeSpec, tafsirGroups, tafsirUnits } = await import(
   '../../src/lib/shareContent.js'
 );
-const { imageNames, saveImages, shareImages } = await import('../../src/lib/shareFiles.js');
+const { imageNames, saveAvailable, saveImages, saveToast, shareImages } = await import('../../src/lib/shareFiles.js');
 
 const QURAN = JSON.parse(readFileSync('public/data/quran.json', 'utf8'));
 const vOf = (s, a) => QURAN.verses.findIndex((x) => x.s === s && x.a === a);
@@ -348,6 +351,8 @@ describe('المشاركة والحفظ', () => {
     native.saved = [];
     native.cancel = false;
     native.saveResult = 'saved';
+    native.platform = 'android';
+    native.settings = 0;
     downloads = [];
     URL.createObjectURL = () => 'blob:x';
     URL.revokeObjectURL = () => {};
@@ -404,5 +409,32 @@ describe('المشاركة والحفظ', () => {
     expect(native.saved).toEqual([{ images: [{ name: names[0], data: btoa('a') }, { name: names[1], data: btoa('b') }] }]);
     native.saveResult = 'denied';
     expect(await saveImages(blobs, names)).toBe('denied');
+  });
+
+  it('الآيفون (آيفون ٣ ب): «حفظ في الصور» ظاهر ويحفظ بإضافة الآيفون بالصيغة نفسها', async () => {
+    native.on = true;
+    native.platform = 'ios';
+    expect(saveAvailable()).toBe(true);
+    expect(await saveImages(blobs, names)).toBe('saved');
+    expect(native.saved).toEqual([{ images: [{ name: names[0], data: btoa('a') }, { name: names[1], data: btoa('b') }] }]);
+    native.saveResult = 'denied';
+    expect(await saveImages(blobs, names)).toBe('denied');
+  });
+
+  it('رسائل الحفظ: «الصور» في الآيفون و«معرض الجوال» في أندرويد، والرفض في الآيفون بزر الإعدادات', async () => {
+    expect(saveToast('saved', false, 'ios')).toEqual({ text: 'حُفظت الصورة في الصور' });
+    expect(saveToast('saved', true, 'ios')).toEqual({ text: 'حُفظت الصور في الصور' });
+    expect(saveToast('saved', false, 'android')).toEqual({ text: 'حُفظت الصورة في معرض الجوال' });
+    expect(saveToast('saved', true, 'android')).toEqual({ text: 'حُفظت الصور في معرض الجوال' });
+    expect(saveToast('downloaded', true, 'web')).toEqual({ text: 'نُزلت الصور' });
+    expect(saveToast('denied', false, 'android')).toEqual({ text: 'لم يُسمح للتطبيق بحفظ الصور' });
+    expect(saveToast('failed', false, 'ios')).toEqual({ text: 'تعذر حفظ الصور' });
+    const denied = saveToast('denied', false, 'ios');
+    expect(denied.text).toBe('لم يُسمح للتطبيق بحفظ الصور، اسمح له من إعدادات الجوال');
+    expect(denied.action.label).toBe('الإعدادات');
+    native.on = true;
+    native.platform = 'ios';
+    await denied.action.run();
+    expect(native.settings).toBe(1);
   });
 });
