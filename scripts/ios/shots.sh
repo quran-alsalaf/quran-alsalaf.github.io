@@ -153,6 +153,7 @@ relaunch
 # ويُفتح فيكمل من حيث وقف (جلسة الآيفون في الخلفية)، ويزيد عدد ملفاته، ثم يُوقف مؤقتًا
 dl() { go dlstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1.json"; log "  تحميل القارئ ($1): $(cat "$OUT/$1.json" 2>/dev/null)"; }
 go reciter 4; shot iphone-reciter-start
+cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/reciter-start.json"; log "  بدء تحميل القارئ: $(cat "$OUT/reciter-start.json" 2>/dev/null)"
 dl reciter-1
 sleep 20
 dl reciter-2

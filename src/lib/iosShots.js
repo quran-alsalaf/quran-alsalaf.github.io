@@ -184,9 +184,18 @@ const STEPS = {
   },
   async reciter() {
     await openPicker();
-    document.querySelector('.rcpick__save:not(.rcpick__save--done)')?.click();
+    const save = document.querySelector('.rcpick__save:not(.rcpick__save--done)');
+    save?.click();
     await wait(1500);
+    // ما جرى، للتشخيص في السجل: هل ظهر التأكيد، وما الرسالة بعده، وحال الإضافة
+    const confirm = document.querySelector('.rcpick__confirm');
+    const out = { button: save?.getAttribute('aria-label') ?? null, confirm: confirm?.querySelector('h3')?.textContent ?? null };
     document.querySelector('.rcpick__btn--primary')?.click();
+    await wait(3000);
+    out.toast = document.querySelector('.toast')?.textContent ?? null;
+    out.native = await downloads().getState().catch((e) => ({ failed: String(e) }));
+    out.native = { active: out.native.active ?? null, queue: out.native.queue, failed: out.native.failed, ids: Object.keys(out.native.items ?? {}) };
+    return JSON.stringify(out);
   },
   async picker() {
     await openPicker();
