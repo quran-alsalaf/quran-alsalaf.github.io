@@ -133,17 +133,21 @@ struct KhatmaWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// اسم الختمة بمقاسه كاملًا دائمًا (لا يصغر ليتسع حالها بجانبه: كان اسم الورد يصغر عن غيره في لقطات المحاكي).
     private func nameText(_ key: String) -> some View {
         Text(KhatmaDays.name(key, en: en))
             .font(.system(size: nameSize, weight: .semibold))
             .foregroundColor(Color(pal.ink))
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: true, vertical: false)
             .layoutPriority(1)
     }
 
+    /// علامة ✓ بجانب الاسم: رمز الآيفون نفسه (لا حرف ✓ من خط آخر).
     private var checkText: some View {
-        Text("✓").font(.system(size: nameSize, weight: .bold)).foregroundColor(Color(pal.accentText))
+        Image(systemName: "checkmark")
+            .font(.system(size: nameSize - 2, weight: .bold))
+            .foregroundColor(Color(pal.accentText))
     }
 
     /// خطوات الحفظ: كل خطوة بسطرها («✓  المراجعة البعيدة»)، أو سطرًا واحدًا («✓ المراجعة البعيدة  ·  ○ حفظ الورد»).
