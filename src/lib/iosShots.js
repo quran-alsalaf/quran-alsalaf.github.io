@@ -32,10 +32,17 @@
 //   khatma                   القائمة ← تبويب «الختمة» ← «التفاصيل» في بطاقة الورد (فيها سطر «التذكير اليومي»)
 //   rate                     (آيفون ٣ ب) نافذة نجوم آبل مباشرة (تظهر دائمًا في نسخة التطوير)
 //   updcheck                 (آيفون ٣ ب) سؤال آب ستور عن آخر نسخة (إضافة QuranUpdate)، ويكتب جوابه في shot-state.txt
+//   widgetstate              (آيفون ٤ أ) حال ويدجت «ختمتي اليوم» في الآيفون (getState: المكان المشترك وما حفظه التطبيق)
+//   widgets?device=iphone|ipad  يرسم الويدجت بمقاساته الأربعة صورًا في Documents/widgets/ (المحاكي لا يضعه على الشاشة
+//                            الرئيسية آليًا): أمثلة الحال (tests/fixtures/widget-khatma*.json من اليوم) بالفاتح والداكن
+//                            والإنجليزية وبلا ختمة وبعد الأيام المرسلة، و«current» بما أرسلته الصفحة فعلًا (بعد remind)
+//   widgetopen?type=…        رابط الويدجت نفسه كأنه ضُغط (quranalsalaf://open?type=…): يفتح الورد أو تبويب «الختمة»
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
-import { dayKey, startWird } from './khatma.js';
+import { addDays, dayKey, startWird } from './khatma.js';
+import widgetAr from '../../tests/fixtures/widget-khatma.json';
+import widgetEn from '../../tests/fixtures/widget-khatma-en.json';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,6 +127,60 @@ async function edgeSwipe() {
   }
   await wait(8000);
   pointer('pointerup', target, x, y, 9);
+}
+
+// ---------- ويدجت «ختمتي اليوم» (آيفون ٤ أ) ----------
+const widgets = () => registerPlugin('QuranWidgets');
+const KHATMAS = ['wird', 'hifz', 'hifzTadabbur', 'tadabbur', 'review'];
+// ألوان «رصاصي» و«ذهبي عنبري» الداكنة (src/data/appearance.json)
+const DARK = { bg: '#2B2B2E', ink: '#E8E6E1', accent: '#E2B65A', accentText: '#E2B65A', dark: true };
+
+// مثال الحال من اليوم (كُتب ليوم ٢٠٢٦-١٢-١٩)، وبالختمات المطلوبة وحدها؛ وshift سالب: أيام مضت كلها
+function sample(f, { only, shift = 0, theme } = {}) {
+  const today = dayKey();
+  const days = f.days.map((d, i) => {
+    const out = { ...d, day: addDays(today, i + shift) };
+    if (only) for (const k of KHATMAS) if (!only.includes(k)) out[k] = null;
+    return out;
+  });
+  return { ...f, theme: theme ?? f.theme, days };
+}
+
+// [اسم الصورة، المقاس، الحال] — الآيفون بكل الأمثلة، والآيباد بمقاساته الأربعة لمثال واحد
+function widgetShots(device) {
+  const three = sample(widgetAr);
+  const list = [
+    ['three-small', 'small', three],
+    ['three-medium', 'medium', three],
+    ['three-large', 'large', three],
+    ['three-lock', 'lock', three],
+  ];
+  if (device === 'ipad') return list;
+  const dark = sample(widgetAr, { theme: DARK });
+  const two = sample(widgetAr, { only: ['wird', 'hifz'] });
+  const one = sample(widgetAr, { only: ['wird'] });
+  const en = sample(widgetEn);
+  return [
+    ...list,
+    ['dark-small', 'small', dark],
+    ['dark-medium', 'medium', dark],
+    ['dark-large', 'large', dark],
+    ['two-medium', 'medium', two],
+    ['two-large', 'large', two],
+    ['one-small', 'small', one],
+    ['one-medium', 'medium', one],
+    ['one-lock', 'lock', one],
+    ['en-small', 'small', en],
+    ['en-medium', 'medium', en],
+    ['en-large', 'large', en],
+    ['en-lock', 'lock', sample(widgetEn, { only: ['hifz'] })],
+    ['empty-small', 'small', { ...three, days: [] }],
+    ['empty-medium', 'medium', { ...three, days: [] }],
+    ['stale-medium', 'medium', sample(widgetAr, { shift: -40 })],
+    // ما أرسلته الصفحة فعلًا إلى الآيفون (ختمة ورد خطوة remind)
+    ['current-medium', 'medium', null],
+    ['current-lock', 'lock', null],
+  ];
 }
 
 const STEPS = {
@@ -247,6 +308,27 @@ const STEPS = {
     await wait(700);
     // «التفاصيل» في بطاقة الورد: فيها سطر «التذكير اليومي» (كأندرويد)
     document.querySelector('.kdetails__toggle[aria-expanded="false"]')?.click();
+  },
+  async widgetstate() {
+    return JSON.stringify(await widgets().getState().catch((e) => ({ failed: String(e) })));
+  },
+  async widgets(q) {
+    const out = { ok: [], failed: [] };
+    for (const [name, layout, data] of widgetShots(q.get('device'))) {
+      try {
+        await widgets().snapshot(data ? { name, layout, data } : { name, layout });
+        out.ok.push(name);
+      } catch (e) {
+        out.failed.push(`${name}: ${e?.message ?? e}`);
+      }
+    }
+    return JSON.stringify(out);
+  },
+  async widgetopen(q) {
+    await closeAll();
+    await wait(300);
+    const url = `quranalsalaf://open?type=${q.get('type') || 'khatma'}`;
+    return JSON.stringify(await widgets().handleLink({ url }).catch((e) => ({ failed: String(e) })));
   },
   async dlpause() {
     const b = document.querySelector('.rcpick__save--downloading');

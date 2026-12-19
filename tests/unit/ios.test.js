@@ -57,10 +57,11 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
   });
 
-  it('الآيفون الآن: التلاوة والتحميل والتذكير والحفظ في الصور والتقييم وتنبيه التحديث بإضافات الآيفون (حتى آيفون ٣ ب)، والويدجت مخفي', () => {
+  it('الآيفون الآن: التلاوة والتحميل والتذكير والحفظ في الصور والتقييم وتنبيه التحديث وويدجت «ختمتي اليوم» بإضافات الآيفون (حتى آيفون ٤ أ)، و«آية اليوم» مخفي', () => {
     fake.platform = 'ios';
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: false, rating: true, save: true });
-    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders', 'gallery', 'rating', 'update']);
+    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders', 'khatmaWidget', 'gallery', 'rating', 'update']);
+    expect(N.hasNative('khatmaWidget', 'ios')).toBe(true);
     expect(N.hasNative('update', 'ios')).toBe(true);
     // واتساب ومعلومات الجهاز في الآيفون كما كانا
     expect(N.hasNative('feedback', 'ios')).toBe(false);
@@ -215,23 +216,26 @@ describe('مشروع الآيفون (ios/)', () => {
     expect(read('.github/workflows/ios.yml')).toContain('ios/tests/update/main.swift');
   });
 
-  it('المعرّف واسم التطبيق والعربية', () => {
-    expect(pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)).toEqual(Array(2).fill('PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app;'));
+  it('المعرّف واسم التطبيق والعربية (والويدجت بمعرّف تحته، آيفون ٤ أ)', () => {
+    expect(pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)).toEqual([
+      ...Array(2).fill('PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app;'),
+      ...Array(2).fill('PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app.widgets;'),
+    ]);
     expect(JSON.parse(read('capacitor.config.json')).appId).toBe('com.quranalsalaf.app');
     expect(plist).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>قرآن السلف<\/string>/);
     expect(plist).toMatch(/<key>CFBundleDevelopmentRegion<\/key>\s*<string>ar<\/string>/);
   });
 
-  it('الآيفون والآيباد معًا، بالطول والعرض', () => {
-    expect(pbx.match(/TARGETED_DEVICE_FAMILY = "1,2";/g)).toHaveLength(2);
+  it('الآيفون والآيباد معًا، بالطول والعرض (التطبيق والويدجت)', () => {
+    expect(pbx.match(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)).toEqual(Array(4).fill('TARGETED_DEVICE_FAMILY = "1,2";'));
     for (const o of ['Portrait', 'LandscapeLeft', 'LandscapeRight']) expect(plist).toContain(`UIInterfaceOrientation${o}`);
     expect(plist).not.toContain('armv7');
   });
 
-  it('رقم النسخة من package.json كأندرويد (1.0.0، والرقم الداخلي 10000)', () => {
+  it('رقم النسخة من package.json كأندرويد (1.0.0، والرقم الداخلي 10000)، والويدجت برقم التطبيق نفسه (شرط آبل)', () => {
     const v = readVersion();
-    expect(pbx.match(/MARKETING_VERSION = ([^;]+);/g)).toEqual(Array(2).fill(`MARKETING_VERSION = ${v};`));
-    expect(pbx.match(/CURRENT_PROJECT_VERSION = ([^;]+);/g)).toEqual(Array(2).fill(`CURRENT_PROJECT_VERSION = ${versionCode(v)};`));
+    expect(pbx.match(/MARKETING_VERSION = ([^;]+);/g)).toEqual(Array(4).fill(`MARKETING_VERSION = ${v};`));
+    expect(pbx.match(/CURRENT_PROJECT_VERSION = ([^;]+);/g)).toEqual(Array(4).fill(`CURRENT_PROJECT_VERSION = ${versionCode(v)};`));
   });
 
   it('جولة اللقطات لا تدخل نسخة النشر: لا رابط للتطبيق، ولا يُبنى ملفها إلا بـ IOS_SHOTS', () => {

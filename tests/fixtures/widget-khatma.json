@@ -1,0 +1,822 @@
+{
+ "theme": {
+  "bg": "#F5EDDC",
+  "ink": "#2E2A24",
+  "accent": "#8A6110",
+  "accentText": "#8A6110",
+  "dark": false
+ },
+ "lang": "ar",
+ "days": [
+  {
+   "day": "2026-12-19",
+   "wird": {
+    "line": "الورد ١ من ٣٠ · من ص ١ إلى ٢٠",
+    "percent": 3,
+    "done": true
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-20",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-21",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-22",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-23",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-24",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-25",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-26",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-27",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-28",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-29",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-30",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-31",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-01",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-02",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-03",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-04",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-05",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-06",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-07",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-08",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-09",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-10",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-11",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-12",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-13",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-14",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-15",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-16",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-17",
+   "wird": {
+    "line": "الورد ٢ من ٣٠ · من ص ٢١ إلى ٤٠",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "المراجعة البعيدة",
+      "done": false
+     },
+     {
+      "name": "حفظ الورد",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "اليوم ١ من ٣: التفسير ومعاني الكلمات",
+    "done": false
+   },
+   "review": null
+  }
+ ]
+}

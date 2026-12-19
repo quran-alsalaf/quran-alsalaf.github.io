@@ -76,6 +76,16 @@ rotate() {
   return 1
 }
 
+# صور الويدجت التي رسمها التطبيق (خطوة widgets) إلى مجلد اللقطات: <الجهاز>-widget-<الاسم>.png
+widgets_copy() {
+  cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/$1-widgets.json"; log "  صور الويدجت: $(cat "$OUT/$1-widgets.json" 2>/dev/null)"
+  local f
+  for f in "$(docs)/widgets/"*.png; do
+    [ -s "$f" ] && cp "$f" "$OUT/$1-widget-$(basename "$f")" && log "  ✓ $1-widget-$(basename "$f" .png)"
+  done
+  rm -rf "$(docs)/widgets"
+}
+
 boot() {
   local name="$1" type="$2"
   [ -n "$type" ] || { echo "لا جهاز $name يدعمه $RUNTIME"; exit 1; }
@@ -216,6 +226,17 @@ if [ "${AT:-0}" -gt 0 ] 2>/dev/null; then
   log "  سجل النظام للإشعارات: $(wc -l < "$OUT/reminder-syslog.txt" 2>/dev/null) سطرًا"; tail -20 "$OUT/reminder-syslog.txt" 2>/dev/null
   relaunch
 fi
+# ويدجت «ختمتي اليوم» (آيفون ٤ أ): المحاكي لا يضع ويدجت على الشاشة الرئيسية آليًا، فيرسمه التطبيق نفسه بمقاساته
+# الأربعة صورًا (KhatmaWidgetView نفسه الذي في الامتداد) بأمثلة الحال، وبما أرسلته الصفحة فعلًا (ختمة الورد أعلاه)
+go widgetstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/widget-state.json"; log "  حال الويدجت: $(cat "$OUT/widget-state.json" 2>/dev/null)"
+if grep -q '"stored":true' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ حفظ التطبيق حال الويدجت"; else log "  ✗ لم يحفظ التطبيق حال الويدجت"; fi
+if grep -q '"shared":true' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ المكان المشترك بين التطبيق والويدجت متاح"; else log "  ✗ المكان المشترك غير متاح في نسخة المحاكي (يُفحص على آيفون حقيقي)"; fi
+go "widgets?device=iphone" 1; widgets_copy iphone
+# الضغط على الويدجت: رابطه نفسه يفتح صفحة الورد، ثم تبويب «الختمة»
+go "widgetopen?type=wird" 5; log "  رابط الورد: $(cat "$(docs)/shot-state.txt" 2>/dev/null)"; shot iphone-widget-open-wird
+relaunch
+go "widgetopen?type=khatma" 5; shot iphone-widget-open-khatma
+relaunch
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
 go chrome 2; shot iphone-chrome-dark
@@ -233,6 +254,8 @@ xcrun simctl shutdown "$UDID"
 IPAD=$(devtype '^iPad Air 11-inch'); [ -n "$IPAD" ] || IPAD=$(devtype '^iPad Air')
 boot "iPad" "$IPAD" ipad
 shot ipad-portrait
+# ويدجت «ختمتي اليوم» بمقاسات الآيباد (آيفون ٤ أ)
+go "widgets?device=ipad" 1; widgets_copy ipad
 go settings; shot ipad-settings
 go home 1
 if rotate "Rotate Left"; then
@@ -247,6 +270,6 @@ xcrun simctl shutdown "$UDID"
 
 ls -1 "$OUT"
 # لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعد ناجحًا بلا صور)
-for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait; do
+for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait iphone-widget-three-medium; do
   [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
 done

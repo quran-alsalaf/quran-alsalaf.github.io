@@ -31,7 +31,41 @@
 		A1B2C3D40000000000000062 /* QuranFeedbackPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000072 /* QuranFeedbackPlugin.swift */; };
 		A1B2C3D40000000000000063 /* StoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000073 /* StoreLookup.swift */; };
 		A1B2C3D40000000000000064 /* QuranUpdatePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000074 /* QuranUpdatePlugin.swift */; };
+		A1B2C3D40000000000000111 /* KhatmaDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000101 /* KhatmaDays.swift */; };
+		A1B2C3D40000000000000112 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000102 /* WidgetStore.swift */; };
+		A1B2C3D40000000000000113 /* KhatmaWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000103 /* KhatmaWidgetView.swift */; };
+		A1B2C3D40000000000000118 /* QuranWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000108 /* QuranWidgetsPlugin.swift */; };
+		A1B2C3D40000000000000121 /* KhatmaDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000101 /* KhatmaDays.swift */; };
+		A1B2C3D40000000000000122 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000102 /* WidgetStore.swift */; };
+		A1B2C3D40000000000000123 /* KhatmaWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000103 /* KhatmaWidgetView.swift */; };
+		A1B2C3D40000000000000124 /* QuranWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000104 /* QuranWidgetsBundle.swift */; };
+		A1B2C3D40000000000000125 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000010B /* Localizable.strings */; };
+		A1B2C3D40000000000000126 /* QuranWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000010C /* QuranWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1B2C3D40000000000000146 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D40000000000000141;
+			remoteInfo = QuranWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1B2C3D40000000000000145 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1B2C3D40000000000000126 /* QuranWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -60,6 +94,17 @@
 		A1B2C3D40000000000000072 /* QuranFeedbackPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranFeedbackPlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000073 /* StoreLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreLookup.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000074 /* QuranUpdatePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranUpdatePlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000101 /* KhatmaDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KhatmaDays.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000102 /* WidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStore.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000103 /* KhatmaWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KhatmaWidgetView.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000104 /* QuranWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranWidgetsBundle.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000105 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1B2C3D40000000000000106 /* QuranWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuranWidgets.entitlements; sourceTree = "<group>"; };
+		A1B2C3D40000000000000107 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		A1B2C3D40000000000000108 /* QuranWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranWidgetsPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000109 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1B2C3D4000000000000010C /* QuranWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuranWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,6 +116,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3D40000000000000143 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -79,6 +131,7 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				A1B2C3D40000000000000131 /* QuranWidgets */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -87,6 +140,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				A1B2C3D4000000000000010C /* QuranWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -101,6 +155,8 @@
 				A1B2C3D40000000000000081 /* Gallery */,
 				A1B2C3D40000000000000082 /* Feedback */,
 				A1B2C3D40000000000000083 /* Update */,
+				A1B2C3D40000000000000132 /* Widgets */,
+				A1B2C3D40000000000000107 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -162,6 +218,28 @@
 			path = Update;
 			sourceTree = "<group>";
 		};
+		A1B2C3D40000000000000131 /* QuranWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D40000000000000101 /* KhatmaDays.swift */,
+				A1B2C3D40000000000000102 /* WidgetStore.swift */,
+				A1B2C3D40000000000000103 /* KhatmaWidgetView.swift */,
+				A1B2C3D40000000000000104 /* QuranWidgetsBundle.swift */,
+				A1B2C3D4000000000000010B /* Localizable.strings */,
+				A1B2C3D40000000000000105 /* Info.plist */,
+				A1B2C3D40000000000000106 /* QuranWidgets.entitlements */,
+			);
+			path = QuranWidgets;
+			sourceTree = "<group>";
+		};
+		A1B2C3D40000000000000132 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D40000000000000108 /* QuranWidgetsPlugin.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -172,10 +250,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				A1B2C3D40000000000000145 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1B2C3D40000000000000147 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -184,6 +264,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A1B2C3D40000000000000141 /* QuranWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D40000000000000148 /* Build configuration list for PBXNativeTarget "QuranWidgets" */;
+			buildPhases = (
+				A1B2C3D40000000000000142 /* Sources */,
+				A1B2C3D40000000000000143 /* Frameworks */,
+				A1B2C3D40000000000000144 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuranWidgets;
+			productName = QuranWidgets;
+			productReference = A1B2C3D4000000000000010C /* QuranWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -199,6 +296,10 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					A1B2C3D40000000000000141 = {
+						CreatedOnToolsVersion = 15.0;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
@@ -207,6 +308,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ar,
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -218,6 +320,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				A1B2C3D40000000000000141 /* QuranWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -233,6 +336,14 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D40000000000000144 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D40000000000000125 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -260,10 +371,33 @@
 				A1B2C3D40000000000000062 /* QuranFeedbackPlugin.swift in Sources */,
 				A1B2C3D40000000000000063 /* StoreLookup.swift in Sources */,
 				A1B2C3D40000000000000064 /* QuranUpdatePlugin.swift in Sources */,
+				A1B2C3D40000000000000111 /* KhatmaDays.swift in Sources */,
+				A1B2C3D40000000000000112 /* WidgetStore.swift in Sources */,
+				A1B2C3D40000000000000113 /* KhatmaWidgetView.swift in Sources */,
+				A1B2C3D40000000000000118 /* QuranWidgetsPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D40000000000000142 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D40000000000000121 /* KhatmaDays.swift in Sources */,
+				A1B2C3D40000000000000122 /* WidgetStore.swift in Sources */,
+				A1B2C3D40000000000000123 /* KhatmaWidgetView.swift in Sources */,
+				A1B2C3D40000000000000124 /* QuranWidgetsBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1B2C3D40000000000000147 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D40000000000000141 /* QuranWidgets */;
+			targetProxy = A1B2C3D40000000000000146 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -280,6 +414,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4000000000000010B /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1B2C3D40000000000000109 /* ar */,
+				A1B2C3D4000000000000010A /* en */,
+			);
+			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -400,6 +543,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CURRENT_PROJECT_VERSION = 10000;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -422,6 +566,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CURRENT_PROJECT_VERSION = 10000;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -433,6 +578,57 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A1B2C3D40000000000000149 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuranWidgets/QuranWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10000;
+				INFOPLIST_FILE = QuranWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1B2C3D4000000000000014A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuranWidgets/QuranWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10000;
+				INFOPLIST_FILE = QuranWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -455,6 +651,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D40000000000000148 /* Build configuration list for PBXNativeTarget "QuranWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D40000000000000149 /* Debug */,
+				A1B2C3D4000000000000014A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

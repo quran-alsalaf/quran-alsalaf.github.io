@@ -5,7 +5,8 @@
 // • ويدجت واحد لكل الختمات (الجلسة ٦، ٢٠٢٦-١٢-٠٩)، كل ختمة بسطرها وعلامة ✓ إن أتم يومها، بترتيب تبويب الختمة:
 //   الورد بسطره («الورد ١٢ من ٣٠ · من ص ٢٢١ إلى ٢٤٠») وشريط ما أُنجز من الختمة، والحفظ بخطوات يومه وعلامة ✓
 //   عند ما أُتم منها، و«الحفظ والتدبر» والتدبر والمراجعة بسطر يومها؛ وبلا ختمة: «ابدأ ختمة».
-// • أندرويد نفسه يرسم الويدجت والتطبيق مغلق (android/app/src/main/java/com/quranalsalaf/app/widgets/). والصفحة
+// • أندرويد نفسه يرسم الويدجت والتطبيق مغلق (android/app/src/main/java/com/quranalsalaf/app/widgets/)، والآيفون
+//   والآيباد بامتداد الويدجت (آيفون ٤ أ، ٢٠٢٦-١٢-١٩ — ios/App/QuranWidgets/) بالحال نفسها. والصفحة
 //   ترسل إليه حال الأيام القادمة (WIDGET_DAYS) بنصوصها كتذكير الختمة (src/lib/reminders.js)، فيتبدل وحده عند
 //   منتصف الليل؛ وتعيد إرسالها كلما تغيرت الختمة أو المظهر وكلما رجع المستخدم إلى التطبيق. ومن لم يفتحه بعدها
 //   يظهر له «افتح التطبيق لتحديث ختمتك».
@@ -126,22 +127,27 @@ export function widgetTheme(root = document.documentElement) {
   };
 }
 
-// ---------- الصلة بأندرويد ----------
+// ---------- الصلة بأندرويد والآيفون ----------
 /*
-  إضافة QuranWidgets (android/app/src/main/java/com/quranalsalaf/app/widgets/QuranWidgetsPlugin.java):
+  إضافة QuranWidgets (android/app/src/main/java/com/quranalsalaf/app/widgets/QuranWidgetsPlugin.java، وفي الآيفون
+  ios/App/App/Widgets/QuranWidgetsPlugin.swift):
     setKhatma({ data: { theme, lang, days } }) يحفظ حال الأيام ويعيد رسم كل ويدجت «ختمتي اليوم» على الشاشة.
     والضغط على الويدجت يفتح التطبيق بحدث «open» في QuranReminders (src/lib/reminders.js) بنوع الختمة
-    (wird · hifz · hifzTadabbur · tadabbur · review)، أو khatma خارج أسطرها
+    (wird · hifz · hifzTadabbur · tadabbur · review)، أو khatma خارج أسطرها. وفي الآيفون برابط الويدجت
+    (quranalsalaf://open?type=…) إلى الحدث نفسه؛ والصغير وشاشة القفل رابط واحد: مع ختمة واحدة نوعها، وإلا khatma
 */
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranWidgets'));
 
+// ويدجت «ختمتي اليوم» (أندرويد، والآيفون منذ آيفون ٤ أ)
+export const khatmaWidgetAvailable = () => hasNative('khatmaWidget');
+// الويدجتان معًا: ويدجت «آية اليوم» وسؤال الويدجت في الأسئلة الشائعة (أندرويد، والآيفون في آيفون ٤ ب)
 export const widgetsAvailable = () => hasNative('widgets');
 
 // آخر ما أُرسل في هذه الجلسة، فلا يُعاد إرسال الحال نفسها
 let sent = null;
 export function syncWidgets({ wird, hifz, review, tadabbur, hifzTadabbur, hafs, now = new Date(), theme }) {
-  if (!widgetsAvailable()) return;
+  if (!khatmaWidgetAvailable()) return;
   if ([hifz, review, tadabbur, hifzTadabbur].some((k) => k && !k.finished) && !hafs) return; // ينتظر مصحف حفص
   const data = { theme: theme ?? widgetTheme(), lang: getLang(), days: widgetDays({ wird, hifz, review, tadabbur, hifzTadabbur, quran: hafs, now }) };
   const key = JSON.stringify(data);

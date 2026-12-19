@@ -107,11 +107,17 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         let info = response.notification.request.content.userInfo
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
            let type = info[ReminderCenter.typeKey] as? String, ReminderPlan.isType(type) {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                if let onOpen = self.onOpen { onOpen(type) } else { self.pendingOpen = type }
-            }
+            deliverOpen(type: type)
         }
         completionHandler()
+    }
+
+    /// يُرسل نوع الفتح إلى الصفحة (الحدث «open»)، أو يحفظه حتى تُحمَّل الإضافة: الضغط على إشعار التذكير، أو على
+    /// ويدجت «ختمتي اليوم» («آيفون ٤ أ»، WidgetLink) بنوع ختمة أو khatma.
+    func deliverOpen(type: String) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if let onOpen = self.onOpen { onOpen(type) } else { self.pendingOpen = type }
+        }
     }
 }
