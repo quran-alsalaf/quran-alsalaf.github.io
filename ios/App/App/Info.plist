@@ -68,6 +68,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>لحفظ صور الآيات وتفسيرها التي تختار حفظها، ولا يطلع التطبيق على صورك الأخرى.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

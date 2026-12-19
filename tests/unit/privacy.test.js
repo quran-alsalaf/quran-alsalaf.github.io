@@ -27,6 +27,13 @@ describe('سياسة الخصوصية', () => {
     expect(html).toContain(WHATSAPP_SHOWN);
   });
 
+  it('تذكر خادم آب ستور الذي يسأله تنبيه التحديث في الآيفون (آيفون ٣ ب)', () => {
+    const swift = readFileSync('ios/App/App/Update/StoreLookup.swift', 'utf8');
+    const endpoint = /static let endpoint = "([^"]+)"/.exec(swift)[1];
+    expect(html).toContain(host(endpoint));
+    expect(html).toContain('<h2>خدمات جوجل بلاي وآب ستور</h2>');
+  });
+
   it('رابطها في بيانات المتجر', () => {
     expect(readFileSync('store/google-play.md', 'utf8')).toContain(`${SITE_URL.replace(/\/$/, '')}/privacy.html`);
   });

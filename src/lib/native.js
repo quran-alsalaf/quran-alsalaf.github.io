@@ -13,7 +13,9 @@ export const isIOS = () => platform() === 'ios';
   الميزات الأصلية المبنية لكل منصة (الآيفون ١، ٢٠٢٦-١٢-١٦، بقرار صاحب المشروع): كل ميزة تحتاج إضافة أصلية
   كتبناها بأنفسنا (android/… أو ios/…) تُسأل عنها هنا باسمها، لا بـ isNative() وحده. وما لم يُبنَ بعد للآيفون:
     • يعمل بنسخة الموقع: فتح الروابط الخارجية (واتساب)
-    • ويُخفى ما لا نسخة له في الموقع: الويدجت، والتقييم، وتنبيه التحديث، والحفظ في الصور
+    • ويُخفى ما لا نسخة له في الموقع: الويدجت
+    • والحفظ في الصور ونافذة التقييم وتنبيه التحديث بإضافات الآيفون نفسه (آيفون ٣ ب، ٢٠٢٦-١٢-١٨ —
+      ios/App/App/Gallery/ وFeedback/ وUpdate/)؛ وسطر «تقييم التطبيق» مخفي حتى رقم التطبيق في آب ستور (آيفون ٥)
     • وتذكير الختمة بإضافة الآيفون نفسه (آيفون ٣ أ، ٢٠٢٦-١٢-١٨ — ios/App/App/Reminders/)
     • والتحميل للاستماع بلا إنترنت بإضافة الآيفون نفسه (آيفون ٢ ب، ٢٠٢٦-١٢-١٨؛ وكان مخفيًا في آيفون ٢ أ لأن مشغل
       الآيفون لا يقرأ ما ينزله الموقع — src/lib/offline.js ← supported)
@@ -22,7 +24,7 @@ export const isIOS = () => platform() === 'ios';
 */
 export const NATIVE_FEATURES = {
   android: ['audio', 'downloads', 'reminders', 'widgets', 'gallery', 'rating', 'update', 'feedback'],
-  ios: ['audio', 'downloads', 'reminders'],
+  ios: ['audio', 'downloads', 'reminders', 'gallery', 'rating', 'update'],
 };
 export const hasNative = (feature, p = platform()) => (NATIVE_FEATURES[p] ?? []).includes(feature);
 

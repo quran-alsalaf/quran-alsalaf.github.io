@@ -4,7 +4,7 @@ import React, { createElement as h, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ native: false, calls: [] }));
+const fake = vi.hoisted(() => ({ native: false, platform: 'android', calls: [] }));
 vi.mock('@capacitor/core', async (orig) => {
   const real = await orig();
   const plugin = {
@@ -22,7 +22,7 @@ vi.mock('@capacitor/core', async (orig) => {
     },
     deviceInfo: () => Promise.resolve({ version: '1.0', manufacturer: 'samsung', model: 'SM-A546E', android: '14' }),
   };
-  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native, getPlatform: () => (fake.native ? 'android' : 'web') }, registerPlugin: () => plugin };
+  return { ...real, Capacitor: { ...real.Capacitor, isNativePlatform: () => fake.native, getPlatform: () => (fake.native ? fake.platform : 'web') }, registerPlugin: () => plugin };
 });
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -31,7 +31,7 @@ globalThis.React = React;
 const DAY = 24 * 60 * 60 * 1000;
 let F;
 beforeEach(async () => {
-  Object.assign(fake, { native: false, calls: [] });
+  Object.assign(fake, { native: false, platform: 'android', calls: [] });
   localStorage.clear();
   vi.resetModules();
   F = await import('../../src/lib/feedback.js');
@@ -107,6 +107,32 @@ describe('موعد نافذة التقييم', () => {
     expect(F.ratingAvailable()).toBe(false);
     fake.native = true;
     expect(F.ratingAvailable()).toBe(true);
+  });
+});
+
+describe('التقييم في الآيفون (آيفون ٣ ب)', () => {
+  it('نافذة آبل متاحة، وسطر الإعدادات مخفي حتى رقم التطبيق في آب ستور', () => {
+    fake.native = true;
+    fake.platform = 'ios';
+    expect(F.ratingAvailable()).toBe(true);
+    expect(F.rateLineAvailable()).toBe(false);
+  });
+  it('«تقييم التطبيق» يفتح صفحة كتابة التقييم في آب ستور بإضافة الآيفون، لا متجر جوجل', async () => {
+    fake.native = true;
+    fake.platform = 'ios';
+    await F.openStore();
+    expect(fake.calls).toEqual([`openUrl ${F.appStoreReviewUrl()}`]);
+    fake.calls = [];
+    fake.platform = 'android';
+    await F.openStore();
+    expect(fake.calls).toEqual(['openStore']);
+  });
+  it('النافذة التلقائية تطلب نافذة آبل بالأمر نفسه', async () => {
+    fake.native = true;
+    fake.platform = 'ios';
+    await F.requestReview();
+    expect(fake.calls).toEqual(['requestReview']);
+    expect(F.readRate().asked).toBe(true);
   });
 });
 

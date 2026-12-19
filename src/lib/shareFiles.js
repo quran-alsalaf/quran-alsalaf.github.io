@@ -4,14 +4,15 @@
 //     وحيث لا مشاركة (أكثر الحواسيب) تُنزل الصور ملفات.
 //   • الحفظ: داخل التطبيق في معرض الجوال (مجلد «قرآن السلف» في الصور) بإضافة QuranGallery
 //     (android/app/src/main/java/com/quranalsalaf/app/gallery/QuranGalleryPlugin.java)، وفي الموقع تنزيلًا.
+//     وفي الآيفون (آيفون ٣ ب، ٢٠٢٦-١٢-١٨) بإضافة QuranGallery للآيفون (ios/App/App/Gallery/QuranGalleryPlugin.swift)
+//     بإذن «الإضافة فقط» وبلا ألبوم (بقرار صاحب المشروع): تُحفظ في «الصور» مع غيرها، ولا يرى التطبيق صور المستخدم.
 import { registerPlugin } from '@capacitor/core';
-import { hasNative, isCancel, isNative } from './native.js';
+import { hasNative, isCancel, isNative, platform } from './native.js';
 
 let plugin = null;
 const P = () => (plugin ??= registerPlugin('QuranGallery'));
 
-// هل يظهر زر «حفظ في الصور»؟ في الموقع (تنزيلًا) وفي أندرويد؛ ويُخفى في الآيفون حتى تُبنى إضافة الحفظ له
-// (آيفون ٣)، وقائمة المشاركة فيه فيها «حفظ الصورة»
+// هل يظهر زر «حفظ في الصور»؟ في الموقع (تنزيلًا) وفي أندرويد والآيفون (آيفون ٣ ب) بإضافتيهما
 export const saveAvailable = () => !isNative() || hasNative('gallery');
 
 // أسماء الملفات: quran-alsalaf-الآية-١.png …
@@ -98,6 +99,33 @@ export async function saveImages(blobs, names) {
   } catch {
     return 'failed';
   }
+}
+
+// الإعدادات في الجوال (الآيفون: صفحة التطبيق، فيها «الصور») لمن رفض إذن الحفظ
+export async function openSaveSettings() {
+  try {
+    await P().openSettings();
+  } catch {
+    // تعذر: تبقى الرسالة
+  }
+}
+
+/*
+  رسالة نتيجة الحفظ ⇐ { text, action? }، وaction زر في الرسالة { label, run }.
+  في الآيفون «الصور» اسم تطبيق الصور فيه، والإذن لا يُسأل عنه مرتين: فالرفض يدل على الإعدادات بزر يفتحها.
+*/
+export function saveToast(result, plural, p = platform()) {
+  const ios = p === 'ios';
+  if (result === 'saved') {
+    if (ios) return { text: plural ? 'حُفظت الصور في الصور' : 'حُفظت الصورة في الصور' };
+    return { text: plural ? 'حُفظت الصور في معرض الجوال' : 'حُفظت الصورة في معرض الجوال' };
+  }
+  if (result === 'downloaded') return { text: plural ? 'نُزلت الصور' : 'نُزلت الصورة' };
+  if (result === 'denied') {
+    if (ios) return { text: 'لم يُسمح للتطبيق بحفظ الصور، اسمح له من إعدادات الجوال', action: { label: 'الإعدادات', run: openSaveSettings } };
+    return { text: 'لم يُسمح للتطبيق بحفظ الصور' };
+  }
+  return { text: 'تعذر حفظ الصور' };
 }
 
 // رسائل النتائج

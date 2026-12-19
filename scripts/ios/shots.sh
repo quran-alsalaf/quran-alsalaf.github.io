@@ -94,6 +94,11 @@ boot() {
   else
     log "  (لا applesimutils: لا إذن بالإشعارات في المحاكي)"
   fi
+  # إذن «الإضافة إلى الصور» في الآيفون قبل أول فتح (آيفون ٣ ب): فيُحفظ بلا سؤال وتُرى الصورة في «الصور». ويبقى
+  # الآيباد بلا إذن ليُصوَّر سؤاله في آخر جولته (السؤال يبقى فوق التطبيق فيحجب ما بعده)
+  if [ "$3" = iphone ]; then
+    if limit 60 xcrun simctl privacy "$UDID" grant photos-add "$BUNDLE" >/dev/null 2>&1; then log "  أُذن بالإضافة إلى الصور"; else log "  (تعذر الإذن بالإضافة إلى الصور)"; fi
+  fi
   launch
   # أول فتح: شاشة الإقلاع (الكتاب على الكحلي) إن لحقتها اللقطة، ثم التطبيق
   shot "$3-launch"
@@ -114,10 +119,21 @@ go contact; shot iphone-contact-light
 go study 4; shot iphone-study-light
 go verse; shot iphone-verse-light
 go share 5; shot iphone-share-light
+# الحفظ في الصور (آيفون ٣ ب): رسالة «حُفظت الصورة في الصور» (تبقى ثانيتين ونصفًا)، وهي لا تظهر إلا بعد نجاح الحفظ في الآيفون
+go save 0.3; shot iphone-save-done
+cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/save.json"; log "  الحفظ في الصور: $(cat "$OUT/save.json" 2>/dev/null)"
+if grep -q 'حُفظت الصورة في الصور' "$OUT/save.json" 2>/dev/null; then log "  ✓ حُفظت الصورة في الصور"; else log "  ✗ لم تُحفظ الصورة في الصور"; fi
 # قائمة النظام تظهر بعد أن تُكتب الصورة ملفًا (بطيء في المحاكي)
 go sharesheet 15; shot iphone-sharesheet
 # قائمة المشاركة من النظام لا تُغلق من داخل الصفحة: يُعاد فتح التطبيق
 relaunch
+# نافذة نجوم آبل (آيفون ٣ ب: تظهر دائمًا في نسخة التطوير، وفي TestFlight لا). (ولقطة تطبيق «الصور» نفسه لا تفيد:
+# أول فتح له في المحاكي شاشة «ما الجديد» من آبل، ٢٠٢٦-١٢-١٨؛ والحفظ يثبته جواب الإضافة في السجل)
+go rate 5; shot iphone-rate-prompt
+relaunch
+# تنبيه التحديث (آيفون ٣ ب): جواب آب ستور عن آخر نسخة. قبل النشر لا تطبيق فيه، فيرجع النسخة المثبتة وحدها
+go updcheck 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/update-check.json"; log "  سؤال آب ستور: $(cat "$OUT/update-check.json" 2>/dev/null)"
+if grep -q '"current"' "$OUT/update-check.json" 2>/dev/null; then log "  ✓ إضافة تنبيه التحديث تعمل"; else log "  ✗ إضافة تنبيه التحديث لم تجب"; fi
 # سحب الرجوع: فيديو، ولقطة والإصبع على الشاشة (السهم ظاهر) وبعد رفعه (أُغلقت الإعدادات)
 go settings 3
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/iphone-swipe-back.mp4" &
@@ -223,7 +239,10 @@ if rotate "Rotate Left"; then
   relaunch; wide ipad-landscape
   go chrome 2; wide ipad-landscape-chrome
   go "bg?v=gray" 1; relaunch; wide ipad-landscape-dark
+  rotate "Rotate Right" >/dev/null && relaunch
 fi
+# سؤال إذن «الإضافة إلى الصور» عند أول «حفظ في الصور» (آيفون ٣ ب). آخر الجولة: يبقى فوق التطبيق
+go share 5; go save 3; shot ipad-save-permission
 xcrun simctl shutdown "$UDID"
 
 ls -1 "$OUT"

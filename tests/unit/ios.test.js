@@ -57,10 +57,22 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
   });
 
-  it('الآيفون الآن: التلاوة والتحميل والتذكير بإضافات الآيفون (آيفون ٢ أ و٢ ب و٣ أ)، والويدجت والتقييم والحفظ في الصور مخفية', () => {
+  it('الآيفون الآن: التلاوة والتحميل والتذكير والحفظ في الصور والتقييم وتنبيه التحديث بإضافات الآيفون (حتى آيفون ٣ ب)، والويدجت مخفي', () => {
     fake.platform = 'ios';
-    expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: false, rating: false, save: false });
-    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders']);
+    expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: false, rating: true, save: true });
+    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders', 'gallery', 'rating', 'update']);
+    expect(N.hasNative('update', 'ios')).toBe(true);
+    // واتساب ومعلومات الجهاز في الآيفون كما كانا
+    expect(N.hasNative('feedback', 'ios')).toBe(false);
+  });
+
+  it('سطر «تقييم التطبيق» في الإعدادات: أندرويد، والآيفون مخفي حتى رقمه في آب ستور (آيفون ٥)', () => {
+    expect(F.APP_STORE_ID).toBe('');
+    expect(F.rateLineAvailable('android')).toBe(true);
+    expect(F.rateLineAvailable('ios')).toBe(false);
+    expect(F.rateLineAvailable('ios', '1234567890')).toBe(true);
+    expect(F.rateLineAvailable('web', '1234567890')).toBe(false);
+    expect(F.appStoreReviewUrl('1234567890')).toBe('itms-apps://apps.apple.com/app/id1234567890?action=write-review');
   });
 
   it('تنزيل الصوت: في الموقع وأندرويد والآيفون (آيفون ٢ ب)', () => {
@@ -183,6 +195,25 @@ describe('سحب الرجوع (src/lib/edgeBack.js)', () => {
 describe('مشروع الآيفون (ios/)', () => {
   const plist = read('ios/App/App/Info.plist');
   const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+
+  it('إضافات آيفون ٣ ب في المشروع ومسجلة في الواجهة، وسؤال إذن «الإضافة إلى الصور» بلا إذن كامل', () => {
+    const main = read('ios/App/App/MainViewController.swift');
+    for (const [dir, name, js] of [
+      ['Gallery', 'QuranGalleryPlugin', 'QuranGallery'],
+      ['Feedback', 'QuranFeedbackPlugin', 'QuranFeedback'],
+      ['Update', 'QuranUpdatePlugin', 'QuranUpdate'],
+    ]) {
+      expect(existsSync(`ios/App/App/${dir}/${name}.swift`)).toBe(true);
+      expect(read(`ios/App/App/${dir}/${name}.swift`)).toContain(`public let jsName = "${js}"`);
+      expect(pbx).toContain(`/* ${name}.swift in Sources */,`);
+      expect(main).toContain(`registerPluginInstance(${name}())`);
+    }
+    expect(pbx).toContain('/* StoreLookup.swift in Sources */,');
+    expect(plist).toMatch(/<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
+    expect(plist).not.toContain('NSPhotoLibraryUsageDescription');
+    expect(read('ios/App/App/Gallery/QuranGalleryPlugin.swift')).toContain('requestAuthorization(for: .addOnly)');
+    expect(read('.github/workflows/ios.yml')).toContain('ios/tests/update/main.swift');
+  });
 
   it('المعرّف واسم التطبيق والعربية', () => {
     expect(pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)).toEqual(Array(2).fill('PRODUCT_BUNDLE_IDENTIFIER = com.quranalsalaf.app;'));

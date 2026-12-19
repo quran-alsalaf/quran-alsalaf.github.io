@@ -14,7 +14,8 @@
 //   settings · contact       الإعدادات، و«المساعدة والتواصل» فيها (الواتساب، وما يُخفى في الآيفون)
 //   study                    التدبر (صفحة المحتوى)
 //   verse                    ضغط مطول على أول آية في الصفحة (مربع الآية)
-//   share                    معاينة مشاركة صورة تفسير الآية (زر «حفظ في الصور» مخفي في الآيفون)
+//   share                    معاينة مشاركة صورة تفسير الآية (فيها زر «حفظ في الصور» منذ آيفون ٣ ب)
+//   save                     (آيفون ٣ ب، بعد share) «حفظ في الصور»، وينتظر رسالة النتيجة ويكتبها في shot-state.txt
 //   sharesheet               قائمة المشاركة في الآيفون نفسه (بعد share)
 //   swipe                    (بعد settings) «إصبع» من الحافة اليمنى (src/lib/edgeBack.js) يبقى ٨ ثوانٍ ليُصور السهم (لقطة المحاكي بطيئة)، ثم يُرفع فتُغلق
 //   listen                   (آيفون ٢ أ) نافذة الاستماع ← «تشغيل»: التلاوة بمشغل الآيفون الأصلي (ios/App/App/Audio/)
@@ -29,6 +30,8 @@
 //   remind                   (آيفون ٣ أ) ختمة ورد بتذكير يومي بعد دقيقتين ونصف تقريبًا (على رأس دقيقة)، ويكتب وقته ولحظته
 //                            (at بالثواني) وإذن الإشعارات في shot-state.txt؛ ثم يعيد السكربت فتح التطبيق فتُرسل إلى الآيفون
 //   khatma                   القائمة ← تبويب «الختمة» ← «التفاصيل» في بطاقة الورد (فيها سطر «التذكير اليومي»)
+//   rate                     (آيفون ٣ ب) نافذة نجوم آبل مباشرة (تظهر دائمًا في نسخة التطوير)
+//   updcheck                 (آيفون ٣ ب) سؤال آب ستور عن آخر نسخة (إضافة QuranUpdate)، ويكتب جوابه في shot-state.txt
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
@@ -162,6 +165,19 @@ const STEPS = {
   async sharesheet() {
     // من معاينة الصورة (الخطوة السابقة): «مشاركة» تفتح قائمة المشاركة في الآيفون نفسه
     document.querySelector('.shareimg__btn--main')?.click();
+  },
+  async save() {
+    document.querySelector('.toast')?.remove();
+    [...document.querySelectorAll('.shareimg__btn')].find((b) => b.textContent.trim() === 'حفظ في الصور')?.click();
+    for (let i = 0; i < 40 && !document.querySelector('.toast'); i++) await wait(250);
+    return JSON.stringify({ toast: document.querySelector('.toast')?.textContent ?? null });
+  },
+  async rate() {
+    await closeAll();
+    await registerPlugin('QuranFeedback').requestReview();
+  },
+  async updcheck() {
+    return JSON.stringify(await registerPlugin('QuranUpdate').check().catch((e) => ({ failed: String(e) })));
   },
   async swipe() {
     await edgeSwipe();
