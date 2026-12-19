@@ -2,11 +2,70 @@ import SwiftUI
 import WidgetKit
 
 /// امتداد الويدجت في الآيفون والآيباد («آيفون ٤ أ»، ٢٠٢٦-١٢-١٩): برنامج صغير داخل التطبيق يرسمه الآيفون والتطبيق
-/// مغلق. فيه الآن ويدجت «ختمتي اليوم»، ويُضاف إليه «آية اليوم» في «آيفون ٤ ب».
+/// مغلق. فيه ويدجت «ختمتي اليوم» («آيفون ٤ أ») و«آية اليوم» («آيفون ٤ ب»).
 @main
 struct QuranWidgetsBundle: WidgetBundle {
     var body: some Widget {
         KhatmaWidget()
+        AyahWidget()
+    }
+}
+
+// ---------- «آية اليوم» («آيفون ٤ ب») ----------
+
+/// ويدجت «آية اليوم»: المتوسط والكبير وحدهما (بقرار صاحب المشروع: الآية تتغير كل يوم، ولا يُقرأ بعضها في الصغير).
+struct AyahWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetStore.ayahKind, provider: AyahProvider()) { entry in
+            AyahWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName(Text("ayah.name"))
+        .description(Text("ayah.description"))
+        .supportedFamilies([.systemMedium, .systemLarge])
+        .ownMargins()
+    }
+}
+
+struct AyahEntry: TimelineEntry {
+    let date: Date
+    let settings: AyahDays.Settings?
+    let ayah: AyahDays.Entry?
+}
+
+/// آية كل يوم من القائمة المضمَّنة بيوم الجهاز، فيتبدّل عند منتصف الليل بلا حاجة إلى التطبيق؛ والألوان والرواية واللغة
+/// مما حفظه التطبيق (وقبل أول فتح: المظهر الافتراضي وحفص).
+struct AyahProvider: TimelineProvider {
+    func placeholder(in context: Context) -> AyahEntry {
+        AyahEntry(date: Date(), settings: nil, ayah: AyahList.preview)
+    }
+
+    /// معاينة قائمة الويدجتات: الرعد ٢٨ كأندرويد، بألوان التطبيق ولغته.
+    func getSnapshot(in context: Context, completion: @escaping (AyahEntry) -> Void) {
+        let settings = WidgetStore.ayah()
+        let ayah = context.isPreview ? AyahList.preview : AyahDays.entry(AyahList.shared, today: KhatmaDays.dayKey(Date()))
+        completion(AyahEntry(date: Date(), settings: settings, ayah: ayah))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<AyahEntry>) -> Void) {
+        let settings = WidgetStore.ayah()
+        let entries = AyahDays.entryDates(now: Date()).map {
+            AyahEntry(date: $0, settings: settings, ayah: AyahDays.entry(AyahList.shared, today: KhatmaDays.dayKey($0)))
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
+    }
+}
+
+struct AyahWidgetEntryView: View {
+    let entry: AyahEntry
+
+    var body: some View {
+        let view = AyahWidgetView(settings: entry.settings, entry: entry.ayah)
+        let bg = Color(KhatmaDays.palette(entry.settings?.theme).bg)
+        if #available(iOS 17.0, *) {
+            view.containerBackground(for: .widget) { bg }
+        } else {
+            view.background(bg)
+        }
     }
 }
 

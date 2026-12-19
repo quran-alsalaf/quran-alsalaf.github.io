@@ -57,10 +57,10 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
   });
 
-  it('الآيفون الآن: التلاوة والتحميل والتذكير والحفظ في الصور والتقييم وتنبيه التحديث وويدجت «ختمتي اليوم» بإضافات الآيفون (حتى آيفون ٤ أ)، و«آية اليوم» مخفي', () => {
+  it('الآيفون الآن: التلاوة والتحميل والتذكير والحفظ في الصور والتقييم وتنبيه التحديث والويدجتان بإضافات الآيفون (حتى آيفون ٤ ب)', () => {
     fake.platform = 'ios';
-    expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: false, rating: true, save: true });
-    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders', 'khatmaWidget', 'gallery', 'rating', 'update']);
+    expect(each()).toEqual({ audio: true, downloads: true, reminders: true, widgets: true, rating: true, save: true });
+    expect(N.NATIVE_FEATURES.ios).toEqual(['audio', 'downloads', 'reminders', 'khatmaWidget', 'widgets', 'gallery', 'rating', 'update']);
     expect(N.hasNative('khatmaWidget', 'ios')).toBe(true);
     expect(N.hasNative('update', 'ios')).toBe(true);
     // واتساب ومعلومات الجهاز في الآيفون كما كانا
@@ -95,26 +95,23 @@ describe('الميزات الأصلية لكل منصة', () => {
     expect(N.hasNative('audio', 'ios')).toBe(true);
     expect(N.hasNative('downloads', 'ios')).toBe(true);
     expect(N.hasNative('reminders', 'ios')).toBe(true);
-    expect(N.hasNative('widgets', 'ios')).toBe(false);
+    expect(N.hasNative('widgets', 'ios')).toBe(true);
     expect(N.hasNative('audio', 'web')).toBe(false);
     expect(N.hasNative('شيء', 'android')).toBe(false);
   });
 
-  it('الأسئلة الشائعة: في الآيفون سؤال التلاوة والشاشة مقفلة والاستماع بلا إنترنت والتذكير (آيفون ٣ أ)، ولا يظهر الويدجت قبل بنائه', () => {
+  it('الأسئلة الشائعة: في الآيفون أسئلة أندرويد كلها منذ آيفون ٤ ب (ومنها سؤال الويدجت بجواب الآيفون)', () => {
     const qs = (has) => faqFor(has, { offline: offlineSupported() }).flatMap((s) => s.items.map((i) => i.q));
     fake.platform = 'ios';
     const ios = qs(N.hasNative);
     fake.platform = 'android';
     const android = qs(N.hasNative);
     expect(android).toEqual(qs(true));
-    expect(android.length - ios.length).toBe(1);
+    expect(ios).toEqual(android);
     expect(ios).toContain('هل تستمر التلاوة إذا أقفلت الشاشة؟');
     expect(ios).toContain('هل أستطيع الاستماع بلا إنترنت؟');
-    expect(android).toContain('هل أستطيع الاستماع بلا إنترنت؟');
     expect(ios).toContain('كيف أضبط تذكيرًا يوميًا لختمتي؟');
-    expect(ios.filter((q) => !android.includes(q))).toEqual([]);
-    expect(android.filter((q) => !ios.includes(q))).toHaveLength(1);
-    expect(android.filter((q) => !ios.includes(q))[0]).toContain('ويدجت');
+    expect(ios).toContain('كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟');
   });
 });
 
