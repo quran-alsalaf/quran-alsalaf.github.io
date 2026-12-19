@@ -41,6 +41,16 @@
 		A1B2C3D40000000000000124 /* QuranWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000104 /* QuranWidgetsBundle.swift */; };
 		A1B2C3D40000000000000125 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000010B /* Localizable.strings */; };
 		A1B2C3D40000000000000126 /* QuranWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000010C /* QuranWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1B2C3D40000000000000160 /* AyahDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000151 /* AyahDays.swift */; };
+		A1B2C3D40000000000000170 /* AyahDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000151 /* AyahDays.swift */; };
+		A1B2C3D40000000000000161 /* AyahWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000152 /* AyahWidgetView.swift */; };
+		A1B2C3D40000000000000171 /* AyahWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000152 /* AyahWidgetView.swift */; };
+		A1B2C3D40000000000000180 /* ayah_of_day.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000153 /* ayah_of_day.json */; };
+		A1B2C3D40000000000000190 /* ayah_of_day.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000153 /* ayah_of_day.json */; };
+		A1B2C3D40000000000000181 /* ayah_hafs.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000154 /* ayah_hafs.ttf */; };
+		A1B2C3D40000000000000191 /* ayah_hafs.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000154 /* ayah_hafs.ttf */; };
+		A1B2C3D40000000000000182 /* ayah_warsh.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000155 /* ayah_warsh.ttf */; };
+		A1B2C3D40000000000000192 /* ayah_warsh.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000155 /* ayah_warsh.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -105,6 +115,11 @@
 		A1B2C3D40000000000000109 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A1B2C3D4000000000000010A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A1B2C3D4000000000000010C /* QuranWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuranWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D40000000000000151 /* AyahDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahDays.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000152 /* AyahWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahWidgetView.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000153 /* ayah_of_day.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = ayah_of_day.json; path = ../../android/app/src/main/res/raw/ayah_of_day.json; sourceTree = SOURCE_ROOT; };
+		A1B2C3D40000000000000154 /* ayah_hafs.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = ayah_hafs.ttf; path = ../../android/app/src/main/res/font/ayah_hafs.ttf; sourceTree = SOURCE_ROOT; };
+		A1B2C3D40000000000000155 /* ayah_warsh.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = ayah_warsh.ttf; path = ../../android/app/src/main/res/font/ayah_warsh.ttf; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -225,6 +240,9 @@
 				A1B2C3D40000000000000102 /* WidgetStore.swift */,
 				A1B2C3D40000000000000103 /* KhatmaWidgetView.swift */,
 				A1B2C3D40000000000000104 /* QuranWidgetsBundle.swift */,
+				A1B2C3D40000000000000151 /* AyahDays.swift */,
+				A1B2C3D40000000000000152 /* AyahWidgetView.swift */,
+				A1B2C3D40000000000000156 /* AyahData */,
 				A1B2C3D4000000000000010B /* Localizable.strings */,
 				A1B2C3D40000000000000105 /* Info.plist */,
 				A1B2C3D40000000000000106 /* QuranWidgets.entitlements */,
@@ -238,6 +256,16 @@
 				A1B2C3D40000000000000108 /* QuranWidgetsPlugin.swift */,
 			);
 			path = Widgets;
+			sourceTree = "<group>";
+		};
+		A1B2C3D40000000000000156 /* AyahData */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D40000000000000153 /* ayah_of_day.json */,
+				A1B2C3D40000000000000154 /* ayah_hafs.ttf */,
+				A1B2C3D40000000000000155 /* ayah_warsh.ttf */,
+			);
+			name = AyahData;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -336,6 +364,9 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				A1B2C3D40000000000000180 /* ayah_of_day.json in Resources */,
+				A1B2C3D40000000000000181 /* ayah_hafs.ttf in Resources */,
+				A1B2C3D40000000000000182 /* ayah_warsh.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,6 +375,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D40000000000000125 /* Localizable.strings in Resources */,
+				A1B2C3D40000000000000190 /* ayah_of_day.json in Resources */,
+				A1B2C3D40000000000000191 /* ayah_hafs.ttf in Resources */,
+				A1B2C3D40000000000000192 /* ayah_warsh.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -375,6 +409,8 @@
 				A1B2C3D40000000000000112 /* WidgetStore.swift in Sources */,
 				A1B2C3D40000000000000113 /* KhatmaWidgetView.swift in Sources */,
 				A1B2C3D40000000000000118 /* QuranWidgetsPlugin.swift in Sources */,
+				A1B2C3D40000000000000160 /* AyahDays.swift in Sources */,
+				A1B2C3D40000000000000161 /* AyahWidgetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -386,6 +422,8 @@
 				A1B2C3D40000000000000122 /* WidgetStore.swift in Sources */,
 				A1B2C3D40000000000000123 /* KhatmaWidgetView.swift in Sources */,
 				A1B2C3D40000000000000124 /* QuranWidgetsBundle.swift in Sources */,
+				A1B2C3D40000000000000170 /* AyahDays.swift in Sources */,
+				A1B2C3D40000000000000171 /* AyahWidgetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

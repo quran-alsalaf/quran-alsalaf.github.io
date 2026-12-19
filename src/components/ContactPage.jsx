@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CONTACT_NOTE, WHATSAPP_SHOWN, contactMessage, deviceInfo, openExternal, whatsappUrl } from '../lib/feedback.js';
 import { faqFor } from '../lib/faq.js';
-import { hasNative, isNative } from '../lib/native.js';
+import { hasNative, isIOS, isNative } from '../lib/native.js';
 import { supported as canDownload } from '../lib/offline.js';
 import { t } from '../lib/i18n.js';
 import './ContactPage.css';
@@ -54,7 +54,7 @@ function Faq({ has }) {
   return (
     <div className="faq">
       <h3 className="contact__title">{t('الأسئلة الشائعة')}</h3>
-      {faqFor(has, { offline: canDownload() }).map((s) => (
+      {faqFor(has, { offline: canDownload(), ios: isIOS() }).map((s) => (
         <section className="faq__section" key={s.title}>
           <h4 className="faq__sectionTitle">{t(s.title)}</h4>
           <div className="faq__group">

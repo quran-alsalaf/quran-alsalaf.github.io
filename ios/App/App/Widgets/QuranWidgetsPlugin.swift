@@ -11,10 +11,11 @@ import WidgetKit
 ///   getState() ← { shared, stored, days, lang }: هل المكان المشترك متاح، وما حُفظ فيه (للتشخيص في جولة المحاكي).
 ///   والضغط على الويدجت يفتح التطبيق برابط quranalsalaf://open?type=… (SceneDelegate ← WidgetLink)، فيصل إلى
 ///   الصفحة بحدث «open» في QuranReminders كالضغط على إشعار التذكير.
-///   ويدجت «آية اليوم» (setAyah) في «آيفون ٤ ب».
+///   setAyah({ data: { theme, riwayah, lang } }): كأندرويد — ألوان التطبيق وروايته ولغته لويدجت «آية اليوم» («آيفون ٤ ب»)،
+///     والآيات نفسها مضمَّنة في الويدجت (AyahDays).
 ///
 ///   ونسخة التطوير وحدها (جولة لقطات المحاكي، scripts/ios/shots.sh):
-///   snapshot({ name, layout, data? }): يرسم الويدجت بمقاسه (small · medium · large · lock) صورةً في
+///   snapshot({ name, layout, data?, widget?, index? }) (widget: "ayah" لـ«آية اليوم»، وindex آية بعينها): يرسم الويدجت بمقاسه (small · medium · large · lock) صورةً في
 ///     Documents/widgets/<name>.png بحال data أو بما حفظه التطبيق — المحاكي لا يضع ويدجت على الشاشة الرئيسية آليًا.
 ///   handleLink({ url }): رابط الويدجت نفسه كأنه ضُغط (يُفحص به الفتح بلا ضغط على الشاشة الرئيسية).
 /// تُسجَّل في MainViewController.
@@ -27,6 +28,7 @@ public class QuranWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     private static var methods: [CAPPluginMethod] {
         var m: [CAPPluginMethod] = [
             CAPPluginMethod(name: "setKhatma", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "setAyah", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "getState", returnType: CAPPluginReturnPromise),
         ]
         #if DEBUG
@@ -47,13 +49,33 @@ public class QuranWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    /// «آية اليوم» («آيفون ٤ ب»): ألوان التطبيق وروايته ولغته، كأندرويد. والآيات نفسها مضمَّنة في الويدجت.
+    @objc func setAyah(_ call: CAPPluginCall) {
+        guard let data = call.options["data"] as? [String: Any], JSONSerialization.isValidJSONObject(data),
+              let json = try? JSONSerialization.data(withJSONObject: data) else {
+            call.reject("no data")
+            return
+        }
+        WidgetStore.saveAyah(json)
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetStore.ayahKind)
+        call.resolve()
+    }
+
     @objc func getState(_ call: CAPPluginCall) {
         let k = WidgetStore.khatma()
+        let a = WidgetStore.ayah()
+        let today = AyahDays.entry(AyahList.shared, today: KhatmaDays.dayKey(Date()))
         call.resolve([
             "shared": WidgetStore.shared,
             "stored": k != nil,
             "days": k?.days?.count ?? 0,
             "lang": k?.lang ?? "",
+            // «آية اليوم»: ما حفظه التطبيق، وعدد الآيات المضمَّنة وآية اليوم وخطّاها (للتشخيص في جولة المحاكي)
+            "ayahStored": a != nil,
+            "riwayah": a?.riwayah ?? "",
+            "ayahCount": AyahList.shared?.entries.count ?? 0,
+            "ayahToday": today.map(AyahDays.openType) ?? "",
+            "fonts": [AyahFonts.hafs ?? "", AyahFonts.warsh ?? ""],
         ])
     }
 
@@ -75,14 +97,19 @@ public class QuranWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let name = call.getString("name") ?? "widget"
         let layout = KhatmaLayout(rawValue: call.getString("layout") ?? "") ?? .medium
-        let payload: KhatmaDays.Payload?
-        if let obj = call.options["data"] as? [String: Any], JSONSerialization.isValidJSONObject(obj) {
-            payload = KhatmaDays.parse(try? JSONSerialization.data(withJSONObject: obj))
-        } else {
-            payload = WidgetStore.khatma()
+        let given = (call.options["data"] as? [String: Any]).flatMap {
+            JSONSerialization.isValidJSONObject($0) ? try? JSONSerialization.data(withJSONObject: $0) : nil
         }
+        // «آية اليوم» («آيفون ٤ ب»): widget: "ayah"، وindex آية بعينها من القائمة (وإلا آية اليوم)
+        let ayah = call.getString("widget") == "ayah"
+        let payload = ayah ? nil : (given.map { KhatmaDays.parse($0) } ?? WidgetStore.khatma())
+        let settings = ayah ? (given.map { AyahDays.parseSettings($0) } ?? WidgetStore.ayah()) : nil
+        let list = AyahList.shared
+        let entry: AyahDays.Entry? = call.getInt("index").flatMap { i in list.flatMap { i >= 0 && i < $0.entries.count ? $0.entries[i] : nil } }
+            ?? AyahDays.entry(list, today: KhatmaDays.dayKey(Date()))
         DispatchQueue.main.async {
-            let renderer = ImageRenderer(content: WidgetShot(data: payload, layout: layout))
+            let shot = ayah ? WidgetShot(ayah: settings, entry: entry, layout: layout) : WidgetShot(data: payload, layout: layout)
+            let renderer = ImageRenderer(content: shot)
             renderer.scale = UIScreen.main.scale
             guard let png = renderer.uiImage?.pngData() else {
                 call.reject("render")
@@ -120,8 +147,24 @@ enum WidgetLink {
 /// كخلفية الشاشة الرئيسية؛ وويدجت شاشة القفل بالأبيض على خلفية داكنة.
 @available(iOS 16.0, *)
 struct WidgetShot: View {
-    let data: KhatmaDays.Payload?
+    var data: KhatmaDays.Payload?
     let layout: KhatmaLayout
+    /// «آية اليوم» بدل «ختمتي اليوم» (آيفون ٤ ب)
+    var isAyah = false
+    var settings: AyahDays.Settings?
+    var entry: AyahDays.Entry?
+
+    init(data: KhatmaDays.Payload?, layout: KhatmaLayout) {
+        self.data = data
+        self.layout = layout
+    }
+
+    init(ayah settings: AyahDays.Settings?, entry: AyahDays.Entry?, layout: KhatmaLayout) {
+        self.layout = layout
+        self.isAyah = true
+        self.settings = settings
+        self.entry = entry
+    }
 
     /// مقاسات ويدجت الآيفون والآيباد بالنقاط (إرشادات آبل): بحسب عرض الشاشة.
     static func size(_ layout: KhatmaLayout) -> CGSize {
@@ -139,7 +182,15 @@ struct WidgetShot: View {
 
     var body: some View {
         let size = Self.size(layout)
-        let widget = KhatmaWidgetView(data: data, date: Date(), layout: layout).frame(width: size.width, height: size.height)
+        let theme = isAyah ? settings?.theme : data?.theme
+        let widget = Group {
+            if isAyah {
+                AyahWidgetView(settings: settings, entry: entry)
+            } else {
+                KhatmaWidgetView(data: data, date: Date(), layout: layout)
+            }
+        }
+        .frame(width: size.width, height: size.height)
         if layout == .lock {
             widget
                 .foregroundColor(.white)
@@ -148,7 +199,7 @@ struct WidgetShot: View {
                 .background(Color(red: 0.13, green: 0.15, blue: 0.22))
         } else {
             widget
-                .background(Color(KhatmaDays.palette(data?.theme).bg))
+                .background(Color(KhatmaDays.palette(theme).bg))
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(16)
                 .background(Color(red: 0.55, green: 0.58, blue: 0.64))

@@ -36,7 +36,10 @@
 //   widgets?device=iphone|ipad  يرسم الويدجت بمقاساته الأربعة صورًا في Documents/widgets/ (المحاكي لا يضعه على الشاشة
 //                            الرئيسية آليًا): أمثلة الحال (tests/fixtures/widget-khatma*.json من اليوم) بالفاتح والداكن
 //                            والإنجليزية وبلا ختمة وبعد الأيام المرسلة، و«current» بما أرسلته الصفحة فعلًا (بعد remind)
-//   widgetopen?type=…        رابط الويدجت نفسه كأنه ضُغط (quranalsalaf://open?type=…): يفتح الورد أو تبويب «الختمة»
+//                            ومعها «آية اليوم» (آيفون ٤ ب): آية اليوم، وآية الكرسي (أطولها)، وورش، والداكن، والإنجليزية بترجمتها،
+//                            و«ayah-current» بما أرسلته الصفحة فعلًا (الألوان والرواية واللغة)
+//   widgetopen?type=…        رابط الويدجت نفسه كأنه ضُغط (quranalsalaf://open?type=…): يفتح الورد أو تبويب «الختمة»،
+//                            أو صفحة آية (ayah:رقم آية حفص، آيفون ٤ ب)
 import { registerPlugin } from '@capacitor/core';
 import { closeTopLayer, hasOpenLayer } from './layers.js';
 import { pause, playerState } from './player.js';
@@ -144,6 +147,32 @@ function sample(f, { only, shift = 0, theme } = {}) {
     return out;
   });
   return { ...f, theme: theme ?? f.theme, days };
+}
+
+// «آية اليوم» (آيفون ٤ ب): مواضع آيات بعينها في القائمة (src/data/ayahOfDay.js): البقرة ٢٠١ (وفي ورش آيتها الكاملة)،
+// والإخلاص (آيات متتالية)، والرعد ٢٨، وآية الكرسي (أطولها)
+const AYAH = { baqarah201: 1, ikhlas: 2, raad28: 8, kursi: 13 };
+const LIGHT = { bg: '#F5EDDC', ink: '#2E2A24', accent: '#8A6110', accentText: '#8A6110', dark: false };
+function ayahShots(device) {
+  const ar = { theme: LIGHT, riwayah: 'hafs', lang: 'ar' };
+  const list = [
+    ['ayah-kursi-medium', 'medium', ar, AYAH.kursi],
+    ['ayah-kursi-large', 'large', ar, AYAH.kursi],
+  ];
+  if (device === 'ipad') return list;
+  return [
+    ['ayah-medium', 'medium', ar, undefined],
+    ['ayah-large', 'large', ar, undefined],
+    ...list,
+    ['ayah-ikhlas-medium', 'medium', ar, AYAH.ikhlas],
+    ['ayah-warsh-medium', 'medium', { ...ar, riwayah: 'warsh' }, AYAH.baqarah201],
+    ['ayah-warsh-large', 'large', { ...ar, riwayah: 'warsh' }, AYAH.kursi],
+    ['ayah-dark-large', 'large', { theme: DARK, riwayah: 'hafs', lang: 'ar' }, AYAH.raad28],
+    ['ayah-en-medium', 'medium', { ...ar, lang: 'en' }, AYAH.raad28],
+    ['ayah-en-large', 'large', { ...ar, lang: 'en' }, AYAH.kursi],
+    // ما أرسلته الصفحة فعلًا إلى الآيفون
+    ['ayah-current-medium', 'medium', null, undefined],
+  ];
 }
 
 // [اسم الصورة، المقاس، الحال] — الآيفون بكل الأمثلة، والآيباد بمقاساته الأربعة لمثال واحد
@@ -314,12 +343,22 @@ const STEPS = {
   },
   async widgets(q) {
     const out = { ok: [], failed: [] };
-    for (const [name, layout, data] of widgetShots(q.get('device'))) {
+    const shots = [
+      ...widgetShots(q.get('device')).map(([name, layout, data]) => ({ name, layout, ...(data ? { data } : {}) })),
+      ...ayahShots(q.get('device')).map(([name, layout, data, index]) => ({
+        name,
+        layout,
+        widget: 'ayah',
+        ...(data ? { data } : {}),
+        ...(index !== undefined ? { index } : {}),
+      })),
+    ];
+    for (const shot of shots) {
       try {
-        await widgets().snapshot(data ? { name, layout, data } : { name, layout });
-        out.ok.push(name);
+        await widgets().snapshot(shot);
+        out.ok.push(shot.name);
       } catch (e) {
-        out.failed.push(`${name}: ${e?.message ?? e}`);
+        out.failed.push(`${shot.name}: ${e?.message ?? e}`);
       }
     }
     return JSON.stringify(out);

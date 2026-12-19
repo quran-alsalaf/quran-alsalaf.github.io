@@ -903,6 +903,7 @@ export default {
   "عند إنشاء الختمة في خطوة «التذكير اليومي»، أو بعدها من «التفاصيل» ← «تعديل الخطة».": "When creating the khatma, at the “Daily reminder” step, or afterwards from “Details” → “Edit plan”.",
   "كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟": "How do I add the “My khatma today” or “Verse of the day” widget to my home screen?",
   "اضغط مطولًا على مكان فارغ في الشاشة الرئيسية للجوال، واختر الأدوات (الويدجت)، ثم ابحث عن قرآن السلف واسحب ما تريد منهما.": "Press and hold an empty spot on your phone's home screen, choose Widgets, then search for Quran AlSalaf and drag the one you want.",
+  "اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم «تعديل» ← «إضافة أدوات» (أو زر + في أعلى الشاشة)، وابحث عن قرآن السلف، واختر ما تريد منهما ومقاسه. ولوضع «ختمتي اليوم» على شاشة القفل: اضغط مطولًا عليها ← «تخصيص» ← المكان الذي تحت الساعة.": "Press and hold an empty spot on the home screen, then tap “Edit” → “Add Widget” (or the + button at the top of the screen), search for Quran AlSalaf, and choose the one you want and its size. To put “My khatma today” on the Lock Screen: press and hold the Lock Screen → “Customize” → the area below the clock.",
   "بياناتي": "My data",
   "أين أجد علاماتي وملاحظاتي؟": "Where do I find my bookmarks and notes?",
   "في القائمة اليمنى: تبويبا «العلامات» و«الملاحظات»، والضغط على أيٍ منها يفتح موضعه في المصحف.": "In the side menu: the “Bookmarks” and “Notes” tabs. Tapping any of them opens its place in the Mushaf.",
