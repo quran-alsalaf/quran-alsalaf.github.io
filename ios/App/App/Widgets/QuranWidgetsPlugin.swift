@@ -25,7 +25,7 @@ public class QuranWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = QuranWidgetsPlugin.methods
 
     private static var methods: [CAPPluginMethod] {
-        var m = [
+        var m: [CAPPluginMethod] = [
             CAPPluginMethod(name: "setKhatma", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "getState", returnType: CAPPluginReturnPromise),
         ]
