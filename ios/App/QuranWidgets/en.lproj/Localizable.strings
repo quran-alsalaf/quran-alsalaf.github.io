@@ -1,3 +1,5 @@
 /* "My khatma today" widget name and description in the widget gallery (phone language, like Android res/values-en) */
 "khatma.name" = "My khatma today";
 "khatma.description" = "Today's tasks for your khatmas";
+"ayah.name" = "Verse of the day";
+"ayah.description" = "A verse every day in the Mushaf script";

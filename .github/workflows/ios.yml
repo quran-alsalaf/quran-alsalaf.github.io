@@ -68,6 +68,11 @@ jobs:
         run: |
           swiftc ios/App/QuranWidgets/KhatmaDays.swift ios/tests/widgets/main.swift -o wdgtest
           ./wdgtest tests/fixtures/widget-khatma.json
+      # ويدجت «آية اليوم» (آيفون ٤ ب): آية كل يوم على القائمة المبنية نفسها التي في أندرويد، وكما تحسبها الصفحة
+      - name: اختبار ويدجت «آية اليوم» (Swift)
+        run: |
+          swiftc ios/App/QuranWidgets/KhatmaDays.swift ios/App/QuranWidgets/AyahDays.swift ios/tests/ayah/main.swift -o ayahtest
+          ./ayahtest android/app/src/main/res/raw/ayah_of_day.json tests/fixtures/ayah-days.json
       - name: البناء ونسخ الملفات إلى مشروع الآيفون (نسخة المحاكي بجولة اللقطات)
         env:
           IOS_SHOTS: '1'

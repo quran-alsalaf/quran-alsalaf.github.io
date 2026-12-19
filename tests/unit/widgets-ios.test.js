@@ -10,6 +10,8 @@ import * as T from '../../src/lib/tadabbur.js';
 import * as W from '../../src/lib/widgets.js';
 import * as N from '../../src/lib/native.js';
 import { setLang } from '../../src/lib/i18n.js';
+import { FAQ, faqFor } from '../../src/lib/faq.js';
+import en from '../../src/i18n/en.js';
 
 const read = (p) => readFileSync(p, 'utf8');
 const load = (f) => JSON.parse(read(`public/data/${f}.json`));
@@ -87,15 +89,15 @@ describe('حقول الحال كما يقرؤها الآيفون (KhatmaDays.swi
 });
 
 describe('الميزة في الآيفون', () => {
-  it('«ختمتي اليوم» في الآيفون وأندرويد، و«آية اليوم» وسؤال الويدجت في أندرويد وحده حتى آيفون ٤ ب', () => {
+  it('الويدجتان في الآيفون وأندرويد: «ختمتي اليوم» (آيفون ٤ أ) و«آية اليوم» وسؤال الويدجت (آيفون ٤ ب)', () => {
     expect(N.hasNative('khatmaWidget', 'ios')).toBe(true);
     expect(N.hasNative('khatmaWidget', 'android')).toBe(true);
-    expect(N.hasNative('widgets', 'ios')).toBe(false);
+    expect(N.hasNative('widgets', 'ios')).toBe(true);
     expect(N.hasNative('widgets', 'android')).toBe(true);
     expect(N.hasNative('khatmaWidget', 'web')).toBe(false);
   });
 
-  it('يُرسل حال «ختمتي اليوم» إلى الآيفون، ولا يُرسل «آية اليوم»', async () => {
+  it('يُرسل حال «ختمتي اليوم» و«آية اليوم» (الألوان والرواية واللغة) إلى الآيفون', async () => {
     const calls = [];
     vi.resetModules();
     vi.doMock('@capacitor/core', async (orig) => {
@@ -109,10 +111,11 @@ describe('الميزة في الآيفون', () => {
     const W2 = await import('../../src/lib/widgets.js');
     const K2 = await import('../../src/lib/khatma.js');
     expect(W2.khatmaWidgetAvailable()).toBe(true);
-    expect(W2.widgetsAvailable()).toBe(false);
+    expect(W2.widgetsAvailable()).toBe(true);
     W2.syncWidgets({ wird: K2.startWird('days', 30, '2026-12-19'), hafs: null, now: new Date(2026, 11, 19, 10), theme: THEME });
-    W2.syncAyahWidget({ riwayah: 'hafs', theme: THEME });
-    expect(calls.map((c) => c[0])).toEqual(['khatma']);
+    W2.syncAyahWidget({ riwayah: 'warsh', theme: THEME });
+    expect(calls.map((c) => c[0])).toEqual(['khatma', 'ayah']);
+    expect(calls[1][1].data).toEqual({ theme: THEME, riwayah: 'warsh', lang: 'ar' });
     expect(calls[0][1].data.days).toHaveLength(W2.WIDGET_DAYS);
     expect(calls[0][1].data.lang).toBe('ar');
     vi.doUnmock('@capacitor/core');
@@ -198,5 +201,116 @@ describe('مشروع الآيفون: امتداد الويدجت', () => {
     expect(shots).toContain('go widgets');
     expect(shots).toContain('widgetopen?type=wird');
     expect(read('src/lib/iosShots.js')).toContain('async widgets(');
+  });
+});
+
+// ---------- «آية اليوم» (آيفون ٤ ب) ----------
+describe('«آية اليوم» في الآيفون', () => {
+  const swift = read('ios/App/QuranWidgets/AyahDays.swift');
+  const view = read('ios/App/QuranWidgets/AyahWidgetView.swift');
+  const bundle = read('ios/App/QuranWidgets/QuranWidgetsBundle.swift');
+  const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+  const fields = (name) => [...swift.match(new RegExp(`struct ${name}: Codable, Equatable \\{([^}]+)\\}`))[1].matchAll(/var (\w+): [^{\n]*\n/g)].map((m) => m[1]);
+
+  // يُكتب من جديد بـ WRITE_FIXTURES=1
+  it('tests/fixtures/ayah-days.json: آية كل يوم كما تحسبها الصفحة (ayahIndex)، لاختبار Swift', async () => {
+    const { ayahIndex } = await import('../../src/lib/ayahOfDay.js');
+    const list = JSON.parse(read('android/app/src/main/res/raw/ayah_of_day.json'));
+    const days = [];
+    for (let i = -30; i < 400; i += 3) {
+      const day = K.addDays('2026-12-19', i);
+      days.push({ day, ref: list.entries[ayahIndex(day)].hafs.ref });
+    }
+    const file = 'tests/fixtures/ayah-days.json';
+    if (process.env.WRITE_FIXTURES || !existsSync(file)) writeFileSync(file, `${JSON.stringify(days, null, 1)}\n`);
+    expect(JSON.parse(read(file))).toEqual(days);
+  });
+
+  it('حقول القائمة وما ترسله الصفحة كما يقرؤها الآيفون', () => {
+    const list = JSON.parse(read('android/app/src/main/res/raw/ayah_of_day.json'));
+    expect(Object.keys(list).sort()).toEqual(fields('List').sort());
+    const e = list.entries[0];
+    // topic للصفحة وحدها
+    expect(Object.keys(e).filter((k) => k !== 'topic').sort()).toEqual(fields('Entry').sort());
+    expect(Object.keys(e.hafs).sort()).toEqual(fields('Shown').sort());
+    expect(['theme', 'riwayah', 'lang'].sort()).toEqual(fields('Settings').sort());
+    expect(swift).toContain('static let maxSize = 24.0');
+    expect(swift).toContain('static let translationRatio = 0.6');
+    const java = read('android/app/src/main/java/com/quranalsalaf/app/widgets/AyahWidget.java');
+    expect(java).toContain('MAX_SP = 24f');
+    expect(java).toContain('TRANSLATION_RATIO = 0.6f');
+  });
+
+  it('المتوسط والكبير وحدهما، والاسم والوصف كأندرويد', () => {
+    expect(bundle).toContain('AyahWidget()');
+    expect(bundle).toContain('.supportedFamilies([.systemMedium, .systemLarge])');
+    expect(bundle).toContain('StaticConfiguration(kind: WidgetStore.ayahKind');
+    const strings = (p) => Object.fromEntries([...read(p).matchAll(/"([\w.]+)" = "([^"]+)";/g)].map((m) => [m[1], m[2]]));
+    const xml = (p) => Object.fromEntries([...read(p).matchAll(/<string name="(\w+)">([^<]+)<\/string>/g)].map((m) => [m[1], m[2]]));
+    for (const [lp, rp] of [
+      ['ar.lproj', 'values'],
+      ['en.lproj', 'values-en'],
+    ]) {
+      const ios = strings(`ios/App/QuranWidgets/${lp}/Localizable.strings`);
+      const android = xml(`android/app/src/main/res/${rp}/strings.xml`);
+      expect(ios['ayah.name']).toBe(android.widget_ayah_label);
+      expect(ios['ayah.description']).toBe(android.widget_ayah_desc);
+    }
+  });
+
+  it('الآيات وخطّا المصحف ملفات أندرويد نفسها، في التطبيق والامتداد', () => {
+    for (const [name, path] of [
+      ['ayah_of_day.json', 'android/app/src/main/res/raw/ayah_of_day.json'],
+      ['ayah_hafs.ttf', 'android/app/src/main/res/font/ayah_hafs.ttf'],
+      ['ayah_warsh.ttf', 'android/app/src/main/res/font/ayah_warsh.ttf'],
+    ]) {
+      expect(existsSync(path)).toBe(true);
+      expect(pbx).toContain(`path = ../../${path}; sourceTree = SOURCE_ROOT;`);
+      expect(pbx.match(new RegExp(`/\\* ${name.replace('.', '\\.')} in Resources \\*/ = \\{`, 'g'))).toHaveLength(2);
+    }
+    for (const f of ['AyahDays.swift', 'AyahWidgetView.swift']) {
+      expect(pbx.match(new RegExp(`/\\* ${f.replace('.', '\\.')} in Sources \\*/ = \\{`, 'g'))).toHaveLength(2);
+    }
+    expect(view).toContain('CTFontManagerRegisterFontsForURL');
+    expect(view).toContain('forResource: "ayah_of_day", withExtension: "json"');
+  });
+
+  it('الإضافة: setAyah كأندرويد، ويعيد رسم الويدجت', () => {
+    const plugin = read('ios/App/App/Widgets/QuranWidgetsPlugin.swift');
+    expect(plugin).toContain('CAPPluginMethod(name: "setAyah"');
+    expect(plugin).toContain('WidgetCenter.shared.reloadTimelines(ofKind: WidgetStore.ayahKind)');
+    expect(read('android/app/src/main/java/com/quranalsalaf/app/widgets/QuranWidgetsPlugin.java')).toContain('public void setAyah(');
+  });
+
+  it('اختبار Swift ولقطات «آية اليوم» في فحص «تطبيق الآيفون»', () => {
+    const yml = read('.github/workflows/ios.yml');
+    expect(yml).toContain('ios/tests/ayah/main.swift');
+    expect(yml).toContain('tests/fixtures/ayah-days.json');
+    expect(read('src/lib/iosShots.js')).toContain("widget: 'ayah'");
+    expect(read('scripts/ios/shots.sh')).toContain('widgetopen?type=ayah:');
+  });
+});
+
+describe('سؤال الويدجت في الآيفون (آيفون ٤ ب)', () => {
+  const Q = 'كيف أضع ويدجت «ختمتي اليوم» أو «آية اليوم» على الشاشة الرئيسية؟';
+  const IOS =
+    'اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم «تعديل» ← «إضافة أدوات» (أو زر + في أعلى الشاشة)، وابحث عن قرآن السلف، واختر ما تريد منهما ومقاسه. ولوضع «ختمتي اليوم» على شاشة القفل: اضغط مطولًا عليها ← «تخصيص» ← المكان الذي تحت الساعة.';
+  const item = (ios) => faqFor(true, { ios }).flatMap((s) => s.items).find((i) => i.q === Q);
+
+  it('جواب الآيفون بالنص المعتمد، وأندرويد كما كان', () => {
+    expect(item(true).a).toBe(IOS);
+    expect(item(false).a).toBe(FAQ.flatMap((s) => s.items).find((i) => i.q === Q).a);
+    expect(item(false).a).toContain('واختر الأدوات (الويدجت)');
+    // بلا شدة كنصوص الواجهة
+    expect(IOS).not.toContain('\u0651');
+  });
+
+  it('وترجمته الإنجليزية بأسماء أزرار الآيفون', () => {
+    expect(en[IOS]).toContain('“Edit” → “Add Widget”');
+    expect(en[IOS]).toContain('“Customize”');
+  });
+
+  it('صفحة التواصل تختار جواب الآيفون في الآيفون', () => {
+    expect(read('src/components/ContactPage.jsx')).toContain('faqFor(has, { offline: canDownload(), ios: isIOS() })');
   });
 });

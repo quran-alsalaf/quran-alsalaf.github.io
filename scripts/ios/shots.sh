@@ -231,11 +231,17 @@ fi
 go widgetstate 1; cat "$(docs)/shot-state.txt" 2>/dev/null > "$OUT/widget-state.json"; log "  حال الويدجت: $(cat "$OUT/widget-state.json" 2>/dev/null)"
 if grep -q '"stored":true' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ حفظ التطبيق حال الويدجت"; else log "  ✗ لم يحفظ التطبيق حال الويدجت"; fi
 if grep -q '"shared":true' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ المكان المشترك بين التطبيق والويدجت متاح"; else log "  ✗ المكان المشترك غير متاح في نسخة المحاكي (يُفحص على آيفون حقيقي)"; fi
+# «آية اليوم» (آيفون ٤ ب): حفظ التطبيق ألوانه وروايته، والآيات وخطّاها مضمَّنة
+if grep -q '"ayahStored":true' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ حفظ التطبيق حال «آية اليوم»"; else log "  ✗ لم يحفظ التطبيق حال «آية اليوم»"; fi
+if grep -q '"ayahCount":47' "$OUT/widget-state.json" 2>/dev/null && ! grep -qE '"fonts":\[(""|"[^"]*","")' "$OUT/widget-state.json" 2>/dev/null; then log "  ✓ الآيات الـ٤٧ وخطّا المصحف في التطبيق"; else log "  ✗ الآيات أو خطّا المصحف ناقصة"; fi
 go "widgets?device=iphone" 1; widgets_copy iphone
 # الضغط على الويدجت: رابطه نفسه يفتح صفحة الورد، ثم تبويب «الختمة»
 go "widgetopen?type=wird" 5; log "  رابط الورد: $(cat "$(docs)/shot-state.txt" 2>/dev/null)"; shot iphone-widget-open-wird
 relaunch
 go "widgetopen?type=khatma" 5; shot iphone-widget-open-khatma
+relaunch
+# «آية اليوم» (آيفون ٤ ب): رابطه يفتح صفحة آية الكرسي (البقرة ٢٥٥ = آية حفص ٢٦١ من ٠) ويميّزها
+go "widgetopen?type=ayah:261" 5; log "  رابط الآية: $(cat "$(docs)/shot-state.txt" 2>/dev/null)"; shot iphone-widget-open-ayah
 relaunch
 go "bg?v=gray" 1; relaunch
 shot iphone-mushaf-dark
@@ -270,6 +276,6 @@ xcrun simctl shutdown "$UDID"
 
 ls -1 "$OUT"
 # لقطات الآيفون الأساسية كلها، وإلا فشل الفحص (لا يُعد ناجحًا بلا صور)
-for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait iphone-widget-three-medium; do
+for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait iphone-widget-three-medium iphone-widget-ayah-kursi-medium; do
   [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
 done
