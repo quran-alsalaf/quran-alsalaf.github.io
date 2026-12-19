@@ -1,0 +1,822 @@
+{
+ "theme": {
+  "bg": "#F5EDDC",
+  "ink": "#2E2A24",
+  "accent": "#8A6110",
+  "accentText": "#8A6110",
+  "dark": false
+ },
+ "lang": "en",
+ "days": [
+  {
+   "day": "2026-12-19",
+   "wird": {
+    "line": "Portion 1 of 30 · pp. 1–20",
+    "percent": 3,
+    "done": true
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-20",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-21",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-22",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-23",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-24",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-25",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-26",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-27",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-28",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-29",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-30",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2026-12-31",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-01",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-02",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-03",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-04",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-05",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-06",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-07",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-08",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-09",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-10",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-11",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-12",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-13",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-14",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-15",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-16",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  },
+  {
+   "day": "2027-01-17",
+   "wird": {
+    "line": "Portion 2 of 30 · pp. 21–40",
+    "percent": 3,
+    "done": false
+   },
+   "hifz": {
+    "steps": [
+     {
+      "name": "Long-term revision",
+      "done": false
+     },
+     {
+      "name": "Memorize the portion",
+      "done": false
+     }
+    ],
+    "done": false
+   },
+   "hifzTadabbur": null,
+   "tadabbur": {
+    "line": "Day 1 of 3: Tafsir and word meanings",
+    "done": false
+   },
+   "review": null
+  }
+ ]
+}

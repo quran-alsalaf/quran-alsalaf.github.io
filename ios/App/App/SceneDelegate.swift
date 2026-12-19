@@ -14,10 +14,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        // فُتح التطبيق من الإغلاق بالضغط على الويدجت («آيفون ٤ أ»): يُحفظ نوع الفتح حتى تستمع الصفحة (WidgetLink)
+        for context in connectionOptions.urlContexts {
+            WidgetLink.handle(context.url)
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        // الضغط على الويدجت والتطبيق مفتوح أو في الخلفية: رابطه لا يُمرَّر إلى غيره
+        let others = URLContexts.filter { !WidgetLink.handle($0.url) }
+        if !others.isEmpty {
+            SceneDelegateProxy.shared.scene(scene, openURLContexts: others)
+        }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
