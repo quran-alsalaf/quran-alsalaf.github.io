@@ -97,7 +97,7 @@ test("الضغط يفتح صفحة الآية (ayah:رقم آية حفص من ٠
 }
 
 test("ما ترسله الصفحة (setAyah)") {
-    let s = AyahDays.parseSettings(#"{ "theme": { "bg": "#2B2B2E", "ink": "#E8E6E1", "accent": "#E2B65A", "accentText": "#E2B65A", "dark": true }, "riwayah": "warsh", "lang": "en" }"#.data(using: .utf8))
+    let s = AyahDays.parseSettings(##"{ "theme": { "bg": "#2B2B2E", "ink": "#E8E6E1", "accent": "#E2B65A", "accentText": "#E2B65A", "dark": true }, "riwayah": "warsh", "lang": "en" }"##.data(using: .utf8))
     check(s?.warsh == true && s?.en == true && s?.theme?.bg == "#2B2B2E", "الألوان والرواية واللغة")
     check(AyahDays.parseSettings("x".data(using: .utf8)) == nil, "غير صحيح")
 }
