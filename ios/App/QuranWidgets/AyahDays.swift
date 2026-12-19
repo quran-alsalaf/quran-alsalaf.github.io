@@ -95,6 +95,27 @@ enum AyahDays {
         return (s.text, settings?.en == true ? (s.refEn ?? s.ref) : s.ref)
     }
 
+    /// علامة نهاية الآية برقمها لا تبدأ سطرًا وحدها: المسافة قبلها مسافة لا يُكسر عندها السطر (U+00A0)، فتلتصق بآخر
+    /// كلمة من آيتها (ظهر رقم آية الكرسي وحده في سطر في لقطات المحاكي). والعلامة في حفص حرف واحد من حروف العرض
+    /// الخاصة بالخط، وفي ورش أرقام عربية.
+    static func joinMarkers(_ text: String) -> String {
+        let words = text.components(separatedBy: " ")
+        guard words.count > 1 else { return text }
+        var out = words[0]
+        for w in words.dropFirst() {
+            out += (isMarker(w) ? "\u{00A0}" : " ") + w
+        }
+        return out
+    }
+
+    static func isMarker(_ word: String) -> Bool {
+        !word.isEmpty && word.unicodeScalars.allSatisfy { u in
+            let v = u.value
+            return (0x0660...0x0669).contains(v) || (0x06F0...0x06F9).contains(v) || (0xFB50...0xFDFF).contains(v)
+                || (0xFE70...0xFEFF).contains(v) || (0xE000...0xF8FF).contains(v)
+        }
+    }
+
     /// ترجمة المعاني تحت الآية: في الإنجليزية وحدها (مركز رواد، بلا حواشٍ)، كأندرويد.
     static func translation(_ entry: Entry, _ settings: Settings?) -> String? {
         guard settings?.en == true, let en = entry.en, !en.isEmpty else { return nil }

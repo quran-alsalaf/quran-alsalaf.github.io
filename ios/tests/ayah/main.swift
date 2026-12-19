@@ -113,6 +113,22 @@ test("جدول التبدّل: الآن ثم أول الأيام السبعة ا
     check(KhatmaDays.dayKey(dates[7], riyadh) == "2026-12-26", "السابع")
 }
 
+test("علامة نهاية الآية لا تبدأ سطرًا وحدها (تلتصق بآخر كلمة)") {
+    guard let list else { return }
+    for e in list.entries {
+        for text in [e.hafs.text, e.warsh.text] {
+            let joined = AyahDays.joinMarkers(text)
+            let words = joined.components(separatedBy: " ")
+            check(!words.contains(where: AyahDays.isMarker), "علامة منفصلة في \(e.h)")
+            check(joined.replacingOccurrences(of: "\u{00A0}", with: " ") == text, "النص نفسه \(e.h)")
+        }
+    }
+    let kursi = list.entries.first { $0.hafs.ref == "سورة البقرة · ٢٥٥" }!
+    check(AyahDays.joinMarkers(kursi.hafs.text).contains("ٱلۡعَظِيمُ\u{00A0}"), "آية الكرسي: العلامة بعد «العظيم»")
+    check(AyahDays.isMarker("٥٠") && AyahDays.isMarker("\u{FC34}") && !AyahDays.isMarker("ٱللَّهِ") && !AyahDays.isMarker("۞"), "ما العلامة")
+    check(AyahDays.joinMarkers("كلمة") == "كلمة", "كلمة واحدة")
+}
+
 test("أكبر خط تسع به المساحة (كأندرويد fitSize)") {
     check(AyahDays.fitSize { _ in true } == 24, "الأكبر")
     check(AyahDays.fitSize { $0 <= 14 } == 14, "أول ما يسع")

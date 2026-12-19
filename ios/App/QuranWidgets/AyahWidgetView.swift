@@ -71,14 +71,15 @@ struct AyahWidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let entry {
                 let shown = AyahDays.shown(entry, settings)
+                let verse = AyahDays.joinMarkers(shown.text)
                 let tr = AyahDays.translation(entry, settings)
                 // مساحة الآية: المقاس بلا الحواشي والعنوان وسطر السورة
                 let area = CGSize(width: max(size.width - padH * 2, 60),
                                   height: max(size.height - padV * 2 - (titleSize + refSize) * 1.3 - spacing * 2, 24))
                 let fontName = AyahFonts.name(warsh: settings?.warsh ?? false)
-                let s = AyahFit.size(shown.text, fontName: fontName, translation: tr, in: area)
+                let s = AyahFit.size(verse, fontName: fontName, translation: tr, in: area)
                 VStack(spacing: s * CGFloat(AyahDays.gapRatio)) {
-                    Text(shown.text)
+                    Text(verse)
                         .font(fontName.map { Font.custom($0, fixedSize: s) } ?? Font.system(size: s))
                         .foregroundColor(Color(pal.ink))
                         .multilineTextAlignment(.center)
@@ -116,6 +117,7 @@ enum AyahFit {
     static func size(_ text: String, fontName: String?, translation: String?, in area: CGSize) -> CGFloat {
         let width = area.width * 0.96
         let height = area.height * 0.95
+        // الكلمة مع علامة آيتها الملتصقة بها (joinMarkers) لا تنقسم
         let words = text.split(separator: " ").map(String.init)
         let s = AyahDays.fitSize { d in
             let size = CGFloat(d)
