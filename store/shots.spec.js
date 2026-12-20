@@ -1,8 +1,10 @@
-// لقطات متجر جوجل بلاي بالترتيب الذي تُعرض به (store/playwright.config.js): كل لقطة ملف في store/screenshots
+// لقطات المتجرين بالترتيب الذي تُعرض به (store/playwright.config.js): كل لقطة ملف في مجلد مقاسها —
+// جوجل بلاي (phone) في store/screenshots، وآب ستور في store/screenshots/app-store/iphone وipad
 import { test, expect } from '@playwright/test';
 import { QURAN, clickDock, clickTopbar, longPress, openApp } from '../tests/e2e/helpers.js';
 
-const OUT = (name) => new URL(`./screenshots/${name}.png`, import.meta.url).pathname;
+const DIRS = { phone: 'screenshots', iphone: 'screenshots/app-store/iphone', ipad: 'screenshots/app-store/ipad' };
+const OUT = (name) => new URL(`./${DIRS[test.info().project.name]}/${name}.png`, import.meta.url).pathname;
 const at = (s, a) => QURAN.verses.findIndex((v) => v.s === s && v.a === a);
 
 async function settle(page) {
@@ -10,7 +12,8 @@ async function settle(page) {
   await page.waitForTimeout(500);
 }
 
-const LIGHT = { 'hq.bg': 'beige', 'hq.accent': 'blue' };
+// الخلفية البيج ولون التطبيق «ذهبي عنبري» (بقرار صاحب المشروع ٢٠٢٦-١٢-٢٠)، والمصحف الداكن باللون نفسه
+const LIGHT = { 'hq.bg': 'beige', 'hq.accent': 'amber' };
 
 test('١ المصحف', async ({ page }) => {
   await openApp(page, { ...LIGHT, 'hq.page': '2' });
@@ -63,14 +66,16 @@ test('٦ السور', async ({ page }) => {
 });
 
 test('٧ المصحف الداكن', async ({ page }) => {
-  await openApp(page, { 'hq.bg': 'gray', 'hq.accent': 'blue', 'hq.page': '582' });
+  await openApp(page, { 'hq.bg': 'gray', 'hq.accent': 'amber', 'hq.page': '582' });
   await settle(page);
   await page.screenshot({ path: OUT('7-mushaf-dark') });
 });
 
 // صورة الواجهة (Feature graphic) 1024×500: تُرسم فوق التطبيق نفسه ليُستعمل خطه، بلون ستارة الإقلاع وأيقونة التطبيق
 test.describe('صورة الواجهة', () => {
-  test.use({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1, hasTouch: false });
+  test.use({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
+  // لجوجل بلاي وحده: آب ستور بلا صورة واجهة
+  test.skip(() => test.info().project.name !== 'phone', 'لجوجل بلاي وحده');
   test('٠ صورة الواجهة', async ({ page }) => {
     await openApp(page, { ...LIGHT, 'hq.page': '3' });
     await page.evaluate(() => {
