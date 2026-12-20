@@ -108,6 +108,13 @@ describe('لقطات آب ستور', () => {
     expect(spec).toContain("iphone: 'screenshots/app-store/iphone'");
     expect(spec).toContain("test.info().project.name !== 'phone'");
   });
+
+  it('لقطات المتجرين بالخلفية البيج ولون التطبيق الذهبي العنبري (والداكن باللون نفسه)', () => {
+    const spec = read('store/shots.spec.js');
+    expect(spec).toContain("const LIGHT = { 'hq.bg': 'beige', 'hq.accent': 'amber' };");
+    expect(spec).toContain("{ 'hq.bg': 'gray', 'hq.accent': 'amber', 'hq.page': '582' }");
+    expect(spec).not.toContain("'hq.accent': 'blue'");
+  });
 });
 
 describe('التشفير ودليل النشر', () => {
