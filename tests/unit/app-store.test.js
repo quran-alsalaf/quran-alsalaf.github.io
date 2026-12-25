@@ -68,7 +68,7 @@ describe('نصوص آب ستور', () => {
     expect(MD).toContain('**4+**');
     expect(MD).toContain('No, we do not collect data from this app');
     expect(MD).toContain('Manually release this version');
-    expect(MD).toContain('`2026 sand alasalah`');
+    expect(MD).toContain('`2026 sand alasalah Company`');
     expect(MD).toContain(`\`${SITE_URL}privacy.html\``);
     expect(MD).toContain('`com.quranalsalaf.app`');
   });
@@ -125,7 +125,7 @@ describe('التشفير ودليل النشر', () => {
 
   it('دليل النشر: حساب منشأة باسم السجل، والنطاق والإيميل، ورقم التطبيق لـ Claude', () => {
     const guide = read('store/PUBLISH-IOS.md');
-    for (const s of ['**Organization**', '`sand alasalah`', '`sandalasalah.com`', '`info@sandalasalah.com`', 'D-U-N-S', 'Apple ID', 'TestFlight']) {
+    for (const s of ['**Organization**', '`sand alasalah Company`', '`sandalasalah.com`', '`info@sandalasalah.com`', '`apps@sandalasalah.com`', 'D-U-N-S', 'Apple ID', 'TestFlight']) {
       expect(guide).toContain(s);
     }
   });

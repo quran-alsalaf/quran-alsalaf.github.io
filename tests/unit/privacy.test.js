@@ -27,6 +27,17 @@ describe('سياسة الخصوصية', () => {
     expect(html).toContain(WHATSAPP_SHOWN);
   });
 
+  it('إيميل التواصل واحد في سياسة الخصوصية وبيانات المتجرين، ولا يُنشر بريد شخصي', () => {
+    const EMAIL = 'apps@sandalasalah.com';
+    expect(html).toContain(`<a href="mailto:${EMAIL}"><bdi>${EMAIL}</bdi></a>`);
+    const play = readFileSync('store/google-play.md', 'utf8');
+    const apple = readFileSync('store/app-store.md', 'utf8');
+    expect(play).toContain(`- **البريد الإلكتروني للتواصل:** \`${EMAIL}\``);
+    expect(apple).toContain(`Contact: ${EMAIL}`);
+    const guides = ['store/PUBLISH-IOS.md', 'store/PUBLISH-ANDROID.md'].map((f) => readFileSync(f, 'utf8'));
+    for (const text of [html, play, apple, ...guides]) expect(text).not.toMatch(/@gmail\.com/);
+  });
+
   it('تذكر خادم آب ستور الذي يسأله تنبيه التحديث في الآيفون (آيفون ٣ ب)', () => {
     const swift = readFileSync('ios/App/App/Update/StoreLookup.swift', 'utf8');
     const endpoint = /static let endpoint = "([^"]+)"/.exec(swift)[1];
