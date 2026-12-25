@@ -96,7 +96,7 @@
 - **رابط الدعم (Support URL)** (إلزامي، صفحة فيها وسيلة تواصل): `https://sandalasalah.com/apps/quran-alsalaf/`
   (صفحة التطبيق في موقع الشركة، وفيها إيميل التواصل. وقبل ربط النطاق تعمل على `https://quran-alsalaf.github.io/sandalasalah.com/apps/quran-alsalaf/`)
 - **رابط التسويق (Marketing URL)** (اختياري): `https://quran-alsalaf.github.io/`
-- **حقوق النشر (Copyright):** `2026 sand alasalah`
+- **حقوق النشر (Copyright):** `2026 sand alasalah Company`
 
 **الإصدار (Version Release):** ← **Manually release this version** (النشر اليدوي بعد الموافقة)، لينزل في يوم نزوله على جوجل بلاي نفسه (بقرار صاحب المشروع ٢٠٢٦-١٢-١٤).
 
@@ -130,7 +130,7 @@
 ## ٧. معلومات المراجعة (App Review Information)
 
 - **تسجيل الدخول (Sign-in required):** لا (أطفئ الخيار). التطبيق كله بلا حساب.
-- **بيانات التواصل:** اسمك وجوالك و`info@sandalasalah.com` (لا تظهر للناس، لمراجعي آبل وحدهم).
+- **بيانات التواصل:** اسمك وجوالك و`apps@sandalasalah.com` (لا تظهر للناس، لمراجعي آبل وحدهم).
 - **الملاحظات (Notes)** — بالإنجليزية لأن مراجعي آبل يقرؤونها (٤٠٠٠ حرف كحد أقصى):
 
 ```
@@ -146,5 +146,5 @@ Native iOS features (the app is not a website wrapper):
 
 Third-party content (Mushaf text and fonts from the King Fahd Complex, tafsir books, recitations, and the Rowwad English translation from QuranEnc.com) is used with permission and credited in Settings > "عن التطبيق" (About).
 
-Contact: info@sandalasalah.com
+Contact: apps@sandalasalah.com
 ```
