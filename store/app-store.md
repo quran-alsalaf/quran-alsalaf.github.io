@@ -94,7 +94,7 @@
 
 **الروابط:**
 - **رابط الدعم (Support URL)** (إلزامي، صفحة فيها وسيلة تواصل): `https://sandalasalah.com/apps/quran-alsalaf/`
-  (صفحة التطبيق في موقع الشركة، وفيها إيميل التواصل. وقبل ربط النطاق تعمل على `https://quran-alsalaf.github.io/sandalasalah.com/apps/quran-alsalaf/`)
+  (صفحة التطبيق في موقع الشركة، وفيها إيميل التواصل)
 - **رابط التسويق (Marketing URL)** (اختياري): `https://quran-alsalaf.github.io/`
 - **حقوق النشر (Copyright):** `2026 sand alasalah Company`
 
