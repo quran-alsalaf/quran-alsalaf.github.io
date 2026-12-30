@@ -77,7 +77,7 @@ async function finishRecite(page) {
 test('ختمة التدبر في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(choice(page, 'ختمة التدبر')).toContainText('تتدبر القرآن مقدارا مقدارا: التفسير، ومعاني الكلمات، والفوائد، والعمل بالآيات.');
+  await expect(choice(page, 'ختمة التدبر')).toContainText('التفسير والمعاني والفوائد والعمل');
   await choose(page, 'ختمة التدبر');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة تدبر جديدة');
   // في الموقع خمس خطوات (لا تذكير)

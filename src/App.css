@@ -89,7 +89,8 @@
   padding: 0 12px;
   border-radius: var(--r-md);
   color: var(--ink-faint);
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: 0.94rem;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -127,8 +128,9 @@
 .load-error__hint {
   margin: 0;
   max-width: 34ch;
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
+  color: var(--ink-sub);
 }
 
 .load-error__retry {
@@ -233,7 +235,8 @@
   padding-inline: 8px;
   border-radius: 16px;
   background: var(--accent-soft);
-  font-size: var(--text-xs);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
   font-weight: 600;
   white-space: nowrap;
 }

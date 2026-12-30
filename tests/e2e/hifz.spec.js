@@ -77,11 +77,11 @@ async function revealAll(page, done) {
 test('اختيار النوع، وإنشاء ختمة حفظ خطوات بالقيم الافتراضية', async ({ page }) => {
   await open(page);
   await openTab(page);
-  // شاشة «ختمة جديدة»: الورد أولًا ثم الحفظ، لكلٍ أيقونة واسم وسطر شرح
-  await expect(side(page).locator('.khatma__title')).toHaveText('ختمة جديدة');
+  // شاشة الاختيار: الورد أولًا ثم الحفظ، لكلٍ اسم وسطر شرح، بلا أيقونات (٢٠٢٦-١٢-٣٠، بطلب صاحب المشروع)
+  await expect(side(page).getByRole('heading', { name: 'أي ختمة تبدأ؟' })).toBeVisible();
   await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة الحفظ والتدبر', 'ختمة التدبر', 'ختمة المراجعة']);
-  await expect(side(page).locator('.chooser__icon svg')).toHaveCount(5);
-  await expect(choice(page, 'ختمة الحفظ')).toContainText('تحفظ كل يوم وردا جديدا');
+  await expect(side(page).locator('.chooser svg')).toHaveCount(0);
+  await expect(choice(page, 'ختمة الحفظ')).toContainText('حفظ جديد كل يوم مع المراجعة');
   await choose(page, 'ختمة الحفظ');
   // في الموقع سبع خطوات (لا تذكير)
   await expect(side(page).locator('.steps__count')).toHaveText('الخطوة ١ من ٧');

@@ -63,7 +63,7 @@ test('ختمة المراجعة في شاشة الاختيار، وإنشاؤه�
   await open(page);
   await openTab(page);
   await expect(side(page).locator('.chooser__name')).toHaveText(['ختمة الورد', 'ختمة الحفظ', 'ختمة الحفظ والتدبر', 'ختمة التدبر', 'ختمة المراجعة']);
-  await expect(choice(page, 'ختمة المراجعة')).toContainText('تراجع محفوظك بالتسميع حتى تختمه.');
+  await expect(choice(page, 'ختمة المراجعة')).toContainText('تسميع محفوظك حتى تختمه');
   await choose(page, 'ختمة المراجعة');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة مراجعة جديدة');
   // في الموقع خمس خطوات (لا تذكير)

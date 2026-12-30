@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ACCENTS, BACKGROUNDS, readAppearance, setAccent, setBackground } from '../lib/appearance.js';
 import { readRubAlert, readWeeksTint, setRubAlert, setWeeksTint } from '../lib/settings.js';
 import AboutContent from './AboutPage.jsx';
@@ -11,15 +11,14 @@ import { ReciteInfo } from './Recite.jsx';
 import './SettingsSheet.css';
 import { useLayer } from '../lib/layers.js';
 import { RIWAYAT, setRiwayah, useRiwayah } from '../lib/riwayah.js';
-import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
+import { CHOOSE_LANG, LANGS, setLang, t, useLang } from '../lib/i18n.js';
 
 /*
-  الإعدادات (٢٠٢٦-١١-١١): لوحة جانبية تنزلق من الحافة اليسرى فوق المصحف، مقابل القائمة الجانبية
-  في اليمين وعلى نسقها (الحركة والألوان والخلفية المعتمة). اليمين لإدارة الأشياء (السور والملاحظات
-  والعلامات)، واليسار للإعدادات والميزات.
-  تُغلق بزر ✕، وبالنقر خارجها، وبسحبها نحو اليسار (إصبعًا أو فأرة)، وبـEsc، وبزر الرجوع في أندرويد
-  (فتحها يضيف خطوة إلى سجل المتصفح — App.jsx).
-  «عن التطبيق» و«وضع القراءة» و«النسخة الاحتياطية» صفحات فرعية داخل اللوحة نفسها بسهم رجوع (SubPage أدناه)؛ وفي صفحة
+  الإعدادات: صفحة كاملة فوق المصحف في كل الأجهزة (٢٠٢٦-١٢-٣٠، بقرار صاحب المشروع لتكون أوضح؛ وكانت من
+  ٢٠٢٦-١١-١١ لوحة جانبية من اليسار). كل قسم في مربع وحده، والمحتوى في وسط الشاشة العريضة.
+  تُغلق بزر ✕، وبـEsc، وبزر الرجوع في أندرويد (فتحها يضيف خطوة إلى سجل المتصفح — App.jsx)، وبالسحب من الحافة في
+  الآيفون (src/lib/edgeBack.js). ولا تُغلق بالسحب من وسطها لئلا تُغلق خطأً.
+  «عن التطبيق» و«وضع القراءة» و«النسخة الاحتياطية» صفحات فرعية كاملة مثلها بسهم رجوع (SubPage أدناه)؛ وفي صفحة
   «وضع القراءة» شرحه وزر يبدأه (٢٠٢٦-١١-١٤، كان السطر يبدأ الوضع مباشرة).
   و«النسخة الاحتياطية» (٢٠٢٦-١١-١٦) سطر واحد يفتح صفحة فرعية فيها خياراها: حفظ نسخة، واستعادة من نسخة.
 
@@ -37,16 +36,11 @@ import { CHOOSE_LANG, LANGS, isRtl, setLang, t, useLang } from '../lib/i18n.js';
   أو قسم جديد بـ<Section title="…">. (حجم خط التطبيق أُلغي ٢٠٢٦-٠٩-٢٥ بطلب صاحب المشروع)
 */
 
-// السحب نحو اليسار: يبدأ بعد هذه المسافة أفقيًا، ويُغلق إن تجاوز هذا الجزء من عرض اللوحة أو كان سريعًا
-const DRAG_START = 8;
-const CLOSE_RATIO = 0.3;
-const FLING_SPEED = 0.5; // px/ms
-
 // أبو كل صفحة فرعية (وما لم يُذكر أبوه الإعدادات نفسها)
 export const PARENT = {};
 export const settingsParent = (page) => (page === 'main' ? null : PARENT[page] ?? 'main');
 
-export default function SettingsSheet({ open, panel, page = 'main', onPage, onClose, onStartReading, onStartRecite, onToast, onGuide }) {
+export default function SettingsSheet({ open, page = 'main', onPage, onClose, onStartReading, onStartRecite, onToast, onGuide }) {
   const [look, setLook] = useState(readAppearance);
   const [weeks, setWeeks] = useState(readWeeksTint);
   const [rubAlert, setRubAlertOn] = useState(readRubAlert);
@@ -82,16 +76,13 @@ export default function SettingsSheet({ open, panel, page = 'main', onPage, onCl
     else if (result === 'failed') onToast?.(t('تعذرت المشاركة'));
   };
 
-  const card = useDragToClose(onClose, open);
-
   return (
     <div
-      className={`settings${open ? ' settings--open' : ''}${panel ? ' settings--panel' : ''}`}
+      className={`settings${open ? ' settings--open' : ''}`}
       aria-hidden={!open}
       inert={open ? undefined : ''}
     >
-      <div className="settings__backdrop" onClick={onClose} />
-      <section ref={card} className="settings__card" role="dialog" aria-modal="true" aria-label={t('الإعدادات')}>
+      <section className="settings__card" role="dialog" aria-modal="true" aria-label={t('الإعدادات')}>
         <div className={`settings__page${sub ? ' settings__page--behind' : ''}`} inert={sub ? '' : undefined}>
           <header className="settings__head">
             <h2>{t('الإعدادات')}</h2>
@@ -317,103 +308,4 @@ function CloseButton({ onClick }) {
       </svg>
     </button>
   );
-}
-
-// سحب اللوحة نحو اليسار بالإصبع أو الفأرة: تتبع اليد، فإن جاوزت حدًا أو نُفضت أُغلقت، وإلا عادت.
-// السحب الرأسي يبقى تمريرًا عاديًا (touch-action: pan-y)، والنقرة بعد سحب لا تُحسب ضغطًا على زر
-function useDragToClose(onClose, open) {
-  const ref = useRef(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !open) return undefined;
-    let start = null; // { x, y, t, id }
-    let dragging = false;
-    let dx = 0;
-    let suppressClick = false;
-    let sign = -1; // جهة الإغلاق: اللوحة في اليسار بالعربية فتُسحب يسارًا، وفي اليمين بالإنجليزية فتُسحب يمينًا
-
-    const reset = () => {
-      el.style.transform = '';
-      el.classList.remove('settings__card--drag');
-      start = null;
-      dragging = false;
-      dx = 0;
-    };
-    const onDown = (e) => {
-      if (e.button !== 0 || start) return;
-      if (e.target.closest?.('input, textarea, select')) return;
-      start = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
-      sign = isRtl() ? -1 : 1;
-      suppressClick = false;
-    };
-    const onMove = (e) => {
-      if (!start || e.pointerId !== start.id) return;
-      const mx = e.clientX - start.x;
-      const my = e.clientY - start.y;
-      if (!dragging) {
-        if (Math.abs(mx) < DRAG_START && Math.abs(my) < DRAG_START) return;
-        // رأسي أو نحو اليمين: ليس سحب إغلاق
-        if (Math.abs(my) > Math.abs(mx) || mx * sign < 0) {
-          start = null;
-          return;
-        }
-        dragging = true;
-        el.classList.add('settings__card--drag');
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch {
-          // بلا التقاط: يكفي تتبع الحركة فوق اللوحة
-        }
-      }
-      dx = sign < 0 ? Math.min(0, mx) : Math.max(0, mx);
-      el.style.transform = `translateX(${dx}px)`;
-      e.preventDefault();
-    };
-    const onUp = (e) => {
-      if (!start || e.pointerId !== start.id) return;
-      if (!dragging) {
-        start = null;
-        return;
-      }
-      const speed = Math.abs(dx) / Math.max(1, performance.now() - start.t);
-      const close = Math.abs(dx) > el.offsetWidth * CLOSE_RATIO || speed > FLING_SPEED;
-      suppressClick = true;
-      el.classList.remove('settings__card--drag');
-      if (close) {
-        // تكمل الانزلاق من موضعها إلى الخارج بانتقال اللوحة المعتاد
-        el.style.transform = '';
-        closeRef.current();
-      } else {
-        el.style.transform = '';
-      }
-      start = null;
-      dragging = false;
-      dx = 0;
-    };
-    const onClick = (e) => {
-      if (!suppressClick) return;
-      suppressClick = false;
-      e.stopPropagation();
-      e.preventDefault();
-    };
-
-    el.addEventListener('pointerdown', onDown);
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', reset);
-    el.addEventListener('click', onClick, true);
-    return () => {
-      reset();
-      el.removeEventListener('pointerdown', onDown);
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', reset);
-      el.removeEventListener('click', onClick, true);
-    };
-  }, [open]);
-
-  return ref;
 }

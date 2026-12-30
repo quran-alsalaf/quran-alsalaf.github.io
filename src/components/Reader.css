@@ -59,7 +59,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-header);
-  font-size: calc(var(--text-sm) * 1.05);
+  font-size: calc(0.875rem * var(--ui-scale) * var(--boost) * 1.05);
   /* وزن عادي لا غامق (بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٥) لوضوح القراءة */
   font-weight: 400;
   /* أسود صريح في الفاتح، وأبيض في الداكن (بطلب صاحب المشروع) — لا رمادي */

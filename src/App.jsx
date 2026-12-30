@@ -1087,7 +1087,6 @@ export default function App() {
 
       <SettingsSheet
         open={settingsOpen}
-        panel={spread}
         page={settingsPage}
         onPage={showSettingsPage}
         onClose={closeSettings}

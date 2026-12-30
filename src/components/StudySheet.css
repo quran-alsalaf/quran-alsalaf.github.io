@@ -86,9 +86,10 @@
   flex: 1 1 auto;
   white-space: nowrap;
   padding: 10px 4px 11px;
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
   font-weight: 500;
-  color: var(--ink-muted);
+  color: var(--ink-sub);
   border-bottom: 2.5px solid transparent;
   margin-bottom: -1px;
 }
@@ -121,8 +122,9 @@
   min-width: 84px;
   padding: 6px 14px;
   border-radius: 999px;
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
+  color: var(--ink-sub);
 }
 
 .study__source button[aria-checked='true'] {
@@ -223,7 +225,7 @@
 /* آية السعدي التي لا كلام خاصًّا بها */
 .study__shared {
   color: var(--ink-muted);
-  font-size: calc(var(--text-sm) / var(--boost));
+  font-size: calc(0.875rem * var(--ui-scale));
 }
 
 .study__box h3 {
@@ -265,7 +267,7 @@
 }
 
 .study__words td {
-  font-size: calc(var(--text-sm) / var(--boost));
+  font-size: calc(0.875rem * var(--ui-scale));
 }
 
 .study__box--explain {
@@ -369,8 +371,9 @@
 
 .study__empty,
 .study__note {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
+  color: var(--ink-sub);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
 }
 
 .study__note {
@@ -530,12 +533,14 @@
 .study__box[lang='en'],
 .vcard__tafsir[lang='en'] {
   font-family: var(--font-ui);
+  font-size: 1rem;
   line-height: 1.7;
 }
 
 .study__mt {
   margin: 4px 0 12px;
   text-align: center;
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
+  color: var(--ink-sub);
 }

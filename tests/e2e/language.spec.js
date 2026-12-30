@@ -340,7 +340,7 @@ test.describe('الختمات بالإنجليزية', () => {
   test('شاشة «New khatma» وأسماؤها وأسباب المنع بالإنجليزية', async ({ page }) => {
     await openKhatmaTab(page);
     const chooser = side(page).locator('.chooser');
-    await expect(chooser.getByRole('heading', { name: 'New khatma' })).toBeVisible();
+    await expect(chooser.getByRole('heading', { name: 'Which khatma would you like to start?' })).toBeVisible();
     await expect(chooser.locator('.chooser__name')).toHaveText([
       'Daily Reading Khatma',
       'Memorization Khatma',

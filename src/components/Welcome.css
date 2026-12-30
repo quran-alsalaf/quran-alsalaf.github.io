@@ -38,8 +38,9 @@
 }
 
 .welcome__count {
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
+  color: var(--ink-sub);
 }
 
 .welcome__skip {
@@ -134,7 +135,8 @@
 .welcome__desc,
 .welcome__note {
   margin: 0;
-  font-size: var(--text-base);
+  font-family: var(--font-sub);
+  font-size: var(--sub-base);
   line-height: 1.75;
 }
 
