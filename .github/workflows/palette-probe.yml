@@ -1,0 +1,31 @@
+# مؤقت (٢٠٢٦-١٢-٣٠): تجربة سبب اختفاء كلمات من المصحف في WebKit. يُحذف بعد معرفة السبب
+name: تجربة ألوان خط المصحف
+on:
+  push:
+    branches: ['claude/focused-euler-kk7irp']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node scripts/ios/palette-probe/make.mjs /tmp/pp
+          sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString
+          for p in 3 42; do
+            swift scripts/ios/palette-probe/snap.swift /tmp/pp/t$p.html /tmp/pp/mac$p.png || true
+            [ -s /tmp/pp/mac$p.png ] && { sips -Z 1100 /tmp/pp/mac$p.png >/dev/null; echo "IMG mac$p $(base64 -i /tmp/pp/mac$p.png | tr -d '\n')"; }
+          done
+          true
+      - run: |
+          (cd /tmp/pp && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); sudo xcode-select -s "$X"
+          U=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}' | tail -1)
+          xcrun simctl list runtimes; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
+          for p in 3 42; do
+            xcrun simctl openurl "$U" "http://localhost:8123/t$p.html"; sleep 45
+            xcrun simctl io "$U" screenshot /tmp/pp/sim$p.png
+            sips -Z 1500 /tmp/pp/sim$p.png >/dev/null; echo "IMG sim$p $(base64 -i /tmp/pp/sim$p.png | tr -d '\n')"
+          done
