@@ -65,7 +65,7 @@ const seed = (over = {}) => ({
 test('في شاشة الاختيار، وإنشاؤها خطوات بالقيم الافتراضية، ولا تجتمع مع الحفظ ولا التدبر', async ({ page }) => {
   await open(page);
   await openTab(page);
-  await expect(choice(page, 'ختمة الحفظ والتدبر')).toContainText('تحفظ مقدار كل أسبوع وتتدبره');
+  await expect(choice(page, 'ختمة الحفظ والتدبر')).toContainText('حفظ مقدار كل أسبوع مع تدبره');
   await choose(page, 'ختمة الحفظ والتدبر');
   await expect(side(page).locator('.khatma__title')).toHaveText('ختمة حفظ وتدبر جديدة');
   // من الفاتحة لا شيء قبل البداية: ست خطوات في الموقع (بلا «ماذا تراجع» ولا تذكير)

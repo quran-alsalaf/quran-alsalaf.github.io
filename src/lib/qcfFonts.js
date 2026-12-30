@@ -6,6 +6,8 @@
 // نفسها. فكل دالة هنا تأخذ الرواية (quran.riwayah: 'warsh'، أو لا شيء لحفص)، ولكل رواية أسماء خطوطها وأصنافها.
 // وخطوط ورش بلون واحد (بلا طبقات ألوان)، فتأخذ لون نص المصحف من الواجهة نفسها (color)، بلا قواعد ألوان هنا.
 import { useEffect, useState } from 'react';
+import { iosFromAgent } from './feedback.js';
+import { isNative } from './native.js';
 
 const BASE = import.meta.env.BASE_URL;
 const loading = new Map(); // «رواية:صفحة» → وعد التحميل
@@ -18,7 +20,13 @@ const WARSH = 'warsh';
 const keyOf = (page, r) => `${r === WARSH ? WARSH : 'hafs'}:${page}`;
 export const pageFontClass = (page, r) => (r === WARSH ? `qw-${page}` : `qp-${page}`);
 const familyOf = (page, r) => (r === WARSH ? `QCF4W${page}` : `QCF4P${page}`);
-const urlOf = (page, r) => (r === WARSH ? `${BASE}fonts/qcf4-warsh/p${page}.woff2` : `${BASE}fonts/qcf4/p${page}.woff2`);
+// الموقع على آيفون أو آيباد (٢٠٢٦-١٢-٣٠): خطوط حفص المحفوظة فيه من قبل فيها طبقة تُضيع كلمات من الآيات في محركه
+// (scripts/data/colr-strip.mjs)، فتُطلب الجديدة برابط آخر. وفي غيره تبقى المحفوظة كما هي، فلا يُعاد تنزيلها
+export function hafsRevision(native = isNative(), device = iosFromAgent()) {
+  return !native && (device.ios || device.ipad) ? '?v=2' : '';
+}
+const HAFS_REV = hafsRevision();
+const urlOf = (page, r) => (r === WARSH ? `${BASE}fonts/qcf4-warsh/p${page}.woff2` : `${BASE}fonts/qcf4/p${page}.woff2${HAFS_REV}`);
 
 // ألوان الخط (٢٠٢٦-١١-١١): ألوانه مدمجة فيه (طبقات COLR بلوحات ثابتة: أسود للنهار وأبيض لليل)،
 // فلا يؤثر فيه لون النص من الواجهة. فتُستبدل خانات لوحته كلها بـoverride-colors من اختيار المستخدم
@@ -28,7 +36,8 @@ const urlOf = (page, r) => (r === WARSH ? `${BASE}fonts/qcf4-warsh/p${page}.woff
 //   ١١       تاجا العلامة أعلاها وأسفلها          ← لون التطبيق (اللون الأساسي للزخرفة)
 //   ١٢       تعبئة العلامة خلف الرقم              ← درجة من لون التطبيق ممزوجة بالخلفية
 //   ١٠       نقطة صغيرة أعلى العلامة             ← درجة أغمق من لون التطبيق
-//   ١٤       مربعات صغيرة حول بعض العلامات        ← تُخفى
+//   ١٤       مربعات صغيرة حول بعض العلامات        ← تُخفى (وحُذفت من الخطوط نفسها ٢٠٢٦-١٢-٣٠، colr-strip.mjs؛
+//            ويبقى هذا لمن حُفظت عنده الخطوط القديمة في غير الآيفون)
 // ولا تقبل override-colors متغيرات CSS، فتُكتب القواعد بالألوان نفسها وتُعاد كتابتها عند تغيير المظهر.
 const TEXT_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15];
 

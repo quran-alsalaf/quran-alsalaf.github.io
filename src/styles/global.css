@@ -41,6 +41,24 @@
   font-display: block;
 }
 
+/* «أرقام الواجهة»: الأرقام العربية (و٪) بالنسخ في كل نص بالخط الرئيسي (أول ‎--font-ui‎، tokens.css) */
+@font-face {
+  font-family: 'UI Digits';
+  src: url('@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0660-066A;
+  size-adjust: 118%;
+}
+@font-face {
+  font-family: 'UI Digits';
+  src: url('@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-700-normal.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0660-066A;
+  size-adjust: 118%;
+}
+
 *,
 *::before,
 *::after {
@@ -109,6 +127,13 @@ html[dir='ltr'] .flip-ltr {
 
 /* الواجهة الإنجليزية من اليسار إلى اليمين (٢٠٢٦-١٢-١٠): القائمة الجانبية تنزلق من اليسار والإعدادات من اليمين
    (عكس العربية)، والأسهم ومفاتيح التشغيل وحركة التبويبات معكوسة. والمحتوى العربي (lang="ar") يبقى من اليمين */
+/* والخط الفرعي فيها بحروف الخط الرئيسي اللاتينية وأصغر: حروف النسخ اللاتينية أعرض فلا تتسع التبويبات */
+html[dir='ltr'] {
+  --font-sub: var(--font-ui);
+  --sub-xs: calc(0.78rem * var(--ui-scale));
+  --sub-sm: calc(0.86rem * var(--ui-scale));
+  --sub-base: calc(1rem * var(--ui-scale));
+}
 html[dir='ltr'] .sidemenu__card {
   right: auto;
   left: 0;
@@ -119,9 +144,6 @@ html[dir='ltr'] .sidemenu--open .sidemenu__card {
   transform: none;
 }
 html[dir='ltr'] .settings__card {
-  left: auto;
-  right: 0;
-  box-shadow: -8px 0 28px rgb(0 0 0 / 0.18);
   transform: translateX(100%);
 }
 html[dir='ltr'] .settings--open .settings__card {

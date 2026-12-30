@@ -13,9 +13,10 @@
 //   public/data/qcf4.json           لكل سطر نصّ: عرضه بوحدة em، وكلماته [رقم الآية، رمز الكلمة]
 //
 // يُحفظ كل ما يُنزَّل في .cache/qcf4، فإعادة التشغيل لا تعيد التنزيل.
-import { mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import * as fontkit from 'fontkit';
 import subsetFont from 'subset-font';
+import { stripLayer } from './colr-strip.mjs';
 
 const CACHE = '.cache/qcf4';
 const QURAN = 'public/data/quran.json';
@@ -133,7 +134,8 @@ for (const p of PAGES) {
   });
   pagesOut.push(out);
 
-  await copyFile(`${CACHE}/fonts/p${p}.woff2`, `${FONTS_OUT}/p${p}.woff2`);
+  // بلا طبقة المربعات المخفية: تُضيع كلمات بعدها في الآيفون والآيباد (colr-strip.mjs)
+  await writeFile(`${FONTS_OUT}/p${p}.woff2`, stripLayer(await readFile(`${CACHE}/fonts/p${p}.woff2`)));
 }
 
 // خط العناوين وخط البسملة: يُبقى منهما ما يُستعمل فقط، بصيغة woff2

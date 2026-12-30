@@ -1,16 +1,21 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-// خط واجهة التطبيق (Rubik، بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٦ بعد مقارنة عدة خطوط) — يُحزَم مع
-// التطبيق ليعمل بلا إنترنت (الفصل ١٣). ولا يمس هذا خط آيات المصحف نفسها (ثابت لا يتغير)
-import '@fontsource/rubik/400.css';
-import '@fontsource/rubik/500.css';
-import '@fontsource/rubik/600.css';
-import '@fontsource/rubik/700.css';
-// خط ترويسة صفحة المصحف (الجزء، اسم السورة، رقم الصفحة) — بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٣.
+// خطا واجهة التطبيق (٢٠٢٦-١٢-٣٠، بقرار صاحب المشروع بعد مقارنة أربعة أزواج بصور؛ كانا «أميري» وحده):
+//   Noto Kufi Arabic للعناوين والأسماء والأزرار، وNoto Naskh Arabic للعناوين الصغيرة والشرح والأرقام كلها
+//   (src/styles/tokens.css). يُحزمان مع التطبيق ليعمل بلا إنترنت. ولا يمس هذا خط آيات المصحف نفسها
+import '@fontsource/noto-kufi-arabic/400.css';
+import '@fontsource/noto-kufi-arabic/500.css';
+import '@fontsource/noto-kufi-arabic/600.css';
+import '@fontsource/noto-kufi-arabic/700.css';
+import '@fontsource/noto-kufi-arabic/800.css';
+import '@fontsource/noto-naskh-arabic/400.css';
+import '@fontsource/noto-naskh-arabic/500.css';
+import '@fontsource/noto-naskh-arabic/600.css';
+import '@fontsource/noto-naskh-arabic/700.css';
+// خط ترويسة صفحة المصحف وحدها (الجزء، اسم السورة، رقم الصفحة) — أميري، بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٣.
 // وزن عادي لا غامق (بطلب صاحب المشروع ٢٠٢٦-٠٩-٢٥) لوضوح القراءة
 import '@fontsource/amiri/400.css';
-import '@fontsource/amiri/700.css';
 // خط محتوى التفسير والمعاني والعمل والفوائد (Scheherazade New، بطلب صاحب المشروع ٢٠٢٦-١١-١٦ بعد مقارنة
 // خمسة خطوط نسخ تشبه خط تطبيق «آية»؛ كان Rubik)
 import '@fontsource/scheherazade-new/400.css';

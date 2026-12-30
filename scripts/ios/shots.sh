@@ -279,3 +279,5 @@ ls -1 "$OUT"
 for n in iphone-mushaf-light iphone-settings-light iphone-mushaf-dark ipad-portrait iphone-widget-three-medium iphone-widget-ayah-kursi-medium; do
   [ -s "$OUT/$n.png" ] || { echo "ناقصة: $n"; exit 1; }
 done
+# لا كلمات ناقصة من صفحات المصحف في محرك الآيفون (٢٠٢٦-١٢-٣٠)
+node "$(dirname "$0")/check-mushaf.mjs" "$OUT/iphone-mushaf-light.png" "$OUT/iphone-mushaf-dark.png" "$OUT/ipad-portrait.png"

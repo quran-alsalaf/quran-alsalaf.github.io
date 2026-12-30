@@ -41,27 +41,46 @@ test('القائمة الجانبية تُغلق بـ✕ وEsc والنقر خا
   }
 });
 
-test('لوحة الإعدادات من اليسار، تُغلق بـ✕ وEsc والنقر خارجها والسحب وزر الرجوع', async ({ page }) => {
-  for (const how of ['x', 'esc', 'outside', 'drag', 'back']) {
+// صفحة كاملة منذ ٢٠٢٦-١٢-٣٠ (بقرار صاحب المشروع؛ وكانت لوحة جانبية من اليسار تُغلق أيضًا بالسحب والنقر خارجها)
+test('الإعدادات صفحة كاملة، تُغلق بـ✕ وEsc وزر الرجوع', async ({ page }) => {
+  const vp = page.viewportSize();
+  for (const how of ['x', 'esc', 'back']) {
     await clickTopbar(page, 'الإعدادات');
     await expect(settings(page)).toHaveClass(/settings--open/);
-    // بعد اكتمال انزلاقها: ملتصقة بالحافة اليسرى
-    await expect.poll(async () => Math.round((await settings(page).locator('.settings__card').boundingBox()).x)).toBe(0);
-    const card = await settings(page).locator('.settings__card').boundingBox();
-    expect(card.width).toBeLessThanOrEqual(380.5);
+    // بعد اكتمال انزلاقها: تملأ الشاشة
+    await expect.poll(() => settings(page).locator('.settings__card').boundingBox()).toEqual({ x: 0, y: 0, width: vp.width, height: vp.height });
     if (how === 'x') await settings(page).locator('.settings__page').first().getByRole('button', { name: 'إغلاق' }).click();
     if (how === 'esc') await page.keyboard.press('Escape');
-    if (how === 'outside') await page.mouse.click(page.viewportSize().width - 10, 400);
     if (how === 'back') await page.goBack();
-    if (how === 'drag') {
-      const y = card.y + 300;
-      await page.mouse.move(card.width - 20, y);
-      await page.mouse.down();
-      for (let i = 1; i <= 10; i++) await page.mouse.move(card.width - 20 - i * 25, y);
-      await page.mouse.up();
-    }
     await expect(settings(page), how).not.toHaveClass(/settings--open/);
     await expect(page.locator('.reader')).toBeVisible();
+  }
+});
+
+test('الإعدادات لا تُغلق بالسحب من وسطها', async ({ page }) => {
+  await clickTopbar(page, 'الإعدادات');
+  const card = settings(page).locator('.settings__card');
+  await expect.poll(async () => Math.round((await card.boundingBox()).x)).toBe(0);
+  await page.mouse.move(340, 300);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(340 - i * 30, 300);
+  await page.mouse.up();
+  await expect(settings(page)).toHaveClass(/settings--open/);
+  expect(Math.round((await card.boundingBox()).x)).toBe(0);
+});
+
+test('الإعدادات: كل قسم في مربع، ومحتواها في وسط الشاشة لا يخرج عنها، حتى في أضيق جوال', async ({ page }, testInfo) => {
+  if (testInfo.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
+  const vw = page.viewportSize().width;
+  await clickTopbar(page, 'الإعدادات');
+  await expect.poll(async () => Math.round((await settings(page).locator('.settings__card').boundingBox()).x)).toBe(0);
+  const main = settings(page).locator('.settings__page').first();
+  for (const group of await main.locator('.settings__group').all()) {
+    const box = await group.boundingBox();
+    expect(Math.abs(box.x - (vw - box.x - box.width))).toBeLessThan(18); // في الوسط (مع شريط التمرير)
+    expect(box.width).toBeLessThanOrEqual(610);
+    expect(await group.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
+    expect(await group.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
 
@@ -96,16 +115,16 @@ test('«عن التطبيق» صفحة فرعية: الرجوع وEsc يعودا
   await bothClosed(page);
 });
 
-test('«وضع القراءة» في الإعدادات يفتح صفحة شرحه داخل اللوحة، لا الوضع نفسه', async ({ page }) => {
+test('«وضع القراءة» في الإعدادات يفتح صفحة شرحه داخل الإعدادات، لا الوضع نفسه', async ({ page }) => {
   await clickTopbar(page, 'الإعدادات');
   await settings(page).getByRole('button', { name: 'وضع القراءة', exact: true }).click();
-  // صفحة فرعية داخل اللوحة نفسها (لا صفحة كاملة ولا نافذة عائمة)، والوضع لم يبدأ
+  // صفحة فرعية داخل الإعدادات نفسها (لا نافذة عائمة)، والوضع لم يبدأ
   const sub = settings(page).locator('.settings__page--in');
   await expect(sub).toBeVisible();
   await expect(sub.getByRole('heading', { name: 'وضع القراءة' })).toBeVisible();
   await expect(sub).toContainText('تنزل صفحات المصحف وحدها');
   await expect(page.locator('.reading')).toHaveCount(0);
-  // تستقر بعد انزلاقها فوق اللوحة نفسها، بموضعها وعرضها
+  // تستقر بعد انزلاقها فوق الإعدادات، بموضعها وعرضها
   const offset = async () => {
     const card = await settings(page).locator('.settings__card').boundingBox();
     const subBox = await sub.boundingBox();
@@ -150,11 +169,13 @@ test('القائمة والإعدادات لا تُفتحان معًا', async (
   const openCount = () => page.locator('.sidemenu--open, .settings--open').count();
   await clickTopbar(page, 'الإعدادات');
   expect(await openCount()).toBe(1);
-  // النقر حيث زر القائمة (أعلى اليمين) والإعدادات مفتوحة يغلقها ولا يفتح القائمة فوقها
+  // النقر حيث زر القائمة (أعلى اليمين) والإعدادات مفتوحة لا يفتح القائمة فوقها (وهي صفحة كاملة، فلا يغلقها)
   const vw = page.viewportSize().width;
   await page.mouse.click(vw - 20, 24);
   expect(await openCount()).toBeLessThanOrEqual(1);
   await expect(side(page)).not.toHaveClass(/sidemenu--open/);
+  await expect(settings(page)).toHaveClass(/settings--open/);
+  await page.keyboard.press('Escape');
   await bothClosed(page);
 
   await clickTopbar(page, 'القائمة');

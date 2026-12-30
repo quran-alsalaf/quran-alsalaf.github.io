@@ -52,7 +52,10 @@ describe('نصوص صُحّحت', () => {
     expect(ui).not.toContain('تخطٍّ');
     expect(ui).toContain('تخط');
     expect(ui).not.toMatch(/t\('سمع'\)|ثم سمع |ثم سمعها|'سمع مقدار|'سمع من محفوظك/);
-    expect(TYPE_HINTS.hifz).toBe('تحفظ كل يوم وردا جديدا، مع التسميع ومراجعة محفوظك.');
+    expect(TYPE_HINTS.hifz).toBe('حفظ جديد كل يوم مع المراجعة');
+    expect(TYPE_HINTS.review).toBe('تسميع محفوظك حتى تختمه');
+    // سطر واحد في القائمة الجانبية (٢٠٢٦-١٢-٣٠)
+    for (const s of Object.values(TYPE_HINTS)) expect(s.length, s).toBeLessThanOrEqual(34);
     expect(ui).toContain("t('تسميع')");
     for (const s of Object.values(TYPE_HINTS)) expect(s).not.toMatch(/[\u064B-\u0652]/);
     expect(TYPE_HINTS.tadabbur).not.toContain('ما تحفظه');
@@ -139,7 +142,7 @@ describe('أندرويد', () => {
   });
 });
 
-// الشدّة في نصوص الواجهة (٢٠٢٦-١٢-١٨، بطلب صاحب المشروع): خط الواجهة (Amiri) يرسمها منحرفة عن حرفها غير واضحة
+// الشدّة في نصوص الواجهة (٢٠٢٦-١٢-١٨، بطلب صاحب المشروع): خط الواجهة وقتها (Amiri، ثم Noto Kufi منذ ٢٠٢٦-١٢-٣٠) كان يرسمها منحرفة عن حرفها غير واضحة
 // (مثل «التدبّر»)، فحُذفت من نصوص التطبيق كلها وحُذفت معها حركتها («التدبر»، «تخط»، «يحمل»)، وبقي التنوين.
 // ولا يمسّ ذلك نص القرآن (خط المصحف) ولا محتوى التفاسير والمعاني والفوائد (ملفات public/data).
 describe('لا شدّة في نصوص الواجهة', () => {
@@ -163,5 +166,23 @@ describe('المطوّر', () => {
     expect(privacy).toContain('تطبيق «قرآن السلف» من «سند الأصالة»');
     expect(privacy).toContain('<p>المطوّر: «سند الأصالة».</p>');
     expect(read('store/google-play.md')).toContain('- **اسم المطوّر (Developer name):** سند الأصالة');
+  });
+});
+
+// خطا الواجهة (٢٠٢٦-١٢-٣٠): محزومان مع التطبيق، وأميري لترويسة المصحف وحدها، وأرقام الخط الرئيسي بالنسخ
+describe('خطا الواجهة', () => {
+  const tokens = read('src/styles/tokens.css');
+  const css = execSync("git ls-files 'src/*.css' 'src/**/*.css'", { encoding: 'utf8' }).split('\n').filter(Boolean);
+  it('الرئيسي كوفي وأرقامه نسخ، والفرعي نسخ، وكلاهما محزوم', () => {
+    expect(tokens).toMatch(/--font-ui: 'UI Digits', 'Noto Kufi Arabic'/);
+    expect(tokens).toMatch(/--font-sub: 'Noto Naskh Arabic'/);
+    const main = read('src/main.jsx');
+    for (const f of ['noto-kufi-arabic', 'noto-naskh-arabic']) for (const w of [400, 500, 600, 700]) expect(main).toContain(`@fontsource/${f}/${w}.css`);
+    expect(read('src/styles/global.css')).toMatch(/font-family: 'UI Digits'[^}]*noto-naskh-arabic[^}]*unicode-range: U\+0660-066A/);
+  });
+  it('لا يُكتب أميري في أنماط الشاشات، ولا يبقى Rubik', () => {
+    for (const f of css.filter((x) => x !== 'src/styles/tokens.css')) expect(read(f), f).not.toMatch(/Amiri|Rubik/);
+    expect(read('src/lib/shareImage.js')).toMatch(/ui: "'UI Digits', 'Noto Kufi Arabic'/);
+    expect(read('package.json')).not.toContain('fontsource/rubik');
   });
 });

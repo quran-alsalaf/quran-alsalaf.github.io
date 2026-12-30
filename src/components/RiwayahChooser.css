@@ -27,9 +27,10 @@
 
 .rchoose__hint {
   margin: 0 0 10px;
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
   line-height: 1.8;
-  color: var(--ink-muted);
+  color: var(--ink-sub);
 }
 
 .rchoose__options {
@@ -63,8 +64,9 @@
 }
 
 .rchoose__note {
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
+  color: var(--ink-sub);
 }
 
 @keyframes rchoose-in {

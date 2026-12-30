@@ -25,7 +25,7 @@ const TAIL = 84; // ارتفاع سطر «التتمة»
 const BASE = import.meta.env?.BASE_URL ?? '/';
 const FAMILY = {
   content: "'Scheherazade New', 'Amiri', serif",
-  ui: "'Amiri', serif",
+  ui: "'UI Digits', 'Noto Kufi Arabic', 'Noto Naskh Arabic', sans-serif", // --font-ui
   hafs: "'UthmanicHafs', 'Traditional Arabic', serif",
   warsh: "'UthmanicWarsh', 'UthmanicHafs', 'Traditional Arabic', serif",
 };

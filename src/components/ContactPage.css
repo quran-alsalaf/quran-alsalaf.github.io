@@ -8,7 +8,8 @@
 
 .contact__note {
   margin: 0;
-  font-size: var(--text-base);
+  font-family: var(--font-sub);
+  font-size: var(--sub-base);
   line-height: 1.9;
   color: var(--ink);
 }
@@ -74,7 +75,8 @@
 
 .faq__sectionTitle {
   margin: 0;
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -123,7 +125,8 @@
 .faq__a {
   margin: 0;
   padding: 0 16px 14px;
-  font-size: var(--text-base);
+  font-family: var(--font-sub);
+  font-size: var(--sub-base);
   line-height: 1.9;
   color: var(--ink);
 }

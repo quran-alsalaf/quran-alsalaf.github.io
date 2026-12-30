@@ -62,7 +62,8 @@
   outline: none;
   background: none;
   font: inherit;
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
   color: var(--ink);
 }
 
@@ -150,9 +151,10 @@
 
 .searchov__group h3 {
   margin: 0 0 6px;
-  font-size: var(--text-xs);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--ink-sub);
 }
 
 .searchov__group h3 span {
@@ -184,8 +186,9 @@
 .searchov__suraNote {
   margin: -2px 0 8px;
   padding-inline: 48px 12px;
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
+  color: var(--ink-sub);
 }
 
 .searchov__num {
@@ -196,7 +199,8 @@
   height: 26px;
   border-radius: 50%;
   background: var(--surface-2);
-  font-size: var(--text-xs);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
   font-weight: 600;
 }
 
@@ -216,7 +220,8 @@
 }
 
 .searchov__verseRef {
-  font-size: var(--text-xs);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
   font-weight: 600;
   color: var(--accent-text);
 }

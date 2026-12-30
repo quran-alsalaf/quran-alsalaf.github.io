@@ -120,7 +120,8 @@ test('السحب يمينًا ويسارًا في صفحات المحتوى ين
   expect(await shownPages(page)).toEqual([1]);
 });
 
-test('سحب الإعدادات بالإصبع نحو اليسار يغلقها، والسحب القصير يعيدها', async ({ page }) => {
+// كانت لوحة جانبية تُغلق بالسحب؛ وهي صفحة كاملة منذ ٢٠٢٦-١٢-٣٠ (بقرار صاحب المشروع) فلا يغلقها السحب من وسطها
+test('سحب الإصبع فوق الإعدادات لا يغلقها ولا يقلب المصحف خلفها', async ({ page }) => {
   await openApp(page, { 'hq.page': '150' });
   const f = await finger(page);
   // الفتح نفسه ليس موضوع هذا الاختبار (إظهار الأزرار باللمس له اختباره أعلاه)
@@ -128,11 +129,10 @@ test('سحب الإعدادات بالإصبع نحو اليسار يغلقها�
   const settings = page.locator('.settings');
   await expect(settings).toHaveClass(/settings--open/);
   await expect.poll(async () => Math.round((await page.locator('.settings__card').boundingBox()).x)).toBe(0);
-  await f.swipe(250, 650, 215, 650, 600, 6); // قصيرة بطيئة
+  await f.swipe(280, 650, 40, 650, 300);
+  await f.swipe(80, 650, 320, 650, 300);
   await page.waitForTimeout(400);
   await expect(settings).toHaveClass(/settings--open/);
-  await expect.poll(async () => Math.round((await page.locator('.settings__card').boundingBox()).x)).toBe(0);
-  await f.swipe(280, 650, 40, 650, 300);
-  await expect(settings).not.toHaveClass(/settings--open/);
+  expect(Math.round((await page.locator('.settings__card').boundingBox()).x)).toBe(0);
   expect(await savedPage(page)).toBe(150);
 });

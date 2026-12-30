@@ -79,10 +79,10 @@ test('إنشاء ختمة بالأيام خطوات: ٣٠ يوما افتراض�
   const noTashkeel = async (loc) => expect(await loc.innerText()).not.toMatch(/[\u064B-\u0652]/);
   const question = side(page).locator('.steps__question');
   const hint = side(page).locator('.steps__hint');
-  // شاشة «ختمة جديدة» قبل الخطوات (٢٠٢٦-١٢-٠٩): سؤال وجملة شرح، ولا مؤشر خطوات ولا «رجوع» بلا ختمة
+  // شاشة «ختمة جديدة» قبل الخطوات (٢٠٢٦-١٢-٠٩): سؤال وحده (بلا جملة شرح منذ ٢٠٢٦-١٢-٣٠، بطلب صاحب المشروع)، ولا مؤشر خطوات ولا «رجوع» بلا ختمة
   await expect(chooser(page)).toBeVisible();
   await expect(question).toHaveText('أي ختمة تبدأ؟');
-  await expect(hint).toHaveCount(1);
+  await expect(hint).toHaveCount(0);
   await expect(side(page).locator('.steps__count')).toHaveCount(0);
   await expect(side(page).getByRole('button', { name: 'رجوع' })).toHaveCount(0);
   await noTashkeel(side(page).locator('.khatma'));

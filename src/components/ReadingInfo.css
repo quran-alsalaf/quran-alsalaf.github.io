@@ -2,7 +2,8 @@
 .readinfo {
   max-width: 480px;
   margin: 8px auto 0;
-  font-size: var(--text-sm);
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
   line-height: 2;
   color: var(--ink);
 }
@@ -18,9 +19,10 @@
   border-radius: var(--r-md);
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: var(--text-xs);
+  font-family: var(--font-sub);
+  font-size: var(--sub-xs);
   line-height: 1.9;
-  color: var(--ink-muted);
+  color: var(--ink-sub);
 }
 
 .readinfo__list li {
@@ -57,6 +59,7 @@
   background: var(--accent);
   color: var(--accent-ink);
   font: inherit;
+  font-family: var(--font-ui);
   font-size: var(--text-base);
   font-weight: 700;
   cursor: pointer;
