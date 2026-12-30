@@ -159,7 +159,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/fonts\/qcf4\/p\d+\.woff2$/,
+            urlPattern: /\/fonts\/qcf4\/p\d+\.woff2(\?v=\d+)?$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'qcf4-pages',
