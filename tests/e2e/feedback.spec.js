@@ -1,5 +1,5 @@
 // ترتيب الإعدادات و«رأيك يهمنا» (الجلسة ٣ ب، ٢٠٢٦-١١-٢٠؛ وصفحة واحدة منذ ٢٠٢٦-١٢-١٨ بلا «الإعدادات التخصيصية»)،
-// وفي آخرها: عن التطبيق، والمساعدة والتواصل (كان «للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وتقييم التطبيق (في التطبيق
+// وفي آخرها: عن التطبيق، والأسئلة الشائعة والملاحظات والاقتراحات (كانتا «المساعدة والتواصل»، و«للشكاوى والاقتراحات» حتى ٢٠٢٦-١١-٢٤، وقبله «تواصل معنا»، ٢٠٢٦-١١-٢١)، وتقييم التطبيق (في التطبيق
 // الأصلي وحده)، وشارك التطبيق
 import { test, expect } from '@playwright/test';
 import { clickTopbar, copied, isLaptop, openApp, openSettingsPanel } from './helpers.js';
@@ -26,7 +26,8 @@ test('الإعدادات صفحة واحدة: المظهر، ثم المصحف،
     'التنبيه ببداية الربع',
     'النسخ الاحتياطي',
     'عن التطبيق',
-    'المساعدة والتواصل',
+    'الأسئلة الشائعة',
+    'الملاحظات والاقتراحات',
     'شارك التطبيق',
   ]);
   // لا صفحة «الإعدادات التخصيصية» (أُلغيت ٢٠٢٦-١٢-١٨، بقرار صاحب المشروع)
@@ -98,12 +99,15 @@ test('شارك التطبيق حيث لا قائمة مشاركة: يُنسخ ا
   expect(await copied(page)).toBe('قرآن السلف — المصحف على نهج السلف في تلقي القرآن.\nhttps://quran-alsalaf.github.io/');
 });
 
-test('المساعدة والتواصل: الرسالة والرقم وزر واتساب برسالة جاهزة، والرجوع إلى الإعدادات', async ({ page }) => {
+test('الملاحظات والاقتراحات: الرسالة والرقم وزر واتساب برسالة جاهزة، والرجوع إلى الإعدادات', async ({ page }) => {
   await openApp(page);
   await clickTopbar(page, 'الإعدادات');
-  await mainPage(page).getByRole('button', { name: 'المساعدة والتواصل' }).click();
+  await mainPage(page).getByRole('button', { name: 'الملاحظات والاقتراحات' }).click();
   const sub = shown(page);
-  await expect(sub.getByRole('heading', { name: 'المساعدة والتواصل' })).toBeVisible();
+  await expect(sub.getByRole('heading', { name: 'الملاحظات والاقتراحات' })).toBeVisible();
+  // بلا أسئلة شائعة ولا «لم تجد جوابك؟» (صفحتان منذ ٢٠٢٧-٠١-٠١)
+  await expect(sub.locator('.faq')).toHaveCount(0);
+  await expect(sub.getByText('لم تجد جوابك')).toHaveCount(0);
   await expect(sub.locator('.contact__note')).toHaveText(
     'تمت برمجة هذا التطبيق بمساعدة الذكاء الاصطناعي. أما نص المصحف والتفاسير فمن مصادرها المعتمدة. فإن وجدت خطأ أو كان لديك اقتراح فتواصل معنا.'
   );
@@ -122,12 +126,12 @@ test('المساعدة والتواصل: الرسالة والرقم وزر وا
   await expect(settings(page)).toHaveClass(/settings--open/);
 });
 
-test('المساعدة والتواصل: الأسئلة الشائعة مطوية أولًا، وكل سؤال يُفتح ويُطوى وحده، ثم «لم تجد جوابك؟ راسلنا»', async ({ page }) => {
+test('الأسئلة الشائعة: صفحة وحدها، مطوية أولًا، وكل سؤال يُفتح ويُطوى وحده', async ({ page }) => {
   await openApp(page);
   await clickTopbar(page, 'الإعدادات');
-  await mainPage(page).getByRole('button', { name: 'المساعدة والتواصل' }).click();
+  await mainPage(page).getByRole('button', { name: 'الأسئلة الشائعة' }).click();
   const sub = shown(page);
-  await expect(sub.locator('.contact__title')).toHaveText(['الأسئلة الشائعة', 'لم تجد جوابك؟ راسلنا']);
+  await expect(sub.getByRole('heading', { name: 'الأسئلة الشائعة' })).toHaveCount(1);
   await expect(sub.locator('.faq__sectionTitle')).toHaveText(['القراءة والمصحف', 'الاستماع', 'الختمة والحفظ', 'بياناتي', 'عامة']);
   // في الموقع ٢٠ سؤالًا (أسئلة التذكير والويدجت وقفل الشاشة في التطبيق الأصلي وحده)، كلها مطوية
   const items = sub.locator('.faq__item');
@@ -149,18 +153,17 @@ test('المساعدة والتواصل: الأسئلة الشائعة مطوي�
   await expect(first.locator('.faq__a')).toBeHidden();
   await expect(second.locator('.faq__a')).toBeVisible();
 
-  // الأسئلة قبل التواصل، والواتساب تحتها كما كان
-  const faq = await sub.locator('.faq').boundingBox();
-  const note = await sub.locator('.contact__note').boundingBox();
-  expect(note.y).toBeGreaterThan(faq.y + faq.height - 1);
-  await sub.getByRole('link', { name: 'مراسلة على واتساب' }).scrollIntoViewIfNeeded();
-  await expect(sub.getByRole('link', { name: 'مراسلة على واتساب' })).toBeVisible();
+  // لا تواصل في هذه الصفحة، والرجوع إلى الإعدادات
+  await expect(sub.locator('.contact')).toHaveCount(0);
+  await expect(sub.getByRole('link', { name: 'مراسلة على واتساب' })).toHaveCount(0);
+  await sub.getByRole('button', { name: 'رجوع' }).click();
+  await expect(shown(page)).toHaveCount(0);
 });
 
-test('المساعدة والتواصل في مصحف ورش: الرسالة نفسها بلا ذكر الرواية', async ({ page }) => {
+test('الملاحظات والاقتراحات في مصحف ورش: الرسالة نفسها بلا ذكر الرواية', async ({ page }) => {
   await openApp(page, { 'hq.riwayah': 'warsh' });
   await clickTopbar(page, 'الإعدادات');
-  await mainPage(page).getByRole('button', { name: 'المساعدة والتواصل' }).click();
+  await mainPage(page).getByRole('button', { name: 'الملاحظات والاقتراحات' }).click();
   const href = await shown(page).getByRole('link', { name: 'مراسلة على واتساب' }).getAttribute('href');
   expect(new URL(href).searchParams.get('text')).toBe('السلام عليكم،');
 });

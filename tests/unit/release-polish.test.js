@@ -14,7 +14,7 @@ const read = (f) => readFileSync(f, 'utf8');
 const DESCRIPTION =
   'قرآن السلف: المصحف كاملًا للقراءة والاستماع، مع التفسير ومعاني الكلمات والعمل بالآيات والفوائد، على نهج السلف في تلقّي القرآن.';
 
-describe('المساعدة والتواصل', () => {
+describe('الملاحظات والاقتراحات', () => {
   it('رسالة الواتساب الجاهزة «السلام عليكم،» وحدها، بلا الجهاز والنسخة والرواية', () => {
     expect(F.contactMessage()).toBe('السلام عليكم،');
     expect(new URL(F.whatsappUrl(F.contactMessage())).searchParams.get('text')).toBe('السلام عليكم،');
@@ -30,7 +30,8 @@ describe('المساعدة والتواصل', () => {
   it('سياسة الخصوصية: الاسم الحالي للصفحة، والرسالة بلا معلومات الجهاز، ونسخ جوجل الاحتياطي', () => {
     const html = read('public/privacy.html');
     expect(html).not.toContain('للشكاوى والاقتراحات');
-    expect(html).toContain('«المساعدة والتواصل»');
+    expect(html).toContain('«الملاحظات والاقتراحات»');
+    expect(html).not.toContain('المساعدة والتواصل');
     expect(html).not.toMatch(/نوع الجهاز ونسخة أندرويد/);
     expect(html).toContain('النسخ الاحتياطي من جوجل');
     expect(read('store/google-play.md')).not.toContain('للشكاوى والاقتراحات');

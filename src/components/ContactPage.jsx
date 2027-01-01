@@ -7,22 +7,13 @@ import { t } from '../lib/i18n.js';
 import './ContactPage.css';
 
 /*
-  «المساعدة والتواصل» (كان «للشكاوى والاقتراحات»، وقبله «تواصل معنا») (٢٠٢٦-١١-٢٠، الجلسة ٣ ب): صفحة فرعية في الإعدادات، نصها بقرار صاحب المشروع: رسالة تنبه إلى أن
-  التطبيق بُرمج بمساعدة الذكاء الاصطناعي، ورقم الواتساب ظاهرًا، وزر يفتح المحادثة برسالة جاهزة «السلام عليكم،»
-  (وكان في آخرها حتى ٢٠٢٦-١٢-١٨ سطر بنسخة التطبيق والجهاز والرواية) — src/lib/feedback.js
-  وفي أولها الأسئلة الشائعة (٢٠٢٦-١١-٢٤، بقرار صاحب المشروع) — src/lib/faq.js: أقسام، وكل سؤال يُفتح ويُطوى
-  وحده (<details>)، ثم «لم تجد جوابك؟ راسلنا» فالواتساب.
+  صفحتان في الإعدادات (٢٠٢٧-٠١-٠١، بقرار صاحب المشروع؛ وكانتا صفحة واحدة «المساعدة والتواصل»):
+  «الأسئلة الشائعة» (FaqPage): أقسام، وكل سؤال يُفتح ويُطوى وحده (<details>) — src/lib/faq.js.
+  «الملاحظات والاقتراحات» (ContactPage): رسالة تنبه إلى أن التطبيق بُرمج بمساعدة الذكاء الاصطناعي، ورقم الواتساب
+  ظاهرًا، وزر يفتح المحادثة برسالة جاهزة «السلام عليكم،» — src/lib/feedback.js
   والنصوص كلها بلغة الواجهة («اللغات» ١ج، ٢٠٢٦-١٢-١٠): الأسئلة وأجوبتها، والرسالة الجاهزة، والرقم نفسه.
 */
 export default function ContactPage() {
-  const [device, setDevice] = useState({ native: isNative() });
-  useEffect(() => {
-    let live = true;
-    deviceInfo().then((d) => live && setDevice(d));
-    return () => {
-      live = false;
-    };
-  }, []);
   const url = whatsappUrl(contactMessage());
 
   // في أندرويد يُفتح واتساب بأندرويد نفسه، وفي الموقع والآيفون بالرابط (والآيفون يفتح ما خرج عن التطبيق في
@@ -35,8 +26,6 @@ export default function ContactPage() {
 
   return (
     <div className="contact">
-      <Faq has={device.native && hasNative} />
-      <h3 className="contact__title">{t('لم تجد جوابك؟ راسلنا')}</h3>
       <p className="contact__note">{t(CONTACT_NOTE)}</p>
       <div className="contact__number">
         <WhatsAppIcon />
@@ -49,11 +38,20 @@ export default function ContactPage() {
   );
 }
 
-// الأسئلة الشائعة: أقسام بعناوين، وتحت كل قسم أسئلته مطوية
-function Faq({ has }) {
+// الأسئلة الشائعة: أقسام بعناوين، وتحت كل قسم أسئلته مطوية. وأسئلة التطبيق الأصلي بعد معرفة الجهاز
+export function FaqPage() {
+  const [device, setDevice] = useState({ native: isNative() });
+  useEffect(() => {
+    let live = true;
+    deviceInfo().then((d) => live && setDevice(d));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const has = device.native && hasNative;
+
   return (
     <div className="faq">
-      <h3 className="contact__title">{t('الأسئلة الشائعة')}</h3>
       {faqFor(has, { offline: canDownload(), ios: isIOS() }).map((s) => (
         <section className="faq__section" key={s.title}>
           <h4 className="faq__sectionTitle">{t(s.title)}</h4>
