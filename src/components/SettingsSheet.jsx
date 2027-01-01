@@ -3,7 +3,7 @@ import { ACCENTS, BACKGROUNDS, readAppearance, setAccent, setBackground } from '
 import { readRubAlert, readWeeksTint, setRubAlert, setWeeksTint } from '../lib/settings.js';
 import AboutContent from './AboutPage.jsx';
 import BackupRows from './BackupRows.jsx';
-import ContactPage from './ContactPage.jsx';
+import ContactPage, { FaqPage } from './ContactPage.jsx';
 import { openStore, rateLineAvailable, shareMessage } from '../lib/feedback.js';
 import { shareText } from '../lib/userdata.js';
 import ReadingInfo from './ReadingInfo.jsx';
@@ -25,7 +25,7 @@ import { CHOOSE_LANG, LANGS, setLang, t, useLang } from '../lib/i18n.js';
   ترتيب الإعدادات (٢٠٢٦-١٢-١٨، بقرار صاحب المشروع قبل النشر؛ وكان من ٢٠٢٦-١١-٢٠ سطر «الإعدادات التخصيصية» يفتح
   صفحة فيها الرواية ومفتاحا القراءة والنسخ الاحتياطي، والأسطر الأخيرة ملتصقة بأسفل اللوحة): صفحة واحدة تُمرر —
   المظهر، ثم المصحف (الرواية)، ثم القراءة (الوضعان ومفتاحا القراءة)، ثم «بياناتي» (النسخ الاحتياطي)، ثم بعدها
-  مباشرة في مجرى الصفحة أربعة أسطر بلا عنوان: عن التطبيق (وفيها زر «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والمساعدة والتواصل (كان «للشكاوى والاقتراحات»، وفيها الأسئلة الشائعة ٢٠٢٦-١١-٢٤)، وتقييم التطبيق
+  مباشرة في مجرى الصفحة خمسة أسطر بلا عنوان: عن التطبيق (وفيها زر «دليل التطبيق»، الشاشة الترحيبية ٢٠٢٦-١١-٢٣)، والأسئلة الشائعة، والملاحظات والاقتراحات (صفحتان منذ ٢٠٢٧-٠١-٠١، وكانتا «المساعدة والتواصل»)، وتقييم التطبيق
   (في التطبيق الأصلي وحده)، وشارك التطبيق (src/lib/feedback.js). (الاسم والترتيب ٢٠٢٦-١١-٢١ بقرار صاحب المشروع؛
   كان «تواصل معنا» آخرها)
   الصفحات الفرعية وآباؤها في PARENT: سهم الرجوع وEsc وزر الرجوع في أندرويد ترجع من كل صفحة إلى أبيها.
@@ -133,7 +133,8 @@ export default function SettingsSheet({ open, page = 'main', onPage, onClose, on
 
             <Section foot>
               <LinkRow label={t('عن التطبيق')} onClick={() => onPage('about')} />
-              <LinkRow label={t('المساعدة والتواصل')} onClick={() => onPage('contact')} />
+              <LinkRow label={t('الأسئلة الشائعة')} onClick={() => onPage('faq')} />
+              <LinkRow label={t('الملاحظات والاقتراحات')} onClick={() => onPage('contact')} />
               {rateLineAvailable() && <ActionRow label={t('تقييم التطبيق')} icon={<StarIcon />} onClick={openStore} />}
               <ActionRow label={t('شارك التطبيق')} icon={<ShareIcon />} onClick={share} />
             </Section>
@@ -152,7 +153,10 @@ export default function SettingsSheet({ open, page = 'main', onPage, onClose, on
         <SubPage title={t('عن التطبيق')} shown={page === 'about'} onBack={back} onClose={onClose}>
           <AboutContent onGuide={onGuide} />
         </SubPage>
-        <SubPage title={t('المساعدة والتواصل')} shown={page === 'contact'} onBack={back} onClose={onClose}>
+        <SubPage title={t('الأسئلة الشائعة')} shown={page === 'faq'} onBack={back} onClose={onClose}>
+          <FaqPage />
+        </SubPage>
+        <SubPage title={t('الملاحظات والاقتراحات')} shown={page === 'contact'} onBack={back} onClose={onClose}>
           <ContactPage />
         </SubPage>
       </section>

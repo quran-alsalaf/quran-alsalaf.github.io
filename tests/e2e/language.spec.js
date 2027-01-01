@@ -222,8 +222,8 @@ test.describe('الواجهة الإنجليزية', () => {
     await expectNoArabic(card);
   });
 
-  // «اللغات» ١ج: «عن التطبيق» و«المساعدة والتواصل» بأسئلتها الشائعة (مفتوحةً كلها) ورسالة واتساب الجاهزة
-  test('«عن التطبيق» و«المساعدة والتواصل» بلا نص عربي، وواتساب بالرقم نفسه ورسالة إنجليزية', async ({ page }) => {
+  // «اللغات» ١ج: «عن التطبيق» و«الملاحظات والاقتراحات» و«الأسئلة الشائعة» (مفتوحةً كلها) ورسالة واتساب الجاهزة
+  test('«عن التطبيق» و«الأسئلة الشائعة» و«الملاحظات والاقتراحات» بلا نص عربي، وواتساب بالرقم نفسه ورسالة إنجليزية', async ({ page }) => {
     await topbar(page, 'Settings');
     const settings = page.locator('.settings');
     const sub = settings.locator('.settings__page--in:not(.settings__page--behind)');
@@ -235,11 +235,16 @@ test.describe('الواجهة الإنجليزية', () => {
     await expectNoArabic(sub);
     await sub.getByRole('button', { name: 'Back' }).click();
 
-    await settings.getByRole('button', { name: 'Help & contact', exact: true }).click();
+    await settings.getByRole('button', { name: 'Frequently asked questions', exact: true }).click();
     await expect(sub.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
     await expect(sub.locator('.faq__sectionTitle')).toHaveText(['Reading and the Mushaf', 'Listening', 'Khatma and memorization', 'My data', 'General']);
     await sub.locator('details.faq__item').evaluateAll((els) => els.forEach((d) => (d.open = true)));
     await expect(sub.locator('.faq__a').first()).toBeVisible();
+    await expectNoArabic(sub);
+    await sub.getByRole('button', { name: 'Back' }).click();
+
+    await settings.getByRole('button', { name: 'Feedback & suggestions', exact: true }).click();
+    await expect(sub.getByRole('heading', { name: 'Feedback & suggestions' })).toBeVisible();
     await expectNoArabic(sub);
     const wa = sub.getByRole('link', { name: 'Message us on WhatsApp' });
     const text = new URL(await wa.getAttribute('href')).searchParams.get('text');

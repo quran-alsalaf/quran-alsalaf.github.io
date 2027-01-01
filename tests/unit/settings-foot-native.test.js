@@ -26,15 +26,16 @@ afterEach(() => {
 });
 
 describe('أسفل الإعدادات داخل التطبيق', () => {
-  it('الأسطر الأربعة بالترتيب المعتمد', async () => {
+  it('الأسطر الخمسة بالترتيب المعتمد', async () => {
     const { default: SettingsSheet } = await import('../../src/components/SettingsSheet.jsx');
     await act(async () => root.render(h(SettingsSheet, { open: true, onPage() {}, onClose() {} })));
     const foot = host.querySelector('.settings__page .settings__section--foot');
     const labels = [...foot.querySelectorAll('.settings__label')].map((e) => e.textContent);
-    expect(labels).toEqual(['عن التطبيق', 'المساعدة والتواصل', 'تقييم التطبيق', 'شارك التطبيق']);
+    expect(labels).toEqual(['عن التطبيق', 'الأسئلة الشائعة', 'الملاحظات والاقتراحات', 'تقييم التطبيق', 'شارك التطبيق']);
     // الاسم القديم لا يبقى سطرًا ولا عنوان صفحة (ويبقى في جملة رسالة التنبيه داخل الصفحة نفسها)
     const names = [...host.querySelectorAll('.settings__label, h2')].map((e) => e.textContent);
-    expect(names).toContain('المساعدة والتواصل');
+    expect(names).toContain('الملاحظات والاقتراحات');
+    expect(names).not.toContain('المساعدة والتواصل');
     expect(names).not.toContain('للشكاوى والاقتراحات');
     expect(names).not.toContain('تواصل معنا');
   });
