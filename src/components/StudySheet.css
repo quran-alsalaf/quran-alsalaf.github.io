@@ -174,7 +174,10 @@
   min-height: 46px;
   padding: 8px 16px 8px 12px;
   border-color: var(--border-strong);
-  font-size: var(--text-sm);
+  /* بالخط الناعم كعنوان «تحديد مقدار الآيات»: كبير يكفيه، والخط البارز للتبويبات (بقرار صاحب المشروع) */
+  font-family: var(--font-sub);
+  font-size: var(--text-lg);
+  font-weight: 500;
 }
 
 .study__copy .tpick__chevron {
