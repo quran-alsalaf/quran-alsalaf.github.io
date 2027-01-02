@@ -237,3 +237,13 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* شرح ما يُكتب، قبل أن يكون للبحث سجل */
+.searchov__hint {
+  margin: 22px 8px;
+  text-align: center;
+  font-family: var(--font-sub);
+  font-size: var(--sub-sm);
+  line-height: 2.1;
+  color: var(--ink-sub);
+}

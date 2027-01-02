@@ -132,16 +132,21 @@ jobs:
           find ios-shots -type f -size 0 -print -delete
           ls ios-shots/* >/dev/null 2>&1 || exit 0
           NOTES="لقطات «قرآن السلف» على محاكيي الآيفون والآيباد — آخر بناء: الفرع ${FROM}، الالتزام ${SHA:0:7}، $(date -u '+%Y-%m-%d %H:%M') UTC"
+          # خوادم الإصدارات في GitHub تردّ أحيانًا «HTTP 500» فيفشل الفحص كله بعد نجاح التجربة (#109 و#110)، فيُعاد الأمر
+          retry() {
+            for i in 1 2 3 4; do "$@" && return 0; echo "تعذّر (المحاولة $i): $*"; sleep $((i * 15)); done
+            "$@"
+          }
           if ! gh release view ios-shots >/dev/null 2>&1; then
-            gh release create ios-shots --prerelease --title "لقطات الآيفون (المحاكي)" --notes "$NOTES" --target main
+            retry gh release create ios-shots --prerelease --title "لقطات الآيفون (المحاكي)" --notes "$NOTES" --target main
           else
-            gh release edit ios-shots --notes "$NOTES"
+            retry gh release edit ios-shots --notes "$NOTES"
           fi
           # لقطات البناء السابق تُحذف (آخر بناء وحده)، وأسماء الجديدة تحمل الالتزام فلا يُعرض من الذاكرة لقطة قديمة
-          gh release view ios-shots --json assets --jq '.assets[].name' | while read -r a; do gh release delete-asset ios-shots "$a" -y; done
+          gh release view ios-shots --json assets --jq '.assets[].name' | while read -r a; do retry gh release delete-asset ios-shots "$a" -y; done
           mkdir -p up
           for f in ios-shots/*; do cp "$f" "up/${SHA:0:7}-$(basename "$f")"; done
-          gh release upload ios-shots up/* --clobber
+          retry gh release upload ios-shots up/* --clobber
           BASE="https://github.com/${{ github.repository }}/releases/download/ios-shots"
           {
             echo "## لقطات الآيفون والآيباد (المحاكي)"

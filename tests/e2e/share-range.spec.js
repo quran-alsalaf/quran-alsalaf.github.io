@@ -29,8 +29,13 @@ test('في التبويبات الأربعة «مشاركة» بجانب «نس�
   for (const tab of ['التفسير', 'معاني الكلمات', 'العمل بالآيات', 'الفوائد']) {
     await study(page).getByRole('tab', { name: tab }).click();
     // وفي وسط صف «معاني الكلمات» زر «تسميع المعاني» (٢٠٢٦-١٢-٠٩)
-    const middle = tab === 'معاني الكلمات' ? ['تسميع المعاني'] : [];
-    await expect(study(page).locator('.study__copy > button')).toHaveText(['نسخ المحتوى', ...middle, 'مشاركة']);
+    // والنسخ والمشاركة أيقونتان باسميهما لقارئ الشاشة (٢٠٢٧-٠١-٠٢)
+    await expect(study(page).locator('.study__copy > .study__recite')).toHaveCount(tab === 'معاني الكلمات' ? 1 : 0);
+    const actions = study(page).locator('.study__actions button');
+    await expect(actions).toHaveCount(2);
+    await expect(actions.first()).toHaveAttribute('aria-label', 'نسخ المحتوى');
+    await expect(actions.last()).toHaveAttribute('aria-label', 'مشاركة');
+    await expect(actions).toHaveText(['', '']);
     await shareBtn(page).click();
     await expect(preview(page).locator('img').first()).toBeVisible();
     for (const s of await sizes(page)) expect(s).toEqual([1080, 1350]);

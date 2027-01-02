@@ -134,55 +134,59 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-/* صفّ النسخ: زرّ صغير على كل جانب — المحتوى يمينًا والآيات يسارًا — وما بينهما في الوسط */
+/* صف أعلى التبويب: اختيار التفسير في أوله، وزرّا النسخ والمشاركة في آخره */
 .study__copy {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 2px 0 12px;
 }
 
-.study__copy > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+.study__actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.study__actions button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
   background: var(--surface);
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
+  color: var(--ink);
 }
 
-.study__copy > button:first-child {
-  justify-self: start;
-}
-
-.study__copy > button:last-child {
-  justify-self: end;
-}
-
-.study__copy > button:disabled {
+.study__actions button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.study__copy > button svg {
-  width: 13px;
-  height: 13px;
+.study__actions svg {
+  width: 24px;
+  height: 24px;
 }
 
-/* مبدّل المصدر في وسط صفّ النسخ */
-.study__copy .study__source {
-  margin: 0;
+/* اختيار التفسير كبير واضح، وقائمته من طرف زره لا من وسطه لئلا تخرج من الشاشة */
+.study__copy .tpick__btn {
+  min-height: 46px;
+  padding: 8px 18px 8px 14px;
+  border-color: var(--border-strong);
+  font-size: var(--text-lg);
 }
 
-.study__copy .study__source button {
-  min-width: 62px;
-  padding: 5px 10px;
+.study__copy .tpick__chevron {
+  width: 22px;
+  height: 22px;
+}
+
+.study__copy .tpick__list {
+  left: auto;
+  inset-inline-start: 0;
+  transform: none;
+  animation-name: tpick-in-start;
 }
 
 .study__item {

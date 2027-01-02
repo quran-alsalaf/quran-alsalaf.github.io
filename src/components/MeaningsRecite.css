@@ -313,6 +313,15 @@
 }
 
 .study__copy .study__recite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 18px;
+  border-width: 1px;
+  font-size: var(--text-base);
+  white-space: nowrap;
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-text);

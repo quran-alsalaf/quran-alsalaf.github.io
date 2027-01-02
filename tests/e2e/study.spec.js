@@ -273,3 +273,23 @@ test('خط المحتوى Scheherazade New (كخط تطبيق «آية»): في 
   await expect.poll(() => page.evaluate(async () => (await document.fonts.load('16px "Scheherazade New"', 'بسم')).length)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.fonts.check('16px "Scheherazade New"', 'بسم'))).toBe(true);
 });
+
+test('صف التبويب: اختيار التفسير في اليمين، وزرّا النسخ والمشاركة أيقونتان كبيرتان في أقصى اليسار', async ({ page }) => {
+  await openApp(page, { 'hq.page': '3' });
+  await clickDock(page, 'التدبر');
+  const row = page.locator('.study__copy').first();
+  const picker = row.locator('.tpick__btn');
+  await expect(picker).toBeVisible();
+  const r = await row.boundingBox();
+  const p = await picker.boundingBox();
+  const [copy, share] = [await row.getByRole('button', { name: 'نسخ المحتوى' }).boundingBox(), await row.getByRole('button', { name: 'مشاركة' }).boundingBox()];
+  expect(Math.abs(p.x + p.width - (r.x + r.width))).toBeLessThan(2);
+  expect(Math.abs(share.x - r.x)).toBeLessThan(2);
+  expect(copy.x).toBeGreaterThan(share.x);
+  for (const b of [copy, share, p]) expect(b.height).toBeGreaterThanOrEqual(44);
+  // وقائمة التفاسير كلها داخل الشاشة
+  await picker.click();
+  const list = await row.getByRole('listbox').boundingBox();
+  expect(list.x).toBeGreaterThanOrEqual(0);
+  expect(list.x + list.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
