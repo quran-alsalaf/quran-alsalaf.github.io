@@ -87,16 +87,16 @@
   white-space: nowrap;
   padding: 10px 4px 11px;
   font-family: var(--font-sub);
-  font-size: var(--sub-sm);
-  font-weight: 500;
+  /* أكبر من زر التفسير تحتها (٢٠٢٧-٠١-٠٢، بقرار صاحب المشروع) */
+  font-size: var(--text-lg);
+  font-weight: 700;
   color: var(--ink-sub);
-  border-bottom: 2.5px solid transparent;
+  border-bottom: 3px solid transparent;
   margin-bottom: -1px;
 }
 
 .study__tab[aria-selected='true'] {
   color: var(--accent-text);
-  font-weight: 600;
   border-bottom-color: var(--accent);
 }
 
@@ -172,14 +172,14 @@
 /* اختيار التفسير كبير واضح، وقائمته من طرف زره لا من وسطه لئلا تخرج من الشاشة */
 .study__copy .tpick__btn {
   min-height: 46px;
-  padding: 8px 18px 8px 14px;
+  padding: 8px 16px 8px 12px;
   border-color: var(--border-strong);
-  font-size: var(--text-lg);
+  font-size: var(--text-sm);
 }
 
 .study__copy .tpick__chevron {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .study__copy .tpick__list {
