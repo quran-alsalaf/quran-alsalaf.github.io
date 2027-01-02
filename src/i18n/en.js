@@ -871,7 +871,7 @@ export default {
   "كيف أفتح تفسير آية أو معاني كلماتها؟": "How do I open a verse's tafsir or its word meanings?",
   "اضغط مطولًا على الآية ليفتح مربعها، وفيه: التفسير، ومعاني الكلمات، والعمل بالآيات، والفوائد، ومعها تشغيلها ونسخها ومشاركتها ووضع علامة أو ملاحظة عليها.": "Press and hold the verse to open its box. It has the tafsir, word meanings, acting on the verse, and benefits, along with playing it, copying it, sharing it, and adding a bookmark or a note to it.",
   "اكتب كلمة من آية، أو اسم سورة، أو رقم صفحة": "Type a word from a verse, a surah name, or a page number",
-  "مثل: «الصابرين» أو «البقرة ٢٥٥»": "For example: «الصابرين» or «البقرة ٢٥٥»",
+  "مثل: «الصابرين» أو «البقرة ٢٥٥»": "For example: a word in Arabic, or a page number like 42",
   "كيف أقرأ تفسير صفحة كاملة أو مقدار أختاره؟": "How do I read the tafsir of a whole page or a range I choose?",
   "من زر «التدبر» السفلي، للصفحة الظاهرة أو لأي مقدار تحدده: التفسير ومعاني الكلمات والعمل بالآيات والفوائد.": "From the “Reflection” button at the bottom, for the page you're on or any range you choose: the tafsir, word meanings, acting on the verses, and benefits.",
   "كيف أختار التفسير؟": "How do I choose the tafsir?",
