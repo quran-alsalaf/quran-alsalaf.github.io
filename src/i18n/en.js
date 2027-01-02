@@ -373,7 +373,6 @@ export default {
   "نُسخ النص": "Text copied",
   "حُذفت الملاحظة": "Note deleted",
   "الآية المُدرجة": "Inserted verse",
-  "إزالة الآية من الملاحظة": "Remove the verse from the note",
   "إدراج الآية": "Insert the verse",
   "اكتب تعليقك على الآية…": "Write your comment on the verse…",
   "اكتب ملاحظتك على هذه الآية…": "Write your note on this verse…",

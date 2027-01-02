@@ -91,12 +91,13 @@ test('علامة وملاحظة من ورش تُحفظان بترقيم حفص �
   const card = page.getByRole('dialog', { name: 'ملاحظة' });
   await card.getByRole('button', { name: 'إدراج الآية' }).click();
   // الآية المدرجة بنص ورش وخطه
-  const verse = card.getByRole('group', { name: 'الآية المُدرجة' }).locator('p');
-  await expect(verse).toHaveText(W.verses[w(1, 1)].t.join(' '));
+  const verse = card.getByRole('textbox', { name: 'الآية المُدرجة' });
+  const wplain = W.verses[w(1, 1)].t.slice(0, -1).join(' ');
+  await expect(verse).toHaveValue(`﴿${wplain}﴾`);
   expect(await verse.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('UthmanicWarsh');
   await card.locator('.vcard__textarea').fill('من ورش');
   await card.getByRole('button', { name: 'حفظ' }).click();
-  expect(await stored(page, 'hq.notes')).toEqual({ [h(1, 2)]: { text: 'من ورش', verse: true } });
+  expect(await stored(page, 'hq.notes')).toEqual({ [h(1, 2)]: { text: 'من ورش', verse: true, quote: wplain, warsh: true } });
 
   await switchTo(page, 'حفص');
   await expect(hword(page, h(1, 4))).toHaveClass(/w--mark/);

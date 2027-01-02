@@ -53,6 +53,19 @@ test('في البطاقات الأربع زر «مشاركة» بجانب الن
   }
 });
 
+test('مربع «مشاركة» في مربع الآية: صورة الآية بمعاينة، وEsc يغلقها ويبقى المربع', async ({ page }) => {
+  await mockShare(page);
+  await openApp(page, { 'hq.page': '1' });
+  await openCard(page, pageVerses(1)[1], 'مشاركة');
+  await expect(preview(page).locator('img')).toHaveCount(1);
+  expect((await images(page))[0]).toMatchObject({ w: 1080, h: 1350 });
+  await preview(page).getByRole('button', { name: 'مشاركة', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.__shared.at(-1)?.files.map((f) => f.type))).toEqual(['image/png']);
+  await page.keyboard.press('Escape');
+  await expect(preview(page)).toHaveCount(0);
+  await expect(page.locator('.vmenu__picker')).toBeVisible();
+});
+
 test('«مشاركة» تفتح معاينة الصورة بمقاس ١٠٨٠×١٣٥٠ وبخلفية القراءة المختارة، وEsc يغلقها وتبقى البطاقة', async ({ page }) => {
   await openApp(page, { 'hq.page': '1', 'hq.bg': 'gray', 'hq.accent': 'amber' });
   await openCard(page, pageVerses(1)[0], 'تفسير');

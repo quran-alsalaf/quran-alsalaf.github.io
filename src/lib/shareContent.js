@@ -89,6 +89,14 @@ export function cardSpec(quran, v, kind, { units, credit }) {
   };
 }
 
+// صورة الآية وحدها (مربع «مشاركة» في مربع الآية، ٢٠٢٧-٠١-٠٢): بلا محتوى تحتها
+export const verseSpec = (quran, v) => ({
+  title: 'القرآن الكريم',
+  ref: verseLabel(quran, [v, v]),
+  verse: verseText(quran, v),
+  units: [],
+});
+
 // ---------- صفحات المحتوى (الجلسة ٢، ٢٠٢٦-١١-٢٣) ----------
 // مقدار التبويب مجموعاتٍ: آية (أو آيات متتالية لها محتوى واحد) ثم محتواها — كما يُنسخ (copyContent):
 //   [{ verses: [فهارس الآيات], head?: عنوان بدل الآيات (فوائد السورة العامة), units }]

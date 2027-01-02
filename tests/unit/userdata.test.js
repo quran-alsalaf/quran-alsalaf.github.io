@@ -48,6 +48,13 @@ describe('الملاحظات', () => {
     expect(U.readNotes()).toEqual({});
   });
 
+  it('الباقي من الآية المُدرجة وروايته (٢٠٢٧-٠١-٠٢): يُحفظان معها ويُقرآن', () => {
+    U.setNote(5, 'تعليق', true, 'بعض الآية', true);
+    expect(U.noteOf(U.readNotes(), 5)).toEqual({ text: 'تعليق', verse: true, quote: 'بعض الآية', warsh: true });
+    U.setNote(5, 'تعليق', false, 'بعض الآية');
+    expect(raw('hq.notes')).toEqual({ 5: 'تعليق' });
+  });
+
   it('الملاحظات القديمة (نصوص) تُقرأ كما هي بلا آية مُدرجة، وما لا ملاحظة له null', () => {
     localStorage.setItem('hq.notes', JSON.stringify({ 3: 'قديمة', 4: { text: 'جديدة', verse: true }, 6: { verse: true } }));
     const notes = U.readNotes();

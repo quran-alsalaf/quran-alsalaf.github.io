@@ -6,13 +6,13 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, { 'hq.page': '1' });
 });
 
-test('الضغط المطول يفتح مربعًا كبيرًا بمربعاته الثمانية ويظلّل الآية', async ({ page }) => {
+test('الضغط المطول يفتح مربعًا كبيرًا بمربعاته التسعة ويظلّل الآية', async ({ page }) => {
   await longPress(page, 2);
   const box = page.getByRole('dialog', { name: 'الفاتحة: ٣' });
   await expect(box.locator('.vbox__head')).toContainText('الفاتحة: ٣');
   const items = box.locator('.vmenu__picker [role="menuitem"]');
-  await expect(items).toHaveText(['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ']);
-  // الثمانية كلها داخل المربع وداخل الشاشة، ثلاثة في كل صف من اليمين، وكل مربع كبير (٧٢px فأكثر)
+  await expect(items).toHaveText(['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ', 'مشاركة']);
+  // التسعة كلها داخل المربع وداخل الشاشة، ثلاثة في كل صف من اليمين، وكل مربع كبير (٧٢px فأكثر)
   const card = await box.boundingBox();
   const vp = page.viewportSize();
   const rects = await items.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
@@ -25,11 +25,12 @@ test('الضغط المطول يفتح مربعًا كبيرًا بمربعات�
   }
   const rows = [...new Set(rects.map((b) => Math.round(b.top)))];
   expect(rows.length).toBe(3);
-  expect(rects.map((b) => rows.indexOf(Math.round(b.top)))).toEqual([0, 0, 0, 1, 1, 1, 2, 2]);
-  // «تشغيل» و«تفسير» و«فوائد» في أقصى اليمين، و«نسخ» في الوسط تحت «معاني»، وأقصى اليسار تحته فارغ
+  expect(rects.map((b) => rows.indexOf(Math.round(b.top)))).toEqual([0, 0, 0, 1, 1, 1, 2, 2, 2]);
+  // «تشغيل» و«تفسير» و«فوائد» في أقصى اليمين، و«نسخ» في الوسط تحت «معاني»، و«مشاركة» في أقصى اليسار تحت «عمل»
   expect(rects[0].right).toBeGreaterThan(rects[1].right);
   expect(Math.round(rects[6].left)).toBe(Math.round(rects[3].left));
   expect(Math.round(rects[7].left)).toBe(Math.round(rects[4].left));
+  expect(Math.round(rects[8].left)).toBe(Math.round(rects[5].left));
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(vp.width);
   expect(card.y).toBeGreaterThanOrEqual(0);
@@ -62,11 +63,11 @@ test('تشغيل: الخياران في المربع نفسه، والرجوع �
   await expect(box.getByRole('group', { name: 'عدد المرات' })).toHaveCount(0);
   // الرجوع
   await box.getByRole('button', { name: 'رجوع' }).click();
-  await expect(page.getByRole('menuitem')).toHaveCount(8);
+  await expect(page.getByRole('menuitem')).toHaveCount(9);
   // Esc في خيارات التشغيل يرجع إلى المربعات، ثم يغلق
   await page.getByRole('menuitem', { name: 'تشغيل' }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('menuitem')).toHaveCount(8);
+  await expect(page.getByRole('menuitem')).toHaveCount(9);
   await page.keyboard.press('Escape');
   await expect(page.locator('.vmenu')).toHaveCount(0);
   await expect(page.locator('.w--playing')).toHaveCount(0);
@@ -228,11 +229,11 @@ test('فوائد: آية فوائدها كلها عامة عن السورة ⇐ 
 test.describe('الجوال الأفقي', () => {
   test.use({ viewport: { width: 844, height: 390 } });
 
-  test('المربعات الثمانية كلها داخل الشاشة بلا تمرير', async ({ page }, testInfo) => {
+  test('المربعات التسعة كلها داخل الشاشة بلا تمرير', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'مقاس واحد يكفي');
     await word(page, 2).click({ button: 'right' });
     const box = page.locator('.vbox');
-    await expect(box.getByRole('menuitem')).toHaveCount(8);
+    await expect(box.getByRole('menuitem')).toHaveCount(9);
     const card = await box.boundingBox();
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.y + card.height).toBeLessThanOrEqual(390);
@@ -253,7 +254,7 @@ test('رجوع من كل بطاقة إلى المربعات، والملاحظة
     const card = page.getByRole('dialog', { name });
     await card.getByRole('button', { name: 'رجوع' }).click();
     await expect(card).toHaveCount(0);
-    await expect(page.locator('.vbox').getByRole('menuitem')).toHaveCount(8);
+    await expect(page.locator('.vbox').getByRole('menuitem')).toHaveCount(9);
     await expect(page.locator('.vbox__head')).toContainText('الفاتحة: ٣');
     await page.keyboard.press('Escape');
     await expect(page.locator('.vmenu')).toHaveCount(0);
@@ -263,6 +264,6 @@ test('رجوع من كل بطاقة إلى المربعات، والملاحظة
   await page.getByRole('menuitem', { name: 'ملاحظة' }).click();
   await page.locator('.vcard__textarea').fill('تُحفظ عند الرجوع');
   await page.getByRole('dialog', { name: 'ملاحظة' }).getByRole('button', { name: 'رجوع' }).click();
-  await expect(page.locator('.vbox').getByRole('menuitem')).toHaveCount(8);
+  await expect(page.locator('.vbox').getByRole('menuitem')).toHaveCount(9);
   expect(await stored(page, 'hq.notes')).toEqual({ 2: 'تُحفظ عند الرجوع' });
 });

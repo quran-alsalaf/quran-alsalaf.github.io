@@ -32,20 +32,27 @@ function write(key, value) {
 // ---------- الملاحظات: واحدة لكل آية، بلا حد لعددها ----------
 // الشكل المحفوظ: { آية: نص } — أو { آية: { text, verse: true } } إن أُدرجت الآية في الملاحظة
 // (٢٠٢٦-١١-١٥، «تطوير الملاحظات»). والملاحظات القديمة نصوص فتُقرأ كما هي بلا آية مُدرجة.
+// ومنذ ٢٠٢٧-٠١-٠٢ يُحفظ مع المُدرجة الباقي من نصها (quote، فقد يحذف المستخدم منه) وwarsh إن أُدرج من مصحف ورش.
+// وما أُدرج قبلها بلا quote فهو الآية كاملة.
 export const readNotes = () => read(NOTES_KEY, {});
 
-// ملاحظة الآية بشكل واحد: { text, verse } أو null إن لم تكن لها ملاحظة
+// ملاحظة الآية بشكل واحد: { text, verse, quote?, warsh? } أو null إن لم تكن لها ملاحظة
 export function noteOf(notes, v) {
   const n = notes?.[v];
   if (n == null || n === '') return null;
   if (typeof n === 'string') return { text: n, verse: false };
-  return { text: typeof n.text === 'string' ? n.text : '', verse: Boolean(n.verse) };
+  const note = { text: typeof n.text === 'string' ? n.text : '', verse: Boolean(n.verse) };
+  if (note.verse && typeof n.quote === 'string') {
+    note.quote = n.quote;
+    if (n.warsh) note.warsh = true;
+  }
+  return note;
 }
 
 // تُحذف الملاحظة إن خلت من التعليق ومن الآية معًا؛ وتبقى بالآية وحدها إن أُدرجت بلا تعليق
-export function setNote(v, text, verse = false) {
+export function setNote(v, text, verse = false, quote, warsh = false) {
   const notes = readNotes();
-  if (verse) notes[v] = { text, verse: true };
+  if (verse) notes[v] = { text, verse: true, ...(quote != null && { quote, ...(warsh && { warsh: true }) }) };
   else if (text.trim()) notes[v] = text;
   else delete notes[v];
   write(NOTES_KEY, notes);

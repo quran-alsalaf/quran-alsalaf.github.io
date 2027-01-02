@@ -101,8 +101,8 @@ test.describe('مصحف ورش', () => {
     await expect(box).toBeVisible();
     await expect(wword(page, v)).toHaveClass(/w--selected/);
     const items = box.locator('.vmenu__picker [role="menuitem"]');
-    await expect(items).toHaveText(['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ']);
-    for (const name of ['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ']) {
+    await expect(items).toHaveText(['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ', 'مشاركة']);
+    for (const name of ['تشغيل', 'علامة', 'ملاحظة', 'تفسير', 'معاني', 'عمل', 'فوائد', 'نسخ', 'مشاركة']) {
       await expect(box.getByRole('menuitem', { name })).not.toHaveAttribute('aria-disabled', 'true');
     }
     // النسخ بنص ورش وترقيمه
