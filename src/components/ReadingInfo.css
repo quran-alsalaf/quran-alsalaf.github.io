@@ -20,9 +20,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   font-family: var(--font-sub);
-  font-size: var(--sub-xs);
+  font-size: var(--sub-sm);
   line-height: 1.9;
-  color: var(--ink-sub);
+  color: var(--ink);
 }
 
 .readinfo__list li {

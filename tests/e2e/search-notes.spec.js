@@ -209,3 +209,16 @@ test('الملاحظات في القائمة الجانبية: تظهر بترت
   await expect(page.locator('.sheet--current .w[data-v="5"] .w__notebook')).toHaveCount(0);
   await expect(page.locator('.sheet--current .w[data-v="1"] .w__notebook')).toHaveCount(1);
 });
+
+test('البحث الفارغ: سطران يشرحان ما يُكتب، ويختفيان بالكتابة وبوجود سجل', async ({ page }) => {
+  await openApp(page);
+  await clickTopbar(page, 'ابحث في المصحف بالكلمات والأرقام');
+  const hint = page.locator('.searchov__hint');
+  await expect(hint).toContainText('اكتب كلمة من آية، أو اسم سورة، أو رقم صفحة');
+  await page.locator('.searchov input').fill('البقرة ٢٥٥');
+  await expect(hint).toHaveCount(0);
+  await page.locator('.searchov__verse').first().click();
+  await clickTopbar(page, 'ابحث في المصحف بالكلمات والأرقام');
+  await expect(page.locator('.searchov__histItem')).toHaveCount(1);
+  await expect(hint).toHaveCount(0);
+});

@@ -604,27 +604,25 @@ function Links({ quran, kind, verses }) {
   );
 }
 
-// زر «نسخ المحتوى» الصغير أعلى كل تبويب يمينًا (٢٠٢٦-١١-١٤، أُلغي «نسخ الآيات» بطلب صاحب
-// المشروع)، وما بعده (اختيار التفسير) في الوسط، وزر «مشاركة» يسارًا (٢٠٢٦-١١-٢٣، «المشاركة» الجلسة ٢):
-// getSpec ⇐ مواصفة صور المقدار (rangeSpec)، ومعطل كالنسخ إن خلا المقدار من المحتوى
+// صف أعلى كل تبويب: اختيار التفسير (أو «تسميع المعاني») يمينًا، وزرا النسخ والمشاركة أقصى اليسار بأيقونتيهما
+// وحدهما (٢٠٢٧-٠١-٠٢، بقرار صاحب المشروع؛ وكانا بنصيهما على الجانبين وما بينهما في الوسط). واسم كل زر لقارئ
+// الشاشة. getSpec ⇐ مواصفة صور المقدار (rangeSpec)، ومعطل كالنسخ إن خلا المقدار من المحتوى
 function CopyBar({ getText, getSpec, quran, kind, verses, onToast, children }) {
   const copy = async (text) => onToast?.((await copyText(text)) ? tr('نُسخ النص') : tr('تعذر النسخ'));
   const [sharing, setSharing] = useState(null);
   return (
     <div className="study__copy">
-      <button type="button" disabled={!getText} onClick={() => copy(getText())}>
-        <CopyIcon />
-        {tr('نسخ المحتوى')}
-      </button>
-      {children ?? <span />}
-      {quran ? (
-        <button type="button" disabled={!getSpec} onClick={() => setSharing(getSpec())}>
-          <ShareIcon />
-          {tr('مشاركة')}
+      {children}
+      <div className="study__actions">
+        <button type="button" disabled={!getText} onClick={() => copy(getText())} aria-label={tr('نسخ المحتوى')} title={tr('نسخ المحتوى')}>
+          <CopyIcon />
         </button>
-      ) : (
-        <span />
-      )}
+        {quran && (
+          <button type="button" disabled={!getSpec} onClick={() => setSharing(getSpec())} aria-label={tr('مشاركة')} title={tr('مشاركة')}>
+            <ShareIcon />
+          </button>
+        )}
+      </div>
       {/* في جسم الصفحة: حركة اللوحة والتبويبات (transform) تجعل الموضع الثابت نسبةً إليها */}
       {sharing &&
         createPortal(

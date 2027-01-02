@@ -109,7 +109,7 @@ test('الملاحظات والاقتراحات: الرسالة والرقم و�
   await expect(sub.locator('.faq')).toHaveCount(0);
   await expect(sub.getByText('لم تجد جوابك')).toHaveCount(0);
   await expect(sub.locator('.contact__note')).toHaveText(
-    'تمت برمجة هذا التطبيق بمساعدة الذكاء الاصطناعي. أما نص المصحف والتفاسير فمن مصادرها المعتمدة. فإن وجدت خطأ أو كان لديك اقتراح فتواصل معنا.'
+    'نص المصحف والتفاسير من مصادرها المعتمدة. وقد بُرمج التطبيق بمساعدة الذكاء الاصطناعي، فقد يقع فيه خطأ؛ فإن وجدت خطأ أو كان لديك اقتراح فنبهنا.'
   );
   await expect(sub.locator('.contact__number')).toHaveText('0548470724');
   const link = sub.getByRole('link', { name: 'مراسلة على واتساب' });
