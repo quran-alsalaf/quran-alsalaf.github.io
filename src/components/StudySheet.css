@@ -180,15 +180,31 @@
   height: 24px;
 }
 
-/* اختيار التفسير كبير واضح، وقائمته من طرف زره لا من وسطه لئلا تخرج من الشاشة */
+/* اختيار التفسير: إطار نحيف خفيف وخط كبير واضح (بقرار صاحب المشروع ٢٠٢٧-٠١-٠٢)، وقائمته من طرف زره لا من
+   وسطه لئلا تخرج من الشاشة. والخط الناعم، فالبارز للتبويبات. ومساحة الضغط ٤٦ والإطار المرسوم أنحف منها */
 .study__copy .tpick__btn {
+  position: relative;
   min-height: 46px;
-  padding: 8px 16px 8px 12px;
-  border-color: var(--border-strong);
-  /* بالخط الناعم كعنوان «تحديد مقدار الآيات»: كبير يكفيه، والخط البارز للتبويبات (بقرار صاحب المشروع) */
+  padding: 0 13px 0 11px;
+  border: 0;
+  background: none;
   font-family: var(--font-sub);
-  font-size: var(--text-lg);
-  font-weight: 500;
+  font-size: calc(var(--text-lg) * 1.12);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.study__copy .tpick__btn::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.study__copy .tpick__btn:hover::before {
+  border-color: var(--border-strong);
 }
 
 .study__copy .tpick__chevron {
