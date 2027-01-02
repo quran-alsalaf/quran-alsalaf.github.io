@@ -88,11 +88,22 @@
   padding: 10px 4px 11px;
   font-family: var(--font-sub);
   /* أكبر من زر التفسير تحتها (٢٠٢٧-٠١-٠٢، بقرار صاحب المشروع) */
-  font-size: var(--text-lg);
+  /* ويصغر في الشاشة الضيقة لئلا يخرج آخرها */
+  font-size: min(var(--text-lg), 4.8vw);
   font-weight: 700;
   color: var(--ink-sub);
   border-bottom: 3px solid transparent;
   margin-bottom: -1px;
+}
+
+/* الأسماء الإنجليزية أطول («Acting on the verses») */
+:root[lang='en'] .study__tabs {
+  padding-inline: 4px;
+}
+
+:root[lang='en'] .study__tab {
+  padding-inline: 2px;
+  font-size: min(var(--sub-sm), 3.5vw);
 }
 
 .study__tab[aria-selected='true'] {
