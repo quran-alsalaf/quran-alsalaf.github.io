@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { suraName, toArabicDigits } from '../data/quran.js';
 import { t as tr } from '../lib/i18n.js';
 import { FOREVER } from '../lib/player.js';
@@ -13,7 +13,9 @@ import {
   useTafsirSource,
   verseLabel,
   verseText,
+  versePlain,
 } from '../lib/study.js';
+import { trimQuote } from '../lib/noteQuote.js';
 import {
   bookmarkName,
   bookmarksAt,
@@ -37,7 +39,7 @@ import Translation from './Translation.jsx';
 import { useTranslation } from '../lib/translation.js';
 import ShareImages from './ShareImages.jsx';
 import MeaningsRecite, { ReciteIcon } from './MeaningsRecite.jsx';
-import { actionUnits, cardSpec, fawaidUnits, meaningUnits, tafsirUnits } from '../lib/shareContent.js';
+import { actionUnits, cardSpec, fawaidUnits, meaningUnits, tafsirUnits, verseSpec } from '../lib/shareContent.js';
 import { isWarsh } from '../lib/riwayah.js';
 import './VerseMenu.css';
 import { useLayer } from '../lib/layers.js';
@@ -46,7 +48,7 @@ import { hafsKey, hafsOf, shownBookmarks } from '../lib/verseMap.js';
 /*
   الضغط المطول على آية (الفصل ٤): مربع عائم كبير وسط الشاشة (٢٠٢٦-١١-١٢، بدل البطاقة الصغيرة فوق
   الآية)، في أعلاه اسم الآية ثم مربعات كبيرة، ثلاثة في كل صف من اليمين، بترتيب ثابت (٢٠٢٦-١١-١٤):
-  تشغيل · علامة · ملاحظة / تفسير · معاني · عمل / فوائد · نسخ.
+  تشغيل · علامة · ملاحظة / تفسير · معاني · عمل / فوائد · نسخ · مشاركة (٢٠٢٧-٠١-٠٢).
   والمربعات من ACTIONS وحدها، فيُضاف مربع جديد بسطر فيها (وبحالته في choose).
   • تشغيل ⇐ تختفي المربعات ويظهر في المربع نفسه (بزر رجوع) خياران:
       – «تشغيل الآية وحدها» ⇐ يظهر تحته عدد المرات (مرة · ٥ · ١٠ · ٢٠ · ٥٠ · بلا نهاية)، والضغط على
@@ -57,11 +59,13 @@ import { hafsKey, hafsOf, shownBookmarks } from '../lib/verseMap.js';
     فيها زرا نسخ وإغلاق، ونسخ المعاني والعمل للمحتوى وحده.
     والتفسير (٢٠٢٦-١١-١٤) تفسير واحد هو المختار، وفي أعلاه قائمة التبديل (TafsirPicker) وأزرار نسخه ومشاركته.
   • ملاحظة ⇐ كتابة ملاحظة الآية أو تعديلها (واحدة لكل آية)، و«إدراج الآية» فيها، ومشاركتها (NoteCard).
+    والمُدرجة (٢٠٢٧-٠١-٠٢) أول خانة الكتابة بخط المصحف: يُحذف منها كلمات وتُحدد وتُنسخ، ولا يُكتب فيها.
   • فوائد ⇐ (٢٠٢٦-١١-٢٢) فوائد الآية (ومنها ما كُتب على آيتين معها)، بلا الفوائد العامة عن السورة، وزر نسخها (src/lib/fawaid.js).
   • في البطاقات الأربع (تفسير/معاني/عمل/فوائد) زر «مشاركة» بجانب النسخ (٢٠٢٦-١١-٢٢، «المشاركة» الجلسة ١): صور فيها
     الآية ومحتوى البطاقة (src/lib/shareContent.js ← shareImage.js)، بمعاينة قبل المشاركة والحفظ (ShareImages.jsx).
     والنسخ كما كان: المحتوى وحده.
   • نسخ ⇐ ينسخ الآية فورًا ﴿…﴾ [السورة: رقم] ويغلق المربع.
+  • مشاركة ⇐ صورة الآية وحدها بمعاينة قبل المشاركة والحفظ (ShareImages.jsx).
   • علامة ⇐ (٢٠٢٦-١١-١٤) تختفي المربعات ويظهر في المربع نفسه (بزر رجوع): «علامة جديدة» (اسم ولون
     ونوع، فتُنشأ وتوضع على الآية)، ثم العلامات التي على الآية ولكلٍ زر إزالة، ثم بقية العلامات:
     الضغط على إحداها يضعها على الآية (والمتنقلة تنتقل إليها) ويغلق المربع.
@@ -83,6 +87,7 @@ const ACTIONS = [
     name: 'نسخ',
     icon: 'M10 8h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2',
   },
+  { id: 'share', name: 'مشاركة', icon: 'M12 15V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17' },
 ];
 
 // عدد مرات قراءة «الآية وحدها» (بطلب صاحب المشروع)
@@ -103,7 +108,9 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
   // في مصحف ورش (٢٠٢٦-١١-١٥، «الروايات» الجلستان ٢ و٣) تعمل المربعات كلها: المحتوى بربط ترقيمه بحفص
   // (src/lib/verseMap.js)، و«تشغيل» بقراء ورش (src/lib/player.js)
   // «نسخ» ينسخ الآية فورًا ويغلق المربع، وما سواه يفتح ما خلفه
+  const [sharingVerse, setSharingVerse] = useState(false);
   const choose = async (id) => {
+    if (id === 'share') return setSharingVerse(true);
     if (id !== 'copy') return setView(id);
     onClose();
     onToast((await copyText(copyVerse(quran, v))) ? tr('نُسخت الآية') : tr('تعذر النسخ'));
@@ -145,6 +152,14 @@ export default function VerseMenu({ quran, pressed, onClose, onToast, onPlay, on
       )}
       {view === 'note' && (
         <NoteCard quran={quran} v={v} noteKey={pressed.key} onClose={onClose} onBack={() => setView('menu')} onToast={onToast} saveRef={saveNote} />
+      )}
+      {sharingVerse && (
+        <ShareImages
+          build={() => buildImages(verseSpec(quran, v), isWarsh(quran))}
+          name={`quran-alsalaf-ayah-${quran.verses[v].s}-${quran.verses[v].a}`}
+          onClose={() => setSharingVerse(false)}
+          onToast={onToast}
+        />
       )}
     </div>
   );
@@ -553,11 +568,44 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
   const initial = noteOf(readNotes(), key);
   const [text, setText] = useState(() => initial?.text ?? '');
   const [withVerse, setWithVerse] = useState(() => initial?.verse ?? false);
+  // الباقي من الآية المُدرجة؛ null: أُدرجت قبل ٢٠٢٧-٠١-٠٢ فتُعرض كاملة بالمصحف المعروض حتى يُحذف منها
+  const [quote, setQuote] = useState(() => (initial?.quote != null ? { text: initial.quote, warsh: Boolean(initial.warsh) } : null));
+  const shownQuote = quote ?? { text: versePlain(quran, v), warsh: isWarsh(quran) };
+  const noteNow = () => ({ text, verse: withVerse, ...(withVerse && quote && { quote: quote.text }) });
   const existed = useRef(Boolean(initial));
   const area = useRef(null);
+  const quoteArea = useRef(null);
   const keep = () => {
     const before = noteOf(readNotes(), key);
-    if (text !== (before?.text ?? '') || withVerse !== (before?.verse ?? false)) setNote(key, text, withVerse);
+    const next = noteNow();
+    if (text !== (before?.text ?? '') || withVerse !== (before?.verse ?? false) || next.quote !== before?.quote)
+      setNote(key, text, withVerse, next.quote, quote?.warsh);
+  };
+  // خانة الآية بطول نصها (وبعد وصول خط المصحف)
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = quoteArea.current;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [withVerse, shownQuote.text]);
+  const editQuote = (e) => {
+    const el = e.target;
+    // القوسان ﴿ ﴾ حول الآية ليسا من نصها، فلا يُحذفان وحدهما
+    const next = trimQuote(shownQuote.text, el.value.replace(/[﴿﴾]/g, ''), el.selectionStart - (el.value.startsWith('﴿') ? 1 : 0));
+    if (!next.text) {
+      setWithVerse(false);
+      setQuote(null);
+      area.current?.focus();
+      return;
+    }
+    if (next.text !== shownQuote.text) setQuote({ ...shownQuote, text: next.text });
+    requestAnimationFrame(() => el.setSelectionRange(next.caret + 1, next.caret + 1));
   };
   const save = () => {
     keep();
@@ -571,12 +619,13 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
   };
   const share = async () => {
     keep();
-    const result = await shareText(noteShareText(quran, v, { text, verse: withVerse }));
+    const result = await shareText(noteShareText(quran, v, noteNow()));
     if (result === 'copied') onToast(tr('نُسخت الملاحظة'));
     else if (result === 'failed') onToast(tr('تعذرت المشاركة'));
   };
-  const toggleVerse = (on) => {
-    setWithVerse(on);
+  const insertVerse = () => {
+    setQuote({ text: versePlain(quran, v), warsh: isWarsh(quran) });
+    setWithVerse(true);
     area.current?.focus();
   };
   return (
@@ -605,28 +654,37 @@ function NoteCard({ quran, v, noteKey, onClose, onBack, onToast, saveRef }) {
         )}
       </CardHead>
       <div className="vnote">
-        {withVerse ? (
-          <div className="vnote__verse" role="group" aria-label={tr('الآية المُدرجة')}>
-            <p>{verseText(quran, v)}</p>
-            <button type="button" className="vnote__unverse" onClick={() => toggleVerse(false)} aria-label={tr('إزالة الآية من الملاحظة')}>
-              <Icon d="M6 6l12 12M18 6 6 18" />
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="vnote__insert" onClick={() => toggleVerse(true)}>
+        {!withVerse && (
+          <button type="button" className="vnote__insert" onClick={insertVerse}>
             <Icon d="M12 5v14M5 12h14" />
             {tr('إدراج الآية')}
           </button>
         )}
-        <textarea
-          ref={area}
-          className="vcard__textarea"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={withVerse ? tr('اكتب تعليقك على الآية…') : tr('اكتب ملاحظتك على هذه الآية…')}
-          aria-label={tr('نص الملاحظة')}
-          autoFocus
-        />
+        <div className="vnote__editor">
+          {withVerse && (
+            <textarea
+              ref={quoteArea}
+              className={`vnote__quote${shownQuote.warsh ? ' vnote__quote--warsh' : ''}`}
+              value={`﴿${shownQuote.text}﴾`}
+              onChange={editQuote}
+              aria-label={tr('الآية المُدرجة')}
+              lang="ar"
+              dir="rtl"
+              rows={1}
+              spellCheck={false}
+              autoCorrect="off"
+            />
+          )}
+          <textarea
+            ref={area}
+            className="vcard__textarea"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={withVerse ? tr('اكتب تعليقك على الآية…') : tr('اكتب ملاحظتك على هذه الآية…')}
+            aria-label={tr('نص الملاحظة')}
+            autoFocus
+          />
+        </div>
         {others.map(({ h, note }) => (
           <div key={h} className="vnote__other">
             <span>{tr('ملاحظة أخرى على هذه الآية')}</span>

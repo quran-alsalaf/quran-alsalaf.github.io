@@ -273,14 +273,22 @@ export function copyVerse(quran, v) {
   return `﴿${versePlain(quran, v)}﴾ [${quran.suras[x.s - 1].name}: ${ar(x.a)}]`;
 }
 
+// «السورة: ٥» أو «السورة: ٥–٦» لآية أو آيتين متتاليتين
+function verseRefs(quran, list) {
+  const first = quran.verses[list[0]];
+  const last = quran.verses[list.at(-1)];
+  return `${quran.suras[first.s - 1].name}: ${ar(first.a)}${last.a !== first.a ? `–${ar(last.a)}` : ''}`;
+}
+
 // مشاركة الملاحظة (٢٠٢٦-١١-١٥، «تطوير الملاحظات»): الآية إن أُدرجت فيها، ثم التعليق، ثم اسم التطبيق
 // ورابطه (بطلب صاحب المشروع، ويحذفهما المستخدم من نص المشاركة إن شاء). note: { text, verse }
 export const APP_SIGNATURE = 'تطبيق قرآن السلف\nhttps://quran-alsalaf.github.io/';
-// v: الآية، أو قائمة آيات (آية حفص التي تنقسم في ورش آيتين)
+// v: الآية، أو قائمة آيات (آية حفص التي تنقسم في ورش آيتين). وquote: ما بقي من الآية المُدرجة بعد حذف المستخدم منها
 export function noteShareText(quran, v, note) {
   const parts = [];
   const list = Array.isArray(v) ? v : [v];
-  if (note.verse) parts.push(list.length > 1 ? copyVerses(quran, list) : copyVerse(quran, list[0]));
+  if (note.verse && note.quote != null) parts.push(`﴿${note.quote}﴾ [${verseRefs(quran, list)}]`);
+  else if (note.verse) parts.push(list.length > 1 ? copyVerses(quran, list) : copyVerse(quran, list[0]));
   if (note.text.trim()) parts.push(note.text.trim());
   parts.push(APP_SIGNATURE);
   return parts.join('\n\n');

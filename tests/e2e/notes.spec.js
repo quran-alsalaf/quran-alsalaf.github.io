@@ -1,4 +1,4 @@
-// «تطوير الملاحظات» (٢٠٢٦-١١-١٥): إدراج الآية في الملاحظة بخط المصحف في مستطيل منفصل وإزالتها،
+// «تطوير الملاحظات» (٢٠٢٦-١١-١٥): إدراج الآية في الملاحظة بخط المصحف في أول خانة الكتابة،
 // والمشاركة بدل النسخ (الآية إن أُدرجت ثم التعليق ثم اسم التطبيق ورابطه)، وتبويب «الملاحظات»
 // (علامة «الآية مُدرجة»، والمشاركة، والتعديل في بطاقة الملاحظة نفسها)
 import { test, expect } from '@playwright/test';
@@ -28,42 +28,64 @@ const openNote = async (page, v) => {
 // كل اختبار يفتح التطبيق ببياناته (البيانات المحلية تُكتب عند أول فتح فقط)
 const open = (page, notes) => openApp(page, { 'hq.page': '1', ...(notes && { 'hq.notes': notes }) });
 
-test('إدراج الآية: لا تظهر قبله، ثم مستطيل منفصل بخط المصحف أعلى الملاحظة، وتحته التعليق', async ({ page }) => {
+const quoteBox = (page) => card(page).getByRole('textbox', { name: 'الآية المُدرجة' });
+
+test('إدراج الآية: لا تظهر قبله، ثم أول خانة الكتابة بخط المصحف، والتعليق بعدها', async ({ page }) => {
   await open(page);
   await openNote(page, 2);
-  await expect(card(page).locator('.vnote__verse')).toHaveCount(0);
+  await expect(card(page).locator('.vnote__quote')).toHaveCount(0);
   await card(page).getByRole('button', { name: 'إدراج الآية' }).click();
 
-  const block = card(page).getByRole('group', { name: 'الآية المُدرجة' });
-  await expect(block).toHaveText(QURAN.verses[2].t.join(' '));
+  const quote = quoteBox(page);
+  await expect(quote).toHaveValue(`﴿${plain(2)}﴾`);
   await expect(card(page).getByRole('button', { name: 'إدراج الآية' })).toHaveCount(0);
-  // بخط المصحف، ولا يُكتب فيه: ليس خانة كتابة، ونص الآية ليس في خانة التعليق
-  expect(await block.locator('p').evaluate((el) => getComputedStyle(el).fontFamily)).toContain('UthmanicHafs');
-  expect(await block.evaluate((el) => el.isContentEditable || !!el.querySelector('textarea,input,[contenteditable="true"]'))).toBe(false);
+  expect(await quote.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('UthmanicHafs');
   const area = card(page).locator('.vcard__textarea');
   await expect(area).toHaveValue('');
   await expect(area).toBeFocused();
-  // المستطيل فوق خانة التعليق
-  const b = await block.boundingBox();
+  // في خانة واحدة: الآية فوق التعليق مباشرة
+  const b = await quote.boundingBox();
   const a = await area.boundingBox();
-  expect(b.y + b.height).toBeLessThanOrEqual(a.y + 0.5);
+  expect(Math.abs(b.y + b.height - a.y)).toBeLessThan(2);
 
   await area.fill('تعليقي على الآية');
   await card(page).getByRole('button', { name: 'حفظ' }).click();
-  expect(await stored(page, 'hq.notes')).toEqual({ 2: { text: 'تعليقي على الآية', verse: true } });
+  expect(await stored(page, 'hq.notes')).toEqual({ 2: { text: 'تعليقي على الآية', verse: true, quote: plain(2) } });
   await expect(page.locator('.sheet--current .w[data-v="2"] .w__notebook')).toHaveCount(1);
 
-  // يبقى كما هو عند فتحها من جديد
   await openNote(page, 2);
-  await expect(card(page).getByRole('group', { name: 'الآية المُدرجة' })).toHaveCount(1);
+  await expect(quoteBox(page)).toHaveValue(`﴿${plain(2)}﴾`);
   await expect(card(page).locator('.vcard__textarea')).toHaveValue('تعليقي على الآية');
 });
 
-test('✕ يزيل الآية ويُبقي التعليق ويُرجع زر الإدراج، ويُحفظ ذلك', async ({ page }) => {
+test('الآية المُدرجة: لا يُكتب فيها، والحذف كلمات كاملة، ويُحفظ الباقي ويُشارك', async ({ page }) => {
+  await open(page);
+  await mockShare(page);
+  await openNote(page, 5);
+  await card(page).getByRole('button', { name: 'إدراج الآية' }).click();
+  const quote = quoteBox(page);
+  await quote.click();
+  await quote.press('End');
+  await page.keyboard.type('زيادة');
+  await expect(quote).toHaveValue(`﴿${plain(5)}﴾`);
+  // حذف حرف واحد من آخرها (قبل القوس) يحذف الكلمة الأخيرة كلها
+  await quote.evaluate((el) => el.setSelectionRange(el.value.length - 1, el.value.length - 1));
+  await page.keyboard.press('Backspace');
+  const rest = plain(5).split(' ').slice(0, -1).join(' ');
+  await expect(quote).toHaveValue(`﴿${rest}﴾`);
+  await card(page).getByRole('button', { name: 'مشاركة' }).click();
+  const ref = oneVerse(5).slice(oneVerse(5).indexOf('['));
+  await expect.poll(() => shared(page)).toBe(`﴿${rest}﴾ ${ref}\n\n${SIGNATURE}`);
+  expect((await stored(page, 'hq.notes'))[5]).toEqual({ text: '', verse: true, quote: rest });
+});
+
+test('حذف الآية كلها يُبقي التعليق ويُرجع زر الإدراج، ويُحفظ ذلك', async ({ page }) => {
   await open(page, { 3: { text: 'باقٍ', verse: true } });
   await openNote(page, 3);
-  await card(page).getByRole('button', { name: 'إزالة الآية من الملاحظة' }).click();
-  await expect(card(page).locator('.vnote__verse')).toHaveCount(0);
+  await quoteBox(page).click();
+  await quoteBox(page).press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  await expect(card(page).locator('.vnote__quote')).toHaveCount(0);
   await expect(card(page).getByRole('button', { name: 'إدراج الآية' })).toBeVisible();
   await expect(card(page).locator('.vcard__textarea')).toHaveValue('باقٍ');
   await page.keyboard.press('Escape');
@@ -78,7 +100,7 @@ test('الآية وحدها بلا تعليق تُحفظ ملاحظةً، وزر
   await card(page).getByRole('button', { name: 'إدراج الآية' }).click();
   await expect(card(page).getByRole('button', { name: 'مشاركة' })).toBeVisible();
   await card(page).getByRole('button', { name: 'رجوع' }).click();
-  expect(await stored(page, 'hq.notes')).toEqual({ 4: { text: '', verse: true } });
+  expect(await stored(page, 'hq.notes')).toEqual({ 4: { text: '', verse: true, quote: plain(4) } });
   await page.keyboard.press('Escape');
 
   await openNote(page, 4);
@@ -102,7 +124,7 @@ test('المشاركة بدل النسخ: الآية ثم التعليق ثم ا
   await card(page).getByRole('button', { name: 'مشاركة' }).click();
   await expect.poll(() => shared(page)).toBe(`${oneVerse(5)}\n\nتأمل هذه الآية\n\n${SIGNATURE}`);
   // المشاركة تحفظ الملاحظة كما هي
-  expect(await stored(page, 'hq.notes')).toEqual({ 5: { text: 'تأمل هذه الآية', verse: true } });
+  expect(await stored(page, 'hq.notes')).toEqual({ 5: { text: 'تأمل هذه الآية', verse: true, quote: plain(5) } });
 });
 
 test('بلا قائمة مشاركة في المتصفح (أكثر الحواسيب): يُنسخ نص المشاركة، وتظهر «نُسخت الملاحظة»', async ({ page }) => {
@@ -138,8 +160,8 @@ test('تبويب «الملاحظات»: علامة «الآية مُدرجة»�
   await expect(side(page)).not.toHaveClass(/sidemenu--open/);
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('.vcard__title span')).toHaveText('الفاتحة: ٤');
-  await expect(card(page).getByRole('group', { name: 'الآية المُدرجة' })).toHaveCount(1);
-  await card(page).getByRole('button', { name: 'إزالة الآية من الملاحظة' }).click();
+  await expect(quoteBox(page)).toHaveCount(1);
+  await quoteBox(page).fill('');
   await card(page).locator('.vcard__textarea').fill('بلا آية الآن');
   await card(page).getByRole('button', { name: 'حفظ' }).click();
   expect((await stored(page, 'hq.notes'))[3]).toBe('بلا آية الآن');
