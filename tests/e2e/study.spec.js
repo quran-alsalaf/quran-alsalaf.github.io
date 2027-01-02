@@ -280,6 +280,8 @@ test('صف التبويب: اختيار التفسير في اليمين، وز�
   const row = page.locator('.study__copy').first();
   const picker = row.locator('.tpick__btn');
   await expect(picker).toBeVisible();
+  // القياس بعد انتهاء انزلاق الصفحة، وإلا قيس الصف في موضع والزر في آخر
+  await study(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   const r = await row.boundingBox();
   const p = await picker.boundingBox();
   const [copy, share] = [await row.getByRole('button', { name: 'نسخ المحتوى' }).boundingBox(), await row.getByRole('button', { name: 'مشاركة' }).boundingBox()];
